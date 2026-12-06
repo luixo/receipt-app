@@ -8,6 +8,7 @@ import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
 
 type Fixtures = {
 	setLanguageCookie: (language: Language) => Promise<void>;
+	changeLanguage: (language: Language) => Promise<void>;
 	getLanguages: () => Promise<Language[]>;
 	getNamespaces: (language?: Language) => Promise<Namespace[]>;
 	getI18nResource: <N extends Namespace>(
@@ -26,6 +27,17 @@ export const i18nFixtures = test.extend<Fixtures>({
 					url: baseURL,
 				},
 			]);
+		});
+	},
+	changeLanguage: async ({ page }, use) => {
+		await use(async (language) => {
+			await page.evaluate(async (nextLanguage) => {
+				const { i18n } = window;
+				if (!i18n) {
+					throw new Error("Expected to have i18n in window");
+				}
+				await i18n.changeLanguage(nextLanguage);
+			}, language);
 		});
 	},
 	getLanguages: async ({ page }, use) => {
@@ -57,7 +69,7 @@ export const i18nFixtures = test.extend<Fixtures>({
 				},
 				[language] as const,
 			);
-			return namespaces;
+			return namespaces.toSorted();
 		});
 	},
 	getI18nResource: async ({}, use) => {

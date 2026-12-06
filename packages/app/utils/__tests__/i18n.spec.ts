@@ -108,10 +108,18 @@ test.describe("Client-side translations", () => {
 		page,
 		api,
 	}) => {
+		const localeRequests: string[] = [];
+		page.on("request", (request) => {
+			const { pathname } = new URL(request.url());
+			if (pathname.startsWith("/locales/")) {
+				localeRequests.push(pathname);
+			}
+		});
 		await api.mockUtils.authPage();
 		await page.navigate({ to: "/user" });
 		await awaitCacheKey("user.get");
 		expect(await getNamespaces()).toEqual(["default", "user"]);
+		expect(localeRequests).toEqual([]);
 	});
 
 	test("Changing namespace loads data", async ({
@@ -125,7 +133,7 @@ test.describe("Client-side translations", () => {
 		await page.getByRole("link", { name: "Settings" }).click();
 		await expect
 			.poll(() => getNamespaces())
-			.toEqual(["default", "user", "settings"]);
+			.toEqual(["default", "settings", "user"]);
 	});
 
 	test("Changing language loads data", async ({
@@ -153,9 +161,10 @@ test.describe("Client-side translations", () => {
 });
 
 test.describe("Zod validation", () => {
-	test("uses the selected language for reports", async ({
+	test("uses the hydrated language and follows client changes", async ({
 		api,
 		page,
+		changeLanguage,
 		setLanguageCookie,
 	}) => {
 		api.mockUtils.noAuthPage();
@@ -171,6 +180,19 @@ test.describe("Zod validation", () => {
 				.getByTestId("input-wrapper")
 				.filter({ has: password })
 				.getByText("Минимальная длина для пароля — 6", { exact: true }),
+		).toBeVisible();
+
+		await changeLanguage("en");
+
+		const englishPassword = page.getByRole("textbox", { name: "Password" });
+		await englishPassword.fill("long-enough");
+		await englishPassword.fill("x");
+		await englishPassword.press("Tab");
+		await expect(
+			page
+				.getByTestId("input-wrapper")
+				.filter({ has: englishPassword })
+				.getByText("Minimal length for password is 6", { exact: true }),
 		).toBeVisible();
 	});
 });

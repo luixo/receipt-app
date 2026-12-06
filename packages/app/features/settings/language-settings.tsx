@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { entries } from "remeda";
 
 import { StoreDataContext } from "~app/contexts/store-data-context";
-import { changeValidatorLocale } from "~app/utils/i18n";
 import type { Language } from "~app/utils/i18n-data";
 import type { Locale } from "~app/utils/locale";
 import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
@@ -39,7 +38,6 @@ export const LanguageSettings: React.FC = () => {
 			setLanguage(nextLanguage);
 			setLocale(LANGUAGE_TO_LOCALE_MAP[nextLanguage]);
 			await i18n.changeLanguage(nextLanguage);
-			await changeValidatorLocale(nextLanguage, i18n);
 		},
 		[currentLanguage, i18n, setLocale, setLanguage],
 	);

@@ -28,9 +28,6 @@
 		"resetPassword": "Reset password",
 		"voidUser": "Void account"
 	},
-	"common": {
-		"andJoiner": " and "
-	},
 	"validation": {
 		"fields": {
 			"password": "password",

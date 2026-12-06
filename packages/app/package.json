@@ -4,6 +4,7 @@
 	"type": "module",
 	"dependencies": {
 		"@heroui/theme": "catalog:",
+		"@oxiul/i18n": "catalog:",
 		"@ra/components": "workspace:*",
 		"@ra/mutations": "workspace:*",
 		"@ra/utils": "workspace:*",

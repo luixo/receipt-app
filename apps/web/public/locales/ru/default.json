@@ -28,9 +28,6 @@
 		"resetPassword": "Сбросить пароль",
 		"voidUser": "Отмена регистрации"
 	},
-	"common": {
-		"andJoiner": " и "
-	},
 	"validation": {
 		"fields": {
 			"password": "пароля",

@@ -177,13 +177,13 @@
 			"error": "Ошибка при обновлении {{items, and}}: {{errors, uniqueErrors}}"
 		},
 		"addItemPayer": {
-			"error": "Ошибка при добавлении {{items, and}}: {{errors, uniqueErrors}}"
+			"error": "Ошибка при добавлении {{items}}: {{errors, uniqueErrors}}"
 		},
 		"removeItemPayer": {
-			"error": "Ошибка при удалении {{items, and}}: {{errors, uniqueErrors}}"
+			"error": "Ошибка при удалении {{items}}: {{errors, uniqueErrors}}"
 		},
 		"updateItemPayer": {
-			"error": "Ошибка при обновлении {{items, and}}: {{errors, uniqueErrors}}"
+			"error": "Ошибка при обновлении {{items}}: {{errors, uniqueErrors}}"
 		},
 		"addItem": {
 			"error": "Ошибка при добавлении {{itemsCount, plural(one:позиции; other:{count} позиций)}} {{items, and}}: {{errors, uniqueErrors}}"

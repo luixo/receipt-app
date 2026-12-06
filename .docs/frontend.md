@@ -20,7 +20,7 @@ Each split component in `packages/components/src` is four files:
 ## Data
 
 - For mutation usage see `@.docs/mutations.md`, for queries usage see `@.docs/querying.md`
-- Translations live in `apps/web/public/locales/{en,ru}/`; `packages/app/utils/i18n-data.ts` fails compilation if any translation diverges structurally from EN.
+- Translations live in `apps/web/public/locales/{en,ru}/`; the `@oxiul/i18n` domain in `packages/app/utils/i18n-data.ts` fails compilation if any translation diverges structurally from EN.
 
 ## Forms
 

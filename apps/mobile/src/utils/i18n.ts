@@ -23,9 +23,9 @@ import settingsRu from "@ra/web/public/locales/ru/settings.json";
 import userRu from "@ra/web/public/locales/ru/user.json";
 import voidUserRu from "@ra/web/public/locales/ru/void-user.json";
 
-import type { Language, Namespace } from "~app/utils/i18n-data";
+import type { Language, Resources } from "~app/utils/i18n-data";
 
-export const resources: Record<Language, Record<Namespace, object>> = {
+export const resources: Record<Language, Resources> = {
 	en: {
 		default: defaultEn,
 		settings: settingsEn,
