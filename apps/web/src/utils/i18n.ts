@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { parse } from "cookie";
+import { parseCookie } from "cookie";
 import type { BackendModule, ParseKeys, ResourceKey } from "i18next";
 
 import type { I18nContext } from "~app/utils/i18n";
@@ -34,7 +34,7 @@ export const getLanguageFromRequest = (headers: Headers | undefined) => {
 	for (const strategy of strategies) {
 		switch (strategy) {
 			case "cookie": {
-				const cookies = parse(getCookie(headers));
+				const cookies = parseCookie(getCookie(headers));
 				const cookieLanguage = cookies[LANGUAGE_STORE_NAME] ?? "";
 				if (isLanguage(cookieLanguage)) {
 					return cookieLanguage;

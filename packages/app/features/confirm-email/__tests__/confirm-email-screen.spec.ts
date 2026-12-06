@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { serialize } from "cookie";
+import { stringifySetCookie } from "cookie";
 
 import { AUTH_COOKIE } from "~app/utils/auth";
 import { expect, test } from "~tests/frontend/fixtures";
@@ -115,7 +115,11 @@ test("Navigating back to the home page", async ({
 		await confirmEmailPause.promise;
 		headers.set(
 			"set-cookie",
-			serialize(AUTH_COOKIE, faker.string.uuid(), { path: "/" }),
+			stringifySetCookie({
+				name: AUTH_COOKIE,
+				value: faker.string.uuid(),
+				path: "/",
+			}),
 		);
 		return { email: faker.internet.email() };
 	});

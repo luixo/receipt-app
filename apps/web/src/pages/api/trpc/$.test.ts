@@ -3,7 +3,7 @@ import type { proxyRequest } from "@tanstack/react-start/server";
 import { TRPCClientError } from "@trpc/client";
 import type { AnyTRPCProcedure, inferProcedureInput } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
-import { serialize } from "cookie";
+import { stringifyCookie } from "cookie";
 import { entries, fromEntries, pick } from "remeda";
 import type { SuperJSONResult } from "superjson";
 import { assert, beforeEach, describe, expect, vi } from "vitest";
@@ -124,9 +124,7 @@ const runRoute = async <K extends keyof Procedures>({
 			method,
 			headers: {
 				...BASE_HEADERS,
-				cookie: entries(cookies)
-					.map(([key, value]) => serialize(key, value))
-					.join(";"),
+				cookie: stringifyCookie(cookies),
 				...headers,
 			},
 			body: method === "POST" && input ? serializeInput(input) : undefined,
@@ -273,7 +271,9 @@ describe("tRPC endpoint", () => {
 				}).toStrictEqual({
 					headers: {
 						...BASE_HEADERS,
-						cookie: serialize(apiCookieNames.controllerId, controllerId),
+						cookie: stringifyCookie({
+							[apiCookieNames.controllerId]: controllerId,
+						}),
 					},
 				});
 			});

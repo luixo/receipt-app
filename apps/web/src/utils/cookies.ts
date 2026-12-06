@@ -1,13 +1,13 @@
 import { createServerOnlyFn } from "@tanstack/react-start";
 import type { SerializeOptions } from "cookie";
-import { parse, serialize } from "cookie";
+import { parseCookie, stringifySetCookie } from "cookie";
 
 import type { UnauthorizedContext } from "~web/handlers/context";
 
 export const getCookie = (
 	cookieHeader: string | null,
 	cookieName: string,
-): string | undefined => parse(cookieHeader ?? "")[cookieName];
+): string | undefined => parseCookie(cookieHeader ?? "")[cookieName];
 
 const DEFAULT_SET_COOKIE_OPTIONS: SerializeOptions = {
 	httpOnly: true,
@@ -34,7 +34,11 @@ export const setCookie = createServerOnlyFn(
 		cookieValue: string,
 		opts: Options,
 	) => {
-		const newCookie = serialize(cookieName, cookieValue, getOptions(opts));
+		const newCookie = stringifySetCookie({
+			name: cookieName,
+			value: cookieValue,
+			...getOptions(opts),
+		});
 		resHeaders.set("Set-Cookie", newCookie);
 	},
 );

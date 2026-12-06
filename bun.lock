@@ -413,7 +413,7 @@
     "@trpc/react-query": "11.9.0",
     "@trpc/server": "11.9.0",
     "@trpc/tanstack-react-query": "11.9.0",
-    "cookie": "1.0.2",
+    "cookie": "2.0.2",
     "dataloader": "2.2.2",
     "deep-object-diff": "^1.1.9",
     "expo-router": "~57.0.23",
@@ -2636,7 +2636,7 @@
 
     "convert-source-map": ["convert-source-map@2.0.0", "", {}, "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="],
 
-    "cookie": ["cookie@1.0.2", "", {}, ""],
+    "cookie": ["cookie@2.0.2", "", {}, "sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw=="],
 
     "cookie-es": ["cookie-es@3.1.1", "", {}, "sha512-UaXxwISYJPTr9hwQxMFYZ7kNhSXboMXP+Z3TRX6f1/NyaGPfuNUZOWP1pUEb75B2HjfklIYLVRfWiFZJyC6Npg=="],
 

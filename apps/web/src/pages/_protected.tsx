@@ -2,7 +2,7 @@ import React from "react";
 
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
-import { serialize } from "cookie";
+import { stringifySetCookie } from "cookie";
 
 import { ProtectedPage } from "~app/components/protected-page";
 import type { TRPCError } from "~app/trpc";
@@ -37,11 +37,11 @@ export const Route = createFileRoute("/_protected")({
 						to: "/login",
 						search: { redirect: location.href, ...location.search },
 						headers: {
-							"set-cookie": serialize(
-								AUTH_COOKIE,
-								"",
-								getOptions({ expires: Temporal.Now.zonedDateTimeISO() }),
-							),
+							"set-cookie": stringifySetCookie({
+								name: AUTH_COOKIE,
+								value: undefined,
+								...getOptions({ expires: Temporal.Now.zonedDateTimeISO() }),
+							}),
 						},
 					});
 				}

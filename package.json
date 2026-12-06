@@ -79,7 +79,7 @@
 		"@trpc/react-query": "11.9.0",
 		"@trpc/server": "11.9.0",
 		"@trpc/tanstack-react-query": "11.9.0",
-		"cookie": "1.0.2",
+		"cookie": "2.0.2",
 		"dataloader": "2.2.2",
 		"expo-router": "~57.0.23",
 		"heroui-native": "1.0.9",
