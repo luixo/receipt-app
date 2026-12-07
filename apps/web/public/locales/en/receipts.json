@@ -177,13 +177,13 @@
 			"error": "Error updating {{items, and}}: {{errors, uniqueErrors}}"
 		},
 		"addItemPayer": {
-			"error": "Error adding {{items, and}}: {{errors, uniqueErrors}}"
+			"error": "Error adding {{items}}: {{errors, uniqueErrors}}"
 		},
 		"removeItemPayer": {
-			"error": "Error removing {{items, and}}: {{errors, uniqueErrors}}"
+			"error": "Error removing {{items}}: {{errors, uniqueErrors}}"
 		},
 		"updateItemPayer": {
-			"error": "Error updating {{items, and}}: {{errors, uniqueErrors}}"
+			"error": "Error updating {{items}}: {{errors, uniqueErrors}}"
 		},
 		"addItem": {
 			"error": "Error adding {{itemsCount, plural(one:item; other:{count} items}} {{items, and}}: {{errors, uniqueErrors}}"

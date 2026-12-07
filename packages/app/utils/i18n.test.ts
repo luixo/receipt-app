@@ -3,7 +3,7 @@ import ruDefault from "@ra/web/public/locales/ru/default.json" with { type: "jso
 import { createInstance } from "i18next";
 import { expect, test } from "vitest";
 
-import { getValidatorMessageFactory } from "~app/utils/i18n";
+import { createI18nContext, getValidatorMessageFactory } from "~app/utils/i18n";
 import {
 	emailSchema,
 	passwordSchema,
@@ -13,14 +13,13 @@ import {
 
 test.describe("Zod validation", () => {
 	test.describe("translates", async () => {
-		const i18n = createInstance();
-		await i18n.init({
-			lng: "en",
-			resources: { en: { default: enDefault }, ru: { default: ruDefault } },
-			defaultNS: "default",
+		const { _instance: instance, loadResources } = createI18nContext("en");
+		await loadResources({
+			language: "en",
+			data: { en: { default: enDefault }, ru: { default: ruDefault } },
 		});
-		const validatorMessageEn = getValidatorMessageFactory(i18n, "en");
-		const validatorMessageRu = getValidatorMessageFactory(i18n, "ru");
+		const validatorMessageEn = getValidatorMessageFactory(instance, "en");
+		const validatorMessageRu = getValidatorMessageFactory(instance, "ru");
 
 		test("regular translation", () => {
 			expect(

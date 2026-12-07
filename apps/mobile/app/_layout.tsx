@@ -102,13 +102,14 @@ const language =
 		.map((locale) => locale.languageCode)
 		.filter(isNonNullish)
 		.find(isLanguage) ?? baseLanguage;
-const i18nContext = createI18nContext({
-	getLanguage: () => language,
+const i18nContext = createI18nContext(language);
+const translationsPromise = i18nContext.loadResources({
+	language,
+	data: resources,
 });
-// We don't use backend module so initialization is actually sync
-void i18nContext.initialize({ language, data: resources });
 
 const ClientProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+	React.use(translationsPromise);
 	const appVersion = nativeBuildVersion ?? "unknown";
 	const baseUrl = useBaseUrl();
 	const baseLinksContext = React.use(LinksContext);
@@ -153,13 +154,17 @@ const ClientProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
 
 const App: React.FC = () => (
 	<GestureHandlerRootView>
-		<ClientProvider>
-			<SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
-				<View className="text-foreground flex-1 bg-background p-safe">
-					<Stack />
-				</View>
-			</SafeAreaListener>
-		</ClientProvider>
+		<React.Suspense fallback={null}>
+			<ClientProvider>
+				<SafeAreaListener
+					onChange={({ insets }) => Uniwind.updateInsets(insets)}
+				>
+					<View className="text-foreground flex-1 bg-background p-safe">
+						<Stack />
+					</View>
+				</SafeAreaListener>
+			</ClientProvider>
+		</React.Suspense>
 	</GestureHandlerRootView>
 );
 

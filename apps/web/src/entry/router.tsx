@@ -1,6 +1,6 @@
 import React from "react";
 
-import { isServer } from "@tanstack/react-query";
+import { setupI18nTanstackIntegration } from "@oxiul/i18n/tanstack";
 import type {
 	ErrorRouteComponent,
 	NotFoundRouteComponent,
@@ -22,7 +22,6 @@ import {
 	getQueryClient,
 } from "~app/contexts/query-clients-context";
 import { OuterProvider } from "~app/providers/outer";
-import { createI18nContext } from "~app/utils/i18n";
 import { getStoreValuesFromInitialValues } from "~app/utils/store-data";
 import { PRETEND_USER_STORE_NAME } from "~app/utils/store/pretend-user";
 import { Spinner } from "~components/spinner";
@@ -31,7 +30,11 @@ import { View } from "~components/view";
 import { apiCookieNames } from "~utils/mocks";
 import { transformer } from "~utils/transformer";
 import type { ExternalRouterContext } from "~web/pages/__root";
-import { getBackendModule, getLanguageFromRequest } from "~web/utils/i18n";
+import {
+	createWebI18nContext,
+	getLocalePath,
+	getLocalePrefix,
+} from "~web/utils/i18n";
 import { HydrationBoundary } from "~web/utils/ssr";
 import { getServerHostUrl } from "~web/utils/url";
 
@@ -94,13 +97,7 @@ export const getRouter = () => {
 	const externalContext = getExternalContext();
 	const request = getUniversalRequest();
 	const queryClient = getQueryClient();
-	const initialLanguage = getLanguageFromRequest(request?.headers);
-	const i18nContext = createI18nContext({
-		getLanguage: () => initialLanguage,
-		beforeInit: (instance) => instance.use(getBackendModule()),
-		isInitializable: isServer,
-	});
-	void i18nContext.initialize({ language: initialLanguage });
+	const i18nContext = createWebI18nContext(request?.headers);
 	const router = createTanStackRouter({
 		routeTree,
 		context: {
@@ -117,12 +114,6 @@ export const getRouter = () => {
 		// Don't rerun loaders on the client
 		defaultStaleTime: Infinity,
 		defaultPreloadStaleTime: 0,
-		dehydrate: () => ({
-			i18n: i18nContext.serializeContext(),
-		}),
-		hydrate: async (dehydratedData) => {
-			await i18nContext.initialize(dehydratedData.i18n);
-		},
 		Wrap: ({ children }) => {
 			const pretendEmail =
 				externalContext.initialValues[PRETEND_USER_STORE_NAME].email;
@@ -150,6 +141,16 @@ export const getRouter = () => {
 		InnerWrap: ({ children }) => (
 			<HydrationBoundary>{children}</HydrationBoundary>
 		),
+	});
+	const localePrefix = getLocalePrefix();
+	setupI18nTanstackIntegration({
+		router,
+		i18nContext,
+		backend: {
+			getLocalePath,
+			serverPrefix: localePrefix,
+			clientPrefix: localePrefix,
+		},
 	});
 	setupRouterSsrQueryIntegration({
 		router,
