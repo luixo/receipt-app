@@ -28,9 +28,11 @@ export const ColorModeSettings: React.FC = () => {
 				variant="bordered"
 				onPress={() => {
 					if (!selectedColorMode || selectedColorMode === systemColorMode) {
-						setSelectedColorMode(systemColorMode === "dark" ? "light" : "dark");
+						void setSelectedColorMode(
+							systemColorMode === "dark" ? "light" : "dark",
+						);
 					} else {
-						removeSelectedColorMode();
+						void removeSelectedColorMode();
 					}
 				}}
 			>

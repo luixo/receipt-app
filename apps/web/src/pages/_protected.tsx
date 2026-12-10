@@ -2,14 +2,13 @@ import React from "react";
 
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
-import { stringifySetCookie } from "cookie";
 
 import { ProtectedPage } from "~app/components/protected-page";
 import type { TRPCError } from "~app/trpc";
 import { AUTH_COOKIE } from "~app/utils/auth";
 import { Spinner } from "~components/spinner";
-import { getOptions } from "~web/utils/cookies";
 import { captureSentryError } from "~web/utils/sentry";
+import { resetCookie } from "~web/utils/server/cookies";
 import { getLoaderTrpcClient } from "~web/utils/trpc";
 
 const Wrapper = () => (
@@ -37,11 +36,7 @@ export const Route = createFileRoute("/_protected")({
 						to: "/login",
 						search: { redirect: location.href, ...location.search },
 						headers: {
-							"set-cookie": stringifySetCookie({
-								name: AUTH_COOKIE,
-								value: undefined,
-								...getOptions({ expires: Temporal.Now.zonedDateTimeISO() }),
-							}),
+							"set-cookie": resetCookie(AUTH_COOKIE),
 						},
 					});
 				}

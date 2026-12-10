@@ -22,7 +22,7 @@ export const ThemeProvider: React.FC<
 		if (colorScheme === "unspecified") {
 			return;
 		}
-		setSystemColorMode(colorScheme);
+		void setSystemColorMode(colorScheme);
 	}, [colorScheme, setSystemColorMode]);
 	return <>{children}</>;
 };

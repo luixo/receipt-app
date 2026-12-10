@@ -85,9 +85,13 @@ declare global {
 	}
 }
 
-export const pageFixtures = test.extend<{ page: RoutedPage }>({
+export const pageFixtures = test.extend<{
+	page: RoutedPage;
+	freezeBrowserTime: boolean;
+}>({
+	freezeBrowserTime: [true, { option: true }],
 	page: async (
-		{ page, javaScriptEnabled, api, baseURL, faker },
+		{ page, javaScriptEnabled, api, baseURL, faker, freezeBrowserTime },
 		use,
 		testInfo,
 	) => {
@@ -110,7 +114,9 @@ export const pageFixtures = test.extend<{ page: RoutedPage }>({
 
 		await page.setExtraHTTPHeaders({ "x-test-id": testInfo.testId });
 		routedPage.navigate = async (target, options) => {
-			await fakeBrowserDate(page);
+			if (freezeBrowserTime) {
+				await fakeBrowserDate(page);
+			}
 			await setProxyHeaders(page, api, baseURL);
 			// We wait for page stream to end while simultaneously hang requests in "loading" state
 			// So we consider page to be loaded when page is started loading and wait for `hydrated` mark

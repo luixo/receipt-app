@@ -1,6 +1,9 @@
 import { TRPCError } from "@trpc/server";
 
-import { SELECTED_COLOR_MODE_STORE_NAME } from "~app/utils/store/color-modes";
+import {
+	SELECTED_COLOR_MODE_STORE_NAME,
+	SYSTEM_COLOR_MODE_STORE_NAME,
+} from "~app/utils/store/color-modes";
 import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
 import { LIMIT_STORE_NAME } from "~app/utils/store/limit";
 import { LOCALE_STORE_NAME } from "~app/utils/store/locale";
@@ -8,6 +11,8 @@ import { SETTINGS_STORE_NAME } from "~app/utils/store/settings";
 import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
+
+test.use({ freezeBrowserTime: false });
 
 test.describe("Language", () => {
 	test("user can switch language", async ({
@@ -24,31 +29,39 @@ test.describe("Language", () => {
 			"Settings",
 		);
 		expect(await cookieManager.getCookie(LANGUAGE_STORE_NAME)).toBeUndefined();
-		expect(await cookieManager.getCookie(LOCALE_STORE_NAME)).toMatchObject({
-			value: "en-US",
-			httpOnly: false,
-			path: "/",
-			sameSite: "Strict",
-			secure: false,
-		});
+		await expect
+			.poll(() => cookieManager.getCookie(LOCALE_STORE_NAME))
+			.toMatchObject({
+				value: "en-US",
+				httpOnly: false,
+				path: "/",
+				sameSite: "Strict",
+				secure: true,
+			});
 
 		await languageSelectButton.click();
 		await page.getByRole("option", { name: "Русский", exact: true }).click();
+		await expect(languageSelectButton).toHaveText("Русский");
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+			"Настройки",
+		);
+
 		expect(await cookieManager.getCookie(LANGUAGE_STORE_NAME)).toMatchObject({
 			value: "ru",
 			httpOnly: false,
 			path: "/",
 			sameSite: "Strict",
-			secure: false,
+			secure: true,
 		});
 		expect(await cookieManager.getCookie(LOCALE_STORE_NAME)).toMatchObject({
 			value: "ru-RU",
 			httpOnly: false,
 			path: "/",
 			sameSite: "Strict",
-			secure: false,
+			secure: true,
 		});
 
+		await page.reload();
 		await expect(languageSelectButton).toHaveText("Русский");
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 			"Настройки",
@@ -95,7 +108,7 @@ test.describe("Color mode", () => {
 			httpOnly: false,
 			path: "/",
 			sameSite: "Strict",
-			secure: false,
+			secure: true,
 		});
 
 		await page.reload();
@@ -104,12 +117,18 @@ test.describe("Color mode", () => {
 		await expect(html).toHaveAttribute("data-theme", "dark");
 
 		await page.emulateMedia({ colorScheme: "dark" });
+		await expect
+			.poll(() => cookieManager.getCookie(SYSTEM_COLOR_MODE_STORE_NAME))
+			.toMatchObject({ value: "dark" });
 		await expect(html).toHaveAttribute("data-theme", "dark");
 		expect(
 			await cookieManager.getCookie(SELECTED_COLOR_MODE_STORE_NAME),
 		).toMatchObject({ value: "dark" });
 
 		await page.emulateMedia({ colorScheme: "light" });
+		await expect
+			.poll(() => cookieManager.getCookie(SYSTEM_COLOR_MODE_STORE_NAME))
+			.toMatchObject({ value: "light" });
 		await expect(html).toHaveAttribute("data-theme", "dark");
 
 		await colorModeButton.click();
@@ -151,7 +170,7 @@ test.describe("Show resolved debts", () => {
 			httpOnly: false,
 			path: "/",
 			sameSite: "Strict",
-			secure: false,
+			secure: true,
 		});
 
 		await page.reload();
@@ -184,7 +203,7 @@ test.describe("Default limit", () => {
 			httpOnly: false,
 			path: "/",
 			sameSite: "Strict",
-			secure: false,
+			secure: true,
 		});
 
 		await page.reload();

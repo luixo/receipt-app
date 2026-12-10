@@ -1,6 +1,6 @@
 import { AUTH_COOKIE } from "~app/utils/auth";
 import { authProcedure } from "~web/handlers/trpc";
-import { setCookie } from "~web/utils/cookies";
+import { setCookie } from "~web/utils/server/cookies";
 
 export const procedure = authProcedure
 	.meta({

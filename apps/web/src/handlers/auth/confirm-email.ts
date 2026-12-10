@@ -5,7 +5,7 @@ import { AUTH_COOKIE } from "~app/utils/auth";
 import { confirmEmailTokenSchema } from "~app/utils/validation";
 import { createAuthorizationSession } from "~web/handlers/auth/utils";
 import { unauthProcedure } from "~web/handlers/trpc";
-import { setCookie } from "~web/utils/cookies";
+import { setCookie } from "~web/utils/server/cookies";
 
 export const procedure = unauthProcedure
 	.meta({

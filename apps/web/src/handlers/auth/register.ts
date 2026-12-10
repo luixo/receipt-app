@@ -11,7 +11,7 @@ import {
 } from "~web/handlers/auth/utils";
 import { unauthProcedure } from "~web/handlers/trpc";
 import { emailSchema } from "~web/handlers/validation";
-import { setCookie } from "~web/utils/cookies";
+import { setCookie } from "~web/utils/server/cookies";
 
 export const procedure = unauthProcedure
 	.meta({

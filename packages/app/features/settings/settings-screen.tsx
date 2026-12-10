@@ -1,10 +1,8 @@
-import React from "react";
-
 import { useTranslation } from "react-i18next";
 
 import { AppVersion } from "~app/components/app-version";
 import { PageHeader } from "~app/components/page-header";
-import { StoreDataContext } from "~app/contexts/store-data-context";
+import { useStoreValue } from "~app/utils/store-data";
 import { LIMIT_STORE_NAME } from "~app/utils/store/limit";
 import { Divider } from "~components/divider";
 import { Text } from "~components/text";
@@ -19,9 +17,7 @@ import { ShowResolvedDebtsOption } from "./show-resolved-debts-option";
 
 export const SettingsScreen = () => {
 	const { t } = useTranslation("settings");
-	const {
-		[LIMIT_STORE_NAME]: [defaultLimit, onLimitChange],
-	} = React.use(StoreDataContext);
+	const [defaultLimit, setDefaultLimit] = useStoreValue(LIMIT_STORE_NAME);
 	return (
 		<>
 			<PageHeader>{t("header")}</PageHeader>
@@ -39,8 +35,12 @@ export const SettingsScreen = () => {
 			</View>
 			<View className="flex gap-2">
 				<Text>{t("defaultLimit.header")}</Text>
-				{/* oxlint-disable-next-line react/invariant */}
-				<LimitOption limit={defaultLimit} onChange={onLimitChange} />
+				<LimitOption
+					limit={defaultLimit}
+					onChange={(limit) => {
+						void setDefaultLimit(limit);
+					}}
+				/>
 			</View>
 			<Divider />
 			<RefreshSettings />

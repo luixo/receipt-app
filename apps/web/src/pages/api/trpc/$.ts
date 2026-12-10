@@ -9,8 +9,8 @@ import { DEFAULT_TRPC_ENDPOINT } from "~app/contexts/links-context";
 import { apiCookieNames } from "~utils/mocks";
 import { transformer } from "~utils/transformer";
 import { router } from "~web/handlers";
-import { getCookie } from "~web/utils/cookies";
 import { env } from "~web/utils/env";
+import { getCookie } from "~web/utils/server/cookies";
 import { createServerContext } from "~web/utils/server/trpc";
 
 type Callback = RouteMethodHandlerFn<

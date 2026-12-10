@@ -1,5 +1,5 @@
 import { createI18nContext as createOxiulI18nContext } from "@oxiul/i18n";
-import type { ResourceFetcher } from "@oxiul/i18n";
+import type { I18nContext, ResourceFetcher } from "@oxiul/i18n";
 import { isServer } from "@tanstack/react-query";
 import type { i18n as I18n, PostProcessorModule } from "i18next";
 import { capitalize, unique } from "remeda";
@@ -8,9 +8,7 @@ import { z } from "zod";
 import type { TRPCError } from "~app/trpc";
 
 import type { Language } from "./i18n-data";
-import { baseLanguage, i18nDomain } from "./i18n-data";
-
-export type { I18nContext } from "@oxiul/i18n";
+import { baseLanguage, i18nDomain, isLanguage } from "./i18n-data";
 
 export const validatorLocales: Record<
 	Language,
@@ -72,15 +70,7 @@ const configureValidator = async (instance: I18n, language: Language) => {
 	});
 };
 
-export const createI18nContext = (
-	initialLanguage: Language,
-	backend?: ResourceFetcher,
-) => {
-	const context = createOxiulI18nContext({
-		domain: i18nDomain,
-		initialLanguage,
-		backend,
-	});
+export const configureI18nContext = (context: I18nContext) => {
 	// oxlint-disable-next-line no-underscore-dangle
 	const instance = context._instance;
 	instance.use({
@@ -106,7 +96,9 @@ export const createI18nContext = (
 	});
 	if (!isServer) {
 		context.on("init", () => {
-			void configureValidator(instance, initialLanguage);
+			if (isLanguage(instance.language)) {
+				void configureValidator(instance, instance.language);
+			}
 		});
 		context.on("changeLanguage", (language) => {
 			void configureValidator(instance, language);
@@ -114,3 +106,6 @@ export const createI18nContext = (
 	}
 	return context;
 };
+
+export const createI18nContext = (backend?: ResourceFetcher) =>
+	configureI18nContext(createOxiulI18nContext({ domain: i18nDomain, backend }));

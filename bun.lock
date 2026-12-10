@@ -154,6 +154,7 @@
       "dependencies": {
         "@heroui/theme": "catalog:",
         "@oxiul/i18n": "catalog:",
+        "@oxiul/storage": "catalog:",
         "@ra/components": "workspace:*",
         "@ra/mutations": "workspace:*",
         "@ra/utils": "workspace:*",
@@ -406,7 +407,8 @@
     "@heroui/react": "2.8.4",
     "@heroui/theme": "2.4.22",
     "@oxiul/configs": "0.4.0",
-    "@oxiul/i18n": "0.3.1",
+    "@oxiul/i18n": "0.4.1",
+    "@oxiul/storage": "0.1.0",
     "@playwright/test": "1.63.0",
     "@react-native-vector-icons/lucide": "13.1.4",
     "@tanstack/react-query": "5.80.6",
@@ -1439,7 +1441,9 @@
 
     "@oxiul/configs": ["@oxiul/configs@0.4.0", "", { "dependencies": { "@crustjs/core": "^0.5.6", "@crustjs/extensions": "^0.5.6", "@github-actions-workflow-ts/lib": "^2.6.1", "cosmiconfig": "^10.0.1", "listr2": "^11.4.0", "oxlint-plugin-eslint": "^1.88.0", "semver": "^7.8.5", "yaml": "^2.9.1", "zod": "^4.6.7" }, "peerDependencies": { "knip": "^6.42.0", "oxfmt": "^0.73.0", "oxlint": "^1.88.0" }, "bin": { "oxiul": "dist/bin.mjs" } }, "sha512-r2NsiEMWkg/InZrkhVdWbe8MuZC87BDQIQRCafw2mJndrb/kZw32AQk4ArTeeLvDUhvHscpbPD0oZ1YpXPQnEQ=="],
 
-    "@oxiul/i18n": ["@oxiul/i18n@0.3.1", "", { "dependencies": { "@types/react": "^19", "cookie": "^2.0.2", "nanoevents": "^10.0.0" }, "peerDependencies": { "@tanstack/react-start": "^1.160.0", "@tanstack/router-core": "^1.160.0", "i18next": "^27", "react": "^19", "react-i18next": "^18" }, "optionalPeers": ["@tanstack/react-start", "@tanstack/router-core"] }, "sha512-rGzKBAG+jRxp/fHLdXtmfKPh0wrCTkYdwd6JjwwUZBAl7xLvkNZ270vmWIa7jp1aBiOtN10mA0N1gI4oYaUFrw=="],
+    "@oxiul/i18n": ["@oxiul/i18n@0.4.1", "", { "dependencies": { "@types/react": "^19", "cookie": "^2.0.2", "nanoevents": "^10.0.0" }, "peerDependencies": { "@tanstack/react-router": "^1.160.0", "@tanstack/react-start": "^1.160.0", "i18next": "^27", "react": "^19", "react-i18next": "^18" }, "optionalPeers": ["@tanstack/react-router", "@tanstack/react-start"] }, "sha512-WTjEu75sD1a4JmWp7X+Avmt6cDKULJa0EcFA+lY1TLOkwXiT7613AJkJsuq5J/kL9bpUZyk4eu+TGurHVThjRA=="],
+
+    "@oxiul/storage": ["@oxiul/storage@0.1.0", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "@types/react": "^19" }, "peerDependencies": { "react": "^19" } }, "sha512-Wqe/pvOeV9u+j+73uGY6a0ul+jVv3/0voJskI3Et/2jeRUCvIFseH2DvKLUWkknlKU2s0H6L9aArKFz5ab3UVA=="],
 
     "@oxlint-tsgolint/darwin-arm64": ["@oxlint-tsgolint/darwin-arm64@7.0.2004", "", { "os": "darwin", "cpu": "arm64" }, "sha512-uJk3ttju7Lz+Nv8WG4CsLyewoL1qf/Ny8S8OksJ7Bm/F14Tc9gMfW6arM1PCc57IzH/X/I79YsCWTgxX1FKibQ=="],
 

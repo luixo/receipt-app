@@ -152,7 +152,7 @@ describe("procedures", () => {
 				expect(responseHeaders).toStrictEqual<typeof responseHeaders>([
 					[
 						"set-cookie",
-						`authToken=${sessionId}; Path=/; Expires=Fri, 31 Jan 2020 00:00:00 GMT; HttpOnly; SameSite=Strict`,
+						`authToken=${sessionId}; Path=/; Expires=Fri, 31 Jan 2020 00:00:00 GMT; HttpOnly; Secure; SameSite=Strict`,
 					],
 				]);
 			});

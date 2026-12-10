@@ -1,35 +1,30 @@
-import { stringifySetCookie } from "cookie";
+import { mapValues } from "remeda";
 
-import type { StoreContextType } from "~app/contexts/store-context";
-import type { StoreValues } from "~app/utils/store-data";
+import type { StoreAdapter, StoreValues } from "~app/utils/store-data";
 
 export const getStoreContext = (
 	nowTimestamp: Temporal.ZonedDateTime,
 	initialValues: StoreValues,
-): StoreContextType => ({
-	getInitialItems: () => ({ ...initialValues, nowTimestamp }),
-	setItem: (key, value) => {
-		// Switch to cookie store whenever it's widespread enough
-		// oxlint-disable-next-line unicorn/no-document-cookie
-		document.cookie = stringifySetCookie({
+): StoreAdapter => ({
+	getInitialItems: () =>
+		mapValues(initialValues, (value) => JSON.stringify(value)),
+	extra: { nowTimestamp },
+	setItem: async (key, value) => {
+		await window.cookieStore.set({
+			expires: Temporal.Now.zonedDateTimeISO().add({ years: 1 })
+				.epochMilliseconds,
 			name: key,
-			value: typeof value === "string" ? value : JSON.stringify(value),
 			path: "/",
-			maxAge: Temporal.Duration.from({ years: 1 }).total({
-				unit: "seconds",
-				relativeTo: Temporal.Now.plainDateISO(),
-			}),
 			sameSite: "strict",
+			value: encodeURIComponent(
+				typeof value === "string" ? value : JSON.stringify(value),
+			),
 		});
 	},
-	deleteItem: (key: string) => {
-		// Switch to cookie store whenever it's widespread enough
-		// oxlint-disable-next-line unicorn/no-document-cookie
-		document.cookie = stringifySetCookie({
+	deleteItem: async (key) => {
+		await window.cookieStore.delete({
 			name: key,
-			value: "",
-			maxAge: -1,
-			sameSite: "strict",
+			path: "/",
 		});
 	},
 });

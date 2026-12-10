@@ -102,11 +102,10 @@ const language =
 		.map((locale) => locale.languageCode)
 		.filter(isNonNullish)
 		.find(isLanguage) ?? baseLanguage;
-const i18nContext = createI18nContext(language);
-const translationsPromise = i18nContext.loadResources({
-	language,
-	data: resources,
-});
+const i18nContext = createI18nContext();
+const translationsPromise = i18nContext
+	.initialize(language)
+	.then(() => i18nContext.loadResources({ language, data: resources }));
 
 const ClientProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
 	React.use(translationsPromise);
@@ -131,7 +130,6 @@ const ClientProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
 		<OuterProvider
 			getQueryClientsRecord={getMobileQueryClientsRecord}
 			initialQueryClientKey={SELF_QUERY_CLIENT_KEY}
-			i18nContext={i18nContext}
 		>
 			<ComponentSettingsProvider>
 				<InnerProvider
@@ -155,15 +153,17 @@ const ClientProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
 const App: React.FC = () => (
 	<GestureHandlerRootView>
 		<React.Suspense fallback={null}>
-			<ClientProvider>
-				<SafeAreaListener
-					onChange={({ insets }) => Uniwind.updateInsets(insets)}
-				>
-					<View className="text-foreground flex-1 bg-background p-safe">
-						<Stack />
-					</View>
-				</SafeAreaListener>
-			</ClientProvider>
+			<i18nContext.Provider>
+				<ClientProvider>
+					<SafeAreaListener
+						onChange={({ insets }) => Uniwind.updateInsets(insets)}
+					>
+						<View className="text-foreground flex-1 bg-background p-safe">
+							<Stack />
+						</View>
+					</SafeAreaListener>
+				</ClientProvider>
+			</i18nContext.Provider>
 		</React.Suspense>
 	</GestureHandlerRootView>
 );

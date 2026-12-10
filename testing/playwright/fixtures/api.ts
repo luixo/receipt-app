@@ -29,7 +29,7 @@ import { promisifyServer } from "~utils/server/promise";
 import { transformer } from "~utils/transformer";
 import type { TransformerResult } from "~utils/transformer";
 import type { MaybePromise } from "~utils/types";
-import { getCookie } from "~web/utils/cookies";
+import { getCookie } from "~web/utils/server/cookies";
 
 import { mockFixtures } from "./mock";
 import { serverFixtures } from "./server";

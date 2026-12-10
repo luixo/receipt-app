@@ -13,7 +13,12 @@ import {
 
 test.describe("Zod validation", () => {
 	test.describe("translates", async () => {
-		const { _instance: instance, loadResources } = createI18nContext("en");
+		const {
+			_instance: instance,
+			initialize,
+			loadResources,
+		} = createI18nContext();
+		await initialize("en");
 		await loadResources({
 			language: "en",
 			data: { en: { default: enDefault }, ru: { default: ruDefault } },

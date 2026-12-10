@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next";
 import { Peer, SkeletonPeer } from "~app/components/app/peer";
 import { PageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { StoreDataContext } from "~app/contexts/store-data-context";
 import type { TRPCQueryOutput } from "~app/trpc";
+import { useStoreValue } from "~app/utils/store-data";
 import { PRETEND_USER_STORE_NAME } from "~app/utils/store/pretend-user";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
@@ -105,15 +105,13 @@ const AdminScreenInner = suspendedFallback(
 		const trpc = useTRPC();
 		const { data: users } = useSuspenseQuery(trpc.admin.users.queryOptions());
 		const [modalEmail, setModalEmail] = React.useState<string | undefined>();
-		const {
-			[PRETEND_USER_STORE_NAME]: [
-				pretendUser,
-				setPretendUser,
-				resetPretendUser,
-			],
-		} = React.use(StoreDataContext);
+		const [pretendUser, setPretendUser, resetPretendUser] = useStoreValue(
+			PRETEND_USER_STORE_NAME,
+		);
 		const setPretendEmail = React.useCallback(
-			(email: string) => setPretendUser({ email }),
+			(email: string) => {
+				void setPretendUser({ email });
+			},
 			[setPretendUser],
 		);
 		const closeModal = React.useCallback(() => setModalEmail(undefined), []);
@@ -131,7 +129,12 @@ const AdminScreenInner = suspendedFallback(
 				{pretendUserUser ? (
 					<>
 						<AdminUserCard {...pretendUserUser} />
-						<Button onPress={resetPretendUser} color="primary">
+						<Button
+							onPress={() => {
+								void resetPretendUser();
+							}}
+							color="primary"
+						>
 							{t("pretend.resetToSelfButton")}
 						</Button>
 					</>

@@ -1,6 +1,7 @@
 import React from "react";
 import { AppRegistry } from "react-native";
 
+import type { I18nContext } from "@oxiul/i18n";
 import { isServer } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import {
@@ -17,7 +18,6 @@ import type { LinksContextType } from "~app/contexts/links-context";
 import { LinksContext } from "~app/contexts/links-context";
 import { useColorModes } from "~app/hooks/use-color-modes";
 import { InnerProvider } from "~app/providers/inner";
-import type { I18nContext } from "~app/utils/i18n";
 import type { StoreValues } from "~app/utils/store-data";
 import { ToastProvider } from "~components/toast";
 import appCss from "~web/app.css?url";

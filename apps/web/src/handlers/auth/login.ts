@@ -8,7 +8,7 @@ import { createAuthorizationSession } from "~web/handlers/auth/utils";
 import { unauthProcedure } from "~web/handlers/trpc";
 import { getAvatarUrl } from "~web/handlers/user/utils";
 import { emailSchema } from "~web/handlers/validation";
-import { setCookie } from "~web/utils/cookies";
+import { setCookie } from "~web/utils/server/cookies";
 
 export const procedure = unauthProcedure
 	.meta({

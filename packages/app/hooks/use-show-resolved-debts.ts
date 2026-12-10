@@ -6,7 +6,10 @@ export const useShowResolvedDebts = () => {
 	const [settings, setSettings] = useSettings();
 	const setShowResolvedDebts = React.useCallback(
 		(showResolvedDebts: boolean) => {
-			setSettings((prevSettings) => ({ ...prevSettings, showResolvedDebts }));
+			void setSettings((prevSettings) => ({
+				...prevSettings,
+				showResolvedDebts,
+			}));
 		},
 		[setSettings],
 	);

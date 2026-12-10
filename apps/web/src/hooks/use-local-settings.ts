@@ -1,18 +1,16 @@
-import React from "react";
-
-import { StoreDataContext } from "~app/contexts/store-data-context";
 import { useMountEffect } from "~app/hooks/use-mount-effect";
-import type { StoreValues } from "~app/utils/store-data";
+import { useStoreValue } from "~app/utils/store-data";
 import { LOCALE_STORE_NAME, getLocale } from "~app/utils/store/locale";
 import { TIMEZONE_STORE_NAME, getTimezone } from "~app/utils/store/timezone";
 
-const useSetLocalSetting = <T extends keyof StoreValues>(
-	key: T,
-	getValue: () => StoreValues[T],
+const useSetLocalSetting = (
+	key: typeof LOCALE_STORE_NAME | typeof TIMEZONE_STORE_NAME,
+	getValue: () => string,
 ) => {
-	const [, setValue] = React.use(StoreDataContext)[key];
-	// oxlint-disable-next-line typescript/no-explicit-any typescript/no-unsafe-argument
-	useMountEffect(() => setValue(getValue() as any));
+	const [, setValue] = useStoreValue(key);
+	useMountEffect(() => {
+		void setValue(getValue());
+	});
 };
 
 // Store values that are set to make next render mimic user environment in case of SSR

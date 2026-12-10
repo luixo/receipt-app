@@ -3,9 +3,9 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { entries } from "remeda";
 
-import { StoreDataContext } from "~app/contexts/store-data-context";
 import type { Language } from "~app/utils/i18n-data";
 import type { Locale } from "~app/utils/locale";
+import { useStoreValue } from "~app/utils/store-data";
 import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
 import { LOCALE_STORE_NAME } from "~app/utils/store/locale";
 import { Select } from "~components/select";
@@ -23,10 +23,8 @@ const LANGUAGE_TO_LOCALE_MAP: Record<Language, Locale> = {
 };
 
 export const LanguageSettings: React.FC = () => {
-	const {
-		[LOCALE_STORE_NAME]: [, setLocale],
-		[LANGUAGE_STORE_NAME]: [, setLanguage],
-	} = React.use(StoreDataContext);
+	const [, setLocale] = useStoreValue(LOCALE_STORE_NAME);
+	const [, setLanguage] = useStoreValue(LANGUAGE_STORE_NAME);
 	const { i18n, t } = useTranslation("settings");
 	const currentLanguage = i18n.language as Language;
 	const onChange = React.useCallback(
@@ -34,9 +32,10 @@ export const LanguageSettings: React.FC = () => {
 			if (nextLanguage === currentLanguage) {
 				return;
 			}
-			// oxlint-disable-next-line react/invariant
-			setLanguage(nextLanguage);
-			setLocale(LANGUAGE_TO_LOCALE_MAP[nextLanguage]);
+			await Promise.all([
+				setLanguage(nextLanguage),
+				setLocale(LANGUAGE_TO_LOCALE_MAP[nextLanguage]),
+			]);
 			await i18n.changeLanguage(nextLanguage);
 		},
 		[currentLanguage, i18n, setLocale, setLanguage],

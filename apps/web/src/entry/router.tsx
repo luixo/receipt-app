@@ -1,6 +1,7 @@
 import React from "react";
 
 import { setupI18nTanstackIntegration } from "@oxiul/i18n/tanstack";
+import { decodeCookie } from "@ra/web/src/utils/cookies";
 import type {
 	ErrorRouteComponent,
 	NotFoundRouteComponent,
@@ -13,7 +14,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getCookies, getRequest } from "@tanstack/react-start/server";
 import { useTranslation } from "react-i18next";
-import { fromEntries } from "remeda";
+import { fromEntries, isNonNullish } from "remeda";
 
 import { ErrorComponent } from "~app/components/suspense-wrapper";
 import { LinksContext } from "~app/contexts/links-context";
@@ -22,7 +23,10 @@ import {
 	getQueryClient,
 } from "~app/contexts/query-clients-context";
 import { OuterProvider } from "~app/providers/outer";
+import { configureI18nContext } from "~app/utils/i18n";
+import { i18nDomain } from "~app/utils/i18n-data";
 import { getStoreValuesFromInitialValues } from "~app/utils/store-data";
+import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
 import { PRETEND_USER_STORE_NAME } from "~app/utils/store/pretend-user";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
@@ -30,11 +34,7 @@ import { View } from "~components/view";
 import { apiCookieNames } from "~utils/mocks";
 import { transformer } from "~utils/transformer";
 import type { ExternalRouterContext } from "~web/pages/__root";
-import {
-	createWebI18nContext,
-	getLocalePath,
-	getLocalePrefix,
-} from "~web/utils/i18n";
+import { getLocalePath } from "~web/utils/i18n";
 import { HydrationBoundary } from "~web/utils/ssr";
 import { getServerHostUrl } from "~web/utils/url";
 
@@ -75,17 +75,14 @@ const getExternalContext = createIsomorphicFn()
 			isTest: Boolean(cookies[apiCookieNames.controllerId]),
 		} satisfies ExternalRouterContext;
 	})
-	.client(() => {
+	.client(async () => {
+		const cookiesList = await window.cookieStore.getAll();
 		const cookies = fromEntries(
-			document.cookie
-				.split(";")
-				.map(
-					(cookie) =>
-						cookie.trim().split("=").map(decodeURIComponent).slice(0, 2) as [
-							string,
-							string,
-						],
-				),
+			cookiesList
+				.map(({ name, value }) =>
+					name && value ? ([name, decodeCookie(value)] as const) : undefined,
+				)
+				.filter(isNonNullish),
 		);
 		return {
 			initialValues: getStoreValuesFromInitialValues(cookies),
@@ -93,11 +90,16 @@ const getExternalContext = createIsomorphicFn()
 		} satisfies ExternalRouterContext;
 	});
 
-export const getRouter = () => {
-	const externalContext = getExternalContext();
+export const getRouter = async () => {
+	const externalContext = await getExternalContext();
 	const request = getUniversalRequest();
 	const queryClient = getQueryClient();
-	const i18nContext = createWebI18nContext(request?.headers);
+	const { applyI18nContext, i18nContext } = setupI18nTanstackIntegration({
+		domain: i18nDomain,
+		cookieName: LANGUAGE_STORE_NAME,
+		backend: { getLocalePath },
+	});
+	configureI18nContext(i18nContext);
 	const router = createTanStackRouter({
 		routeTree,
 		context: {
@@ -132,7 +134,6 @@ export const getRouter = () => {
 						[pretendEmail],
 					)}
 					initialQueryClientKey={pretendEmail || SELF_QUERY_CLIENT_KEY}
-					i18nContext={i18nContext}
 				>
 					{children}
 				</OuterProvider>
@@ -142,16 +143,7 @@ export const getRouter = () => {
 			<HydrationBoundary>{children}</HydrationBoundary>
 		),
 	});
-	const localePrefix = getLocalePrefix();
-	setupI18nTanstackIntegration({
-		router,
-		i18nContext,
-		backend: {
-			getLocalePath,
-			serverPrefix: localePrefix,
-			clientPrefix: localePrefix,
-		},
-	});
+	await applyI18nContext(router);
 	setupRouterSsrQueryIntegration({
 		router,
 		queryClient,
@@ -169,7 +161,7 @@ export const getRouter = () => {
 	return router;
 };
 
-export type TreeRouter = ReturnType<typeof getRouter>;
+export type TreeRouter = Awaited<ReturnType<typeof getRouter>>;
 
 declare module "@tanstack/react-router" {
 	// oxlint-disable-next-line typescript/consistent-type-definitions

@@ -6,6 +6,8 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
+test.use({ freezeBrowserTime: false });
+
 test("authenticated non-admin is redirected without seeing admin UI", async ({
 	api,
 	page,

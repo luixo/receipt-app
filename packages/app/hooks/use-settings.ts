@@ -1,7 +1,4 @@
-import React from "react";
-
-import { StoreDataContext } from "~app/contexts/store-data-context";
+import { useStoreValue } from "~app/utils/store-data";
 import { SETTINGS_STORE_NAME } from "~app/utils/store/settings";
 
-export const useSettings = () =>
-	React.use(StoreDataContext)[SETTINGS_STORE_NAME];
+export const useSettings = () => useStoreValue(SETTINGS_STORE_NAME);

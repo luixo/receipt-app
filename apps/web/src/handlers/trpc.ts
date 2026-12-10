@@ -21,7 +21,7 @@ import type {
 } from "~web/handlers/context";
 import { formatErrorMessage } from "~web/handlers/errors";
 import { sessionIdSchema } from "~web/handlers/validation";
-import { getCookie, setCookie } from "~web/utils/cookies";
+import { getCookie, setCookie } from "~web/utils/server/cookies";
 
 export const t = initTRPC
 	.context<UnauthorizedContext>()
