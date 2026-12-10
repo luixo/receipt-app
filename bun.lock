@@ -406,7 +406,7 @@
     "@faker-js/faker": "^10.6.0",
     "@heroui/react": "2.8.4",
     "@heroui/theme": "2.4.22",
-    "@oxiul/configs": "0.4.0",
+    "@oxiul/configs": "0.5.0",
     "@oxiul/i18n": "0.4.1",
     "@oxiul/storage": "0.1.0",
     "@playwright/test": "1.63.0",
@@ -1439,7 +1439,7 @@
 
     "@oxfmt/binding-win32-x64-msvc": ["@oxfmt/binding-win32-x64-msvc@0.73.0", "", { "os": "win32", "cpu": "x64" }, "sha512-cGcze2fu+ykIaFtkEvZlkZ3HvnCLk+WISthtq99zWTWn0x13t5L9TxvGdLZMUMvtfYR+ICkiCwKnguVubdcw0w=="],
 
-    "@oxiul/configs": ["@oxiul/configs@0.4.0", "", { "dependencies": { "@crustjs/core": "^0.5.6", "@crustjs/extensions": "^0.5.6", "@github-actions-workflow-ts/lib": "^2.6.1", "cosmiconfig": "^10.0.1", "listr2": "^11.4.0", "oxlint-plugin-eslint": "^1.88.0", "semver": "^7.8.5", "yaml": "^2.9.1", "zod": "^4.6.7" }, "peerDependencies": { "knip": "^6.42.0", "oxfmt": "^0.73.0", "oxlint": "^1.88.0" }, "bin": { "oxiul": "dist/bin.mjs" } }, "sha512-r2NsiEMWkg/InZrkhVdWbe8MuZC87BDQIQRCafw2mJndrb/kZw32AQk4ArTeeLvDUhvHscpbPD0oZ1YpXPQnEQ=="],
+    "@oxiul/configs": ["@oxiul/configs@0.5.0", "", { "dependencies": { "@crustjs/core": "^0.5.6", "@crustjs/extensions": "^0.5.6", "@github-actions-workflow-ts/lib": "^2.6.1", "cosmiconfig": "^10.0.1", "listr2": "^11.4.0", "oxlint-plugin-eslint": "^1.88.0", "semver": "^7.8.5", "yaml": "^2.9.1", "zod": "^4.6.7" }, "peerDependencies": { "knip": "^6.42.0", "oxfmt": "^0.73.0", "oxlint": "^1.88.0" }, "hasInstallScript": true, "bin": { "oxiul": "dist/bin.mjs" } }, "sha512-FW4NeZUy4hOmsInicxc1w67FTRPHoQkLqmKKiquN3NucYq0wqXgBO8bJMIDmCTPP5c7T94Qf+Byk7ugEhSfJqQ=="],
 
     "@oxiul/i18n": ["@oxiul/i18n@0.4.1", "", { "dependencies": { "@types/react": "^19", "cookie": "^2.0.2", "nanoevents": "^10.0.0" }, "peerDependencies": { "@tanstack/react-router": "^1.160.0", "@tanstack/react-start": "^1.160.0", "i18next": "^27", "react": "^19", "react-i18next": "^18" }, "optionalPeers": ["@tanstack/react-router", "@tanstack/react-start"] }, "sha512-WTjEu75sD1a4JmWp7X+Avmt6cDKULJa0EcFA+lY1TLOkwXiT7613AJkJsuq5J/kL9bpUZyk4eu+TGurHVThjRA=="],
 
