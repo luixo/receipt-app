@@ -294,13 +294,13 @@ test.describe("Draft form", () => {
 		const { peer: self } = await mockBase();
 		await page.navigate({ to: "/receipts/add" });
 		await page.getByRole("button", { name: "Add participants" }).click();
-		await participantSuggestion.getByRole("combobox").click();
+		await participantSuggestion.getByRole("textbox").click();
 		await page
 			.getByRole("option", { includeHidden: true })
 			.filter({ visible: true })
 			.first()
 			.click();
-		await participantSuggestion.getByRole("combobox").press("Escape");
+		await participantSuggestion.getByRole("textbox").press("Escape");
 		await expect(participantRows).toHaveCount(1);
 		await participantRow(self.name).getByTestId("user-avatar").click();
 		await expect(
