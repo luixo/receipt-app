@@ -10,19 +10,19 @@ import { View } from "~components/view";
 const pagination = tv({
 	slots: {
 		base: "overflow-x-scroll p-2.5",
-		wrapper: "flex flex-row gap-1 rounded-medium",
-		item: "box-border flex h-10 min-w-10 items-center justify-center truncate rounded-medium border-2 border-default bg-transparent text-foreground shadow-xs",
+		wrapper: "flex flex-row gap-1 rounded-md",
+		item: "box-border flex h-10 min-w-10 items-center justify-center truncate rounded-md border-2 border-default bg-transparent text-foreground shadow-xs",
 	},
 	variants: {
 		isDisabled: {
 			true: {
-				item: "pointer-events-none text-default-300",
+				item: "pointer-events-none text-muted",
 			},
 			false: {},
 		},
 		isSelected: {
 			true: {
-				item: "border-primary bg-primary light:text-primary-foreground",
+				item: "border-accent bg-accent text-accent-foreground",
 			},
 			false: {},
 		},
@@ -41,7 +41,7 @@ const getRange = (start: number, end: number) => {
 };
 
 const usePagination = ({
-	page = 1,
+	page,
 	total,
 	siblings = 1,
 	boundaries = 1,

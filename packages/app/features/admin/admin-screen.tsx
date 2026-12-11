@@ -49,12 +49,7 @@ const BecomeModal: React.FC<ModalProps> = ({
 			<Button variant="danger-soft" onPress={becomeUser} className="flex-1">
 				{t("pretend.modal.yes")}
 			</Button>
-			<Button
-				tone="neutral"
-				variant="outline"
-				onPress={closeModal}
-				className="flex-1"
-			>
+			<Button variant="outline" onPress={closeModal} className="flex-1">
 				{t("pretend.modal.no")}
 			</Button>
 		</Modal>
@@ -138,7 +133,6 @@ const AdminScreenInner = suspendedFallback(
 							onPress={() => {
 								void resetPretendUser();
 							}}
-							variant="primary"
 						>
 							{t("pretend.resetToSelfButton")}
 						</Button>

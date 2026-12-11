@@ -102,7 +102,6 @@ export const Debts = suspendedFallback<Props>(
 									button: (
 										<ButtonLink
 											to="/debts/add"
-											tone="accent"
 											title={t("list.buttons.add")}
 											variant="outline"
 											isIconOnly

@@ -89,7 +89,6 @@ export const DebtIntention: React.FC<Props> = ({
 						to="/receipts/$id"
 						params={{ id: intention.receiptId }}
 						variant="outline"
-						tone="accent"
 						isIconOnly
 						size="sm"
 					>

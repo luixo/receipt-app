@@ -92,7 +92,6 @@ export const LoginScreen = () => {
 						{(canSubmit) => (
 							<Button
 								className="mt-4"
-								variant="primary"
 								fullWidth
 								isDisabled={!canSubmit || loginMutation.isPending}
 								isLoading={loginMutation.isPending}
@@ -105,7 +104,6 @@ export const LoginScreen = () => {
 				</form.Form>
 			</form.AppForm>
 			<Button
-				variant="primary"
 				fullWidth
 				isDisabled={loginMutation.isPending}
 				onPress={openModal}

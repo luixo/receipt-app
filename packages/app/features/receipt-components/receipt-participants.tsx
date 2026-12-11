@@ -40,7 +40,7 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 	const debtParticipants = participants.filter(({ debt }) => debt.total !== 0);
 	return (
 		<Button
-			variant="tertiary"
+			variant="ghost"
 			className="h-auto flex-col gap-2 p-0 text-left font-normal whitespace-normal xs:flex-row"
 			aria-label={t("participants.picker.label")}
 			onPress={switchModal}
@@ -210,6 +210,7 @@ export const ReceiptParticipants: React.FC<{
 						isDisabled={receiptDisabled}
 						options={suggestOptions}
 						label={t("participants.picker.addLabel")}
+						variant="secondary"
 					/>
 				) : participants.length === 0 ? (
 					<EmptyCard title={t("participants.empty")} />

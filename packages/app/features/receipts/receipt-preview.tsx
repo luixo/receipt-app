@@ -69,7 +69,7 @@ const ReceiptPreviewShape: React.FC<
 						<Icon
 							name="info"
 							className={cn(
-								"size-6 cursor-pointer self-center text-primary opacity-75",
+								"size-6 cursor-pointer self-center text-accent opacity-75",
 								{ hidden: !hasInfoTooltip },
 							)}
 						/>
@@ -96,7 +96,7 @@ export const ReceiptPreviewSkeleton = () => (
 				<Skeleton className="h-4 w-14 rounded-sm" />
 			</View>
 		}
-		checkbox={<Checkbox isDisabled color="secondary" />}
+		checkbox={<Checkbox isDisabled variant="secondary" />}
 		sum={<Skeleton className="h-5 w-16 rounded-sm" />}
 		icon={skeletonReceiptPreviewSyncIcon}
 	/>
@@ -156,9 +156,9 @@ export const ReceiptPreview = suspendedFallback<{
 							)}
 						</Badge>
 					</Tooltip>
-					{isOwner ? <Icon name="key" className="size-3 text-primary" /> : null}
+					{isOwner ? <Icon name="key" className="size-3 text-accent" /> : null}
 				</View>
-				<Text className="text-xs text-default-400">
+				<Text className="text-xs text-muted">
 					{formatPlainDate(receipt.issued)}
 				</Text>
 			</>
@@ -167,16 +167,20 @@ export const ReceiptPreview = suspendedFallback<{
 			receipt.items.reduce((acc, item) => acc + item.price * item.quantity, 0),
 		);
 		return (
-			<Link to="/receipts/$id" params={{ id: receipt.id }} color="foreground">
+			<Link
+				to="/receipts/$id"
+				params={{ id: receipt.id }}
+				className="text-foreground"
+			>
 				<ReceiptPreviewShape
-					className={isSelected ? "bg-secondary/20" : undefined}
+					className={isSelected ? "bg-accent/20" : undefined}
 					title={title}
 					checkbox={
 						<Checkbox
 							isSelected={isSelected}
 							onValueChange={isRemoving ? undefined : onValueChange}
 							isDisabled={isRemoving}
-							color="secondary"
+							variant="secondary"
 						/>
 					}
 					infoTooltip={

@@ -153,7 +153,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		const button =
 			hasDesyncedParticipants || hasNonCreatedParticipants ? (
 				<Button
-					variant="ghost"
+					variant="outline"
 					title={
 						hasDesyncedParticipants
 							? t("receipt.syncButton.update")
@@ -162,7 +162,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 					isLoading={isPropagating}
 					isDisabled={isPropagating || emptyItemsAmount !== 0 || isLoading}
 					onPress={propagateDebts}
-					tone="accent"
+					className="text-accent"
 					isIconOnly
 				>
 					{hasDesyncedParticipants ? (
@@ -173,10 +173,9 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 				</Button>
 			) : (
 				<Button
-					variant="soft"
+					variant="outline"
 					title={t("receipt.syncButton.synced")}
 					isDisabled
-					tone={emptyItemsAmount === 0 ? "success" : "warning"}
 					isIconOnly
 				>
 					{emptyItemsAmount === 0 ? (
@@ -195,14 +194,14 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 				content={t("receipt.syncButton.emptyItemsWarning", {
 					count: emptyItemsAmount,
 				})}
-				placement="bottom-end"
+				placement="bottom end"
 				skipMobile
 			>
 				{button}
 			</Tooltip>
 		);
 	},
-	<Button variant="soft" isDisabled tone="success" isIconOnly>
+	<Button variant="outline" isDisabled isIconOnly>
 		<Icon name="sync" className="size-6" />
 	</Button>,
 );

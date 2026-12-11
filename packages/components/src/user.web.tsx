@@ -1,9 +1,8 @@
 import type React from "react";
 
-import { User as UserRaw } from "@heroui/user";
-
+import { Avatar } from "~components/avatar";
 import type { Props as AvatarProps } from "~components/avatar";
-import { useAvatarProps } from "~components/avatar.web";
+import { cn } from "~components/utils";
 
 export type Props = {
 	avatarProps?: AvatarProps;
@@ -20,18 +19,25 @@ export const User: React.FC<Props> = ({
 	onPress,
 	...props
 }) => {
-	const avatarProps = useAvatarProps(avatarPropsRaw ?? {});
+	const Component = onPress ? "button" : "div";
 	return (
-		<UserRaw
-			as={onPress ? "button" : "div"}
-			{...(onPress ? { type: "button" } : {})}
+		<Component
+			{...(onPress ? { type: "button" as const } : {})}
 			aria-label={
 				onPress && typeof props.name === "string" ? props.name : undefined
 			}
-			avatarProps={avatarProps}
-			data-testid={testID}
 			onClick={onPress}
-			{...props}
-		/>
+			data-testid={testID}
+			className={cn("relative flex items-center gap-2", props.className)}
+		>
+			<Avatar {...avatarPropsRaw} />
+			<div>
+				<div>{props.name}</div>
+				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
+				{props.description ? (
+					<div className="text-muted">{props.description}</div>
+				) : null}
+			</div>
+		</Component>
 	);
 };

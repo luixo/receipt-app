@@ -68,7 +68,6 @@ export const Peers: React.FC<Props> = suspendedFallback(
 							text: <Text variant="h3" />,
 							icon: (
 								<ButtonLink
-									tone="accent"
 									to="/peers/add"
 									title={t("list.addPeer.button")}
 									variant="outline"

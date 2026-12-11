@@ -64,12 +64,12 @@ export const EmailLayout: React.FC<Props> = ({
 							</Heading>
 							{children}
 						</Section>
-						<Section className="text-muted mt-2 text-center text-xs">
+						<Section className="mt-2 text-center text-xs text-muted">
 							{footerNote}
-							<Text className="text-muted m-0 mb-4 text-xs">
+							<Text className="m-0 mb-4 text-xs text-muted">
 								{t("footer.link")}
 							</Text>
-							<Text className="text-muted m-0 mb-4 text-xs">
+							<Text className="m-0 mb-4 text-xs text-muted">
 								<Trans
 									t={t}
 									i18nKey="footer.unsubscribe"
@@ -84,7 +84,7 @@ export const EmailLayout: React.FC<Props> = ({
 								/>
 							</Text>
 							<Hr className="border-0" />
-							<Text className="text-muted m-0 mb-4 text-xs">
+							<Text className="m-0 mb-4 text-xs text-muted">
 								<Trans
 									t={t}
 									i18nKey="footer.inspiredBy"

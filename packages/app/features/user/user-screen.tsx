@@ -135,7 +135,6 @@ export const UserScreen = () => {
 					isDisabled={logoutMutation.isPending}
 					onPress={logout}
 					variant="danger-soft"
-					className="text-danger-700"
 					isLoading={logoutMutation.isPending}
 				>
 					{t("logoutButton")}

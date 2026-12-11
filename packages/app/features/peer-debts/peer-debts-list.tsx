@@ -382,7 +382,6 @@ export const PeerDebtsList = suspendedFallback<{
 						<View className="flex items-center">
 							<Button
 								variant="outline"
-								tone="accent"
 								onPress={() => setShowResolvedDebts(true)}
 							>
 								{t("peer.showResolved")}
