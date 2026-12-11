@@ -33,7 +33,7 @@ export const EmailVerificationCard = suspendedFallback(
 				className="min-w-fit self-center"
 				testID="email-verification-card"
 				header={
-					<Text className="text-warning text-center text-2xl">
+					<Text className="text-center text-2xl text-warning">
 						{t("components.emailVerification.header")}
 					</Text>
 				}

@@ -57,7 +57,7 @@ export const ReceiptRemoveButton: React.FC<Props> = ({
 						>
 							{({ openModal }) => (
 								<View
-									className="text-danger flex-row items-center gap-1"
+									className="flex-row items-center gap-1 text-danger"
 									onPress={
 										receipt.items.length === 0 ? removeReceipt : openModal
 									}

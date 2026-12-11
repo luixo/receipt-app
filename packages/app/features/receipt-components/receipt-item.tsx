@@ -110,7 +110,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 												>
 													{({ openModal }) => (
 														<View
-															className="text-danger flex-row items-center gap-1"
+															className="flex-row items-center gap-1 text-danger"
 															onPress={
 																confirmItemRemoval &&
 																item.consumers.length !== 0

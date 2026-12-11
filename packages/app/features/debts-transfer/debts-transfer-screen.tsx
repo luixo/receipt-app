@@ -367,7 +367,7 @@ const DebtsListForm = suspendedFallback<{
 							<Skeleton className="h-6 w-8 flex-2 rounded-md" />
 							<SkeletonNumberInput
 								className="flex-6"
-								startContent={<View className="bg-default size-4 rounded-sm" />}
+								startContent={<View className="size-4 rounded-sm bg-default" />}
 								defaultValue={0}
 								endContent={
 									<View className="cursor-pointer">

@@ -81,7 +81,7 @@ export const Page: React.FC<Props> = ({ children, elements }) => {
 		<>
 			<PageWrapper wrapper={Wrapper}>{children}</PageWrapper>
 			<View
-				className="bg-content1 fixed bottom-0 left-0 z-20 w-full flex-row p-2 shadow-lg"
+				className="fixed bottom-0 left-0 z-20 w-full flex-row bg-content1 p-2 shadow-lg"
 				testID="sticky-menu"
 			>
 				<View className="mx-auto max-w-screen-sm flex-1 flex-row">

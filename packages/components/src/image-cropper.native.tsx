@@ -5,7 +5,7 @@ import { View } from "~components/view";
 export const getFormData = () => Promise.resolve(new FormData());
 
 export const ImageCropper: React.FC<Props> = () => (
-	<View className="border-warning rounded-md border p-2">
+	<View className="rounded-md border border-warning p-2">
 		{/* oxlint-disable-next-line react/jsx-no-literals */}
 		<Text>ImageCropper TBD</Text>
 	</View>

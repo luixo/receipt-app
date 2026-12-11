@@ -67,19 +67,19 @@ const toast = tv({
 	variants: {
 		color: {
 			default: {
-				wrapper: "bg-overlay border-overlay",
+				wrapper: "border-overlay bg-overlay",
 				icon: "text-content2-foreground",
 				title: "text-content2-foreground",
 				description: "text-default-500",
 			},
 			success: {
-				wrapper: "bg-success-50 border-success-50",
+				wrapper: "border-success-50 bg-success-50",
 				icon: "text-success-600",
 				title: "text-success-600",
 				description: "text-success-500",
 			},
 			danger: {
-				wrapper: "bg-danger-50 border-danger-50",
+				wrapper: "border-danger-50 bg-danger-50",
 				icon: "text-danger-600",
 				title: "text-danger-600",
 				description: "text-danger-500",

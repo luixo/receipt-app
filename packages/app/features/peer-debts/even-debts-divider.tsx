@@ -30,7 +30,7 @@ export const EvenDebtsDivider: React.FC<Props> = ({
 			testID="even-debts-divider"
 			{...props}
 		>
-			<Icon name="check" className="text-success size-6" />
+			<Icon name="check" className="size-6 text-success" />
 			<Text>
 				{t("peer.even", { currency: getCurrencySymbol(locale, currencyCode) })}
 			</Text>

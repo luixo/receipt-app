@@ -158,7 +158,7 @@ const App: React.FC = () => (
 					<SafeAreaListener
 						onChange={({ insets }) => Uniwind.updateInsets(insets)}
 					>
-						<View className="text-foreground flex-1 bg-background p-safe">
+						<View className="flex-1 bg-background p-safe text-foreground">
 							<Stack />
 						</View>
 					</SafeAreaListener>

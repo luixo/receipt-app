@@ -25,7 +25,7 @@ const input = tv({
 		base: "",
 		input: "flex-1 border-transparent bg-transparent p-0 shadow-none",
 		wrapper:
-			"bg-content1 border-content1 justify-center rounded-2xl border-2 px-3",
+			"justify-center rounded-2xl border-2 border-content1 bg-content1 px-3",
 		innerWrapper: "flex-row items-center justify-center",
 		sideContent: "max-h-6 flex-row items-center justify-center gap-2",
 		label: "text-base",
@@ -46,7 +46,7 @@ const input = tv({
 				base: "flex-row",
 			},
 			inside: {
-				label: "text-content2 text-sm",
+				label: "text-sm text-content2",
 			},
 		},
 		isFocus: {
@@ -81,38 +81,38 @@ const input = tv({
 			},
 			primary: {
 				wrapper:
-					"bg-primary-100 border-primary-100 active:bg-primary-50 focus:bg-primary-50",
+					"border-primary-100 bg-primary-100 focus:bg-primary-50 active:bg-primary-50",
 				input: "text-primary placeholder:text-primary",
 				label: "text-primary",
 				description: "text-primary",
 			},
 			secondary: {
 				wrapper:
-					"bg-secondary-100 border-secondary-100 active:bg-secondary-50 focus:bg-secondary-50",
+					"border-secondary-100 bg-secondary-100 focus:bg-secondary-50 active:bg-secondary-50",
 				input: "text-secondary placeholder:text-secondary",
 				label: "text-secondary",
 				description: "text-secondary",
 			},
 			success: {
-				wrapper: "bg-success-100 border-success-100",
+				wrapper: "border-success-100 bg-success-100",
 				input:
-					"text-success-600 dark:text-success placeholder:text-success-600 dark:placeholder:text-success",
+					"text-success-600 placeholder:text-success-600 dark:text-success dark:placeholder:text-success",
 				label: "text-success-600 dark:text-success",
 				description: "text-success-600 dark:text-success",
 			},
 			warning: {
 				wrapper:
-					"bg-warning-100 border-warning-100 active:bg-warning-50 focus:bg-warning-50",
+					"border-warning-100 bg-warning-100 focus:bg-warning-50 active:bg-warning-50",
 				input:
-					"text-warning-600 dark:text-warning placeholder:text-warning-600 dark:placeholder:text-warning",
+					"text-warning-600 placeholder:text-warning-600 dark:text-warning dark:placeholder:text-warning",
 				label: "text-warning-600 dark:text-warning",
 				description: "text-warning-600 dark:text-warning",
 			},
 			danger: {
 				wrapper:
-					"bg-danger-100 border-danger-100 active:bg-danger-50 focus:bg-danger-50",
+					"border-danger-100 bg-danger-100 focus:bg-danger-50 active:bg-danger-50",
 				input:
-					"text-danger dark:text-danger-500 placeholder:text-danger dark:placeholder:text-danger-500",
+					"text-danger placeholder:text-danger dark:text-danger-500 dark:placeholder:text-danger-500",
 				label: "text-danger dark:text-danger-500",
 				description: "text-danger dark:text-danger-500",
 			},
@@ -206,7 +206,7 @@ const input = tv({
 			variant: "flat",
 			color: "default",
 			class: {
-				wrapper: "bg-default-200 border-default-200",
+				wrapper: "border-default-200 bg-default-200",
 			},
 		},
 		{
@@ -214,7 +214,7 @@ const input = tv({
 			variant: "flat",
 			color: "primary",
 			class: {
-				wrapper: "bg-primary-200 border-primary-200",
+				wrapper: "border-primary-200 bg-primary-200",
 			},
 		},
 		{
@@ -222,7 +222,7 @@ const input = tv({
 			variant: "flat",
 			color: "secondary",
 			class: {
-				wrapper: "bg-secondary-200 border-secondary-200",
+				wrapper: "border-secondary-200 bg-secondary-200",
 			},
 		},
 		{
@@ -230,7 +230,7 @@ const input = tv({
 			variant: "flat",
 			color: "success",
 			class: {
-				wrapper: "bg-success-200 border-success-200",
+				wrapper: "border-success-200 bg-success-200",
 			},
 		},
 		{
@@ -238,7 +238,7 @@ const input = tv({
 			variant: "flat",
 			color: "warning",
 			class: {
-				wrapper: "bg-warning-200 border-warning-200",
+				wrapper: "border-warning-200 bg-warning-200",
 			},
 		},
 		{
@@ -246,7 +246,7 @@ const input = tv({
 			variant: "flat",
 			color: "danger",
 			class: {
-				wrapper: "bg-danger-200 border-danger-200",
+				wrapper: "border-danger-200 bg-danger-200",
 			},
 		},
 	],

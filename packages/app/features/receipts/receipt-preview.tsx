@@ -69,7 +69,7 @@ const ReceiptPreviewShape: React.FC<
 						<Icon
 							name="info"
 							className={cn(
-								"text-primary size-6 cursor-pointer self-center opacity-75",
+								"size-6 cursor-pointer self-center text-primary opacity-75",
 								{ hidden: !hasInfoTooltip },
 							)}
 						/>
@@ -156,9 +156,9 @@ export const ReceiptPreview = suspendedFallback<{
 							)}
 						</Badge>
 					</Tooltip>
-					{isOwner ? <Icon name="key" className="text-primary size-3" /> : null}
+					{isOwner ? <Icon name="key" className="size-3 text-primary" /> : null}
 				</View>
-				<Text className="text-default-400 text-xs">
+				<Text className="text-xs text-default-400">
 					{formatPlainDate(receipt.issued)}
 				</Text>
 			</>

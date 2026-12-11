@@ -29,7 +29,7 @@ export const ErrorMessage: React.FC<Props> = ({
 		<Card
 			testID="error-message"
 			header={
-				<View className="text-danger flex flex-row gap-2">
+				<View className="flex flex-row gap-2 text-danger">
 					<Icon name="warning" className="size-8" />
 					<Text variant="h3" className="text-danger">
 						{title || t("components.errorMessage.error")}

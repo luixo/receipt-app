@@ -52,7 +52,7 @@ export const DateInput: React.FC<Props> = ({
 					/>
 				</div>
 			</PopoverTrigger>
-			<PopoverContent className="border-foreground border-2 p-0 shadow-md">
+			<PopoverContent className="border-2 border-foreground p-0 shadow-md">
 				<Calendar<CalendarDate>
 					onChange={(nextValue: CalendarDate) => {
 						onValueChange(

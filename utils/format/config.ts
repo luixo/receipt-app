@@ -2,7 +2,7 @@ import { getFormatConfig } from "@oxiul/configs";
 
 export const config = getFormatConfig({
 	tailwind: {
-		stylesheet: "./packages/app/global.css",
+		stylesheet: "./apps/web/src/app.css",
 		functions: ["tv", "cn"],
 	},
 	imports: {

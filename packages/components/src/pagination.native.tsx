@@ -10,19 +10,19 @@ import { View } from "~components/view";
 const pagination = tv({
 	slots: {
 		base: "overflow-x-scroll p-2.5",
-		wrapper: "rounded-medium flex flex-row gap-1",
-		item: "border-default text-foreground rounded-medium box-border flex h-10 min-w-10 items-center justify-center truncate border-2 bg-transparent shadow-xs",
+		wrapper: "flex flex-row gap-1 rounded-medium",
+		item: "box-border flex h-10 min-w-10 items-center justify-center truncate rounded-medium border-2 border-default bg-transparent text-foreground shadow-xs",
 	},
 	variants: {
 		isDisabled: {
 			true: {
-				item: "text-default-300 pointer-events-none",
+				item: "pointer-events-none text-default-300",
 			},
 			false: {},
 		},
 		isSelected: {
 			true: {
-				item: "light:text-primary-foreground bg-primary border-primary",
+				item: "border-primary bg-primary light:text-primary-foreground",
 			},
 			false: {},
 		},

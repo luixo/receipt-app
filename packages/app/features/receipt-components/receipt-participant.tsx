@@ -244,7 +244,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 						<View className="flex-col items-start justify-between gap-2 min-[600px]:flex-row">
 							<View className="flex flex-row items-center gap-1">
 								{currentPart ? (
-									<Icon name="money" className="text-secondary size-6" />
+									<Icon name="money" className="size-6 text-secondary" />
 								) : null}
 								<LoadablePeer
 									className={

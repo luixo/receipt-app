@@ -60,7 +60,7 @@ export const ConfirmModal: React.FC<Props> = ({
 						{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 						{subtitle ? (
 							typeof subtitle === "string" ? (
-								<Text variant="h4" className="text-warning mt-2">
+								<Text variant="h4" className="mt-2 text-warning">
 									{subtitle}
 								</Text>
 							) : (

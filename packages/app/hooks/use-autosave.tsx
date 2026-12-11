@@ -33,7 +33,7 @@ export const useAutosave = ({
 				<Icon
 					name="check"
 					className={cn(
-						"text-success size-3 transition-opacity duration-500",
+						"size-3 text-success transition-opacity duration-500",
 						justSaved ? "opacity-100" : "opacity-0",
 					)}
 				/>

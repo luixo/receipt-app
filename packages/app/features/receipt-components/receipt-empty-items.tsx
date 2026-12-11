@@ -45,7 +45,7 @@ export const ReceiptEmptyItems: React.FC<InnerProps> = ({ itemsRef }) => {
 					color="warning"
 					isSelected
 					onValueChange={() => onEmptyItemClick(item.id)}
-					icon={<Icon name="arrow-down" className="text-foreground size-4" />}
+					icon={<Icon name="arrow-down" className="size-4 text-foreground" />}
 				>
 					{t("item.noParticipantsItemsSection.itemLabel", {
 						name: item.name,
