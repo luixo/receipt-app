@@ -261,7 +261,8 @@ test("Peer debts preview navigates to peer debts screen", async ({
 	await page.navigate({ to: "/debts" });
 
 	await expect(peerDebtsPreview.first()).toBeVisible();
-	await peerDebtsPreview.first().click();
+	await expect(peerDebtsPreview.first()).toHaveAttribute("tabindex", "0");
+	await peerDebtsPreview.first().press("Enter");
 
 	await page.expectUrl({
 		to: "/debts/peer/$id",
