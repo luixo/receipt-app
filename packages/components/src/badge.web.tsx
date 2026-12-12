@@ -6,7 +6,7 @@ import type { MaybeText } from "~components/text.web";
 import type { ViewReactNode } from "~components/view.web";
 
 export type Props = {
-	color: "warning" | "danger";
+	color: "primary" | "default" | "success" | "warning" | "danger";
 	content?: MaybeText;
 	children: ViewReactNode;
 	isInvisible?: boolean;

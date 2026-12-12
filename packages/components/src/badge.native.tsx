@@ -12,6 +12,15 @@ const badge = tv({
 	},
 	variants: {
 		color: {
+			default: {
+				badge: "bg-default text-default-foreground",
+			},
+			success: {
+				badge: "bg-success text-success-foreground",
+			},
+			primary: {
+				badge: "bg-primary text-primary-foreground",
+			},
 			danger: {
 				badge: "bg-danger text-danger-foreground",
 			},

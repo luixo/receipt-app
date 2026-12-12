@@ -37,16 +37,18 @@ const AccordionShowcase = () => (
 const BadgeShowcase = () => (
 	<Section title="Badge">
 		<View className="flex flex-row flex-wrap gap-6">
-			{(["warning", "danger"] as const).map((color) => (
-				<Badge
-					key={color}
-					color={color}
-					content={color === "danger" ? 99 : 3}
-					className="flex"
-				>
-					<Avatar hashId={color} />
-				</Badge>
-			))}
+			{(["primary", "default", "success", "warning", "danger"] as const).map(
+				(color, index) => (
+					<Badge
+						key={color}
+						color={color}
+						content={["", 3, "999+", "foo", "bar"][index]}
+						className="flex"
+					>
+						<Avatar hashId={color} />
+					</Badge>
+				),
+			)}
 		</View>
 	</Section>
 );

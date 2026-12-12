@@ -153,6 +153,12 @@ const InputShowcase = () => {
 					);
 				}),
 			)}
+			<Input label="Password type" type="password" />
+			<Input
+				label="With start and end content"
+				startContent={<Icon name="admin" className="size-6" />}
+				endContent={<Icon name="login" className="size-6" />}
+			/>
 			<Input label="Disabled" isDisabled />
 			<Input label="With description" description="Example description" />
 		</Section>
