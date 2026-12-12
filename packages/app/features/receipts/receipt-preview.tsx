@@ -145,7 +145,7 @@ export const ReceiptPreview = suspendedFallback<{
 						<Badge
 							color="warning"
 							isInvisible={emptyItems.length === 0}
-							className="translate-x-full"
+							className="translate-x-1/2 scale-75"
 						>
 							{filterQuery ? (
 								<HighlightText intervals={highlights}>

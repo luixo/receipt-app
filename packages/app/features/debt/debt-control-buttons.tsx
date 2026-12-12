@@ -77,8 +77,8 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 					{({ openModal }) => (
 						<Button
 							onPress={openModal}
-							variant="ghost"
-							color="warning"
+							variant="flat"
+							color="danger"
 							isIconOnly
 							testID="sync-button"
 						>

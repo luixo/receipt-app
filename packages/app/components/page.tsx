@@ -84,6 +84,10 @@ export const Page: React.FC<Props> = ({ children, elements }) => {
 				className="fixed bottom-0 left-0 z-20 w-full flex-row bg-content1 p-2 shadow-lg"
 				testID="sticky-menu"
 			>
+				<View
+					className="absolute inset-x-0 top-0 h-px bg-default-200"
+					testID="navigation-divider"
+				/>
 				<View className="mx-auto max-w-screen-sm flex-1 flex-row">
 					{elements.map(({ ItemWrapper, ...props }) => {
 						const element = (
