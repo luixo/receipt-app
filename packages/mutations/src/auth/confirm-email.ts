@@ -3,12 +3,20 @@ import type { UseContextedMutationOptions } from "../context";
 
 export const options: UseContextedMutationOptions<"auth.confirmEmail"> = {
 	mutationKey: "auth.confirmEmail",
-	onSuccess: (controllerContext) => () =>
+	onSuccess: (controllerContext) => () => {
 		updateUser(controllerContext, {
 			get: (controller) => {
 				controller.update((user) => ({ ...user, verified: true }));
 			},
-		}),
+		});
+		const { queryClient, trpc } = controllerContext;
+		// Confirmation signs the user in, so discard any cached anonymous result.
+		return queryClient.resetQueries(
+			trpc.user.get.queryFilter(undefined, {
+				predicate: ({ state }) => state.status !== "success",
+			}),
+		);
+	},
 	mutateToastOptions:
 		({ t }) =>
 		() => ({

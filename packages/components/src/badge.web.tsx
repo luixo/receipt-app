@@ -16,6 +16,7 @@ export type Props = {
 
 export const Badge: React.FC<Props> = ({
 	content = "",
+	isInvisible,
 	testID = "badge",
 	...props
 }) => (
@@ -24,6 +25,8 @@ export const Badge: React.FC<Props> = ({
 		size="lg"
 		content={content}
 		isDot={content === ""}
+		isInvisible={isInvisible}
+		aria-hidden={isInvisible}
 		data-testid={testID}
 		{...props}
 	/>

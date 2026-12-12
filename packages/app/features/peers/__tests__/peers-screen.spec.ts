@@ -173,13 +173,16 @@ test.describe("Header aside", () => {
 			page,
 			mockBase,
 			connectionsBadge,
+			connectionsButton,
 			awaitCacheKey,
 		}) => {
 			await mockBase();
 			await page.navigate({ to: "/peers" });
 
 			await awaitCacheKey("userConnectionIntentions.getAll");
-			await expect(connectionsBadge).toHaveCount(0);
+			await expect(connectionsButton).toBeVisible();
+			await expect(connectionsBadge).toBeHidden();
+			await expect(connectionsBadge).toHaveAttribute("aria-hidden", "true");
 		});
 	});
 });

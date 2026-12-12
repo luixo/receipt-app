@@ -125,4 +125,7 @@ test("Navigating back to the home page", async ({ page, api, faker }) => {
 	confirmEmailPause.resolve();
 	await page.getByRole("button", { name: "To home page" }).click();
 	await page.expectUrl({ to: "/receipts" });
+	await expect(
+		page.getByRole("heading", { name: "No receipts under given filters" }),
+	).toBeVisible();
 });
