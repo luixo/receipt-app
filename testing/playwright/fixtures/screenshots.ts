@@ -325,6 +325,7 @@ type ScreenshotsFixtures = {
 				pixelsPreset?: PixelsPreset;
 				shift?: PixelShift;
 				noStickyMenuMask?: boolean;
+				hideStickyMenu?: boolean;
 			},
 	) => Promise<void>;
 };
@@ -361,6 +362,7 @@ export const screenshotsFixtures = test.extend<
 					pixelsPreset,
 					shift,
 					noStickyMenuMask,
+					hideStickyMenu,
 					...restScreenshotOptions
 				} = {},
 			) => {
@@ -371,23 +373,34 @@ export const screenshotsFixtures = test.extend<
 						`There are visible toasts, please clear toasts before making a screenshot!\n${toastTextContents.map((text) => `Toast "${text}"`).join("\n")}`,
 					);
 				}
-				const pageScrollStyle = fullPage
-					? ((await page.addStyleTag({
+				const styleHandles: ElementHandle<HTMLStyleElement>[] = [];
+				if (fullPage) {
+					styleHandles.push(
+						(await page.addStyleTag({
 							content: `
 							[data-testid="page-scroll"] { height: auto !important; overflow: visible !important }
 							body:has([data-testid="page-scroll"]) { height: auto !important; }
 							`,
-						})) as ElementHandle<HTMLStyleElement>)
-					: undefined;
+						})) as ElementHandle<HTMLStyleElement>,
+					);
+				}
+				if (hideStickyMenu) {
+					styleHandles.push(
+						(await page.addStyleTag({
+							content: '[data-testid="sticky-menu"] { display: none; }',
+						})) as ElementHandle<HTMLStyleElement>,
+					);
+				}
 				try {
 					const stickyMenu = page.getByTestId("sticky-menu");
-					const stickyMenuBoundingBox = noStickyMenuMask
-						? null
-						: await stickyMenu.boundingBox();
+					const stickyMenuBoundingBox =
+						noStickyMenuMask || hideStickyMenu
+							? null
+							: await stickyMenu.boundingBox();
 					const getImage = async (colorMode: ColorMode) => {
 						await page.emulateMedia({ colorScheme: colorMode });
 						const maskPixels = [
-							noStickyMenuMask
+							noStickyMenuMask || hideStickyMenu
 								? undefined
 								: {
 										rgb: "#ff00ff",
@@ -400,7 +413,10 @@ export const screenshotsFixtures = test.extend<
 							{
 								page,
 								fullPage,
-								mask: noStickyMenuMask ? mask : [...mask, stickyMenu],
+								mask:
+									noStickyMenuMask || hideStickyMenu
+										? mask
+										: [...mask, stickyMenu],
 								animations,
 								timeout,
 								...restScreenshotOptions,
@@ -428,7 +444,9 @@ export const screenshotsFixtures = test.extend<
 							threshold,
 						});
 				} finally {
-					await pageScrollStyle?.evaluate((style) => style.remove());
+					for (const styleHandle of styleHandles) {
+						await styleHandle.evaluate((style) => style.remove());
+					}
 				}
 			},
 		);

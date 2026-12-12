@@ -175,6 +175,7 @@ test.describe("Draft form", () => {
 		}
 		await expectScreenshotWithSchemes("draft-participant-picker.png", {
 			locator: participantsPicker,
+			noStickyMenuMask: true,
 			pixelsPreset: "surface",
 			shift: 1,
 		});
