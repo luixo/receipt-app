@@ -3,6 +3,7 @@ import React from "react";
 import { NumberInput as NumberInputRaw } from "@heroui/number-input";
 
 import type { InputHandler, Props as InputProps } from "~components/input";
+import { getFieldAppearance } from "~components/input.base";
 import { InputWrapper } from "~components/input.web";
 import { cn, getErrorState, getMutationLoading } from "~components/utils";
 
@@ -20,7 +21,7 @@ export type Props = {
 	onKeyPress?: (key: string) => void;
 } & Pick<
 	InputProps,
-	| "labelPlacement"
+	| "labelPosition"
 	| "onBlur"
 	| "name"
 	| "startContent"
@@ -48,6 +49,8 @@ export const NumberInput: React.FC<Props> = ({
 	formatOptions,
 	ref,
 	onKeyPress,
+	labelPosition,
+	variant,
 	...props
 }) => {
 	const innerRef = React.useRef<HTMLInputElement>(null);
@@ -70,6 +73,7 @@ export const NumberInput: React.FC<Props> = ({
 			as={InputWrapper}
 			ref={innerRef}
 			{...props}
+			{...getFieldAppearance(labelPosition, variant)}
 			isDisabled={
 				(continuousMutations ? false : isMutationLoading) || props.isDisabled
 			}

@@ -11,6 +11,7 @@ import { tv } from "tailwind-variants";
 
 import { Icon } from "~components/icons";
 import {
+	getFieldAppearance,
 	useMutationErrors,
 	usePasswordVisibility,
 } from "~components/input.base";
@@ -234,6 +235,7 @@ const InnerInput = ({
 	multiline,
 	isRequired,
 	errorMessage,
+	isInvalid = Boolean(errorMessage),
 	description,
 	defaultValue,
 	type,
@@ -250,11 +252,14 @@ const InnerInput = ({
 	"aria-label": ariaLabel,
 	variant,
 	inputClassName,
-}: Omit<Props, "ref" | "mutation" | "fieldError"> & {
-	ref?: React.RefObject<TextInput | null>;
-}) => {
+}: Omit<
+	Props,
+	"ref" | "mutation" | "fieldError" | "labelPosition" | "variant"
+> &
+	ReturnType<typeof getFieldAppearance> & {
+		ref?: React.RefObject<TextInput | null>;
+	}) => {
 	const [focus, setFocus] = React.useState(autoFocus ?? false);
-	const isInvalid = Boolean(errorMessage);
 	const slots = input({
 		color,
 		labelPlacement,
@@ -357,6 +362,8 @@ export const Input: React.FC<Props> = ({
 	endContent,
 	type,
 	continuousMutations,
+	labelPosition,
+	variant,
 	...props
 }) => {
 	const innerRef = React.useRef<TextInput>(null);
@@ -384,6 +391,7 @@ export const Input: React.FC<Props> = ({
 		<InnerInput
 			ref={innerRef}
 			{...props}
+			{...getFieldAppearance(labelPosition, variant)}
 			{...passwordVisibilityProps}
 			{...mutationErrorProps}
 		/>

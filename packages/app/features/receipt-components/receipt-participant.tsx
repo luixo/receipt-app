@@ -349,7 +349,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 																	updatePayerMutationState,
 																]}
 																continuousMutations
-																labelPlacement="outside-left"
+																labelPosition="inline"
 																fractionDigits={partSchemaDecimal}
 																hideStepper
 																endContent={
@@ -364,7 +364,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 																		</View>
 																	</View>
 																}
-																variant="bordered"
+																variant="secondary"
 															/>
 														)}
 													</form.AppField>

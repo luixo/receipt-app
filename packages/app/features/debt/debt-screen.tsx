@@ -194,7 +194,7 @@ const DebtAmountInput = suspendedFallback<{
 								)}
 							</View>
 						}
-						variant="bordered"
+						variant="secondary"
 					/>
 				)}
 			</form.AppField>
@@ -205,7 +205,7 @@ const DebtAmountInput = suspendedFallback<{
 		return (
 			<SkeletonNumberInput
 				label={t("debt.form.amount.label")}
-				variant="bordered"
+				variant="secondary"
 				endContent={
 					<Button variant="light" isIconOnly>
 						{t("debt.form.amount.suffix")}

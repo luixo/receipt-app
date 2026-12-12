@@ -159,7 +159,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 						mutation={updateMutationState}
 						continuousMutations
 						isDisabled={isDisabled}
-						labelPlacement="outside-left"
+						labelPosition="inline"
 						endContent={
 							<Text className="self-center">
 								{t("item.form.consumer.value", {
@@ -168,7 +168,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 								})}
 							</Text>
 						}
-						variant="bordered"
+						variant="secondary"
 					/>
 				)}
 			</form.AppField>,
