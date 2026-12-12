@@ -7,6 +7,7 @@ export type Props = {
 	testID?: string;
 };
 
-export const Skeleton: React.FC<Props> = ({ className, testID }) => (
-	<SkeletonRaw className={className} data-testid={testID} />
-);
+export const Skeleton: React.FC<Props> = ({
+	className,
+	testID = "skeleton",
+}) => <SkeletonRaw className={className} data-testid={testID} />;

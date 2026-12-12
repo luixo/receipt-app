@@ -48,12 +48,7 @@ export const selectorsFixtures = test.extend<SelectorsFixtures>({
 		});
 	},
 	loader: ({ page }, use) => use(page.locator('[aria-label="Loading"]')),
-	skeleton: ({ page }, use) =>
-		use(
-			page.locator(
-				String.raw`.data-\[loaded\=true\]\:before\:opacity-0.data-\[loaded\=true\]\:before\:-z-10.data-\[loaded\=true\]\:before\:animate-none`,
-			),
-		),
+	skeleton: ({ page }, use) => use(page.getByTestId("skeleton")),
 	emptyCard: async ({ page }, use) => {
 		await use((message) => {
 			const emptyCard = page.getByTestId("empty-card");

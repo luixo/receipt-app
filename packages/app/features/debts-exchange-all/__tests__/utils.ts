@@ -103,7 +103,7 @@ export const test = originalTest.extend<Fixtures>({
 			}),
 		),
 	sendButton: ({ plannedDebtsForm }, use) =>
-		use(plannedDebtsForm.locator('button[type="submit"]')),
+		use(plannedDebtsForm.getByTestId("send-debts")),
 	rateInput: ({ page }, use) =>
 		use((currencyCode) => page.getByRole("textbox", { name: currencyCode })),
 	rateField: ({ rateInput, page }, use) =>

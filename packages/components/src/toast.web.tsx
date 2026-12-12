@@ -5,11 +5,7 @@ import {
 	getToastQueue,
 } from "@heroui/toast";
 
-import {
-	DESCRIPTION_CLASSNAME,
-	MAX_VISIBLE_TOASTS,
-	TOAST_TIMEOUT,
-} from "~utils/toast";
+import { MAX_VISIBLE_TOASTS, TOAST_TIMEOUT } from "~utils/toast";
 
 export type ToastProviderProps = React.PropsWithChildren;
 
@@ -19,9 +15,6 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => (
 			maxVisibleToasts={MAX_VISIBLE_TOASTS}
 			toastProps={{
 				shouldShowTimeoutProgress: true,
-				classNames: {
-					description: DESCRIPTION_CLASSNAME,
-				},
 				disableAnimation: import.meta.env.MODE === "test",
 			}}
 		/>
@@ -52,7 +45,9 @@ export const addToast = ({
 }: AddProps) =>
 	addToastRaw({
 		title,
-		description,
+		description: description ? (
+			<span data-testid="toast-description">{description}</span>
+		) : undefined,
 		timeout,
 		color,
 	});
