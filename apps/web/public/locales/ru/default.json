@@ -26,7 +26,8 @@
 		"register": "Регистрация",
 		"login": "Вход",
 		"resetPassword": "Сбросить пароль",
-		"voidUser": "Отмена регистрации"
+		"voidUser": "Отмена регистрации",
+		"botStatus": "Привязка бота"
 	},
 	"validation": {
 		"fields": {

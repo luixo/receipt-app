@@ -21,6 +21,8 @@ import type {
 } from "~web/handlers/context";
 import { formatErrorMessage } from "~web/handlers/errors";
 import { sessionIdSchema } from "~web/handlers/validation";
+import { env } from "~web/utils/env";
+import { BOT_AUTH_HEADER } from "~web/utils/server/bot";
 import { getCookie, setCookie } from "~web/utils/server/cookies";
 
 export const t = initTRPC
@@ -100,6 +102,23 @@ export const unauthProcedure = t.procedure
 
 		return result;
 	});
+
+export const botAuthProcedure = unauthProcedure.use(async ({ ctx, next }) => {
+	const botAuthHeader = ctx.reqHeaders.get(BOT_AUTH_HEADER);
+	if (!botAuthHeader) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "No auth header provided",
+		});
+	}
+	if (botAuthHeader !== env.BOT_AUTH_TOKEN) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "Incorrect auth header",
+		});
+	}
+	return next();
+});
 
 const getAuthToken = (ctx: UnauthorizedContext) =>
 	getCookie(ctx.reqHeaders.get("cookie"), AUTH_COOKIE);

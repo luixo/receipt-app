@@ -1,0 +1,23 @@
+{
+	"name": "@ra/telegram",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "bun --env-file=../../.env,../../.env.local run --watch src/index.ts",
+		"start": "bun --env-file=../../.env,../../.env.local run src/index.ts"
+	},
+	"dependencies": {
+		"@grammyjs/stream": "^1.1.0",
+		"@t3-oss/env-core": "catalog:",
+		"@tanstack/ai": "^1.13.1",
+		"@tanstack/ai-compaction": "^1.1.0",
+		"@tanstack/ai-openrouter": "^1.2.0",
+		"@tanstack/ai-persistence": "^1.2.0",
+		"@traversable/zod": "^0.0.57",
+		"@trpc/client": "catalog:",
+		"@trpc/server": "catalog:",
+		"grammy": "^1.48.0",
+		"zod": "catalog:"
+	}
+}

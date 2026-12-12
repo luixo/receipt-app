@@ -18,12 +18,18 @@ export const env = createEnv({
 		S3_ACCESS_KEY_ID: z.string(),
 		S3_SECRET_KEY: z.string(),
 		NODE_V8_COVERAGE: z.string().optional(),
+		// Used to verify Telegram Mini App authorization data.
+		TELEGRAM_BOT_TOKEN: z.string().optional(),
+		// Token to verify the request is incoming from an authorized bot
+		BOT_AUTH_TOKEN: z.string(),
 	},
 	clientPrefix: "VITE_",
 	client: {},
 	// This is the only place it can be used
 	/* oxlint-disable node/no-process-env */
 	runtimeEnv: process.env,
-	skipValidation: Boolean(process.env.PLAYWRIGHT || process.env.TEST),
+	skipValidation:
+		process.env.IS_BOT_RUNTIME === "true" ||
+		Boolean(process.env.PLAYWRIGHT || process.env.TEST),
 	/* oxlint-enable node/no-process-env */
 });

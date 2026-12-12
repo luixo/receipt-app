@@ -2,6 +2,8 @@ import { assert } from "vitest";
 
 import type { SessionId } from "~db/ids";
 import type { TestContext } from "~tests/backend/utils/test";
+import { env } from "~web/utils/env";
+import { BOT_AUTH_HEADER } from "~web/utils/server/bot";
 
 type ContextOptions = {
 	reqHeaders?: Headers | Record<string, string>;
@@ -23,6 +25,16 @@ export const createContext = (
 		reqHeaders: new Headers(reqHeaders),
 		resHeaders,
 	};
+};
+
+export const createBotContext = (
+	ctx: TestContext,
+	{ reqHeaders, ...options }: ContextOptions = {},
+) => {
+	const headers = new Headers(reqHeaders);
+	headers.set("x-test-id", ctx.task.id);
+	headers.set(BOT_AUTH_HEADER, env.BOT_AUTH_TOKEN);
+	return createContext(ctx, { reqHeaders: headers, ...options });
 };
 
 export const createAuthContext = (

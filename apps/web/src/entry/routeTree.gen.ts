@@ -22,6 +22,7 @@ import { Route as PublicLoginRouteImport } from './../pages/_public/login'
 import { Route as PublicConfirmEmailRouteImport } from './../pages/_public/confirm-email'
 import { Route as ProtectedUserRouteImport } from './../pages/_protected/user'
 import { Route as ProtectedSettingsRouteImport } from './../pages/_protected/settings'
+import { Route as ProtectedBotStatusRouteImport } from '../pages/_protected/bot-status'
 import { Route as ProtectedAdminRouteImport } from './../pages/_protected/admin'
 import { Route as ProtectedReceiptsIndexRouteImport } from './../pages/_protected/receipts/index'
 import { Route as ProtectedPeersIndexRouteImport } from './../pages/_protected/peers/index'
@@ -103,6 +104,11 @@ const ProtectedUserRoute = ProtectedUserRouteImport.update({
 const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedBotStatusRoute = ProtectedBotStatusRouteImport.update({
+  id: '/bot-status',
+  path: '/bot-status',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedAdminRoute = ProtectedAdminRouteImport.update({
@@ -210,6 +216,7 @@ const ProtectedDebtsPeerIdExchangeAllRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof ProtectedAdminRoute
+  '/bot-status': typeof ProtectedBotStatusRoute
   '/settings': typeof ProtectedSettingsRoute
   '/user': typeof ProtectedUserRoute
   '/confirm-email': typeof PublicConfirmEmailRoute
@@ -242,6 +249,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof ProtectedAdminRoute
+  '/bot-status': typeof ProtectedBotStatusRoute
   '/settings': typeof ProtectedSettingsRoute
   '/user': typeof ProtectedUserRoute
   '/confirm-email': typeof PublicConfirmEmailRoute
@@ -277,6 +285,7 @@ export interface FileRoutesById {
   '/_protected': typeof ProtectedRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
   '/_protected/admin': typeof ProtectedAdminRoute
+  '/_protected/bot-status': typeof ProtectedBotStatusRoute
   '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/user': typeof ProtectedUserRoute
   '/_public/confirm-email': typeof PublicConfirmEmailRoute
@@ -311,6 +320,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/bot-status'
     | '/settings'
     | '/user'
     | '/confirm-email'
@@ -343,6 +353,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/bot-status'
     | '/settings'
     | '/user'
     | '/confirm-email'
@@ -377,6 +388,7 @@ export interface FileRouteTypes {
     | '/_protected'
     | '/_public'
     | '/_protected/admin'
+    | '/_protected/bot-status'
     | '/_protected/settings'
     | '/_protected/user'
     | '/_public/confirm-email'
@@ -508,6 +520,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof ProtectedSettingsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/bot-status': {
+      id: '/_protected/bot-status'
+      path: '/bot-status'
+      fullPath: '/bot-status'
+      preLoaderRoute: typeof ProtectedBotStatusRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/admin': {
@@ -648,6 +667,7 @@ declare module '@tanstack/react-router' {
 
 interface ProtectedRouteChildren {
   ProtectedAdminRoute: typeof ProtectedAdminRoute
+  ProtectedBotStatusRoute: typeof ProtectedBotStatusRoute
   ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedUserRoute: typeof ProtectedUserRoute
   ProtectedDebtsIdRoute: typeof ProtectedDebtsIdRoute
@@ -670,6 +690,7 @@ interface ProtectedRouteChildren {
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedAdminRoute: ProtectedAdminRoute,
+  ProtectedBotStatusRoute: ProtectedBotStatusRoute,
   ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedUserRoute: ProtectedUserRoute,
   ProtectedDebtsIdRoute: ProtectedDebtsIdRoute,

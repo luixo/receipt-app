@@ -1,5 +1,8 @@
 {
 	"header": "Login",
+	"botAlert": {
+		"telegram": "You're logging in to link your Telegram bot."
+	},
 	"form": {
 		"email": {
 			"label": "Email"

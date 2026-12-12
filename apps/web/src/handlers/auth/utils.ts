@@ -1,9 +1,13 @@
+import { parseInitDataQuery } from "@telegram-apps/sdk-react";
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 
 import type { SessionId, UserId } from "~db/ids";
+import { verifyTelegramInitData } from "~utils/server/crypto";
 import { generateConfirmEmailEmail } from "~web/email/utils";
 import type { UnauthorizedContext } from "~web/handlers/context";
 import { getEmailClient } from "~web/providers/email";
+import { env } from "~web/utils/env";
 
 // How long a session should last
 const SESSION_EXPIRATION_DURATION = { days: 30 };
@@ -18,6 +22,7 @@ export const getExpirationDate = () =>
 export const createAuthorizationSession = async (
 	ctx: UnauthorizedContext,
 	userId: UserId,
+	botUserId?: UserId,
 ) => {
 	const uuid: SessionId = ctx.getUuid();
 	const expirationDate = getExpirationDate();
@@ -27,12 +32,53 @@ export const createAuthorizationSession = async (
 			userId,
 			sessionId: uuid,
 			expirationTimestamp: expirationDate,
+			botUserId,
 		})
 		.executeTakeFirst();
 	return {
 		authToken: uuid,
 		expirationDate,
 	};
+};
+
+export const botAuthSchema = z.discriminatedUnion("type", [
+	z.object({
+		type: z.literal("telegram"),
+		data: z.string(),
+	}),
+]);
+export type BotAuth = z.infer<typeof botAuthSchema>;
+
+export const getBotUserId = (botAuth: z.infer<typeof botAuthSchema>) => {
+	switch (botAuth.type) {
+		// oxlint-disable-next-line typescript/no-unnecessary-condition
+		case "telegram": {
+			if (!env.TELEGRAM_BOT_TOKEN) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "Bot linking is not configured.",
+				});
+			}
+			const verified = verifyTelegramInitData(
+				botAuth.data,
+				env.TELEGRAM_BOT_TOKEN,
+			);
+			if (!verified) {
+				throw new TRPCError({
+					code: "UNAUTHORIZED",
+					message: "Invalid Telegram data.",
+				});
+			}
+			const { user } = parseInitDataQuery(botAuth.data);
+			if (!user) {
+				throw new TRPCError({
+					code: "UNAUTHORIZED",
+					message: "Telegram user not found.",
+				});
+			}
+			return `tg:${user.id}` as const;
+		}
+	}
 };
 
 export const sendVerificationEmail = async (

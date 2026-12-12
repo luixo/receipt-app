@@ -7,12 +7,15 @@ import { z } from "zod";
 import { PageHeader } from "~app/components/page-header";
 import { NavigationContext } from "~app/contexts/navigation-context";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
+import { useBotData } from "~app/hooks/use-bot-data";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
 import { noBatchContext, useTRPC } from "~app/utils/trpc";
 import { emailSchema, passwordSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
+import { Card } from "~components/card";
 import { Input } from "~components/input";
+import { Text } from "~components/text";
 import { options as authLoginOptions } from "~mutations/auth/login";
 
 import { ResetPasswordModal } from "./reset-password-modal";
@@ -21,12 +24,15 @@ const formSchema = z.object({ email: emailSchema, password: passwordSchema });
 type Form = z.infer<typeof formSchema>;
 
 export const LoginScreen = () => {
-	const { usePush, useSearchParams } = React.use(NavigationContext);
-	const { redirect: redirectUrl } = useSearchParams("__root__");
+	const { useNavigate, useSearchParams, usePush } =
+		React.use(NavigationContext);
+	const { bot, redirect: redirectUrl } = useSearchParams("__root__");
 	const { t } = useTranslation("login");
 	const trpc = useTRPC();
+	const navigate = useNavigate();
 	const push = usePush();
 	const queryClient = useQueryClient();
+	const botData = useBotData();
 
 	const [modalOpen, { switchValue: switchModalOpen, setTrue: openModal }] =
 		useBooleanState();
@@ -35,8 +41,12 @@ export const LoginScreen = () => {
 		trpc.auth.login.mutationOptions(
 			useTrpcMutationOptions(authLoginOptions, {
 				onSuccess: () => {
+					if (bot) {
+						navigate({ to: "/bot-status" });
+					} else {
+						push(redirectUrl);
+					}
 					void queryClient.resetQueries();
-					push(redirectUrl);
 				},
 				trpc: { context: noBatchContext },
 			}),
@@ -57,6 +67,11 @@ export const LoginScreen = () => {
 	return (
 		<>
 			<PageHeader>{t("header")}</PageHeader>
+			{botData ? (
+				<Card className="bg-primary-50">
+					<Text>{t(`botAlert.${botData.type}`)}</Text>
+				</Card>
+			) : null}
 			<form.AppForm>
 				<form.Form className="flex flex-col gap-4">
 					<form.AppField name="email">

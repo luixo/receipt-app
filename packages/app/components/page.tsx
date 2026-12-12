@@ -72,38 +72,43 @@ type Props = {
 };
 
 export const Page: React.FC<Props> = ({ children, elements }) => {
-	const { usePathname } = React.use(NavigationContext);
+	const { usePathname, useSearchParams } = React.use(NavigationContext);
 	const pathname = usePathname();
 	const Wrapper = elements.find(
 		(element) => element.pathname === pathname,
 	)?.PageWrapper;
+	const { bot } = useSearchParams("__root__");
 	return (
 		<>
 			<PageWrapper wrapper={Wrapper}>{children}</PageWrapper>
-			<View
-				className="fixed bottom-0 left-0 z-20 w-full flex-row bg-content1 p-2 shadow-lg"
-				testID="sticky-menu"
-			>
+			{bot ? null : (
 				<View
-					className="absolute inset-x-0 top-0 h-px bg-default-200"
-					testID="navigation-divider"
-				/>
-				<View className="mx-auto max-w-screen-sm flex-1 flex-row">
-					{elements.map(({ ItemWrapper, ...props }) => {
-						const element = (
-							<MenuItemComponent
-								key={props.pathname}
-								{...props}
-								selected={pathname.startsWith(props.pathname)}
-							/>
-						);
-						if (ItemWrapper) {
-							return <ItemWrapper key={props.pathname}>{element}</ItemWrapper>;
-						}
-						return element;
-					})}
+					className="fixed bottom-0 left-0 z-20 w-full flex-row bg-content1 p-2 shadow-lg"
+					testID="sticky-menu"
+				>
+					<View
+						className="absolute inset-x-0 top-0 h-px bg-default-200"
+						testID="navigation-divider"
+					/>
+					<View className="mx-auto max-w-screen-sm flex-1 flex-row">
+						{elements.map(({ ItemWrapper, ...props }) => {
+							const element = (
+								<MenuItemComponent
+									key={props.pathname}
+									{...props}
+									selected={pathname.startsWith(props.pathname)}
+								/>
+							);
+							if (ItemWrapper) {
+								return (
+									<ItemWrapper key={props.pathname}>{element}</ItemWrapper>
+								);
+							}
+							return element;
+						})}
+					</View>
 				</View>
-			</View>
+			)}
 		</>
 	);
 };
