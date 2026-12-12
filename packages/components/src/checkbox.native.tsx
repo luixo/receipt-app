@@ -1,7 +1,6 @@
 import type React from "react";
 
 import { Checkbox as CheckboxRaw } from "heroui-native/checkbox";
-import { tv } from "tailwind-variants";
 import { useCSSVariable } from "uniwind";
 
 import { Text } from "~components/text";
@@ -10,71 +9,32 @@ import { View } from "~components/view";
 
 import type { Props } from "./checkbox";
 
-const checkbox = tv({
-	slots: {
-		checkbox: "border-default bg-transparent",
-		indicator: "",
-	},
-	variants: {
-		color: {
-			default: {
-				indicator: "bg-default",
-			},
-			primary: {
-				indicator: "bg-primary",
-			},
-			secondary: {
-				indicator: "bg-secondary",
-			},
-			success: {
-				indicator: "bg-success",
-			},
-			warning: {
-				indicator: "bg-warning",
-			},
-			danger: {
-				indicator: "bg-danger",
-			},
-		},
-		isSelected: {
-			true: {
-				checkbox: "border-none",
-			},
-			false: {
-				checkbox: "border-2",
-			},
-		},
-		size: {
-			sm: {
-				checkbox: "size-5",
-			},
-			md: {
-				checkbox: "size-6",
-			},
-			lg: {
-				checkbox: "size-7",
-			},
-		},
-	},
-	defaultVariants: {
-		color: "primary",
-		size: "md",
-		isSelected: false,
-	},
-});
+const indicatorColors = {
+	default: "bg-default",
+	primary: "bg-primary",
+	secondary: "bg-secondary",
+	success: "bg-success",
+	warning: "bg-warning",
+	danger: "bg-danger",
+};
+
+const sizes = {
+	sm: { control: "size-5", icon: 14 },
+	md: { control: "size-6", icon: 18 },
+	lg: { control: "size-7", icon: 24 },
+};
 
 export const Checkbox: React.FC<Props> = ({
 	onValueChange,
 	isIndeterminate,
 	color = "primary",
 	icon,
-	size,
+	size = "md",
 	children,
 	isDisabled,
 	className,
 	isSelected = false,
 }) => {
-	const slots = checkbox({ color, isSelected, size });
 	const foregroundColor = useCSSVariable(`--heroui-foreground`) as string;
 	const backgroundColor = useCSSVariable(`--heroui-background`) as string;
 	return (
@@ -92,16 +52,20 @@ export const Checkbox: React.FC<Props> = ({
 				isSelected={isSelected}
 				isDisabled={isDisabled}
 				onSelectedChange={onValueChange}
-				className={slots.checkbox()}
+				className={cn(
+					"border-default bg-transparent",
+					isSelected ? "border-none" : "border-2",
+					sizes[size].control,
+				)}
 			>
 				<CheckboxRaw.Indicator
-					className={slots.indicator()}
+					className={indicatorColors[color]}
 					iconProps={{
 						color:
 							color === "danger" || color === "primary"
 								? backgroundColor
 								: foregroundColor,
-						size: size === "sm" ? 14 : size === "lg" ? 24 : 18,
+						size: sizes[size].icon,
 					}}
 				>
 					{icon ??

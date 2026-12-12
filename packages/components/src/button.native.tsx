@@ -2,7 +2,7 @@ import React from "react";
 
 // We currently reuse the styles from button / buttonGroup of the web components
 // oxlint-disable-next-line eslint-js/no-restricted-syntax
-import { button, buttonGroup } from "@heroui/react";
+import { button } from "@heroui/react";
 import { Button as ButtonRaw } from "heroui-native/button";
 
 import { Text } from "~components/text";
@@ -182,10 +182,11 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	);
 	return (
 		<View
-			className={buttonGroup({
-				fullWidth,
-				className: cn("flex-row", className),
-			})}
+			className={cn(
+				"inline-flex h-auto flex-row items-center justify-center",
+				fullWidth && "w-full",
+				className,
+			)}
 		>
 			<ButtonGroupProvider value={buttonGroupContext}>
 				{/* oxlint-disable-next-line react/no-react-children */}

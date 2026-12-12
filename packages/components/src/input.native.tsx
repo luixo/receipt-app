@@ -49,10 +49,6 @@ const input = tv({
 				label: "text-sm text-content2",
 			},
 		},
-		isFocus: {
-			true: {},
-			false: {},
-		},
 		isInvalid: {
 			true: {
 				wrapper: "border-danger",
@@ -153,104 +149,27 @@ const input = tv({
 				wrapper: "h-12",
 			},
 		},
-		{
-			isFocus: true,
-			variant: "bordered",
-			color: "default",
-			class: {
-				wrapper: "border-default-400",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "bordered",
-			color: "primary",
-			class: {
-				wrapper: "border-primary-400",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "bordered",
-			color: "secondary",
-			class: {
-				wrapper: "border-secondary-400",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "bordered",
-			color: "success",
-			class: {
-				wrapper: "border-success-400",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "bordered",
-			color: "warning",
-			class: {
-				wrapper: "border-warning-400",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "bordered",
-			color: "danger",
-			class: {
-				wrapper: "border-danger-400",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "flat",
-			color: "default",
-			class: {
-				wrapper: "border-default-200 bg-default-200",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "flat",
-			color: "primary",
-			class: {
-				wrapper: "border-primary-200 bg-primary-200",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "flat",
-			color: "secondary",
-			class: {
-				wrapper: "border-secondary-200 bg-secondary-200",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "flat",
-			color: "success",
-			class: {
-				wrapper: "border-success-200 bg-success-200",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "flat",
-			color: "warning",
-			class: {
-				wrapper: "border-warning-200 bg-warning-200",
-			},
-		},
-		{
-			isFocus: true,
-			variant: "flat",
-			color: "danger",
-			class: {
-				wrapper: "border-danger-200 bg-danger-200",
-			},
-		},
 	],
 });
+
+const focusedWrapper = {
+	bordered: {
+		default: "border-default-400",
+		primary: "border-primary-400",
+		secondary: "border-secondary-400",
+		success: "border-success-400",
+		warning: "border-warning-400",
+		danger: "border-danger-400",
+	},
+	flat: {
+		default: "border-default-200 bg-default-200",
+		primary: "border-primary-200 bg-primary-200",
+		secondary: "border-secondary-200 bg-secondary-200",
+		success: "border-success-200 bg-success-200",
+		warning: "border-warning-200 bg-warning-200",
+		danger: "border-danger-200 bg-danger-200",
+	},
+};
 
 const keyboardTypeMapping: Partial<
 	Record<
@@ -340,7 +259,6 @@ const InnerInput = ({
 		color,
 		labelPlacement,
 		size,
-		isFocus: focus,
 		isInvalid,
 		multiline,
 		variant,
@@ -361,7 +279,13 @@ const InnerInput = ({
 			>
 				{labelPlacement === "inside" ? null : labelElement}
 				<View className="flex-1 shrink-0">
-					<View className={slots.wrapper()}>
+					<View
+						className={slots.wrapper({
+							class: focus
+								? focusedWrapper[variant ?? "flat"][color ?? "default"]
+								: undefined,
+						})}
+					>
 						{labelPlacement === "inside" ? labelElement : null}
 						<View className={slots.innerWrapper()}>
 							{startContent ? (
