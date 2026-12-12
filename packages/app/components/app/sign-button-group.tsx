@@ -2,32 +2,27 @@ import React from "react";
 
 import { useTranslation } from "react-i18next";
 
-import { Button } from "~components/button";
+import { Button, ButtonGroup } from "~components/button";
 import { Spinner } from "~components/spinner";
-import { View } from "~components/view";
 
 export type Direction = "+" | "-";
 
 export const SkeletonSignButtonGroup = () => {
 	const { t } = useTranslation("default");
 	return (
-		<View className="flex-row" testID="sign-button-group">
-			<Button
-				className="flex-1 flex-row rounded-r-none"
-				color="success"
-				isDisabled
-			>
+		<ButtonGroup className="flex-row" testID="sign-button-group">
+			<Button className="flex-1 flex-row" color="success" isDisabled>
 				{t("components.signButtonGroup.positive")}
 			</Button>
 			<Button
 				variant="bordered"
-				className="flex-1 flex-row rounded-l-none"
+				className="flex-1 flex-row"
 				color="danger"
 				isDisabled
 			>
 				{t("components.signButtonGroup.negative")}
 			</Button>
-		</View>
+		</ButtonGroup>
 	);
 };
 
@@ -48,12 +43,12 @@ export const SignButtonGroup: React.FC<Props> = ({
 	const setPositive = React.useCallback(() => onUpdate("+"), [onUpdate]);
 	const setNegative = React.useCallback(() => onUpdate("-"), [onUpdate]);
 	return (
-		<View className="flex-row" testID="sign-button-group">
+		<ButtonGroup className="flex-row" testID="sign-button-group">
 			<Button
 				testID="sign-button-positive"
 				onPress={setPositive}
 				variant={direction === "-" ? "bordered" : undefined}
-				className="flex-1 flex-row rounded-r-none"
+				className="flex-1 flex-row"
 				color="success"
 				isDisabled={disabled || isLoading}
 			>
@@ -67,7 +62,7 @@ export const SignButtonGroup: React.FC<Props> = ({
 				testID="sign-button-negative"
 				onPress={setNegative}
 				variant={direction === "+" ? "bordered" : undefined}
-				className="flex-1 flex-row rounded-l-none"
+				className="flex-1 flex-row"
 				color="danger"
 				isDisabled={disabled || isLoading}
 			>
@@ -77,6 +72,6 @@ export const SignButtonGroup: React.FC<Props> = ({
 					t("components.signButtonGroup.negative")
 				)}
 			</Button>
-		</View>
+		</ButtonGroup>
 	);
 };
