@@ -1,4 +1,5 @@
 import type {
+	ElementHandle,
 	Expect,
 	Locator,
 	Page,
@@ -353,7 +354,7 @@ export const screenshotsFixtures = test.extend<
 					maxDiffPixelRatio,
 					maxDiffPixels = 3,
 					threshold,
-					fullPage = true,
+					fullPage,
 					mask = [],
 					animations = "disabled",
 					timeout = 5000,
@@ -370,53 +371,65 @@ export const screenshotsFixtures = test.extend<
 						`There are visible toasts, please clear toasts before making a screenshot!\n${toastTextContents.map((text) => `Toast "${text}"`).join("\n")}`,
 					);
 				}
-				const stickyMenu = page.getByTestId("sticky-menu");
-				const stickyMenuBoundingBox = noStickyMenuMask
-					? null
-					: await stickyMenu.boundingBox();
-				const getImage = async (colorMode: ColorMode) => {
-					await page.emulateMedia({ colorScheme: colorMode });
-					const maskPixels = [
-						noStickyMenuMask
-							? undefined
-							: {
-									rgb: "#ff00ff",
-									location: stickyMenuBoundingBox
-										? [stickyMenuBoundingBox.x, stickyMenuBoundingBox.y]
-										: [0, 0],
-								},
-					].filter(isNonNullish) as ExpectedPixel[];
-					return stableScreenshot(
-						{
-							page,
-							fullPage,
-							mask: noStickyMenuMask ? mask : [...mask, stickyMenu],
-							animations,
-							timeout,
-							...restScreenshotOptions,
-							getExpectedPixels: ({ boundingBox }) => [
-								getExpectedPixel(boundingBox, colorMode, pixelsPreset, shift),
-								...maskPixels,
-							],
-						},
-						colorMode,
-						{ testInfo, screenshotsDir },
-					);
-				};
-				const lightImage = await getImage("light");
-				const darkImage = await getImage("dark");
+				const pageScrollStyle = fullPage
+					? ((await page.addStyleTag({
+							content: `
+							[data-testid="page-scroll"] { height: auto !important; overflow: visible !important }
+							body:has([data-testid="page-scroll"]) { height: auto !important; }
+							`,
+						})) as ElementHandle<HTMLStyleElement>)
+					: undefined;
+				try {
+					const stickyMenu = page.getByTestId("sticky-menu");
+					const stickyMenuBoundingBox = noStickyMenuMask
+						? null
+						: await stickyMenu.boundingBox();
+					const getImage = async (colorMode: ColorMode) => {
+						await page.emulateMedia({ colorScheme: colorMode });
+						const maskPixels = [
+							noStickyMenuMask
+								? undefined
+								: {
+										rgb: "#ff00ff",
+										location: stickyMenuBoundingBox
+											? [stickyMenuBoundingBox.x, stickyMenuBoundingBox.y]
+											: [0, 0],
+									},
+						].filter(isNonNullish) as ExpectedPixel[];
+						return stableScreenshot(
+							{
+								page,
+								fullPage,
+								mask: noStickyMenuMask ? mask : [...mask, stickyMenu],
+								animations,
+								timeout,
+								...restScreenshotOptions,
+								getExpectedPixels: ({ boundingBox }) => [
+									getExpectedPixel(boundingBox, colorMode, pixelsPreset, shift),
+									...maskPixels,
+								],
+							},
+							colorMode,
+							{ testInfo, screenshotsDir },
+						);
+					};
+					const lightImage = await getImage("light");
+					const darkImage = await getImage("dark");
 
-				const mergedImage = await joinImagesHorizontally(
-					[lightImage, darkImage],
-					0x00_ff_00_ff,
-				);
-				expect
-					.soft(await mergedImage.getBuffer(JimpMime.png))
-					.toMatchSnapshot(name, {
-						maxDiffPixelRatio,
-						maxDiffPixels,
-						threshold,
-					});
+					const mergedImage = await joinImagesHorizontally(
+						[lightImage, darkImage],
+						0x00_ff_00_ff,
+					);
+					expect
+						.soft(await mergedImage.getBuffer(JimpMime.png))
+						.toMatchSnapshot(name, {
+							maxDiffPixelRatio,
+							maxDiffPixels,
+							threshold,
+						});
+				} finally {
+					await pageScrollStyle?.evaluate((style) => style.remove());
+				}
 			},
 		);
 	},
