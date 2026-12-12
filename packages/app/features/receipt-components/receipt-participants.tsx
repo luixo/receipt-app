@@ -168,7 +168,7 @@ export const ReceiptParticipants: React.FC<{
 				label={t("participants.picker.label")}
 				isOpen={isModalOpen}
 				onOpenChange={switchModalOpen}
-				className="mb-24 max-w-xl sm:mb-32"
+				className="max-w-xl"
 				testID="participants-picker"
 				header={
 					<View className="flex-row gap-2">
