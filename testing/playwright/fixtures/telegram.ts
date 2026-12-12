@@ -24,7 +24,17 @@ export const telegramFixtures = test.extend<TelegramFixtures>({
 			);
 			await page.addInitScript<[string]>(
 				([data]) => {
-					Object.assign(window, { Telegram: { WebApp: { initData: data } } });
+					const user = new URLSearchParams(data).get("user");
+					Object.assign(window, {
+						Telegram: {
+							WebApp: {
+								initData: data,
+								initDataUnsafe: {
+									user: user ? (JSON.parse(user) as unknown) : undefined,
+								},
+							},
+						},
+					});
 				},
 				[initData],
 			);

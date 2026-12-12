@@ -76,11 +76,12 @@ const BotLinking = ({ botData }: { botData: BotData }) => {
 export const BotStatusScreen = () => {
 	const { t } = useTranslation("bot");
 	const trpc = useTRPC();
-	const { data: botLink } = useSuspenseQuery(
+	const { data: botLinks } = useSuspenseQuery(
 		trpc.auth.getBotLink.queryOptions(),
 	);
 	const botData = useBotData();
-	if (!botData?.app.initDataUnsafe.user) {
+	const user = botData?.app.initDataUnsafe.user;
+	if (!botData || !user) {
 		return (
 			<EmptyCard title={t("error.title")}>
 				<Text variant="h3" className="text-center">
@@ -89,7 +90,15 @@ export const BotStatusScreen = () => {
 			</EmptyCard>
 		);
 	}
-	if (botLink && botLink.id === botData.app.initDataUnsafe.user.id) {
+	if (
+		botLinks.some(
+			(link) =>
+				// Only Telegram is supported today, but the key includes the bot type.
+				// oxlint-disable-next-line typescript/no-unnecessary-condition
+				link.botType === botData.type &&
+				link.botIdentification === String(user.id),
+		)
+	) {
 		return (
 			<EmptyCard title={t("success.header")}>
 				<Text variant="h3" className="text-center">

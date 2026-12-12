@@ -1,0 +1,27 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`auth.linkBot > functionality > retrying or transferring a link keeps one owner and leaves sessions intact > linked 1`] = `
+{
+  "added": {
+    "botLinks": {
+      "botType:telegram|botIdentification:123456789": {
+        "botIdentification": "123456789",
+        "botType": "telegram",
+        "userId": "cfc1a8ae-1d12-49b4-a523-9dbbed990c6b",
+      },
+    },
+  },
+}
+`;
+
+exports[`auth.linkBot > functionality > retrying or transferring a link keeps one owner and leaves sessions intact > transferred 1`] = `
+{
+  "updated": {
+    "botLinks": {
+      "botType:telegram|botIdentification:123456789": {
+        "userId": "a0805b3d-75f2-44e7-a416-5106a6319d62",
+      },
+    },
+  },
+}
+`;

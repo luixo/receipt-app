@@ -27,8 +27,6 @@ const trpcClient = getServerTrpcClient({
 const bot = new Bot<StreamFlavor<Context>>(env.TELEGRAM_BOT_TOKEN);
 const privateBot = bot.use(grammyStream()).chatType("private");
 
-const toBotUserId = (telegramUserId: number) => `tg:${telegramUserId}`;
-
 privateBot.command("start", async (ctx) => {
 	await ctx.reply("Authorize to let me act on your behalf:", {
 		reply_markup: new InlineKeyboard().webApp(
@@ -71,9 +69,11 @@ async function* textDeltas(
 privateBot.on("message:text", async (ctx) => {
 	const abortController = new AbortController();
 	const chatId = ctx.chat.id;
-	const botUserId = toBotUserId(ctx.from.id);
-	const auth = await trpcClient.bot.getAuthorization.query({ botUserId });
-	if (!auth) {
+	const link = await trpcClient.bot.getAuthorization.query({
+		botType: "telegram",
+		botIdentification: String(ctx.from.id),
+	});
+	if (!link) {
 		await ctx.reply("Please authorize first with /start");
 		return;
 	}
@@ -103,7 +103,7 @@ privateBot.on("message:text", async (ctx) => {
 				}),
 			],
 			tools,
-			context: { sessionId: auth.sessionId },
+			context: { link },
 			abortController,
 			reasoning: "off",
 			modelOptions: {

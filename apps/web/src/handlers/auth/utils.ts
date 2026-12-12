@@ -22,7 +22,6 @@ export const getExpirationDate = () =>
 export const createAuthorizationSession = async (
 	ctx: UnauthorizedContext,
 	userId: UserId,
-	botUserId?: UserId,
 ) => {
 	const uuid: SessionId = ctx.getUuid();
 	const expirationDate = getExpirationDate();
@@ -32,7 +31,6 @@ export const createAuthorizationSession = async (
 			userId,
 			sessionId: uuid,
 			expirationTimestamp: expirationDate,
-			botUserId,
 		})
 		.executeTakeFirst();
 	return {
@@ -49,7 +47,7 @@ export const botAuthSchema = z.discriminatedUnion("type", [
 ]);
 export type BotAuth = z.infer<typeof botAuthSchema>;
 
-export const getBotUserId = (botAuth: z.infer<typeof botAuthSchema>) => {
+export const getBotIdentity = (botAuth: BotAuth) => {
 	switch (botAuth.type) {
 		// oxlint-disable-next-line typescript/no-unnecessary-condition
 		case "telegram": {
@@ -76,7 +74,7 @@ export const getBotUserId = (botAuth: z.infer<typeof botAuthSchema>) => {
 					message: "Telegram user not found.",
 				});
 			}
-			return `tg:${user.id}` as const;
+			return { botType: botAuth.type, botIdentification: String(user.id) };
 		}
 	}
 };

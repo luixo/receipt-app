@@ -14,7 +14,7 @@ export const procedure = unauthProcedure
 	.meta({
 		title: "Log in",
 		description:
-			"Authenticates an account by email and password and starts a new session. If Telegram Mini App init data is given, links the resulting bot user id to the new session too.",
+			"Authenticates an account by email and password and starts a new session.",
 	})
 	.input(
 		z.strictObject({

@@ -38,6 +38,7 @@ const TYPES: Record<
 		expression: "UserId",
 		importSource: "~db/ids",
 		tables: {
+			botLinks: ["userId"],
 			userSettings: ["userId"],
 			sessions: ["userId"],
 			users: ["id"],
@@ -46,6 +47,11 @@ const TYPES: Record<
 			resetPasswordIntentions: ["userId"],
 			peers: ["ownerUserId"],
 		},
+	},
+	botIdentification: {
+		expression: "BotIdentification",
+		importSource: "~db/ids",
+		tables: { botLinks: ["botIdentification"] },
 	},
 	// Kysely can't introspect references ids yet
 	userIdNullable: {
@@ -107,6 +113,7 @@ const TYPES: Record<
 };
 
 const mapping: Partial<Record<string, string>> = {
+	Bottype: "BotType",
 	Receiptrole: "ReceiptRole",
 };
 const remapName = (name: string) => mapping[name] ?? name;

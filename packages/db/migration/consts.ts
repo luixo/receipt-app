@@ -26,7 +26,16 @@ export const SESSIONS = {
 		SESSION_ID: "sessions:sessionId:index",
 		USER_ID: "sessions:userId:index",
 		ACCOUNT_ID: "sessions:accountId:index",
-		BOT_USER_ID: "sessions:botUserId:index",
+	},
+} as const;
+
+export const BOT_LINKS = {
+	TABLE_NAME: "botLinks",
+	INDEXES: {
+		USER_ID: "botLinks:userId:index",
+	},
+	CONSTRAINTS: {
+		IDENTITY: "botLinks:botType-botIdentification:primaryKey",
 	},
 } as const;
 

@@ -2,6 +2,13 @@ import type { UseContextedMutationOptions } from "../context";
 
 export const options: UseContextedMutationOptions<"auth.linkBot"> = {
 	mutationKey: "auth.linkBot",
+	onSuccess:
+		({ queryClient, trpc }) =>
+		() =>
+			queryClient.invalidateQueries({
+				...trpc.auth.getBotLink.queryFilter(),
+				refetchType: "none",
+			}),
 	mutateToastOptions:
 		({ t }) =>
 		() => ({

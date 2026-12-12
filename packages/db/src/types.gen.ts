@@ -4,8 +4,10 @@
  */
 
 import type { CurrencyCode } from "~app/utils/currency";
-import type { DebtId, PeerId, ReceiptId, ReceiptItemId, SessionId, UserId } from "~db/ids";
+import type { BotIdentification, DebtId, PeerId, ReceiptId, ReceiptItemId, SessionId, UserId } from "~db/ids";
 import type { ColumnType } from "kysely";
+
+export type BotType = "telegram";
 
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
@@ -14,6 +16,12 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
 export type Numeric = ColumnType<string, number | string, number | string>;
 
 export type ReceiptRole = "editor" | "owner" | "viewer";
+
+export interface BotLink {
+  botIdentification: BotIdentification;
+  botType: BotType;
+  userId: UserId;
+}
 
 export interface Debt {
   amount: Numeric;
@@ -93,7 +101,6 @@ export interface ResetPasswordIntention {
 }
 
 export interface Session {
-  botUserId: string | null;
   createdAt: Generated<Temporal.ZonedDateTime>;
   expirationTimestamp: Temporal.ZonedDateTime;
   sessionId: SessionId;
@@ -120,6 +127,7 @@ export interface UserSetting {
 }
 
 export interface DB {
+  botLinks: BotLink;
   debts: Debt;
   peers: Peer;
   receiptItemConsumers: ReceiptItemConsumer;

@@ -10,7 +10,7 @@ import type {
 	SessionId,
 	UserId,
 } from "~db/ids";
-import type { ReceiptRole } from "~db/types.gen";
+import type { BotLink, ReceiptRole } from "~db/types.gen";
 import type { TestContext } from "~tests/backend/utils/test";
 import { asFixedSizeArray } from "~utils/array";
 import { generatePasswordData } from "~utils/server/crypto";
@@ -208,10 +208,12 @@ export const insertConnectedPeers = async (
 	]);
 };
 
+export const insertBotLink = (ctx: TestContext, link: BotLink) =>
+	assertDatabase(ctx).insertInto("botLinks").values(link).execute();
+
 type SessionData = {
 	id?: SessionId;
 	expirationTimestamp?: Temporal.ZonedDateTime;
-	botUserId?: string;
 };
 
 export const insertSession = async (
@@ -228,7 +230,6 @@ export const insertSession = async (
 			expirationTimestamp:
 				data.expirationTimestamp ||
 				Temporal.Now.zonedDateTimeISO().add({ years: 1 }),
-			botUserId: data.botUserId,
 		})
 		.returning(["sessionId", "expirationTimestamp"])
 		.executeTakeFirstOrThrow();

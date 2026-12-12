@@ -1,13 +1,14 @@
 import * as crypto from "node:crypto";
 import { entries } from "remeda";
-import { describe, expect, vi } from "vitest";
+import { describe, vi } from "vitest";
 
 import { createAuthContext } from "~tests/backend/utils/context";
+import { insertUserWithSession } from "~tests/backend/utils/data";
 import {
-	assertDatabase,
-	insertUserWithSession,
-} from "~tests/backend/utils/data";
-import { expectTRPCError } from "~tests/backend/utils/expect";
+	expectDatabaseDiffSnapshot,
+	expectTRPCError,
+	expectUnauthorizedError,
+} from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import { t } from "~web/handlers/trpc";
 import { env } from "~web/utils/env";
@@ -53,10 +54,16 @@ const validFields = () => ({
 			Temporal.Now.zonedDateTimeISO().toInstant().epochMilliseconds / 1000,
 		),
 	),
-	user: JSON.stringify({ id: 123_456_789 }),
+	signature: "test-signature",
+	user: JSON.stringify({ id: 123_456_789, first_name: "Test" }),
 });
 
-describe("sessions.linkBot", () => {
+describe("auth.linkBot", () => {
+	describe("input verification", () => {
+		expectUnauthorizedError((ctx) =>
+			createCaller(ctx).procedure({ botAuth: { type: "telegram", data: "" } }),
+		);
+	});
 	describe("functionality", () => {
 		test("bot token not configured", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
@@ -86,19 +93,40 @@ describe("sessions.linkBot", () => {
 			);
 		});
 
-		test("bot user id is linked", async ({ ctx }) => {
-			const { userId, sessionId } = await insertUserWithSession(ctx);
-			const caller = createCaller(createAuthContext(ctx, sessionId));
-			const initData = buildInitData(validFields());
-			await caller.procedure({ botAuth: { type: "telegram", data: initData } });
-			const database = assertDatabase(ctx);
-			const session = await database
-				.selectFrom("sessions")
-				.where("userId", "=", userId)
-				.where("botUserId", "is not", null)
-				.select("botUserId")
-				.executeTakeFirstOrThrow();
-			expect(session.botUserId).toBe("tg:123456789");
+		test("no Telegram user in verified data", async ({ ctx }) => {
+			const { sessionId } = await insertUserWithSession(ctx);
+			const { signature, auth_date } = validFields();
+			const data = buildInitData({ signature, auth_date });
+			await expectTRPCError(
+				() =>
+					createCaller(createAuthContext(ctx, sessionId)).procedure({
+						botAuth: { type: "telegram", data },
+					}),
+				"UNAUTHORIZED",
+				"Telegram user not found.",
+			);
+		});
+
+		test("retrying or transferring a link keeps one owner and leaves sessions intact", async ({
+			ctx,
+		}) => {
+			const first = await insertUserWithSession(ctx);
+			const second = await insertUserWithSession(ctx);
+			const input = {
+				botAuth: { type: "telegram", data: buildInitData(validFields()) },
+			} as const;
+			const link = (sessionId: typeof first.sessionId) =>
+				createCaller(createAuthContext(ctx, sessionId)).procedure(input);
+			await expectDatabaseDiffSnapshot(
+				ctx,
+				() => Promise.all([link(first.sessionId), link(first.sessionId)]),
+				"linked",
+			);
+			await expectDatabaseDiffSnapshot(
+				ctx,
+				() => link(second.sessionId),
+				"transferred",
+			);
 		});
 	});
 });

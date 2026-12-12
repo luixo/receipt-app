@@ -10,8 +10,7 @@ import { entries, mapValues } from "remeda";
 import { z } from "zod";
 
 import type { TRPCKey, TRPCMutationKey, TRPCQueryKey } from "~app/trpc";
-import { AUTH_COOKIE } from "~app/utils/auth";
-import type { SessionId } from "~db/ids";
+import type { BotLink } from "~db/types.gen";
 import type { TemporalMapping } from "~utils/temporal";
 import { temporalClasses, temporalSchemas } from "~utils/temporal";
 import { transformer } from "~utils/transformer";
@@ -22,11 +21,12 @@ import {
 	authProcedure,
 	botAuthProcedure,
 } from "~web/handlers/trpc";
+import { getBotLinkHeaders } from "~web/utils/server/bot";
 import { getServerTrpcClient } from "~web/utils/trpc";
 
 import { env } from "./env";
 
-type ToolContext = { sessionId: SessionId };
+type ToolContext = { link: BotLink };
 
 type ProcedureInfo = {
 	path: string;
@@ -183,9 +183,7 @@ const procedureTools = procedures
 				getServerTrpcClient({
 					url: env.WEB_BASE_URL,
 					source: "bot",
-					headers: {
-						Cookie: `${AUTH_COOKIE}=${encodeURIComponent(context.sessionId)}`,
-					},
+					headers: getBotLinkHeaders(env.BOT_AUTH_TOKEN, context.link),
 				}),
 			);
 			const result = await client[procedure.type](procedure.path, input, {
