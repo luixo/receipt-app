@@ -18,7 +18,7 @@ const Wrapper = () => (
 );
 
 export const Route = createFileRoute("/_public")({
-	beforeLoad: async ({ context, search }) => {
+	beforeLoad: async ({ context, search, matches }) => {
 		if (!context.request) {
 			return;
 		}
@@ -35,6 +35,9 @@ export const Route = createFileRoute("/_public")({
 			}
 			captureSentryError(error as Error);
 			throw error;
+		}
+		if (matches.some((match) => match.routeId === "/_public/playground")) {
+			return;
 		}
 		// If we do get an  user - we're authorized and we need to get to the app page
 		// oxlint-disable-next-line typescript/only-throw-error

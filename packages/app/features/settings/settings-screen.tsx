@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { AppVersion } from "~app/components/app-version";
+import { ColorModeSwitch } from "~app/components/color-mode-switch";
 import { PageHeader } from "~app/components/page-header";
 import { useStoreValue } from "~app/utils/store-data";
 import { LIMIT_STORE_NAME } from "~app/utils/store/limit";
@@ -8,7 +9,6 @@ import { Divider } from "~components/divider";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 
-import { ColorModeSettings } from "./color-mode-settings";
 import { LanguageSettings } from "./language-settings";
 import { LimitOption } from "./limit-options";
 import { ManualAcceptDebtsOption } from "./manual-accept-debts-option";
@@ -23,7 +23,10 @@ export const SettingsScreen = () => {
 			<PageHeader>{t("header")}</PageHeader>
 			<LanguageSettings />
 			<Divider />
-			<ColorModeSettings />
+			<View className="flex-row items-center gap-4">
+				<Text className="text-xl">{t("colorMode.header")}</Text>
+				<ColorModeSwitch />
+			</View>
 			<Divider />
 			<View className="flex-row gap-2">
 				<Text>{t("showResolvedDebts.header")}</Text>
