@@ -201,6 +201,7 @@ test.describe("Connection", () => {
 		await expect(linkButton).toBeDisabled();
 
 		const email = faker.internet.email();
+		const targetUserId = faker.string.uuid();
 		await connectionEmailInput.fill(email);
 		await expect(linkButton).toBeEnabled();
 
@@ -221,7 +222,7 @@ test.describe("Connection", () => {
 		api.mockFirst("userConnectionIntentions.add", ({ input }) => ({
 			connected: false,
 			user: {
-				id: faker.string.uuid(),
+				id: targetUserId,
 				email: input.email,
 				avatarUrl: undefined,
 			},
