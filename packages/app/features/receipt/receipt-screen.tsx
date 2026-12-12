@@ -133,7 +133,7 @@ export const ReceiptScreen = suspendedFallback(
 									)}
 								</View>
 							</View>
-							<View className="flex flex-col justify-center gap-2 sm:flex-row">
+							<View className="flex flex-col items-start justify-center gap-2 sm:flex-row sm:items-center">
 								<ReceiptAmountInput
 									receipt={receipt}
 									isLoading={deleteLoading}

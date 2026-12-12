@@ -46,7 +46,7 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 			onPress={switchModal}
 			testID="participants-preview"
 		>
-			<View className="flex flex-row gap-2">
+			<View className="flex flex-row items-center gap-2">
 				<Trans
 					t={t}
 					i18nKey="participants.payedBy"
@@ -68,7 +68,7 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 				/>
 			</View>
 			{debtParticipants.length === 0 ? null : (
-				<View className="flex flex-row gap-2">
+				<View className="flex flex-row items-center gap-2">
 					<Trans
 						t={t}
 						i18nKey="participants.payedFor"

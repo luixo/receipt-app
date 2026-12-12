@@ -241,7 +241,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 					key="parts"
 					textValue={t("participant.title", { peerId: participant.peerId })}
 					title={
-						<View className="flex-col items-start justify-between gap-2 min-[600px]:flex-row">
+						<View className="flex-1 flex-col items-start justify-between gap-2 sm:flex-row">
 							<View className="flex flex-row items-center gap-1">
 								{currentPart ? (
 									<Icon name="money" className="size-6 text-secondary" />

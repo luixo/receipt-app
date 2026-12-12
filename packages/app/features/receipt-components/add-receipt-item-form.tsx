@@ -74,7 +74,7 @@ export const AddReceiptItemForm: React.FC = () => {
 					className="flex flex-col gap-4"
 					aria-label={t("item.form.label")}
 				>
-					<View className="flex-row gap-4">
+					<View className="flex-col gap-2 md:flex-row md:gap-4">
 						<form.AppField name="name">
 							{(field) => (
 								<field.TextField
