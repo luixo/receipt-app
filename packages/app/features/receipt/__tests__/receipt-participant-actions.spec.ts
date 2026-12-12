@@ -97,6 +97,7 @@ test(`'debts.add' mutation`, async ({
 	awaitCacheKey,
 	snapshotQueries,
 	verifyToastTexts,
+	withLoader,
 }) => {
 	const { receipt, peers } = await mockReceipt({ generateDebts: () => [] });
 	const [peer] = peers;
@@ -116,7 +117,7 @@ test(`'debts.add' mutation`, async ({
 		async () => {
 			await send.click();
 			await awaitCacheKey("debts.add", { pending: 1 });
-			await expect(row.getByRole("button", { name: "Loading" })).toBeDisabled();
+			await expect(withLoader(send)).toBeDisabled();
 		},
 		{ name: "add-debt-pending" },
 	);
@@ -125,9 +126,8 @@ test(`'debts.add' mutation`, async ({
 			pause.resolve();
 			await awaitCacheKey("debts.add", { error: 1 });
 			await verifyToastTexts(`Error adding debt: ${mockErrorMessage}`);
-			await expect(
-				row.getByRole("button", { name: "Send debt to a peer" }),
-			).toBeVisible();
+			await expect(send).toBeVisible();
+			await expect(send).toBeEnabled();
 		},
 		{ name: "add-debt-error" },
 	);
