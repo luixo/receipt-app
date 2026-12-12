@@ -107,7 +107,6 @@ const DebtCurrencyInput = suspendedFallback<{
 		return (
 			<>
 				<Button
-					variant="tertiary"
 					onPress={openModal}
 					isDisabled={isLoading}
 					isLoading={updateReceiptMutation.isPending}
@@ -207,7 +206,7 @@ const DebtAmountInput = suspendedFallback<{
 				label={t("debt.form.amount.label")}
 				variant="secondary"
 				endContent={
-					<Button variant="tertiary" isIconOnly>
+					<Button variant="outline" isIconOnly>
 						{t("debt.form.amount.suffix")}
 					</Button>
 				}
@@ -451,7 +450,7 @@ const DebtHeader = suspendedFallback<{ debtId: DebtId }>(
 								to="/receipts/$id"
 								params={{ id: debt.receiptId }}
 								variant="outline"
-								tone="success"
+								className="bg-success text-success-foreground"
 								isIconOnly
 							>
 								<Icon name="receipt" className="size-6" />

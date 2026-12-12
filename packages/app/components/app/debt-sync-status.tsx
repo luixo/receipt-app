@@ -53,7 +53,7 @@ export const DebtSyncStatus: React.FC<Props> = ({
 	return (
 		<Tooltip
 			content={getContent(t, synced, theirUpdateIsNewer, theirDebt)}
-			placement="bottom-end"
+			placement="bottom end"
 		>
 			<View
 				className={cn("flex-row", synced ? "text-success" : "text-warning")}

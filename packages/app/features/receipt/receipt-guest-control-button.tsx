@@ -24,7 +24,6 @@ export const ReceiptGuestControlButton: React.FC<Props> = ({ receipt }) => {
 		children: <Icon name="money" className="size-6" />,
 		title: t("receipt.controlButton.incomingDebt"),
 		variant: "outline",
-		tone: "accent",
 		isIconOnly: true,
 	} as const;
 	return receipt.debts.hasMine ? (

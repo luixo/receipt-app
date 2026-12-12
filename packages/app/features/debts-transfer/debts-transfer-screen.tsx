@@ -260,15 +260,15 @@ const DebtsListForm = suspendedFallback<{
 																	? field.state.meta.errors
 																	: undefined
 															}
-															className="flex-6"
-															aria-label={currencySymbol}
-															color={
+															className={cn(
+																"flex-6",
 																field.state.value
 																	? field.state.value > 0
-																		? "success"
-																		: "danger"
-																	: "default"
-															}
+																		? "border-success"
+																		: "border-danger"
+																	: undefined,
+															)}
+															aria-label={currencySymbol}
 															startContent={
 																<View
 																	testID="debts-transfer-sign"
@@ -328,7 +328,7 @@ const DebtsListForm = suspendedFallback<{
 						>
 							{(canSubmit) => (
 								<Button
-									variant={mutationError ? "danger" : "primary"}
+									variant={mutationError ? "danger" : undefined}
 									isDisabled={
 										!canSubmit || mutationPending || fromPeerId === toPeerId
 									}
@@ -378,9 +378,7 @@ const DebtsListForm = suspendedFallback<{
 						</View>
 					))}
 				</View>
-				<Button variant="primary" isDisabled>
-					{t("transfer.form.submit")}
-				</Button>
+				<Button isDisabled>{t("transfer.form.submit")}</Button>
 			</View>
 		);
 	},

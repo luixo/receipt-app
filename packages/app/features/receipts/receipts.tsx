@@ -150,7 +150,6 @@ export const Receipts = suspendedFallback<Props>(
 							text: <Text variant="h3" />,
 							icon: (
 								<ButtonLink
-									tone="accent"
 									to="/receipts/add"
 									title={t("list.addButton")}
 									variant="outline"

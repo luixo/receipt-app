@@ -49,7 +49,8 @@ test("Errors in form", async ({
 	await nameInput.fill(faker.string.alpha(1));
 	await expectScreenshotWithSchemes("fill-name-error.png", {
 		locator: nameInputWrapper,
-		shift: ({ height }) => [0, height - 1],
+		pixelsPreset: "surface",
+		shift: 30,
 	});
 });
 
@@ -130,7 +131,7 @@ test.describe("Draft form", () => {
 		await expectScreenshotWithSchemes("draft-item-builder.png", {
 			locator: addItemForm,
 			pixelsPreset: "surface",
-			shift: [8, 60],
+			shift: [200, 8],
 		});
 	});
 
@@ -167,12 +168,19 @@ test.describe("Draft form", () => {
 				}),
 			).toHaveValue("1");
 		}
-		await expect(participantSuggestion.getByRole("combobox")).toBeVisible();
+		await expect(participantSuggestion.getByRole("textbox")).toBeVisible();
 		for (const status of await participantsPicker
 			.locator(icon("check"))
 			.all()) {
 			await expect(status).toHaveCSS("opacity", "0");
 		}
+		await participantsPicker.evaluate((dialog) => {
+			for (const element of [dialog, ...dialog.querySelectorAll("*")]) {
+				if (element.scrollHeight > element.clientHeight) {
+					element.scrollTo(0, 0);
+				}
+			}
+		});
 		await expectScreenshotWithSchemes("draft-participant-picker.png", {
 			locator: participantsPicker,
 			noStickyMenuMask: true,

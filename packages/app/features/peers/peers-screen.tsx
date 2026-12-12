@@ -25,7 +25,6 @@ export const PeersScreen = () => {
 					<>
 						<ButtonLink
 							to="/peers/add"
-							tone="accent"
 							title={t("list.addPeer.button")}
 							variant="outline"
 							isIconOnly
@@ -36,7 +35,6 @@ export const PeersScreen = () => {
 							<ButtonLink
 								key="connections"
 								to="/peers/connections"
-								tone="accent"
 								title={t("list.connections.title")}
 								variant="outline"
 								isIconOnly

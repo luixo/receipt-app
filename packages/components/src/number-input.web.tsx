@@ -1,11 +1,10 @@
 import React from "react";
 
-import { NumberInput as NumberInputRaw } from "@heroui/number-input";
+import { FieldError as FieldErrorRaw, Label, NumberField } from "@heroui/react";
 
 import type { InputHandler, Props as InputProps } from "~components/input";
-import { getFieldAppearance } from "~components/input.base";
-import { InputWrapper } from "~components/input.web";
 import { cn, getErrorState, getMutationLoading } from "~components/utils";
+import { View } from "~components/view";
 
 export type Props = {
 	ref?: React.RefObject<InputHandler>;
@@ -17,13 +16,13 @@ export type Props = {
 	minValue?: number;
 	maxValue?: number;
 	isInvalid?: boolean;
-	hideStepper?: boolean;
+	showStepper?: boolean;
 	onKeyPress?: (key: string) => void;
 } & Pick<
 	InputProps,
-	| "labelPosition"
 	| "onBlur"
 	| "name"
+	| "variant"
 	| "startContent"
 	| "endContent"
 	| "isDisabled"
@@ -31,8 +30,6 @@ export type Props = {
 	| "isRequired"
 	| "className"
 	| "label"
-	| "variant"
-	| "color"
 	| "errorMessage"
 	| "mutation"
 	| "fieldError"
@@ -43,14 +40,13 @@ export type Props = {
 export const NumberInput: React.FC<Props> = ({
 	className,
 	fieldError,
+	variant,
 	mutation,
 	continuousMutations = false,
 	fractionDigits,
 	formatOptions,
 	ref,
 	onKeyPress,
-	labelPosition,
-	variant,
 	...props
 }) => {
 	const innerRef = React.useRef<HTMLInputElement>(null);
@@ -69,25 +65,26 @@ export const NumberInput: React.FC<Props> = ({
 	});
 	const isSSR = typeof window === "undefined";
 	return (
-		<NumberInputRaw
-			as={InputWrapper}
-			ref={innerRef}
-			{...props}
-			{...getFieldAppearance(labelPosition, variant)}
+		<NumberField
+			data-testid="input-wrapper"
+			value={props.value}
+			defaultValue={props.defaultValue}
+			onChange={props.onValueChange}
+			name={props.name}
+			minValue={props.minValue}
+			maxValue={props.maxValue}
+			isRequired={props.isRequired}
+			isReadOnly={props.isReadOnly}
+			aria-label={props["aria-label"]}
 			isDisabled={
 				(continuousMutations ? false : isMutationLoading) || props.isDisabled
 			}
-			color={isWarning ? "warning" : isError ? "danger" : undefined}
-			description={errors.join("\n")}
-			isInvalid={errors.length !== 0 || props.isInvalid}
-			classNames={{
-				base: className,
-				description: cn(
-					"whitespace-pre",
-					isWarning ? "text-warning" : undefined,
-				),
-			}}
+			isInvalid={
+				errors.length !== 0 || props.isInvalid || Boolean(props.errorMessage)
+			}
+			className={className}
 			step={10 ** -fractionDigits}
+			variant={variant}
 			formatOptions={
 				isSSR
 					? // iPhone make some format options mismatch on hydration
@@ -95,7 +92,38 @@ export const NumberInput: React.FC<Props> = ({
 						{ maximumFractionDigits: 0, ...formatOptions }
 					: { maximumFractionDigits: fractionDigits, ...formatOptions }
 			}
-			onKeyDown={(e) => onKeyPress?.(e.key)}
-		/>
+		>
+			{props.label ? <Label>{props.label}</Label> : null}
+			<NumberField.Group className="flex flex-row">
+				{props.startContent ? (
+					<View className="flex-row items-center gap-2 px-2">
+						{props.startContent}
+					</View>
+				) : null}
+				{props.showStepper ? <NumberField.DecrementButton /> : null}
+				<NumberField.Input
+					ref={innerRef}
+					onBlur={props.onBlur}
+					onKeyDown={(e) => onKeyPress?.(e.key)}
+				/>
+				{props.showStepper ? <NumberField.IncrementButton /> : null}
+				{props.endContent ? (
+					<View className="flex-row items-center gap-2 px-2">
+						{props.endContent}
+					</View>
+				) : null}
+			</NumberField.Group>
+			{errors.length === 0 && !props.errorMessage ? null : (
+				<FieldErrorRaw
+					className={cn(
+						"whitespace-pre-wrap",
+						isWarning && "text-warning",
+						isError && "text-danger",
+					)}
+				>
+					{errors.join("\n") || props.errorMessage}
+				</FieldErrorRaw>
+			)}
+		</NumberField>
 	);
 };

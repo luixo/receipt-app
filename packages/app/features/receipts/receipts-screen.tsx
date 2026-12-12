@@ -27,7 +27,6 @@ export const ReceiptsScreen = () => {
 					<>
 						<FilterButton filtersState={filtersState} sortState={sortState} />
 						<ButtonLink
-							tone="accent"
 							to="/receipts/add"
 							title={t("list.addButton")}
 							variant="outline"

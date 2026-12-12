@@ -15,7 +15,6 @@ export const Tooltip: React.FC<Props> = ({
 	content,
 	className,
 	isDisabled,
-	infoClassName,
 	skipMobile,
 }) => {
 	const textContext = React.use(TextClassContext);
@@ -27,9 +26,7 @@ export const Tooltip: React.FC<Props> = ({
 			<Popover.Trigger asChild isDisabled={isDisabled}>
 				<View className="flex-row items-center gap-1">
 					{children}
-					{isDisabled ? null : (
-						<Icon name="info" className={cn("size-4", infoClassName)} />
-					)}
+					{isDisabled ? null : <Icon name="info" className="size-4" />}
 				</View>
 			</Popover.Trigger>
 			<Popover.Portal>

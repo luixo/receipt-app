@@ -1,6 +1,5 @@
 import type React from "react";
 
-import type { RightJoinProps } from "@heroui/react";
 import type { CreateLinkProps, LinkProps } from "@tanstack/react-router";
 import { createLink } from "@tanstack/react-router";
 
@@ -8,12 +7,14 @@ import { Button } from "~components/button";
 import { Card } from "~components/card";
 import { cn } from "~components/utils";
 
+type RightJoinProps<L, R> = Omit<L, keyof R> & R;
+
 const linkFocus =
 	"focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const RawLink = ({
 	testID,
-	color = "primary",
+	color: _color,
 	className,
 	disabled,
 	href,
@@ -29,10 +30,9 @@ const RawLink = ({
 		aria-disabled={disabled || undefined}
 		data-testid={testID}
 		className={cn(
-			"relative inline-flex items-center text-medium no-underline outline-transparent transition-opacity outline-solid tap-highlight-transparent hover:opacity-hover active:opacity-disabled",
+			"text-blue-500 decoration-blue-500 outline-transparent outline-solid hover:opacity-80",
 			linkFocus,
-			color === "primary" ? "text-primary" : "text-foreground",
-			disabled && "pointer-events-none cursor-default opacity-disabled",
+			disabled && "pointer-events-none cursor-default opacity-50",
 			className,
 		)}
 	>
@@ -42,7 +42,6 @@ const RawLink = ({
 export type Props = Omit<LinkProps, "children" | "color"> & {
 	children?: React.ReactNode;
 	className?: string;
-	color?: "foreground" | "primary";
 	testID?: string;
 };
 export const Link: React.FC<Props> = createLink(RawLink);
@@ -60,7 +59,7 @@ export const ButtonLink = createLink(
 			<Button
 				{...props}
 				as="a"
-				isDisabled={disabled || isDisabled}
+				isDisabled={unavailable}
 				isLoading={isLoading}
 				{...(unavailable ? { href: undefined, onClick: undefined } : {})}
 			/>

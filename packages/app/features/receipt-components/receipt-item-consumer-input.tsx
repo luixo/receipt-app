@@ -159,7 +159,6 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 						mutation={updateMutationState}
 						continuousMutations
 						isDisabled={isDisabled}
-						labelPosition="inline"
 						endContent={
 							<Text className="self-center">
 								{t("item.form.consumer.value", {
@@ -177,7 +176,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 
 	return wrap(
 		<Button
-			variant="tertiary"
+			variant="ghost"
 			onPress={setEditing}
 			isDisabled={isDisabled}
 			isIconOnly

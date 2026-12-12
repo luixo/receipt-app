@@ -47,8 +47,7 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 					<View className="flex flex-row gap-2">
 						<Button
 							isIconOnly
-							variant="outline"
-							tone="secondary"
+							variant="secondary"
 							onPress={openEditModal}
 							aria-label="Edit peer"
 						>
@@ -57,7 +56,6 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 						<ButtonLink
 							to="/debts/transfer"
 							search={{ from: peerId }}
-							tone="accent"
 							title={t("peer.buttons.transfer")}
 							variant="outline"
 							isIconOnly
@@ -65,7 +63,6 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 							<Icon name="transfer" className="size-6" />
 						</ButtonLink>
 						<ButtonLink
-							tone="accent"
 							to="/debts/add"
 							search={{ peerId }}
 							title={t("peer.buttons.add")}
@@ -106,7 +103,6 @@ const PeerDebtsGroupWithButtons = suspendedFallback<{
 				<PeerDebtsGroup peerId={peerId} />
 				{nonResolvedDebts.length === 0 ? null : (
 					<ButtonLink
-						tone="accent"
 						to="/debts/peer/$id/exchange"
 						params={{ id: peerId }}
 						variant="outline"
