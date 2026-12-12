@@ -5,6 +5,33 @@ import { defaultGenerateReceipt } from "~tests/frontend/generators/receipts";
 
 import { test } from "./utils";
 
+test("Populated preview opens the picker with pointer and keyboard", async ({
+	mockReceipt,
+	openReceipt,
+	populatedParticipantsPreview,
+	participantsPicker,
+	icon,
+	page,
+}) => {
+	const { receipt } = await mockReceipt();
+	await openReceipt(receipt);
+	await expect(populatedParticipantsPreview).toHaveRole("button");
+	await expect(populatedParticipantsPreview.locator("button")).toHaveCount(0);
+	await expect(
+		populatedParticipantsPreview.locator(icon("pencil")),
+	).toHaveCount(0);
+	await populatedParticipantsPreview.click();
+	await expect(participantsPicker).toBeVisible();
+	await page.keyboard.press("Escape");
+	for (const key of ["Enter", "Space"]) {
+		await expect(participantsPicker).toBeHidden();
+		await populatedParticipantsPreview.focus();
+		await page.keyboard.press(key);
+		await expect(participantsPicker).toBeVisible();
+		await page.keyboard.press("Escape");
+	}
+});
+
 test("Empty preview opens and closes the owner picker", async ({
 	mockReceipt,
 	openReceipt,

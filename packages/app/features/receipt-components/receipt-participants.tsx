@@ -39,8 +39,10 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 			: payerParticipants;
 	const debtParticipants = participants.filter(({ debt }) => debt.total !== 0);
 	return (
-		<View
-			className="flex flex-col gap-2 xs:flex-row"
+		<Button
+			variant="light"
+			className="h-auto flex-col gap-2 p-0 text-left font-normal whitespace-normal xs:flex-row"
+			aria-label={t("participants.picker.label")}
 			onPress={switchModal}
 			testID="participants-preview"
 		>
@@ -87,15 +89,7 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 					/>
 				</View>
 			)}
-			<Button
-				variant="bordered"
-				color="primary"
-				onPress={switchModal}
-				isIconOnly
-			>
-				<Icon name="pencil" className="size-6" />
-			</Button>
-		</View>
+		</Button>
 	);
 };
 
@@ -135,9 +129,6 @@ export const ReceiptParticipantsPreviewSkeleton: React.FC = () => {
 					}}
 				/>
 			</View>
-			<Button variant="bordered" color="primary" isIconOnly isDisabled>
-				<Icon name="pencil" className="size-6" />
-			</Button>
 		</View>
 	);
 };
