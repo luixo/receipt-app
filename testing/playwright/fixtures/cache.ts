@@ -1,4 +1,3 @@
-import { hashKey } from "@tanstack/react-query";
 import type { Mutation, Query } from "@tanstack/react-query";
 import type { AnyTRPCProcedure, AnyTRPCRouter } from "@trpc/server";
 import type { RouterRecord } from "@trpc/server/unstable-core-do-not-import";
@@ -152,18 +151,13 @@ export const cacheFixtures = test.extend<CacheFixtures>({
 				(key: TRPCKey, values: ActualCacheAmounts) =>
 					cacheEventEmitter.emit(key, values),
 			);
-			// oxlint-disable-next-line no-unused-vars
-			await using binding = await page.exposeBinding(
-				"hashKey",
-				// oxlint-disable-next-line typescript/no-unsafe-argument
-				(_source, obj) => hashKey(obj),
-			);
 			await use({
 				subscribe: async ({ key, type, listener, input }) => {
 					let unsubscribeId = "unknown";
 					// oxlint-disable-next-line typescript/no-unnecessary-type-assertion
 					const typedKey = key as TRPCKey;
 
+					await page.waitForFunction(() => Boolean(window.queryClient));
 					cacheEventEmitter.on(typedKey, listener);
 					unsubscribeId = await page.evaluate(
 						/* oxlint-disable unicorn/consistent-function-scoping */
@@ -219,12 +213,15 @@ export const cacheFixtures = test.extend<CacheFixtures>({
 								}
 								case "query": {
 									const cache = queryClient.getQueryCache();
+									const queryKeyFilter = inputInner
+										? [keyInner.split("."), { input: inputInner }]
+										: [keyInner.split(".")];
+									const matchingQueries = () =>
+										cache.findAll({ queryKey: queryKeyFilter });
 									const notifyCache = () =>
 										window.onCacheEvent(
 											keyInner,
-											getAmounts(
-												cache.findAll({ queryKey: [keyInner.split(".")] }),
-											),
+											getAmounts(matchingQueries()),
 										);
 									window.querySubscriptions[id].push(
 										cache.subscribe((cacheNotifyEvent) => {
@@ -234,9 +231,11 @@ export const cacheFixtures = test.extend<CacheFixtures>({
 											if (
 												queryKey !== keyInner ||
 												cacheNotifyEvent.type !== "updated" ||
-												(inputInner &&
-													window.hashKey([rawQueryKey[1]?.input]) !==
-														window.hashKey([inputInner]))
+												!matchingQueries().some(
+													(query) =>
+														query.queryHash ===
+														cacheNotifyEvent.query.queryHash,
+												)
 											) {
 												return;
 											}
