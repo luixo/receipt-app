@@ -59,6 +59,7 @@
 		"vitest": "^4.1.11"
 	},
 	"overrides": {
+		"@internationalized/date": "3.12.4",
 		"cosmiconfig": "^10"
 	},
 	"engines": {

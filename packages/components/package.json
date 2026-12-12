@@ -27,7 +27,7 @@
 		"@heroui/tooltip": "2.2.23",
 		"@heroui/use-infinite-scroll": "2.2.11",
 		"@heroui/user": "2.2.21",
-		"@internationalized/date": "3.9.0",
+		"@internationalized/date": "3.12.4",
 		"@ra/utils": "workspace:*",
 		"@react-native-vector-icons/lucide": "catalog:",
 		"@tanstack/react-router": "catalog:",
