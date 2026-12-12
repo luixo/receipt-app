@@ -216,17 +216,19 @@ export const PeersSuggest: React.FC<Props> = ({
 		],
 	);
 
+	const additionalPeerIds =
+		additionalIds?.filter((peerId) => !filterIds.includes(peerId)) ?? [];
 	const sections: React.ComponentProps<typeof Autocomplete>["children"] = [
-		additionalIds && additionalIds.length !== 0
-			? {
+		additionalPeerIds.length === 0
+			? null
+			: {
 					key: "self",
-					items: additionalIds.map((peerId) => ({
+					items: additionalPeerIds.map((peerId) => ({
 						key: peerId,
 						textValue: peerId,
 						children: <LoadablePeer id={peerId} avatarProps={{ size: "sm" }} />,
 					})),
-				}
-			: null,
+				},
 		filteredTopFetchedPeerIds.length === 0
 			? null
 			: {
