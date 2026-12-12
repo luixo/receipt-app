@@ -23,6 +23,9 @@ export const User: React.FC<Props> = ({
 	const avatarProps = useAvatarProps(avatarPropsRaw ?? {});
 	return (
 		<UserRaw
+			as={onPress ? "button" : "div"}
+			{...(onPress ? { type: "button" } : {})}
+			aria-label={typeof props.name === "string" ? props.name : undefined}
 			avatarProps={avatarProps}
 			data-testid={testID}
 			onClick={onPress}
