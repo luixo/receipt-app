@@ -39,7 +39,7 @@ export const ErrorMessage: React.FC<Props> = ({
 			footerClassName="flex flex-row justify-end"
 			footer={
 				button ? (
-					<Button color="primary" onPress={button.onPress}>
+					<Button variant="primary" onPress={button.onPress}>
 						{button.text}
 					</Button>
 				) : null

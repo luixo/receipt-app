@@ -228,7 +228,7 @@ const DebtsListForm = suspendedFallback<{
 										nonResolvedDebts.length ? null : (
 											<ShowResolvedDebtsOption />
 										)}
-										<Button color="secondary" onPress={setAllMax}>
+										<Button variant="secondary" onPress={setAllMax}>
 											{t("transfer.form.allMax")}
 										</Button>
 									</View>
@@ -296,7 +296,7 @@ const DebtsListForm = suspendedFallback<{
 																		onPress={() =>
 																			removeExtraCurrencyCode(currencyCode)
 																		}
-																		color="danger"
+																		variant="danger"
 																		isIconOnly
 																	>
 																		<Icon className="size-6" name="trash" />
@@ -317,7 +317,7 @@ const DebtsListForm = suspendedFallback<{
 							)}
 							<Button
 								className="self-start"
-								color="secondary"
+								variant="secondary"
 								onPress={openCurrencyModal}
 							>
 								{t("transfer.form.addCurrencyButton")}
@@ -328,7 +328,7 @@ const DebtsListForm = suspendedFallback<{
 						>
 							{(canSubmit) => (
 								<Button
-									color={mutationError ? "danger" : "primary"}
+									variant={mutationError ? "danger" : "primary"}
 									isDisabled={
 										!canSubmit || mutationPending || fromPeerId === toPeerId
 									}
@@ -358,7 +358,7 @@ const DebtsListForm = suspendedFallback<{
 		return (
 			<View className="flex flex-col gap-4">
 				<View className="flex gap-2">
-					<Button color="secondary" className="self-end">
+					<Button variant="secondary" className="self-end">
 						{t("transfer.form.allMax")}
 					</Button>
 					{Array.from({ length: 3 }).map((_, index) => (
@@ -378,7 +378,7 @@ const DebtsListForm = suspendedFallback<{
 						</View>
 					))}
 				</View>
-				<Button color="primary" isDisabled>
+				<Button variant="primary" isDisabled>
 					{t("transfer.form.submit")}
 				</Button>
 			</View>

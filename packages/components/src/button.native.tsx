@@ -10,13 +10,14 @@ import { TextWrapper } from "~components/text.native";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 
+import { getAppearance } from "./button.base";
 import type { ButtonGroupProps, ButtonProps } from "./button.base";
 import { FormContext, formHandlersById } from "./form.native";
 
 const ButtonGroupProvider = React.createContext<Pick<
 	ButtonProps,
 	| "size"
-	| "color"
+	| "tone"
 	| "variant"
 	| "radius"
 	| "isDisabled"
@@ -52,7 +53,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		type,
 		form,
 		size,
-		color,
+		tone,
 		variant,
 		radius,
 		fullWidth,
@@ -85,9 +86,14 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		return <Component {...props} />;
 	}
 	const isDisabled = isDisabledRaw ?? sureGroupContext.isDisabled;
+	const groupAppearance = getAppearance(
+		sureGroupContext.variant,
+		sureGroupContext.tone,
+	);
+	const appearance = getAppearance(variant, tone);
 	const className = button({
-		variant: variant ?? sureGroupContext.variant,
-		color: color ?? sureGroupContext.color,
+		variant: appearance.variant ?? groupAppearance.variant,
+		color: appearance.color ?? groupAppearance.color,
 		fullWidth: fullWidth ?? sureGroupContext.fullWidth,
 		radius: radius ?? sureGroupContext.radius ?? "md",
 		isInGroup: Boolean(groupContext),
@@ -157,7 +163,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 
 export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	size,
-	color,
+	tone,
 	variant,
 	radius,
 	isDisabled,
@@ -171,14 +177,14 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	const buttonGroupContext = React.useMemo(
 		() => ({
 			size,
-			color,
+			tone,
 			variant,
 			radius,
 			isDisabled,
 			isIconOnly,
 			fullWidth,
 		}),
-		[size, color, variant, radius, isDisabled, isIconOnly, fullWidth],
+		[size, tone, variant, radius, isDisabled, isIconOnly, fullWidth],
 	);
 	return (
 		<View

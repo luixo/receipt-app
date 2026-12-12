@@ -278,7 +278,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 								testID="send-debts"
 								isDisabled={!canSubmit || mutationPending}
 								isLoading={mutationPending}
-								color={mutationError ? "danger" : "primary"}
+								variant={mutationError ? "danger" : "primary"}
 								type="submit"
 							>
 								{mutationError
@@ -317,7 +317,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 						</View>
 					</View>
 				))}
-				<Button isDisabled color="primary">
+				<Button isDisabled variant="primary">
 					{t("exchange.sendButton")}
 				</Button>
 			</View>

@@ -201,8 +201,8 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 						</form.Subscribe>
 						<View className="gap-4">
 							<Button
-								color="warning"
-								variant="bordered"
+								tone="warning"
+								variant="outline"
 								isDisabled={
 									updateAvatarMutation.isPending ||
 									removeAvatarMutation.isPending
@@ -222,8 +222,8 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 							>
 								{({ openModal }) => (
 									<OnlyAvatarButton
-										color="danger"
-										variant="bordered"
+										tone="danger"
+										variant="outline"
 										isLoading={removeAvatarMutation.isPending}
 										isDisabled={
 											updateAvatarMutation.isPending ||
@@ -241,8 +241,8 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 								{(selectedAvatar) => (
 									<>
 										<Button
-											color="warning"
-											variant="bordered"
+											tone="warning"
+											variant="outline"
 											isDisabled={
 												updateAvatarMutation.isPending ||
 												removeAvatarMutation.isPending ||
@@ -255,8 +255,8 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 											<Icon name="sync" className="size-6" />
 										</Button>
 										<Button
-											color="success"
-											variant="bordered"
+											tone="success"
+											variant="outline"
 											isLoading={updateAvatarMutation.isPending}
 											isDisabled={
 												updateAvatarMutation.isPending ||

@@ -312,7 +312,7 @@ export const PeersSuggest: React.FC<Props> = ({
 					endContent={
 						<Button
 							isIconOnly
-							variant="light"
+							variant="tertiary"
 							radius="full"
 							size="sm"
 							className={value ? undefined : "hidden"}

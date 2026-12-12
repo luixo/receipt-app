@@ -88,7 +88,7 @@ export const usePasswordVisibility = ({
 			<View className="flex-row gap-2">
 				{endContent}
 				{type === "password" ? (
-					<Button variant="light" isIconOnly onPress={switchVisible}>
+					<Button variant="tertiary" isIconOnly onPress={switchVisible}>
 						<Icon name={visible ? "eye-off" : "eye"} className="size-6" />
 					</Button>
 				) : null}

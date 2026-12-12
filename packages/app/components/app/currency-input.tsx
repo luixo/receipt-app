@@ -117,7 +117,7 @@ export const CurrencyInput: React.FC<Props> = ({
 				/>
 			) : (
 				<Button
-					color="primary"
+					variant="primary"
 					onPress={openModal}
 					isDisabled={getMutationLoading(mutation)}
 					className="self-end"

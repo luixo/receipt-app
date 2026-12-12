@@ -48,7 +48,7 @@ export const EmailVerificationCard = suspendedFallback(
 					</Text>
 				) : (
 					<Button
-						color="primary"
+						variant="primary"
 						onPress={resendEmail}
 						isDisabled={resendEmailMutation.isPending}
 						isLoading={resendEmailMutation.isPending}

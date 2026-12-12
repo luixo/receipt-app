@@ -89,7 +89,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 								/>
 								{canEdit && notAddedParticipantsIds.length > 1 ? (
 									<Button
-										variant="faded"
+										variant="muted"
 										size="sm"
 										onPress={onAddEveryItemParticipant}
 									>
@@ -127,7 +127,11 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 										},
 									]}
 								>
-									<Button variant="light" isIconOnly testID="receipt-item-menu">
+									<Button
+										variant="tertiary"
+										isIconOnly
+										testID="receipt-item-menu"
+									>
 										<Icon name="ellipsis" className="size-4" />
 									</Button>
 								</Dropdown>

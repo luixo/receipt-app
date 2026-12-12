@@ -22,7 +22,7 @@ const widths = ["w-20", "w-20", "w-20", "w-32", "w-32", "w-48"];
 const SkeletonCurrencyButton = () => {
 	const id = React.useId();
 	return (
-		<Button variant="flat" color="primary">
+		<Button variant="soft" tone="accent">
 			<Skeleton
 				className={`h-4 ${rotate(widths, getIndexByString(id))[0]} rounded-md`}
 			/>
@@ -98,8 +98,8 @@ const CurrenciesPickerLoader = suspendedFallback<LoaderProps>(
 						) : null}
 						<Button
 							onPress={() => onChange(code)}
-							variant="flat"
-							color={code === selectedCurrencyCode ? "success" : "primary"}
+							variant="soft"
+							tone={code === selectedCurrencyCode ? "success" : "accent"}
 							title={code}
 							testID="currency-button"
 						>

@@ -22,7 +22,7 @@ export const PartButtons: React.FC<Props> = ({
 		<Button
 			testID="part-buttons-down"
 			variant="ghost"
-			color="primary"
+			tone="accent"
 			onPress={() => updatePart((prev) => prev - 1)}
 			isDisabled={downDisabled}
 			isIconOnly
@@ -33,7 +33,7 @@ export const PartButtons: React.FC<Props> = ({
 		<Button
 			testID="part-buttons-up"
 			variant="ghost"
-			color="primary"
+			tone="accent"
 			onPress={() => updatePart((prev) => prev + 1)}
 			isDisabled={upDisabled}
 			isIconOnly

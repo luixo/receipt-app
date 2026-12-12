@@ -46,17 +46,12 @@ const BecomeModal: React.FC<ModalProps> = ({
 			header={<Text variant="h3">{t("pretend.modal.title", { email })}</Text>}
 			bodyClassName="flex-row gap-4 p-4"
 		>
-			<Button
-				color="danger"
-				variant="flat"
-				onPress={becomeUser}
-				className="flex-1"
-			>
+			<Button variant="danger-soft" onPress={becomeUser} className="flex-1">
 				{t("pretend.modal.yes")}
 			</Button>
 			<Button
-				color="default"
-				variant="bordered"
+				tone="neutral"
+				variant="outline"
 				onPress={closeModal}
 				className="flex-1"
 			>
@@ -143,7 +138,7 @@ const AdminScreenInner = suspendedFallback(
 							onPress={() => {
 								void resetPretendUser();
 							}}
-							color="primary"
+							variant="primary"
 						>
 							{t("pretend.resetToSelfButton")}
 						</Button>
@@ -158,8 +153,7 @@ const AdminScreenInner = suspendedFallback(
 						<AdminUserCard key={element.user.id} {...element}>
 							<Button
 								onPress={setModalEmailCurried(element.user.email)}
-								color="danger"
-								variant="flat"
+								variant="danger-soft"
 								testID="become-button"
 							>
 								{t("pretend.becomeButton")}

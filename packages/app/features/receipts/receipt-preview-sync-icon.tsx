@@ -18,19 +18,19 @@ const StatusButton: React.FC<{ type: "synced" | "desynced" | "unsynced" }> = ({
 	switch (type) {
 		case "synced":
 			return (
-				<Button variant="light" isDisabled isIconOnly color="success">
+				<Button variant="tertiary" isDisabled isIconOnly tone="success">
 					<Icon name="sync" className="size-6" />
 				</Button>
 			);
 		case "unsynced":
 			return (
-				<Button variant="light" isDisabled isIconOnly color="warning">
+				<Button variant="tertiary" isDisabled isIconOnly tone="warning">
 					<Icon name="unsync" className="size-6" />
 				</Button>
 			);
 		case "desynced":
 			return (
-				<Button variant="light" isDisabled isIconOnly color="danger">
+				<Button variant="tertiary" isDisabled isIconOnly tone="danger">
 					<Icon name="unsync" className="size-6" />
 				</Button>
 			);
