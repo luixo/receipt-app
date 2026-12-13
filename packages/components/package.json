@@ -36,7 +36,7 @@
 		"framer-motion": "^11.11.11",
 		"heroui-native": "catalog:",
 		"lucide-react": "^0.562.0",
-		"react-easy-crop": "5.4.2",
+		"react-easy-crop": "6.2.5",
 		"react-i18next": "catalog:",
 		"react-native-color-matrix-image-filters": "^8.0.2",
 		"react-native-date-picker": "^5.0.13",
