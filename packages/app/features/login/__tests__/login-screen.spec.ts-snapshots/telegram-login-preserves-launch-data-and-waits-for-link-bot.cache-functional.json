@@ -1,0 +1,15 @@
+{
+	"queries": {
+		"auth.getBotLink:[[]]": {
+			"state": {
+				"data": [],
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		}
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"mutations": {
+		"auth.linkBot": [
+			{
+				"state": {
+					"error": null,
+					"isPaused": false,
+					"status": "pending",
+					"variables": {
+						"botAuth": {
+							"type": "telegram",
+							"data": "auth_date=1&user=%7B%22id%22%3A2%7D&hash=test"
+						}
+					}
+				}
+			}
+		]
+	}
+}

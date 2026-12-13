@@ -4,6 +4,19 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
+test("Telegram login alert", async ({
+	api,
+	page,
+	expectScreenshotWithSchemes,
+}) => {
+	api.mockUtils.noAuthPage();
+	await page.navigate({ to: "/login", search: { bot: "telegram" } });
+	await expect(
+		page.getByText("You're logging in to link your Telegram bot."),
+	).toBeVisible();
+	await expectScreenshotWithSchemes("telegram.png", { noStickyMenuMask: true });
+});
+
 test("Regular usage", async ({
 	api,
 	page,

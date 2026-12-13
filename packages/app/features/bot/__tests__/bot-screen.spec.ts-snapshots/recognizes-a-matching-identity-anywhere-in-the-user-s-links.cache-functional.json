@@ -1,0 +1,26 @@
+{
+	"queries": {
+		"auth.getBotLink:[[]]": {
+			"state": {
+				"data": [
+					{
+						"userId": "cb17f063-f345-4386-b8ac-33e904392abd",
+						"botType": "telegram",
+						"botIdentification": "1"
+					},
+					{
+						"userId": "cb17f063-f345-4386-b8ac-33e904392abd",
+						"botType": "telegram",
+						"botIdentification": "2"
+					}
+				],
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		}
+	}
+}

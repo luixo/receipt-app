@@ -17,6 +17,47 @@ test("On load", async ({ page, api, loginButton, snapshotQueries }) => {
 	await expect(loginButton).toBeDisabled();
 });
 
+test("Telegram login preserves launch data and waits for Link bot", async ({
+	page,
+	awaitCacheKey,
+	api,
+	fields,
+	loginButton,
+	verifyToastTexts,
+	snapshotQueries,
+}) => {
+	api.mockUtils.noAuthPage();
+	const data = new URLSearchParams({
+		user: JSON.stringify({ id: 42, first_name: "Test User" }),
+		hash: "test",
+	}).toString();
+	const botHash = `#tgWebAppData=${encodeURIComponent(data)}`;
+	await page.addInitScript((hash) => {
+		history.replaceState(history.state, "", hash);
+	}, botHash);
+	await page.navigate({ to: "/login", search: { bot: "telegram" } });
+	await snapshotQueries(
+		async () => {
+			const { user, peer } = await api.mockUtils.authPage();
+			api.mockFirst("auth.login", { user, peer });
+			api.mockFirst("auth.getBotLink", []);
+			await fields.email.fill(user.email);
+			await fields.password.fill("test-password");
+			await loginButton.click();
+			await verifyToastTexts("Login successful, redirecting..");
+			await awaitCacheKey("auth.getBotLink");
+			await page.expectUrl({
+				to: "/bot",
+				search: { bot: "telegram" },
+				hash: botHash,
+			});
+		},
+		{
+			blacklistKeys: ["auth.login"],
+		},
+	);
+});
+
 test.describe("Form", () => {
 	test("Invalid form disables submit button", async ({
 		page,

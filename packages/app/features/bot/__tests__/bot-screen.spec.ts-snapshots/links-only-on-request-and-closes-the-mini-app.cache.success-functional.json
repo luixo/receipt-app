@@ -1,0 +1,18 @@
+{
+	"queries": {
+		"auth.getBotLink:[[]]": {
+			"state": {
+				"isInvalidated": true
+			}
+		}
+	},
+	"mutations": {
+		"auth.linkBot": {
+			"0": {
+				"state": {
+					"status": "success"
+				}
+			}
+		}
+	}
+}
