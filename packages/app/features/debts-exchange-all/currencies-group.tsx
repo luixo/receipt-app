@@ -40,7 +40,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 		const locale = useLocale();
 		return (
 			<ButtonGroup
-				color="primary"
+				variant="primary"
 				className="flex-wrap"
 				testID="currencies-group"
 			>
@@ -69,7 +69,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 		);
 	},
 	<ButtonGroup
-		color="primary"
+		variant="primary"
 		className="flex-wrap"
 		testID="currencies-group-skeleton"
 	>

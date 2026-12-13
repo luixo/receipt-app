@@ -55,7 +55,7 @@ export const Autocomplete: React.FC<Props> = ({
 						popoverRef.current?.open();
 					}}
 					label={label}
-					labelPlacement="outside"
+					labelPosition="above"
 					placeholder={placeholder}
 					endContent={endContent}
 					isClearable={Boolean(onClear)}

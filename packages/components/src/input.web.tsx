@@ -3,59 +3,19 @@ import React from "react";
 import { Input as InputRaw, Textarea } from "@heroui/input";
 
 import { cn } from "~components/utils";
-import type { ViewReactNode } from "~components/view";
 
-import { useMutationErrors, usePasswordVisibility } from "./input.base";
-import type { FieldError, MutationsProp } from "./utils";
+import {
+	getFieldAppearance,
+	useMutationErrors,
+	usePasswordVisibility,
+} from "./input.base";
+import type { Props } from "./input.base";
 
-export type InputHandler = {
-	focus: () => void;
-	blur: () => void;
-};
+export type { Props, InputHandler } from "./input.base";
 
 export const InputWrapper: React.FC<React.ComponentProps<"div">> = (props) => (
 	<div {...props} data-testid="input-wrapper" />
 );
-
-export type Props = Pick<
-	React.ComponentProps<typeof InputRaw>,
-	| "value"
-	| "onValueChange"
-	| "className"
-	| "placeholder"
-	| "color"
-	| "isDisabled"
-	| "isReadOnly"
-	| "isRequired"
-	| "defaultValue"
-	| "isClearable"
-	| "name"
-	| "size"
-	| "autoFocus"
-	| "aria-label"
-> & {
-	autoCapitalize?: "none" | "sentences" | "words" | "characters";
-	onBlur?: () => void;
-	onFocus?: () => void;
-	onPress?: () => void;
-	onKeyPress?: (key: string) => void;
-	errorMessage?: string;
-	ref?: React.RefObject<InputHandler>;
-	label?: string;
-	description?: string;
-	startContent?: ViewReactNode;
-	endContent?: ViewReactNode;
-	fieldError?: FieldError;
-	mutation?: MutationsProp;
-	multiline?: boolean;
-	type?: React.ComponentProps<"input">["type"];
-	autoComplete?: "email" | "name" | "new-password" | "username";
-	continuousMutations?: boolean;
-	labelPlacement?: "outside" | "inside" | "outside-left";
-	variant?: "flat" | "bordered";
-	inputClassName?: string;
-	testID?: string;
-};
 
 export const Input: React.FC<Props> = ({
 	fieldError,
@@ -67,6 +27,8 @@ export const Input: React.FC<Props> = ({
 	continuousMutations,
 	inputClassName,
 	testID,
+	labelPosition,
+	variant,
 	...props
 }) => {
 	const innerRef = React.useRef<HTMLInputElement | HTMLTextAreaElement>(null);
@@ -95,6 +57,7 @@ export const Input: React.FC<Props> = ({
 			as={InputWrapper}
 			ref={innerRef as React.RefObject<HTMLInputElement | null>}
 			{...props}
+			{...getFieldAppearance(labelPosition, variant)}
 			onClick={onPress}
 			onKeyDown={(e) => onKeyPress?.(e.key)}
 			isDisabled={isDisabled}

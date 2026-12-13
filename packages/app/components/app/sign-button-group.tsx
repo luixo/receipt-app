@@ -11,13 +11,13 @@ export const SkeletonSignButtonGroup = () => {
 	const { t } = useTranslation("default");
 	return (
 		<ButtonGroup className="flex-row" testID="sign-button-group">
-			<Button className="flex-1 flex-row" color="success" isDisabled>
+			<Button className="flex-1 flex-row" tone="success" isDisabled>
 				{t("components.signButtonGroup.positive")}
 			</Button>
 			<Button
-				variant="bordered"
+				variant="outline"
 				className="flex-1 flex-row"
-				color="danger"
+				tone="danger"
 				isDisabled
 			>
 				{t("components.signButtonGroup.negative")}
@@ -47,9 +47,9 @@ export const SignButtonGroup: React.FC<Props> = ({
 			<Button
 				testID="sign-button-positive"
 				onPress={setPositive}
-				variant={direction === "-" ? "bordered" : undefined}
+				variant={direction === "-" ? "outline" : undefined}
 				className="flex-1 flex-row"
-				color="success"
+				tone="success"
 				isDisabled={disabled || isLoading}
 			>
 				{isLoading ? (
@@ -61,9 +61,9 @@ export const SignButtonGroup: React.FC<Props> = ({
 			<Button
 				testID="sign-button-negative"
 				onPress={setNegative}
-				variant={direction === "+" ? "bordered" : undefined}
+				variant={direction === "+" ? "outline" : undefined}
 				className="flex-1 flex-row"
-				color="danger"
+				tone="danger"
 				isDisabled={disabled || isLoading}
 			>
 				{isLoading ? (

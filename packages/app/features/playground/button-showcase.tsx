@@ -8,21 +8,15 @@ import { View } from "~components/view";
 import { Group, Section } from "./showcase-section";
 
 const variants = [
-	"flat",
-	"solid",
-	"bordered",
-	"light",
-	"faded",
-	"shadow",
-	"ghost",
-] as const;
-const colors = [
-	"default",
 	"primary",
 	"secondary",
-	"success",
-	"warning",
+	"tertiary",
+	"outline",
+	"ghost",
 	"danger",
+	"danger-soft",
+	"soft",
+	"muted",
 ] as const;
 
 const ButtonExample = () => {
@@ -30,18 +24,15 @@ const ButtonExample = () => {
 	return (
 		<Section title="Button">
 			<View className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-				{colors.flatMap((color) =>
-					variants.map((variant) => (
-						<Button
-							key={`${color}-${variant}`}
-							color={color}
-							variant={variant}
-							onPress={() => setPresses((count) => count + 1)}
-						>
-							{`${color} / ${variant}`}
-						</Button>
-					)),
-				)}
+				{variants.map((variant) => (
+					<Button
+						key={variant}
+						variant={variant}
+						onPress={() => setPresses((count) => count + 1)}
+					>
+						{variant}
+					</Button>
+				))}
 			</View>
 			<View className="flex flex-row flex-wrap gap-2">
 				<Button isDisabled>Disabled</Button>
@@ -54,22 +45,22 @@ const ButtonExample = () => {
 
 const ButtonGroupShowcase = () => (
 	<Section title="ButtonGroup">
-		<Text>Primary / solid</Text>
-		<ButtonGroup color="primary">
+		<Text>Primary</Text>
+		<ButtonGroup variant="primary">
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>
 			<Button>Fourth</Button>
 		</ButtonGroup>
-		<Text>Secondary / bordered</Text>
-		<ButtonGroup variant="bordered" color="secondary">
+		<Text>Outline / secondary tone</Text>
+		<ButtonGroup variant="outline" tone="secondary">
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>
 			<Button>Fourth</Button>
 		</ButtonGroup>
-		<Text>Danger / flat / disabled</Text>
-		<ButtonGroup variant="flat" color="danger" isDisabled>
+		<Text>Danger soft / disabled</Text>
+		<ButtonGroup variant="danger-soft" isDisabled>
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>

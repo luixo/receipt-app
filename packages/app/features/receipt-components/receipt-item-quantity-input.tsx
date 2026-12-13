@@ -80,7 +80,7 @@ export const ReceiptItemQuantityInput: React.FC<Props> = ({
 					mutation={updateMutationState}
 					isDisabled={isDisabled}
 					className={cn("shrink-0 basis-40", className)}
-					labelPlacement="outside-left"
+					labelPosition="inline"
 					endContent={
 						<View className="flex-row gap-2">
 							{updateMutationState?.status === "pending" ? (

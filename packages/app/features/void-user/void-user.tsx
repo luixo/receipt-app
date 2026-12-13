@@ -35,7 +35,7 @@ export const VoidUser: React.FC<Props> = ({ token }) => {
 				<Text variant="h4" className="text-success">
 					{t("success.message")}
 				</Text>
-				<ButtonLink color="primary" to="/login">
+				<ButtonLink variant="primary" to="/login">
 					{t("success.toLogin")}
 				</ButtonLink>
 			</>
@@ -51,7 +51,7 @@ export const VoidUser: React.FC<Props> = ({ token }) => {
 					onPress={voidUser}
 					isDisabled={isPending}
 					isLoading={isPending}
-					color="danger"
+					variant="danger"
 					type="submit"
 				>
 					{t("confirmation.yes")}
@@ -59,7 +59,7 @@ export const VoidUser: React.FC<Props> = ({ token }) => {
 				<ButtonLink
 					className="flex-1"
 					to="/login"
-					color="primary"
+					variant="primary"
 					isDisabled={isPending}
 				>
 					{t("confirmation.no")}

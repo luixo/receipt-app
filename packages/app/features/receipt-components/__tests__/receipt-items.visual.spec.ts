@@ -13,12 +13,10 @@ test("Empty collection", async ({
 }) => {
 	const { receipt } = await mockReceipt({ generateReceiptItems: emptyItems });
 	await openReceipt(receipt);
-	await itemsCollection.evaluate(async (collection) => {
-		await collection.ownerDocument.fonts.ready;
-		collection.scrollIntoView({ block: "center" });
-	});
 	await expectScreenshotWithSchemes("empty-collection.png", {
 		locator: itemsCollection,
+		hideStickyMenu: true,
+		fullPage: true,
 	});
 });
 

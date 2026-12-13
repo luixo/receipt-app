@@ -10,7 +10,7 @@ export const SkeletonRemoveButton: React.FC<
 	React.ComponentProps<typeof Button>
 > = ({ children, ...props }) => (
 	<Button
-		color="danger"
+		variant="danger"
 		{...props}
 		startContent={<Icon className="size-6" name="trash" />}
 		// oxlint-disable-next-line typescript/strict-boolean-expressions
@@ -67,7 +67,7 @@ export const RemoveButton: React.FC<Props> = ({
 		{({ openModal }) => (
 			<Button
 				onPress={noConfirm ? onRemove : openModal}
-				color="danger"
+				variant="danger"
 				testID="remove-button"
 				isIconOnly={!children}
 				{...props}
@@ -87,7 +87,7 @@ export const RemoveButtonSkeleton: React.FC<
 	React.ComponentProps<typeof Button>
 > = ({ children, ...props }) => (
 	<Button
-		color="danger"
+		variant="danger"
 		{...props}
 		isDisabled
 		startContent={<Icon name="trash" className="size-6" />}

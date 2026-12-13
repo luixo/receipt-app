@@ -51,7 +51,7 @@ export const AcceptAllIntentionsButton: React.FC<Props> = ({
 
 	return (
 		<Button
-			color="primary"
+			variant="primary"
 			onPress={() => {
 				void acceptAllIntentions();
 			}}

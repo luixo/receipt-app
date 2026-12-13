@@ -18,7 +18,7 @@ export const ColorModeSwitch: React.FC<{
 		<Button
 			testID="color-mode-button"
 			isIconOnly
-			variant="bordered"
+			variant="outline"
 			onPress={() => {
 				if (!selectedColorMode || selectedColorMode === systemColorMode) {
 					void setSelectedColorMode(

@@ -125,7 +125,12 @@ const InputShowcase = () => {
 	const [values, setValues] = React.useState<Record<string, string>>({});
 	return (
 		<Section title="Input">
-			{(["bordered", "flat"] as const).map((variant) =>
+			{(
+				[
+					["bordered", "secondary"],
+					["flat", "primary"],
+				] as const
+			).map(([appearance, variant]) =>
 				(
 					[
 						"default",
@@ -140,7 +145,7 @@ const InputShowcase = () => {
 					return (
 						<Input
 							key={key}
-							label={`${color} / ${variant}`}
+							label={`${color} / ${appearance}`}
 							variant={variant}
 							color={color}
 							placeholder="Type here"
