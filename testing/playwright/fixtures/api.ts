@@ -229,7 +229,7 @@ const handleRequest = async (
 				: await getBody();
 		const cleanPathname = url.pathname.replace(API_PREFIX, "");
 		if (isBatch) {
-			const inputs = JSON.parse(decodeURIComponent(rawBody || "{}")) as Record<
+			const inputs = JSON.parse(rawBody || "{}") as Record<
 				number,
 				TransformerResult
 			>;
@@ -246,7 +246,7 @@ const handleRequest = async (
 		const input =
 			rawBody === undefined
 				? undefined
-				: (JSON.parse(decodeURIComponent(rawBody)) as TransformerResult);
+				: (JSON.parse(rawBody) as TransformerResult);
 		const name = cleanPathname as TRPCKey;
 		// oxlint-disable-next-line typescript/return-await
 		return handleCall(controller, headers, type, name, input);
