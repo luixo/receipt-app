@@ -28,6 +28,8 @@ export const env = createEnv({
 	// This is the only place it can be used
 	/* oxlint-disable node/no-process-env */
 	runtimeEnv: process.env,
-	skipValidation: Boolean(process.env.PLAYWRIGHT || process.env.TEST),
+	skipValidation:
+		process.env.IS_BOT_RUNTIME === "true" ||
+		Boolean(process.env.PLAYWRIGHT || process.env.TEST),
 	/* oxlint-enable node/no-process-env */
 });

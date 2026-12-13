@@ -1,0 +1,22 @@
+{
+	"name": "@ra/telegram",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "bun --env-file=.env,.env.local run --watch src/index.ts",
+		"start": "bun --env-file=.env,.env.local run src/index.ts"
+	},
+	"dependencies": {
+		"@grammyjs/auto-retry": "^2.0.2",
+		"@grammyjs/runner": "^2.0.3",
+		"@grammyjs/stream": "^1.1.0",
+		"@grammyjs/transformer-throttler": "^1.2.1",
+		"@oxiul/i18n": "catalog:",
+		"@t3-oss/env-core": "catalog:",
+		"grammy": "^1.48.0",
+		"pino": "catalog:",
+		"pino-pretty": "catalog:",
+		"zod": "catalog:"
+	}
+}
