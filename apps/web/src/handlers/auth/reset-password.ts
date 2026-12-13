@@ -6,13 +6,14 @@ import {
 	resetPasswordTokenSchema,
 } from "~app/utils/validation";
 import { generatePasswordData } from "~utils/server/crypto";
+import { updatePasswordAndRevokeBots } from "~web/handlers/auth/utils";
 import { unauthProcedure } from "~web/handlers/trpc";
 
 export const procedure = unauthProcedure
 	.meta({
 		title: "Reset password",
 		description:
-			"Sets a new password for the account matching a valid, unexpired reset password token.",
+			"Sets a new password and revokes all bot links for the account matching a valid, unexpired reset token.",
 	})
 	.input(
 		z.strictObject({
@@ -45,14 +46,11 @@ export const procedure = unauthProcedure
 		}
 		const passwordData = await generatePasswordData(ctx, input.password);
 		await database.transaction().execute(async (tx) => {
-			await tx
-				.updateTable("users")
-				.set({
-					passwordHash: passwordData.hash,
-					passwordSalt: passwordData.salt,
-				})
-				.where("users.id", "=", resetPasswordIntention.userId)
-				.executeTakeFirst();
+			await updatePasswordAndRevokeBots(
+				tx,
+				resetPasswordIntention.userId,
+				passwordData,
+			);
 			await tx
 				.deleteFrom("resetPasswordIntentions")
 				.where(

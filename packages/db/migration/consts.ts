@@ -29,6 +29,16 @@ export const SESSIONS = {
 	},
 } as const;
 
+export const BOT_LINKS = {
+	TABLE_NAME: "botLinks",
+	INDEXES: {
+		USER_ID: "botLinks:userId:index",
+	},
+	CONSTRAINTS: {
+		IDENTITY: "botLinks:botType-botIdentification:primaryKey",
+	},
+} as const;
+
 export const PEERS = {
 	INDEXES: {
 		OWNER_USER_ID: "peers:ownerUserId:index",

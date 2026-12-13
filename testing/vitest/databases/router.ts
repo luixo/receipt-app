@@ -20,6 +20,7 @@ const POSTGRES_TEMPLATE_DATABASE = "template-test";
 const POSTGRES_TEMP_DIR = "/temp_pgdata";
 
 const ORDERS = {
+	botLinks: ["botType", "botIdentification"],
 	users: "id",
 	userSettings: "userId",
 	debts: ["id", "ownerUserId"],

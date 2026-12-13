@@ -3,8 +3,16 @@ import { describe, expect } from "vitest";
 import { z } from "zod";
 
 import { PRETEND_USER_STORE_NAME } from "~app/utils/store/pretend-user";
-import { createAuthContext, createContext } from "~tests/backend/utils/context";
-import { insertUser, insertUserWithSession } from "~tests/backend/utils/data";
+import {
+	createAuthContext,
+	createBotContext,
+	createContext,
+} from "~tests/backend/utils/context";
+import {
+	insertBotLink,
+	insertUser,
+	insertUserWithSession,
+} from "~tests/backend/utils/data";
 import {
 	expectDatabaseDiffSnapshot,
 	expectTRPCError,
@@ -13,6 +21,10 @@ import { test } from "~tests/backend/utils/test";
 import { SESSION_REFRESH_DURATION } from "~web/handlers/auth/utils";
 import { defineHandlerVersions } from "~web/handlers/context";
 import { authProcedure, t, unauthProcedure } from "~web/handlers/trpc";
+import { withTestServer } from "~web/handlers/utils.test";
+import { env } from "~web/utils/env";
+import { getBotLinkHeaders } from "~web/utils/server/bot";
+import { getServerTrpcClient } from "~web/utils/trpc";
 
 import { router } from "./index";
 
@@ -79,6 +91,79 @@ describe("procedures", () => {
 	});
 
 	describe("auth procedure", () => {
+		test("bot calls require the service credential and the current link owner", async ({
+			ctx,
+		}) => {
+			const user = await insertUser(ctx);
+			const identity = {
+				botType: "telegram",
+				botIdentification: "7",
+				userId: user.id,
+			} as const;
+			const headers = getBotLinkHeaders(env.BOT_AUTH_TOKEN, identity);
+			const caller = createCaller(createContext(ctx, { reqHeaders: headers }));
+			await expectTRPCError(
+				() => caller.user.get(),
+				"UNAUTHORIZED",
+				"Bot link no longer matches.",
+			);
+			await insertBotLink(ctx, identity);
+			await caller.user.logout();
+			const profile = await caller.user.get();
+			expect(profile.user.id).toBe(user.id);
+
+			const other = await insertUser(ctx);
+			const stale = createCaller(
+				createBotContext(ctx, {
+					reqHeaders: getBotLinkHeaders(env.BOT_AUTH_TOKEN, {
+						...identity,
+						userId: other.id,
+					}),
+				}),
+			);
+			await expectTRPCError(
+				() => stale.user.get(),
+				"UNAUTHORIZED",
+				"Bot link no longer matches.",
+			);
+			const wrongToken = createCaller(
+				createContext(ctx, {
+					reqHeaders: getBotLinkHeaders("wrong", identity),
+				}),
+			);
+			await expectTRPCError(
+				() => wrongToken.user.get(),
+				"UNAUTHORIZED",
+				"Incorrect auth header",
+			);
+			const missingIdentity = createCaller(createBotContext(ctx));
+			await expectTRPCError(
+				() => missingIdentity.user.get(),
+				"UNAUTHORIZED",
+				"Invalid bot identity.",
+			);
+		});
+
+		test("linked admin retains their role", async ({ ctx }) => {
+			const user = await insertUser(ctx, { role: "admin" });
+			const link = {
+				userId: user.id,
+				botType: "telegram",
+				botIdentification: "8",
+			} as const;
+			await insertBotLink(ctx, link);
+			await withTestServer(ctx, router, async ({ url }) => {
+				const client = getServerTrpcClient({
+					url: url.toString(),
+					source: "bot",
+					headers: getBotLinkHeaders(env.BOT_AUTH_TOKEN, link),
+				});
+				await expect(client.admin.users.query()).resolves.toStrictEqual({
+					items: [],
+				});
+			});
+		});
+
 		test("no token provided", async ({ ctx }) => {
 			const caller = createCaller(createContext(ctx));
 			await expectTRPCError(

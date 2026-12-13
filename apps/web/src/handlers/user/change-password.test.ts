@@ -6,7 +6,10 @@ import {
 	MIN_PASSWORD_LENGTH,
 } from "~app/utils/validation";
 import { createAuthContext } from "~tests/backend/utils/context";
-import { insertUserWithSession } from "~tests/backend/utils/data";
+import {
+	insertBotLink,
+	insertUserWithSession,
+} from "~tests/backend/utils/data";
 import {
 	expectDatabaseDiffSnapshot,
 	expectTRPCError,
@@ -82,11 +85,26 @@ describe("user.changePassword", () => {
 	describe("functionality", () => {
 		test("password changes", async ({ ctx }) => {
 			// Verifying other users are not affected
-			await insertUserWithSession(ctx);
+			const other = await insertUserWithSession(ctx);
+			await insertBotLink(ctx, {
+				userId: other.userId,
+				botType: "telegram",
+				botIdentification: "3",
+			});
 			const currentPassword = faker.internet.password();
 			const nextPassword = faker.internet.password();
-			const { sessionId } = await insertUserWithSession(ctx, {
+			const { sessionId, userId } = await insertUserWithSession(ctx, {
 				user: { password: currentPassword },
+			});
+			await insertBotLink(ctx, {
+				userId,
+				botType: "telegram",
+				botIdentification: "1",
+			});
+			await insertBotLink(ctx, {
+				userId,
+				botType: "telegram",
+				botIdentification: "2",
 			});
 			const caller = createCaller(createAuthContext(ctx, sessionId));
 

@@ -8,6 +8,7 @@ import {
 import { createContext } from "~tests/backend/utils/context";
 import {
 	assertDatabase,
+	insertBotLink,
 	insertResetPasswordIntention,
 	insertUserWithSession,
 } from "~tests/backend/utils/data";
@@ -107,6 +108,16 @@ describe("auth.resetPassword", () => {
 			const { userId } = await insertUserWithSession(ctx);
 			// Verifying other users are not affected
 			const { userId: otherUserId } = await insertUserWithSession(ctx);
+			await insertBotLink(ctx, {
+				userId: otherUserId,
+				botType: "telegram",
+				botIdentification: "2",
+			});
+			await insertBotLink(ctx, {
+				userId,
+				botType: "telegram",
+				botIdentification: "1",
+			});
 			// Verifying other intentions are not affected
 			await insertResetPasswordIntention(ctx, otherUserId);
 			// Verifying other intentions of the same peer are removed

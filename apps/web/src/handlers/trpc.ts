@@ -20,7 +20,14 @@ import type {
 	UnauthorizedContext,
 } from "~web/handlers/context";
 import { formatErrorMessage } from "~web/handlers/errors";
-import { sessionIdSchema } from "~web/handlers/validation";
+import { botIdentitySchema, sessionIdSchema } from "~web/handlers/validation";
+import { env } from "~web/utils/env";
+import {
+	BOT_AUTH_HEADER,
+	BOT_IDENTIFICATION_HEADER,
+	BOT_LINK_USER_HEADER,
+	BOT_TYPE_HEADER,
+} from "~web/utils/server/bot";
 import { getCookie, setCookie } from "~web/utils/server/cookies";
 
 export const t = initTRPC
@@ -100,6 +107,27 @@ export const unauthProcedure = t.procedure
 
 		return result;
 	});
+
+const assertBotAuth = (ctx: NetContext) => {
+	const botAuthHeader = ctx.reqHeaders.get(BOT_AUTH_HEADER);
+	if (!botAuthHeader) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "No auth header provided",
+		});
+	}
+	if (botAuthHeader !== env.BOT_AUTH_TOKEN) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "Incorrect auth header",
+		});
+	}
+};
+
+export const botAuthProcedure = unauthProcedure.use(async ({ ctx, next }) => {
+	assertBotAuth(ctx);
+	return next();
+});
 
 const getAuthToken = (ctx: UnauthorizedContext) =>
 	getCookie(ctx.reqHeaders.get("cookie"), AUTH_COOKIE);
@@ -253,36 +281,76 @@ const queueSession = queueCallFactory<
 	},
 );
 
+const getBotAuth = async (ctx: UnauthorizedContext) => {
+	assertBotAuth(ctx);
+	const identity = botIdentitySchema.safeParse({
+		botType: ctx.reqHeaders.get(BOT_TYPE_HEADER),
+		botIdentification: ctx.reqHeaders.get(BOT_IDENTIFICATION_HEADER),
+	});
+	if (!identity.success) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "Invalid bot identity.",
+		});
+	}
+	const user = await ctx.database
+		.selectFrom("botLinks")
+		.innerJoin("users", "users.id", "botLinks.userId")
+		.where("botType", "=", identity.data.botType)
+		.where("botIdentification", "=", identity.data.botIdentification)
+		.select(["userId", "email", "role"])
+		.executeTakeFirst();
+	// An in-flight tool call must not switch accounts after a relink.
+	if (!user || user.userId !== ctx.reqHeaders.get(BOT_LINK_USER_HEADER)) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "Bot link no longer matches.",
+		});
+	}
+	const auth = { userId: user.userId, email: user.email };
+	return {
+		auth,
+		realAuth: auth,
+		role: user.role ?? undefined,
+		authToken: null,
+	};
+};
+
+const getRequestAuth = async (ctx: UnauthorizedContext, path: string) => {
+	if (ctx.reqHeaders.has(BOT_AUTH_HEADER)) {
+		return getBotAuth(ctx);
+	}
+	const authToken = getAuthToken(ctx);
+	if (typeof authToken !== "string" || !authToken) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "No token provided",
+		});
+	}
+	const uuidVerification = sessionIdSchema.safeParse(authToken);
+	if (!uuidVerification.success) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "Session id mismatch",
+		});
+	}
+	const { realAuth, auth, role } = await queueSession({
+		path,
+		ctx,
+		input: { authToken },
+		signal: new AbortController().signal,
+	});
+	return { realAuth, auth, role, authToken };
+};
+
 export const authProcedure = unauthProcedure.use(
 	async ({ ctx, next, path }) => {
-		const authToken = getAuthToken(ctx);
-		if (typeof authToken !== "string" || !authToken) {
-			throw new TRPCError({
-				code: "UNAUTHORIZED",
-				message: "No token provided",
-			});
-		}
-		const uuidVerification = sessionIdSchema.safeParse(authToken);
-		if (!uuidVerification.success) {
-			throw new TRPCError({
-				code: "UNAUTHORIZED",
-				message: "Session id mismatch",
-			});
-		}
-		const { realAuth, auth, role } = await queueSession({
-			path,
-			ctx,
-			input: { authToken },
-			signal: new AbortController().signal,
-		});
+		const authorization = await getRequestAuth(ctx, path);
 		return next({
 			ctx: {
 				...ctx,
-				logger: ctx.logger.child({ userId: auth.userId }),
-				realAuth,
-				auth,
-				authToken,
-				role,
+				...authorization,
+				logger: ctx.logger.child({ userId: authorization.auth.userId }),
 			},
 		});
 	},

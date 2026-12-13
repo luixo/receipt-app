@@ -3,13 +3,14 @@ import { z } from "zod";
 
 import { passwordSchema } from "~app/utils/validation";
 import { generatePasswordData, getHash } from "~utils/server/crypto";
+import { updatePasswordAndRevokeBots } from "~web/handlers/auth/utils";
 import { authProcedure } from "~web/handlers/trpc";
 
 export const procedure = authProcedure
 	.meta({
-		title: "Change  user password",
+		title: "Change user password",
 		description:
-			"Changes the current  user's password after verifying the previous password matches.",
+			"Verifies the previous password, changes the user's password and revokes all bot links.",
 	})
 	.input(
 		z.strictObject({
@@ -35,11 +36,8 @@ export const procedure = authProcedure
 		}
 		const passwordData = await generatePasswordData(ctx, input.password);
 		await database
-			.updateTable("users")
-			.set({
-				passwordHash: passwordData.hash,
-				passwordSalt: passwordData.salt,
-			})
-			.where("users.id", "=", ctx.auth.userId)
-			.executeTakeFirst();
+			.transaction()
+			.execute((tx) =>
+				updatePasswordAndRevokeBots(tx, ctx.auth.userId, passwordData),
+			);
 	});

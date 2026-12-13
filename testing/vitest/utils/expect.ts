@@ -63,6 +63,19 @@ export const expectUnauthorizedError = (
 	});
 };
 
+export const expectBotUnauthorizedError = (
+	fn: (context: UnauthorizedContext) => Promise<unknown>,
+) => {
+	test("should be bot authenticated", async ({ ctx }) => {
+		const context = createContext(ctx);
+		await expectTRPCError(
+			() => fn(context),
+			"UNAUTHORIZED",
+			"No auth header provided",
+		);
+	});
+};
+
 export const expectDatabaseDiffSnapshot = async <T>(
 	ctx: TestContext,
 	fn: () => Promise<T>,

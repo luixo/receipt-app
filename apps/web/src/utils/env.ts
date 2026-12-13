@@ -18,6 +18,10 @@ export const env = createEnv({
 		S3_ACCESS_KEY_ID: z.string(),
 		S3_SECRET_KEY: z.string(),
 		NODE_V8_COVERAGE: z.string().optional(),
+		// Used to verify Telegram Mini App authorization data.
+		TELEGRAM_BOT_TOKEN: z.string().optional(),
+		// Token to verify the request is incoming from an authorized bot
+		BOT_AUTH_TOKEN: z.string(),
 	},
 	clientPrefix: "VITE_",
 	client: {},

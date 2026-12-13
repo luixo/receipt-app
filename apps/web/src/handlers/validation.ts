@@ -2,7 +2,13 @@ import { z } from "zod";
 
 import type { CurrencyCode } from "~app/utils/currency";
 import { flavored } from "~app/utils/validation";
-import type { DebtId, ReceiptId, ReceiptItemId, SessionId } from "~db/ids";
+import type {
+	BotIdentification,
+	DebtId,
+	ReceiptId,
+	ReceiptItemId,
+	SessionId,
+} from "~db/ids";
 import { isCurrencyCode } from "~utils/currency-data";
 
 export const assignableRoleSchema = z.literal(["viewer", "editor"]);
@@ -18,6 +24,10 @@ export const currencyCodeSchema = flavored<CurrencyCode>(
 export const receiptIdSchema = flavored<ReceiptId>(z.uuid());
 export const receiptItemIdSchema = flavored<ReceiptItemId>(z.uuid());
 export const sessionIdSchema = flavored<SessionId>(z.uuid());
+export const botIdentitySchema = z.strictObject({
+	botType: z.literal("telegram"),
+	botIdentification: flavored<BotIdentification>(z.string().min(1)),
+});
 export const debtIdSchema = flavored<DebtId>(z.uuid());
 export const emailSchema = z.codec(
 	z.string().refine((value) => z.email().safeParse(value).success, {

@@ -8,6 +8,9 @@ export const procedure = authProcedure
 		description: "Ends the current session and clears the auth cookie.",
 	})
 	.mutation(async ({ ctx }) => {
+		if (!ctx.authToken) {
+			return;
+		}
 		const { database } = ctx;
 		await database
 			.deleteFrom("sessions")

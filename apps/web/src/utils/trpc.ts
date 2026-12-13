@@ -65,6 +65,13 @@ const getIsomorphicLinkParams = createIsomorphicFn()
 	.client((): GetLinksOptions => getClientLinksParams("csr-loader"));
 /* c8 ignore stop */
 
+export const getServerTrpcClient = <R extends AnyRouter = AppRouter>(
+	opts: Parameters<typeof getServerLinksParams>[0],
+) =>
+	createTRPCClient<R>({
+		links: getLinks(getServerLinksParams(opts)),
+	});
+
 export const getLoaderTrpcClient = <R extends AnyRouter = AppRouter>(
 	context: Pick<RouterContext, "queryClient" | "request">,
 ) =>
