@@ -67,20 +67,36 @@ export const ButtonLink = createLink(
 		);
 	},
 );
+
+const CardAnchor = ({
+	children,
+	href,
+	onLinkClick,
+	...props
+}: React.ComponentProps<"a"> & {
+	onLinkClick?: React.MouseEventHandler<HTMLAnchorElement>;
+}) => (
+	<a {...props} href={href} onClick={onLinkClick}>
+		{children}
+	</a>
+);
+
 export const CardLink = createLink(
 	({
 		disabled,
 		className,
+		href,
+		onClick,
 		...props
 	}: RightJoinProps<CreateLinkProps, React.ComponentProps<typeof Card>> &
 		Pick<React.ComponentProps<"a">, "href" | "onClick">) => (
 		<Card
 			{...props}
-			as="a"
-			className={cn(linkFocus, className)}
 			{...(disabled
-				? { href: undefined, onClick: undefined, tabIndex: -1 }
-				: { tabIndex: 0 })}
+				? { tabIndex: -1 }
+				: { href, onLinkClick: onClick, tabIndex: 0 })}
+			as={CardAnchor}
+			className={cn(linkFocus, className)}
 		/>
 	),
 );

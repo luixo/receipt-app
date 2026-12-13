@@ -338,6 +338,7 @@ test.describe("Currency", () => {
 		const debtPreview = page.getByTestId("peer-debt-preview");
 
 		await page.navigate({ to: "/debts" });
+		await awaitCacheKey("debts.getAll");
 		await debtsPreview.click();
 		await awaitCacheKey("debts.getByPeerPaged");
 		await expect(debtPreview).toHaveCount(1);
@@ -346,6 +347,7 @@ test.describe("Currency", () => {
 
 		await page.getByTestId("currency-trigger-button").click();
 		await expect(currenciesPicker).toBeVisible();
+		await awaitCacheKey("currency.top");
 		await snapshotQueries(async () => {
 			await currencyButton(debt.currencyCode === "EUR" ? "USD" : "EUR").click();
 			await awaitCacheKey("debts.update");
