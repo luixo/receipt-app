@@ -67,20 +67,42 @@ export const ButtonLink = createLink(
 		);
 	},
 );
+
+// HeroUI drops onClick when the card isn't pressable.
+const CardAnchor = ({
+	children,
+	href,
+	onLinkClick,
+	...props
+}: React.ComponentProps<"a"> & {
+	onLinkClick?: React.MouseEventHandler<HTMLAnchorElement>;
+}) => (
+	<a {...props} href={href} onClick={onLinkClick}>
+		{children}
+	</a>
+);
+
 export const CardLink = createLink(
 	({
 		disabled,
 		className,
+		href,
+		onClick,
 		...props
 	}: RightJoinProps<CreateLinkProps, React.ComponentProps<typeof Card>> &
-		Pick<React.ComponentProps<"a">, "href" | "onClick">) => (
-		<Card
-			{...props}
-			as="a"
-			className={cn(linkFocus, className)}
-			{...(disabled
-				? { href: undefined, onClick: undefined, tabIndex: -1 }
-				: { tabIndex: 0 })}
-		/>
-	),
+		Pick<React.ComponentProps<"a">, "href" | "onClick">) => {
+		const anchorProps: React.ComponentProps<typeof CardAnchor> = {
+			href: disabled ? undefined : href,
+			onLinkClick: disabled ? undefined : onClick,
+			tabIndex: disabled ? -1 : 0,
+		};
+		return (
+			<Card
+				{...props}
+				{...anchorProps}
+				as={CardAnchor}
+				className={cn(linkFocus, className)}
+			/>
+		);
+	},
 );
