@@ -2,6 +2,10 @@ import type { UseContextedMutationOptions } from "../context";
 
 export const options: UseContextedMutationOptions<"user.changePassword"> = {
 	mutationKey: "user.changePassword",
+	onSuccess:
+		({ queryClient, trpc }) =>
+		() =>
+			queryClient.invalidateQueries(trpc.auth.getBotLink.queryFilter()),
 	errorToastOptions:
 		({ t }) =>
 		(errors) => ({

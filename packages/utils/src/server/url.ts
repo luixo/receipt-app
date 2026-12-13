@@ -6,6 +6,7 @@ export const buildUrl = <K extends RouteTo>({
 	to,
 	params = {},
 	search,
+	hash,
 }: NavigationOptions<K>) => {
 	const { interpolatedPath, isMissingParams } = interpolatePath({
 		path: to,
@@ -16,5 +17,5 @@ export const buildUrl = <K extends RouteTo>({
 		throw new Error(`Missing path params for ${to}`);
 	}
 
-	return `${interpolatedPath}${defaultStringifySearch(search ?? {})}`;
+	return `${interpolatedPath}${defaultStringifySearch(search ?? {})}${hash ?? ""}`;
 };

@@ -51,6 +51,7 @@
 		"@types/node": "^26.0.0",
 		"@types/react": "^19.2.11",
 		"@types/react-dom": "^19.2.3",
+		"@types/telegram-web-app": "^10.1.0",
 		"bun-types": "^1.4.3",
 		"knip": "^6.42.0",
 		"oxfmt": "^0.73.0",

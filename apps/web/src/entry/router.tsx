@@ -1,7 +1,6 @@
 import React from "react";
 
 import { setupI18nTanstackIntegration } from "@oxiul/i18n/tanstack";
-import { decodeCookie } from "@ra/web/src/utils/cookies";
 import type {
 	ErrorRouteComponent,
 	NotFoundRouteComponent,
@@ -34,6 +33,7 @@ import { View } from "~components/view";
 import { apiCookieNames } from "~utils/mocks";
 import { transformer } from "~utils/transformer";
 import type { ExternalRouterContext } from "~web/pages/__root";
+import { decodeCookie } from "~web/utils/cookies";
 import { getLocalePath } from "~web/utils/i18n";
 import { HydrationBoundary } from "~web/utils/ssr";
 import { getServerHostUrl } from "~web/utils/url";
