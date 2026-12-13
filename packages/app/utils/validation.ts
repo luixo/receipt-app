@@ -140,7 +140,7 @@ export const priceSchema = createNumberSchema({
 		value: 10 ** 15 - 1,
 	},
 });
-export const quantitySchemaDecimal = 2;
+export const quantitySchemaDecimal = 5;
 export const quantitySchema = createNumberSchema({
 	name: "validation.fields.quantity",
 	decimals: quantitySchemaDecimal,

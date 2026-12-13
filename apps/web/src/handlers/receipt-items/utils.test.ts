@@ -124,9 +124,9 @@ export const verifyQuantity = <T>(
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
 			await expectTRPCError(
-				() => runProcedure(context, 1.001),
+				() => runProcedure(context, 1.000001),
 				"BAD_REQUEST",
-				`Zod error\n\nAt "${prefix}quantity": Quantity should have at maximum 2 decimals`,
+				`Zod error\n\nAt "${prefix}quantity": Quantity should have at maximum 5 decimals`,
 			);
 		});
 
