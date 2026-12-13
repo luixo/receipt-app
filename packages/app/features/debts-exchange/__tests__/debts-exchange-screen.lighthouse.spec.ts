@@ -12,7 +12,7 @@ test("Debts exchange screen Lighthouse audit", async ({
 		params: { id: debtPeer.id },
 	});
 	expect(scores).toStrictEqual({
-		accessibility: 0.83,
+		accessibility: 0.84,
 		"best-practices": 1,
 		seo: 0.9,
 		"agentic-browsing": 0.5,
