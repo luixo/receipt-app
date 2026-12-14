@@ -43,7 +43,7 @@
 		"kysely": "catalog:",
 		"pino": "catalog:",
 		"pino-pretty": "catalog:",
-		"postmark": "^3.0.18",
+		"postmark": "^5.0.0",
 		"react-i18next": "catalog:",
 		"react-native-web": "^0.21.2",
 		"redis": "^5.11.0",
