@@ -109,9 +109,6 @@ export default defineConfig({
 		timezoneId: localSettings.timezone,
 		locale: localSettings.locale,
 	},
-	build: {
-		jsxImportSource: "react",
-	},
 	projects: [...visualProjects, functionalProject, lighthouseProject],
 	snapshotPathTemplate:
 		"../../{testFileDir}/{testFileName}-snapshots/{arg}-{projectName}{ext}",

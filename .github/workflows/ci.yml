@@ -151,7 +151,7 @@ jobs:
         shardTotal:
           - 6
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0
+      image: mcr.microsoft.com/playwright:v1.66.0
       options: --user pwuser
     steps:
       - uses: actions/checkout@v6

@@ -122,7 +122,7 @@ echo "coverage=$COVERAGE" >> $GITHUB_OUTPUT
 				matrix: { shardIndex: [1, 2, 3, 4, 5, 6], shardTotal: [6] },
 			},
 			container: {
-				image: "mcr.microsoft.com/playwright:v1.63.0",
+				image: "mcr.microsoft.com/playwright:v1.66.0",
 				options: "--user pwuser",
 			},
 			steps: [
