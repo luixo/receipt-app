@@ -5,10 +5,19 @@ const dictionaryEn = {
 	authorization: {
 		prompt: "Authorize to let me act on your behalf:",
 		button: "🔑 Authorize",
+		warning: "Please authorize first with /start",
 	},
+	newChat: "Started a fresh conversation 👋",
 	error: {
 		somethingWentWrong:
 			"Something went wrong while processing your request. Please check the result before trying again.",
+	},
+	chat: {
+		stepLimits:
+			"I reached the step limit before finishing. Please check any changes before trying again.",
+	},
+	prompt: {
+		confirmQuestion: "Should I make this change?",
 	},
 };
 
@@ -16,10 +25,19 @@ const dictionaryRu: typeof dictionaryEn = {
 	authorization: {
 		prompt: "Авторизуйтесь в приложении:",
 		button: "🔑 Авторизоваться",
+		warning: "Чтобы авторизоваться нажмите /start",
 	},
+	newChat: "Начинаем новый чат 👋",
 	error: {
 		somethingWentWrong:
 			"Что-то сломалось в процессе выполнения вашего запроса. Пожалуйста, попробуйте еще раз.",
+	},
+	chat: {
+		stepLimits:
+			"Слишком много шагов за один запрос. Попробуйте задать вопрос по-другому.",
+	},
+	prompt: {
+		confirmQuestion: "Могу применить эти изменения?",
 	},
 };
 
@@ -47,3 +65,5 @@ export const getI18n = (languageRaw: string = domain.baseLanguage) => {
 		return dictionaries[domain.baseLanguage];
 	}
 };
+
+export type Dictionary = ReturnType<typeof getI18n>;

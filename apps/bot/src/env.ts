@@ -1,4 +1,5 @@
 import { createEnv } from "@t3-oss/env-core";
+import type { OPENROUTER_CHAT_MODELS } from "@tanstack/ai-openrouter/model-meta";
 import { z } from "zod";
 
 export const env = createEnv({
@@ -13,6 +14,12 @@ export const env = createEnv({
 		WEB_BASE_URL: z.url(),
 		// Internal backend URL, defaults to the public web URL.
 		API_BASE_URL: z.url().optional(),
+		// Openrouter credentials
+		OPENROUTER_API_KEY: z.string().nonempty(),
+		// Chat inference model
+		OPENROUTER_CHAT_MODEL: z
+			.string()
+			.transform((input) => input as (typeof OPENROUTER_CHAT_MODELS)[number]),
 	},
 	// This is the only place it can be used
 	/* oxlint-disable node/no-process-env */

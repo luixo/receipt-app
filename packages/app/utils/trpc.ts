@@ -67,6 +67,8 @@ export type GetLinksOptions = {
 		| "api"
 		// API call from bot
 		| "bot"
+		// API call from bot on user's behalf
+		| "bot-as-user"
 		// Default unset value in context
 		| "unset";
 };
