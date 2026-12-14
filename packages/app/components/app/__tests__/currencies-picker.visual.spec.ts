@@ -19,7 +19,7 @@ test("Currency modal open", async ({
 	await page.navigate({ to: "/debts/add" });
 	await currencyInput.click();
 	await expect(currenciesPicker).toBeVisible();
-	await expectScreenshotWithSchemes("modal.png", {
+	await expectScreenshotWithSchemes("modal", {
 		locator: currenciesPicker,
 		fullPage: true,
 		pixelsPreset: "surface",

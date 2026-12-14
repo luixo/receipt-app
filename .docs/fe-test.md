@@ -89,7 +89,7 @@ Fixture-provided locators available in every spec:
 - When clipping to an element with rounded corners or shadows (e.g., a `Card`), use `pixelsPreset` and `shift` to probe a solid pixel.
 
 ```ts
-expectScreenshotWithSchemes("card", {
+await expectScreenshotWithSchemes("card", {
 	locator: cardLocator,
 	pixelsPreset: "surface",
 	shift: 8,

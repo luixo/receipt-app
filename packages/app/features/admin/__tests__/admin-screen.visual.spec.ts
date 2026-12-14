@@ -14,7 +14,7 @@ test("default admin and candidate cards", async ({
 	expectScreenshotWithSchemes,
 }) => {
 	await expect(adminCards).toHaveCount(3);
-	await expectScreenshotWithSchemes("default-cards.png", {
+	await expectScreenshotWithSchemes("default-cards", {
 		locator: adminCardsBlock,
 		pixelsPreset: "surface",
 		shift: 16,
@@ -28,7 +28,7 @@ test("Become confirmation", async ({
 }) => {
 	await becomeButton.first().click();
 	await expect(becomeDialog).toBeVisible();
-	await expectScreenshotWithSchemes("become-confirmation.png", {
+	await expectScreenshotWithSchemes("become-confirmation", {
 		locator: becomeDialog,
 		pixelsPreset: "surface",
 		shift: 16,
@@ -49,7 +49,7 @@ test("impersonated admin and remaining candidate cards", async ({
 		page.getByRole("button", { name: "Reset to self" }),
 	).toBeVisible();
 	await expect(adminCards).toHaveCount(2);
-	await expectScreenshotWithSchemes("impersonated-cards.png", {
+	await expectScreenshotWithSchemes("impersonated-cards", {
 		locator: adminCardsBlock,
 		pixelsPreset: "surface",
 		shift: 16,
@@ -62,7 +62,7 @@ test("full screen with masked cards", async ({
 	expectScreenshotWithSchemes,
 }) => {
 	await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-	await expectScreenshotWithSchemes("full-screen.png", {
+	await expectScreenshotWithSchemes("full-screen", {
 		mask: [adminCardsBlock],
 	});
 });

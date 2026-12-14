@@ -30,7 +30,7 @@ test("Full screen", async ({
 			),
 	});
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
-	await expectScreenshotWithSchemes("full-screen.png");
+	await expectScreenshotWithSchemes("full-screen");
 });
 
 test("Pagination loading state", async ({
@@ -65,5 +65,5 @@ test("Pagination loading state", async ({
 		},
 		pending: 1,
 	});
-	await expectScreenshotWithSchemes("pagination-loading.png");
+	await expectScreenshotWithSchemes("pagination-loading");
 });

@@ -22,7 +22,7 @@ test("Recently used peers dropdown", async ({
 	await awaitCacheKey("peers.suggestTop");
 	await suggestInput("Select a peer").click();
 	await expect(page.getByText("Recently used")).toBeVisible();
-	await expectScreenshotWithSchemes("recent.png", {
+	await expectScreenshotWithSchemes("recent", {
 		locator: suggestListbox,
 		pixelsPreset: "surface",
 	});
@@ -48,7 +48,7 @@ test("Add peer suggestion for a search", async ({
 	await input.click();
 	await input.fill(name);
 	await expect(suggestOption(`Add peer "${name}"`)).toBeVisible();
-	await expectScreenshotWithSchemes("search.png", {
+	await expectScreenshotWithSchemes("search", {
 		locator: suggestListbox,
 		pixelsPreset: "surface",
 	});

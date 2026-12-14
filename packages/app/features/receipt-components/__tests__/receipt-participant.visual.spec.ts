@@ -38,17 +38,17 @@ test("Collapsed, expanded, and dimmed participant rows", async ({
 	await openParticipantsPicker();
 	const row = participantRow(peer.name);
 	await expect(row).toBeVisible();
-	await expectScreenshotWithSchemes("dimmed-row.png", {
+	await expectScreenshotWithSchemes("dimmed-row", {
 		locator: row,
 		pixelsPreset: "surface",
 	});
 	const otherRow = participantRow(secondPeer.name);
-	await expectScreenshotWithSchemes("collapsed-row.png", {
+	await expectScreenshotWithSchemes("collapsed-row", {
 		locator: otherRow,
 		pixelsPreset: "surface",
 	});
 	await otherRow.getByTestId("user-avatar").click();
-	await expectScreenshotWithSchemes("expanded-row.png", {
+	await expectScreenshotWithSchemes("expanded-row", {
 		locator: otherRow,
 		pixelsPreset: "surface",
 	});
@@ -111,7 +111,7 @@ test("Guest sees no warnings for other participants", async ({
 	await openReceipt(receipt);
 	await openParticipantsPicker();
 	await awaitCacheKey("receipts.get");
-	await expectScreenshotWithSchemes("guest-other-participants.png", {
+	await expectScreenshotWithSchemes("guest-other-participants", {
 		locator: participantsPicker,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -140,7 +140,7 @@ test("Payer part shows the total-parts denominator", async ({
 	await expect(
 		participantRows.first().getByRole("textbox", { name: "Item payer part" }),
 	).toBeVisible();
-	await expectScreenshotWithSchemes("payer-total-parts.png", {
+	await expectScreenshotWithSchemes("payer-total-parts", {
 		locator: participantRows.first(),
 		pixelsPreset: "surface",
 	});

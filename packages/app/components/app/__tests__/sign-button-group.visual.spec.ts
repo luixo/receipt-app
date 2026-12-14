@@ -27,7 +27,7 @@ test("Positive direction", async ({
 }) => {
 	const { debt } = await mockDebt({ generateDebts: generatePositiveDebt });
 	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("positive.png", {
+	await expectScreenshotWithSchemes("positive", {
 		locator: signButtonGroup,
 	});
 });
@@ -40,7 +40,7 @@ test("Negative direction", async ({
 }) => {
 	const { debt } = await mockDebt({ generateDebts: generateNegativeDebt });
 	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("negative.png", {
+	await expectScreenshotWithSchemes("negative", {
 		locator: signButtonGroup,
 	});
 });
@@ -63,7 +63,7 @@ test("Loading state", async ({
 	});
 	await signButtonNegative.click();
 	await clearToasts();
-	await expectScreenshotWithSchemes("loading.png", {
+	await expectScreenshotWithSchemes("loading", {
 		locator: signButtonGroup,
 	});
 	updatePause.resolve();

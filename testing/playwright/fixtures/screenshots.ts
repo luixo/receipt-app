@@ -438,7 +438,7 @@ export const screenshotsFixtures = test.extend<
 					);
 					expect
 						.soft(await mergedImage.getBuffer(JimpMime.png))
-						.toMatchSnapshot(name, {
+						.toMatchSnapshot(`${name}.png`, {
 							maxDiffPixelRatio,
 							maxDiffPixels,
 							threshold,

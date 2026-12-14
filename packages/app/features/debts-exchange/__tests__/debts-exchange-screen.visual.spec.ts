@@ -16,7 +16,7 @@ test("Screen", async ({
 }) => {
 	const { debtPeer } = await mockDebts();
 	await openDebtsExchangeScreen(debtPeer.id);
-	await expectScreenshotWithSchemes("wrapper.png", {
+	await expectScreenshotWithSchemes("wrapper", {
 		mask: [debtsGroup, peerSelector],
 	});
 });

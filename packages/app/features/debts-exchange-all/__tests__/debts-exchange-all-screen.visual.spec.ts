@@ -25,7 +25,7 @@ test.describe("Screen", () => {
 			params: { id: debtPeer.id },
 		});
 		await awaitCacheKey("debts.getAllPeer");
-		await expectScreenshotWithSchemes("screen/default.png", {
+		await expectScreenshotWithSchemes("screen/default", {
 			mask: [debtsGroup, peerSelector, currenciesGroup, plannedDebtsForm],
 		});
 	});
@@ -48,7 +48,7 @@ test.describe("Screen", () => {
 			search: { from: debts[0].currencyCode },
 		});
 		await awaitCacheKey("currency.rates");
-		await expectScreenshotWithSchemes("screen/with-selected-code.png", {
+		await expectScreenshotWithSchemes("screen/with-selected-code", {
 			mask: [debtsGroup, peerSelector, currenciesGroup, plannedDebtsForm],
 		});
 	});
@@ -68,7 +68,7 @@ test.describe("Currencies group", () => {
 			params: { id: debtPeer.id },
 		});
 		await awaitCacheKey("debts.getAllPeer");
-		await expectScreenshotWithSchemes("currencies-group/default.png", {
+		await expectScreenshotWithSchemes("currencies-group/default", {
 			locator: currenciesGroup,
 		});
 	});
@@ -88,7 +88,7 @@ test.describe("Currencies group", () => {
 			search: { from: debts[0].currencyCode },
 		});
 		await awaitCacheKey("currency.rates");
-		await expectScreenshotWithSchemes("currencies-group/selected.png", {
+		await expectScreenshotWithSchemes("currencies-group/selected", {
 			locator: currenciesGroup,
 		});
 	});
@@ -115,7 +115,7 @@ test.describe("Currencies group", () => {
 			to: "/debts/peer/$id/exchange/all",
 			params: { id: debtPeer.id },
 		});
-		await expectScreenshotWithSchemes("currencies-group/loading.png", {
+		await expectScreenshotWithSchemes("currencies-group/loading", {
 			locator: currenciesGroupSkeleton,
 		});
 	});

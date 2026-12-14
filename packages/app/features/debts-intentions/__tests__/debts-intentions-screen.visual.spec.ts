@@ -14,7 +14,7 @@ test("Empty state", async ({
 	});
 	await page.navigate({ to: "/debts/intentions" });
 	await awaitCacheKey("debtIntentions.getAll");
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 });
 
 test("Single intention", async ({
@@ -30,7 +30,7 @@ test("Single intention", async ({
 	});
 	await page.navigate({ to: "/debts/intentions" });
 	await awaitCacheKey("debtIntentions.getAll");
-	await expectScreenshotWithSchemes("single-intention.png", {
+	await expectScreenshotWithSchemes("single-intention", {
 		mask: [inboundDebtIntentionRow],
 	});
 });
@@ -48,7 +48,7 @@ test("Multiple intentions with accept all button", async ({
 	});
 	await page.navigate({ to: "/debts/intentions" });
 	await awaitCacheKey("debtIntentions.getAll");
-	await expectScreenshotWithSchemes("multiple-intentions.png", {
+	await expectScreenshotWithSchemes("multiple-intentions", {
 		mask: [inboundDebtIntentionRow],
 	});
 });

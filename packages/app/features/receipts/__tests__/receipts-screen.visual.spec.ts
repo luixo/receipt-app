@@ -86,7 +86,7 @@ test("Full screen", async ({
 	});
 	await openReceiptsScreen({ awaitReceipts: receipts.length });
 	await awaitCacheKey("debts.get", debts.length);
-	await expectScreenshotWithSchemes("full-screen.png");
+	await expectScreenshotWithSchemes("full-screen");
 });
 
 test("Full screen with no receipts", async ({
@@ -98,7 +98,7 @@ test("Full screen with no receipts", async ({
 	await mockReceipts({ amount: 0 });
 	await openReceiptsScreen();
 	await awaitCacheKey("receipts.getPaged");
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 });
 
 test("No results with filters", async ({
@@ -123,7 +123,7 @@ test("No results with filters", async ({
 		},
 	});
 	await expect(emptyCard("You have no receipts")).toBeVisible();
-	await expectScreenshotWithSchemes("no-results.png");
+	await expectScreenshotWithSchemes("no-results");
 });
 
 test("Filter modal", async ({
@@ -138,7 +138,7 @@ test("Filter modal", async ({
 
 	await filterButton.click();
 	await expect(modal()).toBeVisible();
-	await expectScreenshotWithSchemes("filter-modal.png", {
+	await expectScreenshotWithSchemes("filter-modal", {
 		locator: modal(),
 		pixelsPreset: "surface",
 		shift: 16,
@@ -165,7 +165,7 @@ test("Remove confirm modal", async ({
 	await receiptCheckbox.nth(2).click();
 	await removeReceiptsButton.click();
 	await expect(modal()).toBeVisible();
-	await expectScreenshotWithSchemes("remove-confirm.png", {
+	await expectScreenshotWithSchemes("remove-confirm", {
 		locator: modal(),
 		pixelsPreset: "surface",
 		shift: 16,
@@ -195,7 +195,7 @@ test("Loading state", async ({
 
 	await searchReceiptsInput.fill("bread");
 	await expect(skeleton.first()).toBeVisible();
-	await expectScreenshotWithSchemes("loading.png", {
+	await expectScreenshotWithSchemes("loading", {
 		locator: [suspendedOverlay, paginationBlock],
 	});
 	pause.resolve();
@@ -224,5 +224,5 @@ test("Error state", async ({
 	await awaitCacheKey("receipts.getPaged", { error: 1 });
 
 	await expect(errorMessage(mockErrorMessage)).toBeVisible();
-	await expectScreenshotWithSchemes("error.png");
+	await expectScreenshotWithSchemes("error");
 });

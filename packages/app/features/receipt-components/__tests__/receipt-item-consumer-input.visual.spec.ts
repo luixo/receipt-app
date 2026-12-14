@@ -11,7 +11,7 @@ test("consumer ratio", async ({
 	await openReceipt(receipt);
 	await card.scrollIntoViewIfNeeded();
 	await itemPart(1, 2).first().scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("ratio.png", {
+	await expectScreenshotWithSchemes("ratio", {
 		pixelsPreset: "surface",
 		locator: itemPart(1, 2).first(),
 	});

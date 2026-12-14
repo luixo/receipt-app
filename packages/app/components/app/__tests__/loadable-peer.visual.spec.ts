@@ -33,7 +33,7 @@ test("Peer query error", async ({
 	await openPeerDebtsScreen(firstPeer.id, { awaitCache: false });
 	const peerError = errorMessage(message).first();
 	await expect(peerError).toBeVisible();
-	await expectScreenshotWithSchemes("error.png", {
+	await expectScreenshotWithSchemes("error", {
 		locator: peerError,
 		pixelsPreset: "surface",
 		shift: 5,
@@ -52,7 +52,7 @@ test("Loaded peer", async ({
 	const [firstPeer] = peers;
 	assert.ok(firstPeer);
 	await openPeerDebtsScreen(firstPeer.id);
-	await expectScreenshotWithSchemes("loaded.png", {
+	await expectScreenshotWithSchemes("loaded", {
 		locator: peer.filter({ hasText: firstPeer.name }),
 	});
 });

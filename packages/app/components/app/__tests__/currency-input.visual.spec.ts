@@ -19,7 +19,7 @@ test("Selected currency input", async ({
 	await mockBase();
 	await page.navigate({ to: "/debts/add" });
 	await expect(currencyInput).toBeVisible();
-	await expectScreenshotWithSchemes("selected.png", {
+	await expectScreenshotWithSchemes("selected", {
 		locator: currencyInputWrapper,
 		pixelsPreset: "input",
 		shift: 10,
@@ -43,7 +43,7 @@ test("Pick currency button while loading", async ({
 	});
 	await page.navigate({ to: "/debts/add" });
 	await expect(pickCurrencyButton).toBeVisible();
-	await expectScreenshotWithSchemes("loading.png", {
+	await expectScreenshotWithSchemes("loading", {
 		locator: pickCurrencyButton,
 	});
 });

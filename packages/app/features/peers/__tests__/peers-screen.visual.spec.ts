@@ -16,7 +16,7 @@ test("Full screen with peers", async ({
 	await page.navigate({ to: "/peers" });
 	await awaitCacheKey("peers.getPaged");
 	await awaitCacheKey("peers.get", { success: peers.length });
-	await expectScreenshotWithSchemes("full-screen.png", {
+	await expectScreenshotWithSchemes("full-screen", {
 		mask: [peerRow],
 	});
 });
@@ -32,7 +32,7 @@ test("Full screen with no peers", async ({
 	});
 	await page.navigate({ to: "/peers" });
 	await awaitCacheKey("peers.getPaged");
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 });
 
 test("Connections badge", async ({
@@ -62,7 +62,7 @@ test("Connections badge", async ({
 	});
 	await page.navigate({ to: "/peers" });
 	await awaitCacheKey("userConnectionIntentions.getAll");
-	await expectScreenshotWithSchemes("connections-badge.png", {
+	await expectScreenshotWithSchemes("connections-badge", {
 		locator: [headerAside, connectionsBadge],
 	});
 });
@@ -90,5 +90,5 @@ test("Error state", async ({
 	await awaitCacheKey("peers.getPaged", { error: 1 });
 
 	await expect(errorMessage(mockErrorMessage)).toBeVisible();
-	await expectScreenshotWithSchemes("error.png");
+	await expectScreenshotWithSchemes("error");
 });

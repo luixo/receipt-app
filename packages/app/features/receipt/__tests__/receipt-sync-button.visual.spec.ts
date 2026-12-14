@@ -22,7 +22,7 @@ test("Propagate state", async ({
 			remapDebts(ourNonExistent)(defaultGenerateDebtsFromReceipt(opts)),
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("propagate.png", {
+	await expectScreenshotWithSchemes("propagate", {
 		locator: [propagateDebtsButton],
 	});
 });
@@ -41,7 +41,7 @@ test("Sync state", async ({
 			remapDebts(ourDesynced)(defaultGenerateDebtsFromReceipt(opts)),
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("sync.png", {
+	await expectScreenshotWithSchemes("sync", {
 		locator: [updateDebtsButton],
 	});
 });
@@ -58,7 +58,7 @@ test("Synced state", async ({
 		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("synced.png", {
+	await expectScreenshotWithSchemes("synced", {
 		locator: [syncedDebtsButton],
 	});
 });

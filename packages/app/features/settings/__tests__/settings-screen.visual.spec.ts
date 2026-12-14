@@ -12,7 +12,7 @@ test.beforeEach(async ({ api, page }) => {
 
 test("Settings page", async ({ page, expectScreenshotWithSchemes }) => {
 	await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-	await expectScreenshotWithSchemes("screen.png");
+	await expectScreenshotWithSchemes("screen");
 });
 
 test("Manual accept debts mutation loading state", async ({
@@ -28,7 +28,7 @@ test("Manual accept debts mutation loading state", async ({
 	});
 	await manualAcceptDebtsSwitch.click();
 	await expect(manualAcceptDebtsSwitch).toBeDisabled();
-	await expectScreenshotWithSchemes("manual-accept-debts-loading.png", {
+	await expectScreenshotWithSchemes("manual-accept-debts-loading", {
 		locator: manualAcceptDebtsSwitch,
 	});
 	pause.resolve();
@@ -55,7 +55,7 @@ test("Manual accept debts mutation error state", async ({
 	await verifyToastTexts(
 		`Your settings update failed: Mock "userSettings.update" error`,
 	);
-	await expectScreenshotWithSchemes("manual-accept-debts-error.png", {
+	await expectScreenshotWithSchemes("manual-accept-debts-error", {
 		locator: errorMessage(),
 		pixelsPreset: "surface",
 		shift: 16,

@@ -17,7 +17,7 @@ test("Open with token", async ({
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"Void account",
 	);
-	await expectScreenshotWithSchemes("token.png");
+	await expectScreenshotWithSchemes("token");
 });
 
 test(`"auth.voidUser" mutation`, async ({
@@ -42,7 +42,7 @@ test(`"auth.voidUser" mutation`, async ({
 	await voidButton.click();
 	await awaitCacheKey("auth.voidUser", { error: 1 });
 	await clearToasts();
-	await expectScreenshotWithSchemes("error.png");
+	await expectScreenshotWithSchemes("error");
 
 	const voidUserPause = api.createPause();
 	api.mockFirst("auth.voidUser", async () => {
@@ -50,9 +50,9 @@ test(`"auth.voidUser" mutation`, async ({
 		return { email: "foo@gmail.com" };
 	});
 	await voidButton.click();
-	await expectScreenshotWithSchemes("loading.png");
+	await expectScreenshotWithSchemes("loading");
 	voidUserPause.resolve();
 	await awaitCacheKey("auth.voidUser");
 	await clearToasts();
-	await expectScreenshotWithSchemes("success.png");
+	await expectScreenshotWithSchemes("success");
 });

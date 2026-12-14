@@ -17,11 +17,11 @@ test.describe("Emails", () => {
 
 	test("Confirm email", async ({ expectBodyScreenshot }) => {
 		const { body } = await generateConfirmEmailEmail("token", mockContext);
-		await expectBodyScreenshot(body, "confirm-email.png");
+		await expectBodyScreenshot(body, "confirm-email");
 	});
 
 	test("Reset password email", async ({ expectBodyScreenshot }) => {
 		const { body } = await generateResetPasswordEmail("token", mockContext);
-		await expectBodyScreenshot(body, "reset-password.png");
+		await expectBodyScreenshot(body, "reset-password");
 	});
 });

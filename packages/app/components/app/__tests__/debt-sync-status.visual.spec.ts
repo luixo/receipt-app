@@ -28,7 +28,7 @@ test("Out of sync (push)", async ({
 	});
 	mockConnectedAccount(debtPeer.id);
 	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("out-of-sync-push.png", {
+	await expectScreenshotWithSchemes("out-of-sync-push", {
 		locator: debtSyncStatus,
 	});
 });
@@ -48,7 +48,7 @@ test("In sync", async ({
 	});
 	mockConnectedAccount(debtPeer.id);
 	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("in-sync.png", {
+	await expectScreenshotWithSchemes("in-sync", {
 		locator: debtSyncStatus,
 	});
 });
@@ -68,7 +68,7 @@ test("Out of sync (incoming)", async ({
 	});
 	mockConnectedAccount(debtPeer.id);
 	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("out-of-sync-incoming.png", {
+	await expectScreenshotWithSchemes("out-of-sync-incoming", {
 		locator: debtSyncStatus,
 	});
 });

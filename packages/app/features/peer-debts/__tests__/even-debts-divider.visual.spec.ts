@@ -27,7 +27,7 @@ test("Divider", async ({
 		},
 	});
 	await openPeerDebts(debtPeer.id, { awaitDebts: debts.length });
-	await expectScreenshotWithSchemes("divider.png", {
+	await expectScreenshotWithSchemes("divider", {
 		locator: evenDebtsDivider,
 	});
 });

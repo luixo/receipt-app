@@ -16,7 +16,7 @@ test("On load without token", async ({
 		email: faker.internet.email(),
 	});
 	await page.navigate({ to: "/reset-password" });
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 });
 
 test.describe("'resetPasswordIntentions.get' query", () => {
@@ -39,7 +39,7 @@ test.describe("'resetPasswordIntentions.get' query", () => {
 		});
 		const token = faker.string.uuid();
 		await page.navigate({ to: "/reset-password", search: { token } });
-		await expectScreenshotWithSchemes("query/loading.png", {
+		await expectScreenshotWithSchemes("query/loading", {
 			locator: skeleton,
 		});
 	});
@@ -50,7 +50,7 @@ test.describe("'resetPasswordIntentions.get' query", () => {
 		});
 		const token = faker.string.uuid();
 		await page.navigate({ to: "/reset-password", search: { token } });
-		await expectScreenshotWithSchemes("query/success.png", {
+		await expectScreenshotWithSchemes("query/success", {
 			locator: page.getByRole("heading", { level: 3 }),
 		});
 	});
@@ -77,7 +77,7 @@ test.describe("'auth.resetPassword' mutation", () => {
 		await page.navigate({ to: "/reset-password", search: { token } });
 		await fillValidFields();
 		await resetPasswordButton.click();
-		await expectScreenshotWithSchemes("mutation/loading.png", {
+		await expectScreenshotWithSchemes("mutation/loading", {
 			mask: [page.getByRole("heading", { level: 3 })],
 		});
 	});
@@ -105,7 +105,7 @@ test.describe("'auth.resetPassword' mutation", () => {
 		await fillValidFields();
 		await resetPasswordButton.click();
 		await clearToasts(1, { filter: "Error" });
-		await expectScreenshotWithSchemes("mutation/error.png", {
+		await expectScreenshotWithSchemes("mutation/error", {
 			mask: [page.getByRole("heading", { level: 3 })],
 		});
 	});
@@ -125,7 +125,7 @@ test.describe("form", () => {
 		const token = faker.string.uuid();
 		await page.navigate({ to: "/reset-password", search: { token } });
 		await fillInvalidFields();
-		await expectScreenshotWithSchemes("invalid.png", {
+		await expectScreenshotWithSchemes("invalid", {
 			mask: [page.getByRole("heading", { level: 3 })],
 		});
 	});

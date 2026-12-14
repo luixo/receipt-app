@@ -25,12 +25,12 @@ test("Role control normal, open and owner-row disabled", async ({
 	await participantRow(peer.name).getByTestId("user-avatar").click();
 	const role = participantRole(peer.name);
 	await expect(role).toBeEnabled();
-	await expectScreenshotWithSchemes("role.png", {
+	await expectScreenshotWithSchemes("role", {
 		locator: role,
 		pixelsPreset: "surface",
 	});
 	await role.click();
-	await expectScreenshotWithSchemes("role-open.png", {
+	await expectScreenshotWithSchemes("role-open", {
 		locator: [
 			role,
 			modal().last().getByRole("listbox", { includeHidden: true }),
@@ -42,7 +42,7 @@ test("Role control normal, open and owner-row disabled", async ({
 	await owner.getByTestId("user-avatar").click();
 	const disabledRole = owner.getByRole("button", { name: "Pick role" });
 	await expect(disabledRole).toHaveAttribute("data-disabled", "true");
-	await expectScreenshotWithSchemes("owner-role-disabled.png", {
+	await expectScreenshotWithSchemes("owner-role-disabled", {
 		locator: disabledRole,
 		pixelsPreset: "surface",
 	});

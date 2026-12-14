@@ -34,7 +34,7 @@ test("Full screen with debts", async ({
 	await awaitCacheKey("debts.getAll");
 	await awaitCacheKey("debts.getPeersPaged");
 	await awaitCacheKey("debts.getAllPeer", { success: peers.length });
-	await expectScreenshotWithSchemes("full-screen.png");
+	await expectScreenshotWithSchemes("full-screen");
 });
 
 test("Full screen with no debts", async ({
@@ -51,7 +51,7 @@ test("Full screen with no debts", async ({
 	await awaitCacheKey("debts.getAll");
 	await awaitCacheKey("debts.getPeersPaged");
 	await awaitCacheKey("debts.getAllPeer", { success: peers.length });
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 });
 
 test("Show resolved debts toggle", async ({
@@ -72,14 +72,14 @@ test("Show resolved debts toggle", async ({
 	await page.navigate({ to: "/debts" });
 	await awaitCacheKey("debts.getAll");
 
-	await expectScreenshotWithSchemes("resolved-hidden.png", {
+	await expectScreenshotWithSchemes("resolved-hidden", {
 		locator: debtsGroup.first(),
 	});
 
 	await showResolvedDebtsSwitch.click();
 	await awaitCacheKey("debts.getAll", { success: 1 });
 
-	await expectScreenshotWithSchemes("resolved-shown.png", {
+	await expectScreenshotWithSchemes("resolved-shown", {
 		locator: debtsGroup.first(),
 	});
 });
@@ -108,7 +108,7 @@ test("Loading state", async ({
 	await page.navigate({ to: "/debts" });
 
 	await expect(skeleton).toBeVisible();
-	await expectScreenshotWithSchemes("loading.png");
+	await expectScreenshotWithSchemes("loading");
 });
 
 test("Error state", async ({
@@ -137,5 +137,5 @@ test("Error state", async ({
 	await awaitCacheKey("debts.getPeersPaged", { error: 1 });
 
 	await expect(errorMessage(mockErrorMessage)).toBeVisible();
-	await expectScreenshotWithSchemes("error.png");
+	await expectScreenshotWithSchemes("error");
 });

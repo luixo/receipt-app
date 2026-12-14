@@ -23,7 +23,7 @@ test("Empty peer form", async ({
 	await suggestInput("Select a peer").click();
 	await suggestOption("Add peer").click();
 	await expect(addPeerModal).toBeVisible();
-	await expectScreenshotWithSchemes("empty.png", {
+	await expectScreenshotWithSchemes("empty", {
 		locator: addPeerModal,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -50,7 +50,7 @@ test("Pre-filled peer form", async ({
 	await input.fill(name);
 	await suggestOption(`Add peer "${name}"`).click();
 	await expect(addPeerNameInput).toHaveValue(name);
-	await expectScreenshotWithSchemes("pre-filled.png", {
+	await expectScreenshotWithSchemes("pre-filled", {
 		locator: addPeerModal,
 		pixelsPreset: "surface",
 		shift: 1,

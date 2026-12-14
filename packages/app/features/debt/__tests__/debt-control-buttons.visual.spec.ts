@@ -14,7 +14,7 @@ test("Button", async ({
 		),
 	});
 	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("button.png", {
+	await expectScreenshotWithSchemes("button", {
 		locator: acceptIntentionButton,
 	});
 });
@@ -33,7 +33,7 @@ test("Dialog", async ({
 	});
 	await openDebtScreen(debt.id);
 	await acceptIntentionButton.click();
-	await expectScreenshotWithSchemes("dialog.png", {
+	await expectScreenshotWithSchemes("dialog", {
 		locator: acceptIntentionDialog,
 		pixelsPreset: "surface",
 		shift: 1,

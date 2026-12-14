@@ -9,7 +9,7 @@ test("Missing Telegram user", async ({
 }) => {
 	await openBot({ injectedData: "" });
 	await expect(emptyCard("Can't link the bot")).toBeVisible();
-	await expectScreenshotWithSchemes("missing-user.png", {
+	await expectScreenshotWithSchemes("missing-user", {
 		noStickyMenuMask: true,
 	});
 });
@@ -21,7 +21,7 @@ test("Already linked", async ({
 }) => {
 	await openBot({ linkIds: ["1", "2"] });
 	await expect(emptyCard("Bot linked!")).toBeVisible();
-	await expectScreenshotWithSchemes("already-linked.png", {
+	await expectScreenshotWithSchemes("already-linked", {
 		noStickyMenuMask: true,
 	});
 });
@@ -40,12 +40,14 @@ test("'auth.linkBot' mutation", async ({
 	api.mockFirst("auth.linkBot", rejectLink);
 	await openBot({ linkIds: ["1"] });
 	await expect(linkButton).toBeVisible();
-	await expectScreenshotWithSchemes("unlinked.png", { noStickyMenuMask: true });
+	await expectScreenshotWithSchemes("unlinked", {
+		noStickyMenuMask: true,
+	});
 
 	await linkButton.click();
 	await expect(errorMessage(linkError)).toBeVisible();
 	await verifyToastTexts(`Failed to link bot: ${linkError}`);
-	await expectScreenshotWithSchemes("error.png", { noStickyMenuMask: true });
+	await expectScreenshotWithSchemes("error", { noStickyMenuMask: true });
 
 	const pause = api.createPause();
 	api.mockFirst("auth.linkBot", async () => {
@@ -54,10 +56,10 @@ test("'auth.linkBot' mutation", async ({
 	await retryButton.click();
 	await expect(loader).toBeVisible();
 	await verifyToastTexts("Linking bot..");
-	await expectScreenshotWithSchemes("loading.png", { noStickyMenuMask: true });
+	await expectScreenshotWithSchemes("loading", { noStickyMenuMask: true });
 
 	pause.resolve();
 	await expect(closeButton).toBeVisible();
 	await verifyToastTexts("Bot linked!");
-	await expectScreenshotWithSchemes("success.png", { noStickyMenuMask: true });
+	await expectScreenshotWithSchemes("success", { noStickyMenuMask: true });
 });

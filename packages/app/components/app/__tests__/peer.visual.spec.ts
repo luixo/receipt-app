@@ -33,7 +33,7 @@ test("No connected  user", async ({
 	assert.ok(firstPeer);
 	await page.navigate({ to: "/peers" });
 	await awaitCacheKey("peers.getPaged");
-	await expectScreenshotWithSchemes("no- user.png", {
+	await expectScreenshotWithSchemes("no- user", {
 		locator: peer.filter({ hasText: firstPeer.name }),
 		mask: [peerAvatar],
 		shift: [40, 0],
@@ -70,7 +70,7 @@ test("Connected  user", async ({
 	assert.ok(firstPeer);
 	await page.navigate({ to: "/peers" });
 	await awaitCacheKey("peers.getPaged");
-	await expectScreenshotWithSchemes("connected- user.png", {
+	await expectScreenshotWithSchemes("connected- user", {
 		locator: peer.filter({ hasText: firstPeer.name }),
 		mask: [peerAvatar],
 		shift: [40, 0],
@@ -108,6 +108,6 @@ test("Loading skeleton", async ({
 	});
 	await page.navigate({ to: "/peers" });
 	await awaitCacheKey("peers.getPaged");
-	await expectScreenshotWithSchemes("skeleton.png", { locator: peerSkeleton });
+	await expectScreenshotWithSchemes("skeleton", { locator: peerSkeleton });
 	peersGetPause.resolve();
 });

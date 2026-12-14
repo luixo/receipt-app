@@ -36,7 +36,7 @@ test("Pristine, validation, valid, pending and failed form", async ({
 	await itemName.fill(faker.string.alpha(1));
 	await itemName.press("Tab");
 	await addItemForm.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("validation.png", {
+	await expectScreenshotWithSchemes("validation", {
 		locator: addItemForm,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -48,14 +48,14 @@ test("Pristine, validation, valid, pending and failed form", async ({
 	await itemQuantity.press("Tab");
 	await expect(saveItemButton).toBeEnabled();
 	await addItemForm.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("valid.png", {
+	await expectScreenshotWithSchemes("valid", {
 		locator: addItemForm,
 		pixelsPreset: "surface",
 	});
 	await saveItemButton.click();
 	await expect(warningRow(name)).toBeChecked();
 	await addItemForm.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("pending.png", {
+	await expectScreenshotWithSchemes("pending", {
 		locator: addItemForm,
 		pixelsPreset: "surface",
 	});
@@ -63,7 +63,7 @@ test("Pristine, validation, valid, pending and failed form", async ({
 	await awaitCacheKey("receiptItems.add", { error: 1 });
 	await verifyToastTexts(`Error adding item "${name}": ${mockErrorMessage}`);
 	await addItemForm.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("failed.png", {
+	await expectScreenshotWithSchemes("failed", {
 		locator: addItemForm,
 		pixelsPreset: "surface",
 	});

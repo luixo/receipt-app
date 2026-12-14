@@ -13,7 +13,7 @@ test("Empty collection", async ({
 }) => {
 	const { receipt } = await mockReceipt({ generateReceiptItems: emptyItems });
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("empty-collection.png", {
+	await expectScreenshotWithSchemes("empty-collection", {
 		locator: itemsCollection,
 		hideStickyMenu: true,
 		fullPage: true,
@@ -36,7 +36,7 @@ test("Populated collection masks item card internals", async ({
 		}),
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("populated-collection.png", {
+	await expectScreenshotWithSchemes("populated-collection", {
 		locator: itemsCollection,
 		mask: [itemCards],
 	});

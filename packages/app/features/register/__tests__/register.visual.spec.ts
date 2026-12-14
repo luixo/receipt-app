@@ -15,7 +15,7 @@ test("Regular usage", async ({
 
 	await page.navigate({ to: "/register" });
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Register");
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 	await fillValidFields();
 	const { password, passwordRetype } = fields;
 	await page
@@ -23,7 +23,7 @@ test("Regular usage", async ({
 		.locator("button")
 		.click();
 
-	await expectScreenshotWithSchemes("filled.png");
+	await expectScreenshotWithSchemes("filled");
 });
 
 test("'auth.register' mutation", async ({
@@ -54,7 +54,7 @@ test("'auth.register' mutation", async ({
 	await clearToasts();
 
 	// TODO: Figure out what error should look like on register action
-	// await expectScreenshotWithSchemes("error.png");
+	// await expectScreenshotWithSchemes("error");
 
 	const registerPause = api.createPause();
 	api.mockFirst("auth.register", async ({ next }) => {
@@ -64,7 +64,7 @@ test("'auth.register' mutation", async ({
 	await registerButton.click();
 	await clearToasts();
 
-	await expectScreenshotWithSchemes("loading.png");
+	await expectScreenshotWithSchemes("loading");
 });
 
 test("Errors in fields", async ({
@@ -78,5 +78,5 @@ test("Errors in fields", async ({
 	await page.navigate({ to: "/register" });
 	await fillInvalidFields();
 
-	await expectScreenshotWithSchemes("fill-errors.png");
+	await expectScreenshotWithSchemes("fill-errors");
 });

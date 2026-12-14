@@ -11,7 +11,7 @@ test("selected consumers", async ({
 	await openReceipt(receipt);
 	await card.scrollIntoViewIfNeeded();
 	await itemConsumers.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("consumers.png", {
+	await expectScreenshotWithSchemes("consumers", {
 		pixelsPreset: "surface",
 		locator: itemConsumers,
 	});

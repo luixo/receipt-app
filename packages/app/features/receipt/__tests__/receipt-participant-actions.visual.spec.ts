@@ -25,7 +25,7 @@ test("Missing debt send action", async ({
 	await openParticipantsPicker();
 	await participantRow(peer.name).getByTestId("user-avatar").click();
 	await awaitCacheKey("receipts.get");
-	await expectScreenshotWithSchemes("send-debt.png", {
+	await expectScreenshotWithSchemes("send-debt", {
 		locator: participantRow(peer.name).getByRole("button", {
 			name: "Send debt to a peer",
 		}),
@@ -53,7 +53,7 @@ test("Mismatched debt update action", async ({
 	await openParticipantsPicker();
 	await participantRow(peer.name).getByTestId("user-avatar").click();
 	await awaitCacheKey("receipts.get");
-	await expectScreenshotWithSchemes("update-debt.png", {
+	await expectScreenshotWithSchemes("update-debt", {
 		locator: participantRow(peer.name).getByRole("button", {
 			name: "Update debt for a peer",
 		}),
@@ -85,7 +85,7 @@ test("Zero-balance peer action", async ({
 	await openParticipantsPicker();
 	await participantRow(peer.name).getByTestId("user-avatar").click();
 	await awaitCacheKey("receipts.get");
-	await expectScreenshotWithSchemes("zero-debt.png", {
+	await expectScreenshotWithSchemes("zero-debt", {
 		locator: participantRow(peer.name).locator(icon("zero")),
 		pixelsPreset: "surface",
 	});

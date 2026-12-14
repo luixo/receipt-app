@@ -28,7 +28,7 @@ test("No debts", async ({
 		fromPeerId: fromPeer.id,
 		toPeerId: toPeer.id,
 	});
-	await expectScreenshotWithSchemes("no-debts.png", { locator: transferForm });
+	await expectScreenshotWithSchemes("no-debts", { locator: transferForm });
 });
 
 test("Mixed amounts, resolved debt and added currency", async ({
@@ -74,7 +74,7 @@ test("Mixed amounts, resolved debt and added currency", async ({
 	await amountInput("JPY").fill("12");
 	await amountInput("JPY").press("Tab");
 	await amountInput("JPY").focus();
-	await expectScreenshotWithSchemes("mixed-amounts.png", {
+	await expectScreenshotWithSchemes("mixed-amounts", {
 		mask: [debtsGroup, peerSelector, showResolvedDebtsSwitch],
 	});
 });

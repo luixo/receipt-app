@@ -25,13 +25,13 @@ test("Form", async ({
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"Add receipt",
 	);
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 	await nameInput.fill(faker.lorem.words());
 	await dateInput.fill(
 		Temporal.Now.plainDateISO().add({ months: 1 }).toString(),
 	);
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
-	await expectScreenshotWithSchemes("filled.png");
+	await expectScreenshotWithSchemes("filled");
 });
 
 test("Errors in form", async ({
@@ -47,7 +47,7 @@ test("Errors in form", async ({
 	await mockBase();
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(faker.string.alpha(1));
-	await expectScreenshotWithSchemes("fill-name-error.png", {
+	await expectScreenshotWithSchemes("fill-name-error", {
 		locator: nameInputWrapper,
 		shift: ({ height }) => [0, height - 1],
 	});
@@ -93,7 +93,7 @@ test("'receipts.add' mutation", async ({
 	});
 	await addButton.click();
 	await clearToasts();
-	await expectScreenshotWithSchemes("mutation-loading.png");
+	await expectScreenshotWithSchemes("mutation-loading");
 });
 
 test.describe("Draft form", () => {
@@ -124,10 +124,10 @@ test.describe("Draft form", () => {
 		await saveItemButton.click();
 		await expect(warningSection).toBeVisible();
 		await expect(addItemForm).toBeVisible();
-		await expectScreenshotWithSchemes("draft-composition.png", {
+		await expectScreenshotWithSchemes("draft-composition", {
 			mask: [addItemForm, itemCards],
 		});
-		await expectScreenshotWithSchemes("draft-item-builder.png", {
+		await expectScreenshotWithSchemes("draft-item-builder", {
 			locator: addItemForm,
 			pixelsPreset: "surface",
 			shift: [8, 60],
@@ -173,7 +173,7 @@ test.describe("Draft form", () => {
 			.all()) {
 			await expect(status).toHaveCSS("opacity", "0");
 		}
-		await expectScreenshotWithSchemes("draft-participant-picker.png", {
+		await expectScreenshotWithSchemes("draft-participant-picker", {
 			locator: participantsPicker,
 			noStickyMenuMask: true,
 			pixelsPreset: "surface",
@@ -228,7 +228,7 @@ test.describe("Draft form", () => {
 		for (const status of await card.locator(icon("check")).all()) {
 			await expect(status).toHaveCSS("opacity", "0");
 		}
-		await expectScreenshotWithSchemes("draft-item-shares.png", {
+		await expectScreenshotWithSchemes("draft-item-shares", {
 			locator: card,
 			pixelsPreset: "surface",
 			shift: 5,

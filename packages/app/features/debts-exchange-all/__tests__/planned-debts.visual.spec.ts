@@ -20,7 +20,7 @@ test.describe("Form", () => {
 			params: { id: debtPeer.id },
 			search: { from: fromCurrencyCode },
 		});
-		await expectScreenshotWithSchemes("planned-debts.png", {
+		await expectScreenshotWithSchemes("planned-debts", {
 			locator: plannedDebtsForm,
 		});
 	});
@@ -49,7 +49,7 @@ test.describe("Form", () => {
 		assert.ok(fromDebt);
 		await currencyGroupButtonByCode(fromDebt.currencyCode).click();
 		await expect(skeleton.first()).toBeVisible();
-		await expectScreenshotWithSchemes("planned-debts-skeleton.png", {
+		await expectScreenshotWithSchemes("planned-debts-skeleton", {
 			locator: plannedDebtsFormSkeleton,
 		});
 	});
@@ -79,7 +79,7 @@ test.describe("Form", () => {
 		await rateInput(rowDebt.currencyCode).fill("0");
 		await rateInput(rowDebt.currencyCode).press("Tab");
 
-		await expectScreenshotWithSchemes("planned-debts-field-error.png", {
+		await expectScreenshotWithSchemes("planned-debts-field-error", {
 			locator: rateField(rowDebt.currencyCode),
 		});
 	});
@@ -122,7 +122,7 @@ test.describe("Mutation", () => {
 		});
 		await clearToasts(1);
 
-		await expectScreenshotWithSchemes("planned-debts-loading.png", {
+		await expectScreenshotWithSchemes("planned-debts-loading", {
 			locator: plannedDebtsForm,
 		});
 	});
@@ -161,7 +161,7 @@ test.describe("Mutation", () => {
 		});
 		await verifyToastTexts(mockErrorMessage);
 
-		await expectScreenshotWithSchemes("planned-debts-error.png", {
+		await expectScreenshotWithSchemes("planned-debts-error", {
 			locator: plannedDebtsForm,
 		});
 	});

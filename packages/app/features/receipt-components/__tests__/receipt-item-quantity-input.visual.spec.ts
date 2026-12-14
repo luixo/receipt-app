@@ -10,7 +10,7 @@ test("editable quantity", async ({
 	const { receipt } = await mockItem();
 	await openReceipt(receipt);
 	await card.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("quantity.png", {
+	await expectScreenshotWithSchemes("quantity", {
 		pixelsPreset: "input",
 		locator: itemQuantityField,
 	});

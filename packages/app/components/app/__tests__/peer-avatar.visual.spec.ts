@@ -35,7 +35,7 @@ test("Generated avatar (no connected  user)", async ({
 		],
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("generated.png", {
+	await expectScreenshotWithSchemes("generated", {
 		locator: peerAvatar.last(),
 	});
 });
@@ -68,7 +68,7 @@ test("Connected  user image", async ({
 		],
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("connected- user.png", {
+	await expectScreenshotWithSchemes("connected- user", {
 		locator: peerAvatar.last(),
 	});
 });

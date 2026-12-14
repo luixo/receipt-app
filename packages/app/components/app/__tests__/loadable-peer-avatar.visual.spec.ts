@@ -28,7 +28,7 @@ test("Loading skeleton", async ({
 		return next();
 	});
 	await openReceipt(receipt, { awaitCache: false });
-	await expectScreenshotWithSchemes("skeleton.png", {
+	await expectScreenshotWithSchemes("skeleton", {
 		locator: peerAvatarSkeleton.first(),
 	});
 	peersGetPause.resolve();
@@ -47,7 +47,7 @@ test("Dimmed fallback avatar", async ({
 		generateReceiptItems: () => [],
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("dimmed.png", {
+	await expectScreenshotWithSchemes("dimmed", {
 		locator: peerAvatar.last(),
 	});
 });

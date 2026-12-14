@@ -9,7 +9,7 @@ test.beforeEach(async ({ mockBase, page }) => {
 
 test("All panels hidden", async ({ page, expectScreenshotWithSchemes }) => {
 	await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-	await expectScreenshotWithSchemes("all-panels-hidden.png");
+	await expectScreenshotWithSchemes("all-panels-hidden");
 });
 
 test("All panels open", async ({
@@ -25,7 +25,7 @@ test("All panels open", async ({
 	await expect(
 		page.getByRole("textbox", { name: "Current password" }),
 	).toBeVisible();
-	await expectScreenshotWithSchemes("all-panels-open.png");
+	await expectScreenshotWithSchemes("all-panels-open");
 });
 
 test("Avatar upload mutation loading state", async ({
@@ -49,7 +49,7 @@ test("Avatar upload mutation loading state", async ({
 	await expect(saveAvatarButton).toBeEnabled();
 	await saveAvatarButton.click();
 	await expect(saveAvatarButton).toBeDisabled();
-	await expectScreenshotWithSchemes("avatar-upload-loading.png", {
+	await expectScreenshotWithSchemes("avatar-upload-loading", {
 		locator: avatarForm,
 	});
 	pause.resolve();
@@ -72,7 +72,7 @@ test("Password form with errors", async ({
 	await passwordField.blur();
 	await passwordRetypeField.fill("different-password-456");
 	await passwordRetypeField.blur();
-	await expectScreenshotWithSchemes("password-form-errors.png", {
+	await expectScreenshotWithSchemes("password-form-errors", {
 		locator: passwordForm,
 	});
 });
@@ -91,7 +91,7 @@ test("Logout button loading state", async ({
 	});
 	await logoutButton.click();
 	await expect(logoutButton).toBeDisabled();
-	await expectScreenshotWithSchemes("logout-loading.png", {
+	await expectScreenshotWithSchemes("logout-loading", {
 		locator: logoutButton,
 	});
 	pause.resolve();

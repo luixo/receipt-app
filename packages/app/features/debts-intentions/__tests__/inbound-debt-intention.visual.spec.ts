@@ -15,7 +15,7 @@ test("Row", async ({
 	});
 	await page.navigate({ to: "/debts/intentions" });
 	await awaitCacheKey("debtIntentions.getAll");
-	await expectScreenshotWithSchemes("inbound-row.png", {
+	await expectScreenshotWithSchemes("inbound-row", {
 		locator: inboundDebtIntentionRow,
 		pixelsPreset: "surface",
 		shift: 8,

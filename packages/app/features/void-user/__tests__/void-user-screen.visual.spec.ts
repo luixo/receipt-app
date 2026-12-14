@@ -13,5 +13,5 @@ test("Open without token", async ({
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"Void account",
 	);
-	await expectScreenshotWithSchemes("no-token.png");
+	await expectScreenshotWithSchemes("no-token");
 });

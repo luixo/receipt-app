@@ -9,7 +9,7 @@ test("Empty card on error", async ({
 }) => {
 	api.mockUtils.noAuthPage();
 	await page.navigate({ to: "/confirm-email" });
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 });
 
 test.describe("States", () => {
@@ -30,7 +30,7 @@ test.describe("States", () => {
 		const token = faker.string.uuid();
 		await page.navigate({ to: "/confirm-email", search: { token } });
 		await clearToasts(1, { filter: "Error" });
-		await expectScreenshotWithSchemes("error.png");
+		await expectScreenshotWithSchemes("error");
 	});
 
 	test("Loading", async ({
@@ -49,7 +49,7 @@ test.describe("States", () => {
 		const token = faker.string.uuid();
 		await page.navigate({ to: "/confirm-email", search: { token } });
 		await clearToasts();
-		await expectScreenshotWithSchemes("loading.png");
+		await expectScreenshotWithSchemes("loading");
 	});
 
 	test("Success", async ({
@@ -72,6 +72,6 @@ test.describe("States", () => {
 		await clearToasts(1);
 		confirmPause.resolve();
 		await clearToasts(1);
-		await expectScreenshotWithSchemes("success.png");
+		await expectScreenshotWithSchemes("success");
 	});
 });

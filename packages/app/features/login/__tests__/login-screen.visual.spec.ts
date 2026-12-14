@@ -14,7 +14,9 @@ test("Telegram login alert", async ({
 	await expect(
 		page.getByText("You're logging in to link your Telegram bot."),
 	).toBeVisible();
-	await expectScreenshotWithSchemes("telegram.png", { noStickyMenuMask: true });
+	await expectScreenshotWithSchemes("telegram", {
+		noStickyMenuMask: true,
+	});
 });
 
 test("Regular usage", async ({
@@ -28,7 +30,7 @@ test("Regular usage", async ({
 
 	await page.navigate({ to: "/login" });
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Login");
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 	await fields.email.fill(faker.internet.email());
 	await fields.password.fill(faker.internet.password());
 	await page
@@ -36,7 +38,7 @@ test("Regular usage", async ({
 		.locator("button")
 		.click();
 
-	await expectScreenshotWithSchemes("filled.png");
+	await expectScreenshotWithSchemes("filled");
 });
 
 test("'auth.login' mutation", async ({
@@ -69,7 +71,7 @@ test("'auth.login' mutation", async ({
 	await loginButton.click();
 	await expect(withLoader(loginButton)).toBeVisible();
 
-	await expectScreenshotWithSchemes("loading.png");
+	await expectScreenshotWithSchemes("loading");
 });
 
 test("Errors in fields", async ({
@@ -84,7 +86,7 @@ test("Errors in fields", async ({
 	await fields.email.fill("this-is-not-email-address");
 	await fields.password.fill("-");
 
-	await expectScreenshotWithSchemes("fill-errors.png");
+	await expectScreenshotWithSchemes("fill-errors");
 });
 
 test("Forgot password modal", async ({
@@ -103,14 +105,14 @@ test("Forgot password modal", async ({
 	await forgotPasswordButton.click();
 	await expect(resetModal).toBeVisible();
 
-	await expectScreenshotWithSchemes("modal/open.png", {
+	await expectScreenshotWithSchemes("modal/open", {
 		locator: resetModal,
 		pixelsPreset: "surface",
 		shift: 1,
 	});
 	await resetEmailField.fill(faker.internet.email());
 	await expect(resetSubmitButton).toHaveText("Send email with a reset link");
-	await expectScreenshotWithSchemes("modal/filled.png", {
+	await expectScreenshotWithSchemes("modal/filled", {
 		locator: resetModal,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -148,7 +150,7 @@ test("'resetPasswordIntentions.add' mutation", async ({
 	await awaitCacheKey("resetPasswordIntentions.add", { error: 1 });
 	await clearToasts();
 
-	await expectScreenshotWithSchemes("modal/error.png", {
+	await expectScreenshotWithSchemes("modal/error", {
 		locator: resetModal,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -162,7 +164,7 @@ test("'resetPasswordIntentions.add' mutation", async ({
 	await resetSubmitButton.click();
 	await expect(withLoader(resetSubmitButton)).toBeVisible();
 
-	await expectScreenshotWithSchemes("modal/loading.png", {
+	await expectScreenshotWithSchemes("modal/loading", {
 		locator: resetModal,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -172,7 +174,7 @@ test("'resetPasswordIntentions.add' mutation", async ({
 	await awaitCacheKey("resetPasswordIntentions.add");
 	await clearToasts();
 
-	await expectScreenshotWithSchemes("modal/success.png", {
+	await expectScreenshotWithSchemes("modal/success", {
 		locator: resetModal,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -193,7 +195,7 @@ test("Reset form errors in fields", async ({
 	await forgotPasswordButton.click();
 	await resetEmailField.fill("this-is-not-email-address");
 
-	await expectScreenshotWithSchemes("modal/fill-errors.png", {
+	await expectScreenshotWithSchemes("modal/fill-errors", {
 		locator: resetModal,
 		pixelsPreset: "surface",
 		shift: 1,

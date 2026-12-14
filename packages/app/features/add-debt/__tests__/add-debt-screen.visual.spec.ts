@@ -17,11 +17,11 @@ test("Form", async ({
 
 	await page.navigate({ to: "/debts/add" });
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Add debt");
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 
 	await fillValidForm(peer);
 	await expect(addButton).toBeEnabled();
-	await expectScreenshotWithSchemes("filled.png");
+	await expectScreenshotWithSchemes("filled");
 });
 
 test.describe("Errors in form", () => {
@@ -42,7 +42,7 @@ test.describe("Errors in form", () => {
 
 		await amountInput.fill("0");
 		await amountInput.press("Tab");
-		await expectScreenshotWithSchemes("amount-error.png", {
+		await expectScreenshotWithSchemes("amount-error", {
 			locator: amountInputWrapper,
 		});
 
@@ -50,7 +50,7 @@ test.describe("Errors in form", () => {
 		await noteInput.fill("x");
 		await noteInput.fill("");
 		await noteInput.press("Tab");
-		await expectScreenshotWithSchemes("note-error.png", {
+		await expectScreenshotWithSchemes("note-error", {
 			locator: noteInputWrapper,
 		});
 	});
@@ -90,6 +90,6 @@ test.describe("'debts.add' mutation", () => {
 
 		await addButton.click();
 		await clearToasts();
-		await expectScreenshotWithSchemes("loading.png");
+		await expectScreenshotWithSchemes("loading");
 	});
 });

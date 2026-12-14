@@ -15,7 +15,7 @@ test("card composition", async ({
 	const { receipt } = await mockItem();
 	await openReceipt(receipt);
 	await card.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("card.png", {
+	await expectScreenshotWithSchemes("card", {
 		pixelsPreset: "surface",
 		shift: [10, 5],
 		locator: card,

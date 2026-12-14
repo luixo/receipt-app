@@ -11,7 +11,7 @@ test("Card on  user page", async ({
 	await mockBase();
 	await page.navigate({ to: "/user" });
 	await expect(emailVerificationCard).toBeVisible();
-	await expectScreenshotWithSchemes("user-page.png", {
+	await expectScreenshotWithSchemes("user-page", {
 		locator: emailVerificationCard,
 		pixelsPreset: "surface",
 		shift: 8,
@@ -39,7 +39,7 @@ test("Loading", async ({
 	await page.navigate({ to: "/user" });
 	await resendButton.click();
 	await awaitCacheKey("user.resendEmail", { pending: 1 });
-	await expectScreenshotWithSchemes("loading.png", {
+	await expectScreenshotWithSchemes("loading", {
 		locator: emailVerificationCard,
 		pixelsPreset: "surface",
 		shift: 8,
@@ -63,7 +63,7 @@ test("Success", async ({
 	await page.navigate({ to: "/user" });
 	await resendButton.click();
 	await awaitCacheKey("user.resendEmail");
-	await expectScreenshotWithSchemes("success.png", {
+	await expectScreenshotWithSchemes("success", {
 		locator: emailVerificationCard,
 		pixelsPreset: "surface",
 		shift: 8,

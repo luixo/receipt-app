@@ -20,7 +20,7 @@ test("Screen", async ({
 		),
 	});
 	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("screen.png", {
+	await expectScreenshotWithSchemes("screen", {
 		mask: [acceptIntentionButton],
 	});
 });

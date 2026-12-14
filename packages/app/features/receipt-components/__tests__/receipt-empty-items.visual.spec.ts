@@ -18,7 +18,7 @@ test("Unconsumed item warning", async ({
 	await openReceipt(receipt);
 	await expect(warningRows).toHaveCount(3);
 	await warningSection.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("unconsumed-warning.png", {
+	await expectScreenshotWithSchemes("unconsumed-warning", {
 		locator: warningSection,
 	});
 });

@@ -6,7 +6,7 @@ test("Playground page", async ({ page, api, expectScreenshotWithSchemes }) => {
 	await page.addStyleTag({
 		content: `[data-testid="sticky-menu"] { display: none }`,
 	});
-	await expectScreenshotWithSchemes("screen.png", {
+	await expectScreenshotWithSchemes("screen", {
 		fullPage: true,
 		noStickyMenuMask: true,
 	});

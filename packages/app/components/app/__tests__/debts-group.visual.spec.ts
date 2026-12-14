@@ -22,7 +22,7 @@ test("No debts", async ({
 	});
 	assert.ok(firstPeer);
 	await openPeerDebtsScreen(firstPeer.id);
-	await expectScreenshotWithSchemes("empty.png", {
+	await expectScreenshotWithSchemes("empty", {
 		locator: debtsGroup,
 	});
 });
@@ -40,7 +40,7 @@ test("Single group", async ({
 	});
 	assert.ok(firstPeer);
 	await openPeerDebtsScreen(firstPeer.id, { awaitDebts: 1 });
-	await expectScreenshotWithSchemes("single.png", {
+	await expectScreenshotWithSchemes("single", {
 		locator: debtsGroup,
 	});
 });
@@ -66,7 +66,7 @@ test("Multiple groups with different directions", async ({
 		'Select: Keys "21" passed to "selectedKeys" are not present in the collection.',
 	);
 	await openPeerDebtsScreen(firstPeer.id, { awaitDebts: AMOUNT });
-	await expectScreenshotWithSchemes("multiple.png", {
+	await expectScreenshotWithSchemes("multiple", {
 		locator: debtsGroup,
 	});
 });

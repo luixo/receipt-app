@@ -16,12 +16,12 @@ test("Empty owner preview and picker", async ({
 		generateReceiptParticipants: () => [],
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("empty-preview.png", {
+	await expectScreenshotWithSchemes("empty-preview", {
 		locator: participantsPreview,
 	});
 	await participantsPreview.click();
 	await expect(participantsPicker).toBeVisible();
-	await expectScreenshotWithSchemes("empty-owner-picker.png", {
+	await expectScreenshotWithSchemes("empty-owner-picker", {
 		locator: participantsPicker,
 		pixelsPreset: "surface",
 		shift: 1,
@@ -41,12 +41,12 @@ test("Populated owner picker masks participant rows", async ({
 	skip(testInfo, "only-biggest");
 	const { receipt } = await mockReceipt();
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("populated-preview.png", {
+	await expectScreenshotWithSchemes("populated-preview", {
 		locator: populatedParticipantsPreview,
 	});
 	await openParticipantsPicker();
 	await expect(participantRows.first()).toBeVisible();
-	await expectScreenshotWithSchemes("owner-picker.png", {
+	await expectScreenshotWithSchemes("owner-picker", {
 		locator: participantsPicker,
 		mask: [participantRows],
 		pixelsPreset: "surface",
@@ -88,7 +88,7 @@ test("Empty guest picker", async ({
 	await openReceipt(receipt);
 	await participantsPreview.click();
 	await expect(participantsPicker).toBeVisible();
-	await expectScreenshotWithSchemes("empty-guest-picker.png", {
+	await expectScreenshotWithSchemes("empty-guest-picker", {
 		locator: participantsPicker,
 		pixelsPreset: "surface",
 		shift: 1,

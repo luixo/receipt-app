@@ -15,11 +15,11 @@ test("Form", async ({
 	await page.navigate({ to: "/peers/add" });
 	await awaitCacheKey("user.get");
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Add peer");
-	await expectScreenshotWithSchemes("empty.png");
+	await expectScreenshotWithSchemes("empty");
 
 	await fillValidForm();
 	await expect(addButton).toBeEnabled();
-	await expectScreenshotWithSchemes("filled.png");
+	await expectScreenshotWithSchemes("filled");
 });
 
 test.describe("Errors in form", () => {
@@ -44,13 +44,13 @@ test.describe("Errors in form", () => {
 		await nameInput.fill("x");
 		await nameInput.fill("");
 		await nameInput.press("Tab");
-		await expectScreenshotWithSchemes("name-error.png", {
+		await expectScreenshotWithSchemes("name-error", {
 			locator: nameInputWrapper,
 		});
 
 		await emailInput.fill("not-an-email");
 		await emailInput.press("Tab");
-		await expectScreenshotWithSchemes("email-error.png", {
+		await expectScreenshotWithSchemes("email-error", {
 			locator: emailInputWrapper,
 		});
 	});
@@ -85,6 +85,6 @@ test.describe("'peers.add' mutation", () => {
 
 		await addButton.click();
 		await clearToasts();
-		await expectScreenshotWithSchemes("loading.png");
+		await expectScreenshotWithSchemes("loading");
 	});
 });

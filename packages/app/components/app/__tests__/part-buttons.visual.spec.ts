@@ -55,7 +55,7 @@ test("Both buttons enabled", async ({
 		generateReceiptItemsWithConsumers: generateReceiptItemsWithConsumers(2),
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("enabled.png", {
+	await expectScreenshotWithSchemes("enabled", {
 		locator: partButtons,
 		pixelsPreset: "surface",
 	});
@@ -75,7 +75,7 @@ test("Down button enabled at one", async ({
 		generateReceiptItemsWithConsumers: generateReceiptItemsWithConsumers(1),
 	});
 	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("down-enabled-at-one.png", {
+	await expectScreenshotWithSchemes("down-enabled-at-one", {
 		locator: partButtons,
 		pixelsPreset: "surface",
 	});

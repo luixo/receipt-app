@@ -10,7 +10,7 @@ test("editable name", async ({
 	const { receipt } = await mockItem();
 	await openReceipt(receipt);
 	await card.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("name.png", {
+	await expectScreenshotWithSchemes("name", {
 		pixelsPreset: "input",
 		locator: itemName,
 	});

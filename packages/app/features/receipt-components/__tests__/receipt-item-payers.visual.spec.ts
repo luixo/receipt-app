@@ -11,7 +11,7 @@ test("default payer", async ({
 	await openReceipt(receipt);
 	await card.scrollIntoViewIfNeeded();
 	await itemPayers.scrollIntoViewIfNeeded();
-	await expectScreenshotWithSchemes("payer.png", {
+	await expectScreenshotWithSchemes("payer", {
 		pixelsPreset: "surface",
 		locator: itemPayers,
 	});

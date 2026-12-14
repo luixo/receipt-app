@@ -16,7 +16,7 @@ test("Row", async ({
 	await mockConnectionIntentions({ inboundAmount: 1 });
 	await page.navigate({ to: "/peers/connections" });
 	await awaitCacheKey("userConnectionIntentions.getAll");
-	await expectScreenshotWithSchemes("row.png", {
+	await expectScreenshotWithSchemes("row", {
 		locator: page.getByTestId("inbound-connection-intention"),
 		mask: [peersSuggest],
 	});

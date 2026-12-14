@@ -9,7 +9,7 @@ test("Default state", async ({
 }) => {
 	const { targetPeer } = await mockBase();
 	await openPeerScreen(targetPeer.id);
-	await expectScreenshotWithSchemes("default-state.png");
+	await expectScreenshotWithSchemes("default-state");
 });
 
 test("Filled state", async ({
@@ -37,7 +37,7 @@ test("Filled state", async ({
 	});
 	await openPeerScreen(targetPeer.id);
 	await expect(connectionEmailInput).toHaveValue("connected@example.com");
-	await expectScreenshotWithSchemes("filled-state.png");
+	await expectScreenshotWithSchemes("filled-state");
 });
 
 test("Connection form open", async ({
@@ -53,7 +53,7 @@ test("Connection form open", async ({
 	await openPeerScreen(targetPeer.id);
 	await connectButton.click();
 	await expect(connectionEmailInput).toBeVisible();
-	await expectScreenshotWithSchemes("connection-form-open.png");
+	await expectScreenshotWithSchemes("connection-form-open");
 });
 
 test("Remove confirmation dialog", async ({
@@ -69,7 +69,7 @@ test("Remove confirmation dialog", async ({
 	await openPeerScreen(targetPeer.id);
 	await removePeerButton.click();
 	await expect(removePeerDialog).toBeVisible();
-	await expectScreenshotWithSchemes("remove-confirmation-dialog.png", {
+	await expectScreenshotWithSchemes("remove-confirmation-dialog", {
 		locator: removePeerDialog,
 		pixelsPreset: "surface",
 		shift: 1,
