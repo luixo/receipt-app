@@ -56,7 +56,7 @@
 		"@faker-js/faker": "catalog:",
 		"@ra/playwright": "workspace:*",
 		"@ra/vitest": "workspace:*",
-		"@tailwindcss/vite": "^4.3.3",
+		"@tailwindcss/vite": "^4.3.5",
 		"@types/module-alias": "^2.0.4",
 		"@vitejs/plugin-react": "^6.1.0",
 		"jimp": "catalog:",

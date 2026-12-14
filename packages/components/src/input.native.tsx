@@ -53,7 +53,6 @@ const input = tv({
 		isInvalid: {
 			true: {
 				wrapper: "border-danger",
-				errorMessage: "text-warning",
 			},
 			false: {},
 		},
