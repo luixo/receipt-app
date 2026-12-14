@@ -376,6 +376,20 @@ echo "coverage=$COVERAGE" >> $GITHUB_OUTPUT
 				},
 			],
 		},
+		"check-generated-icon": getCheckJob({
+			name: "Check generated app icon",
+			steps: [
+				{ run: "bun run generate-icon" },
+				{
+					name: "Check for uncommitted changes",
+					run: `if [[ -n "$(git status --porcelain -- apps/mobile/assets/app-icon.png)" ]]; then
+  echo "App icon is out of sync. Run 'bun run generate-icon' and commit the result."
+  exit 1
+fi
+`,
+				},
+			],
+		}),
 		"check-generated-db-types": getCheckJob({
 			name: "Check generated DB types",
 			services: {

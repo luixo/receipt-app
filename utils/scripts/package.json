@@ -5,11 +5,13 @@
 	"type": "module",
 	"scripts": {
 		"cleanup-ci-reports": "bun cleanup-ci-reports.ts",
+		"generate-icon": "bun generate-icon.ts",
 		"merge-coverage": "bun merge-coverage.ts",
 		"verify-routers": "bun verify-routers.ts"
 	},
 	"devDependencies": {
 		"@ra/coverage": "workspace:*",
-		"diff": "^9.0.0"
+		"diff": "^9.0.0",
+		"sharp": "^0.35.6"
 	}
 }

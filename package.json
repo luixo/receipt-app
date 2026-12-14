@@ -23,6 +23,7 @@
 		"format:verify": "oxfmt --check",
 		"frontend:merge-coverage": "bun run --cwd utils/scripts merge-coverage",
 		"frontend:test": "bun run --cwd testing/playwright test",
+		"generate-icon": "bun run --cwd utils/scripts generate-icon",
 		"install:immutable": "bun install --frozen-lockfile",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",

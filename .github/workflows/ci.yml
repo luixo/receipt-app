@@ -349,6 +349,19 @@ jobs:
           regexFlags: g
           appendContentOnMatchOnly: true
           token: ${{ secrets.GITHUB_TOKEN }}
+  check-generated-icon:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-env
+      - run: bun run generate-icon
+      - name: Check for uncommitted changes
+        run: |
+          if [[ -n "$(git status --porcelain -- apps/mobile/assets/app-icon.png)" ]]; then
+            echo "App icon is out of sync. Run 'bun run generate-icon' and commit the result."
+            exit 1
+          fi
+    name: Check generated app icon
   check-generated-db-types:
     runs-on: ubuntu-26.04
     steps:
