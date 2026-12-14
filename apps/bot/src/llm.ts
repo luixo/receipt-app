@@ -10,6 +10,7 @@ import { clearToolResults, withCompaction } from "@tanstack/ai-compaction";
 
 import { chatAdapter } from "./adapter";
 import { getSystemPrompt } from "./chat";
+import type { getMessageContent } from "./content";
 import type { Dictionary } from "./i18n";
 import type { ToolContext } from "./tools";
 import { tools } from "./tools";
@@ -55,7 +56,7 @@ export const llmReply = async (
 		content,
 	}: {
 		threadId: string;
-		content: string;
+		content: NonNullable<Awaited<ReturnType<typeof getMessageContent>>>;
 	},
 	{
 		showTyping,
@@ -75,7 +76,6 @@ export const llmReply = async (
 		abortController: AbortController;
 	},
 ) => {
-	const abortController = new AbortController();
 	const clearTyping = await showTyping();
 	const middleware: ChatMiddleware<ToolContext>[] = [
 		...middlewares,
@@ -93,17 +93,12 @@ export const llmReply = async (
 				untilFinishReason(["length"]),
 			]),
 			systemPrompts: [getSystemPrompt(ctx.i18n)],
-			messages: [
-				{
-					role: "user",
-					content,
-				},
-			],
+			messages: [{ role: "user", content }],
 			threadId,
 			middleware,
 			tools,
 			context: toolContext,
-			abortController,
+			abortController: ctx.abortController,
 			reasoning: "off",
 			modelOptions: {
 				models: ["google/gemini-3.1-flash-lite"],

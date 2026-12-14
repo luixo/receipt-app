@@ -1,9 +1,11 @@
 import type { AbortSignal as GrammyAbortSignal } from "@grammyjs/stream/out/shim.node";
+import type { FilterQuery } from "grammy";
 import { InlineKeyboard } from "grammy";
 
 import { BOT_AUTH_HEADER } from "~web/utils/server/bot";
 import { getServerTrpcClient } from "~web/utils/trpc";
 
+import { getMessageContent } from "./content";
 import { env } from "./env";
 import { getI18n } from "./i18n";
 import { llmReply } from "./llm";
@@ -39,8 +41,21 @@ bot.command("new", async (ctx) => {
 	await ctx.reply(i18n.newChat);
 });
 
-bot.on("message:text", async (ctx) => {
+const supportedMessages = [
+	"message:text",
+	"message:rich_message",
+	"message:photo",
+	"message:document",
+	"message:voice",
+] satisfies FilterQuery[];
+
+bot.on(supportedMessages, async (ctx) => {
 	const i18n = getI18n(ctx.from.language_code);
+	const getFile = async (fileId: string) => {
+		const response = await ctx.api.getFile(fileId);
+		return { path: response.file_path, size: response.file_size };
+	};
+
 	const link = await botTrpcClient.bot.getAuthorization.query({
 		botType: "telegram",
 		botIdentification: String(ctx.from.id),
@@ -53,10 +68,19 @@ bot.on("message:text", async (ctx) => {
 
 	const abortController = new AbortController();
 	const thread = threadManager.getThread(ctx.chat.id, link.userId);
+
+	const content = await getMessageContent(ctx.message, {
+		getFile,
+		abortController,
+	});
+	if (content === undefined) {
+		await ctx.reply(i18n.chat.unsupportedAttachment);
+		return;
+	}
 	await llmReply(
 		{
 			threadId: thread.id,
-			content: ctx.message.text,
+			content,
 		},
 		{
 			toolContext: { link },

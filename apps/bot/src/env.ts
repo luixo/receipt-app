@@ -1,4 +1,5 @@
 import { createEnv } from "@t3-oss/env-core";
+import type { OPENAI_TRANSCRIPTION_MODELS } from "@tanstack/ai-openai";
 import type { OPENROUTER_CHAT_MODELS } from "@tanstack/ai-openrouter/model-meta";
 import { z } from "zod";
 
@@ -20,6 +21,12 @@ export const env = createEnv({
 		OPENROUTER_CHAT_MODEL: z
 			.string()
 			.transform((input) => input as (typeof OPENROUTER_CHAT_MODELS)[number]),
+		// Transcription model
+		OPENROUTER_TRANSCRIPTION_MODEL: z
+			.string()
+			.transform(
+				(input) => input as (typeof OPENAI_TRANSCRIPTION_MODELS)[number],
+			),
 	},
 	// This is the only place it can be used
 	/* oxlint-disable node/no-process-env */
