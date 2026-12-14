@@ -51,9 +51,11 @@ test.describe(`"receiptItemConsumers.update" mutation`, () => {
 		withLoader,
 		faker,
 	}) => {
+		const requestReceived = api.createPause();
 		const pause = api.createPause();
 		const mockErrorMessage = `Mock "receiptItemConsumers.update" error`;
 		api.mockFirst("receiptItemConsumers.update", async () => {
+			requestReceived.resolve();
 			await pause.promise;
 			throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 		});
@@ -77,6 +79,7 @@ test.describe(`"receiptItemConsumers.update" mutation`, () => {
 					input,
 					pending: 1,
 				});
+				await requestReceived.promise;
 				await expect(withLoader(card)).toBeVisible();
 			},
 			{ name: "pending" },
