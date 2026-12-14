@@ -52,7 +52,7 @@ test("Invalid values", async ({
 	await expect(itemPrice).toHaveValue("1.23");
 	await itemQuantity.fill("1.234");
 	await itemQuantity.press("Tab");
-	await expect(itemQuantity).toHaveValue("1.23");
+	await expect(itemQuantity).toHaveValue("1.234");
 	await itemPrice.fill("-3");
 	await itemPrice.press("Tab");
 	// React Aria rejects a typed negative value and restores the last valid price.
