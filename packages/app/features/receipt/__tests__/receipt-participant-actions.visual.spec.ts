@@ -86,7 +86,7 @@ test("Zero-balance peer action", async ({
 	await participantRow(peer.name).getByTestId("user-avatar").click();
 	await awaitCacheKey("receipts.get");
 	await expectScreenshotWithSchemes("zero-debt", {
-		locator: participantRow(peer.name).locator(icon("zero")),
+		locator: icon("zero").within(participantRow(peer.name)),
 		pixelsPreset: "surface",
 	});
 });

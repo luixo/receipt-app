@@ -17,9 +17,9 @@ test("Populated preview opens the picker with pointer and keyboard", async ({
 	await openReceipt(receipt);
 	await expect(populatedParticipantsPreview).toHaveRole("button");
 	await expect(populatedParticipantsPreview.locator("button")).toHaveCount(0);
-	await expect(
-		populatedParticipantsPreview.locator(icon("pencil")),
-	).toHaveCount(0);
+	await expect(icon("pencil").within(populatedParticipantsPreview)).toHaveCount(
+		0,
+	);
 	await populatedParticipantsPreview.click();
 	await expect(participantsPicker).toBeVisible();
 	await page.keyboard.press("Escape");

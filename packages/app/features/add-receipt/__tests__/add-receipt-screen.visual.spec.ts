@@ -168,9 +168,7 @@ test.describe("Draft form", () => {
 			).toHaveValue("1");
 		}
 		await expect(participantSuggestion.getByRole("combobox")).toBeVisible();
-		for (const status of await participantsPicker
-			.locator(icon("check"))
-			.all()) {
+		for (const status of await icon("check").within(participantsPicker).all()) {
 			await expect(status).toHaveCSS("opacity", "0");
 		}
 		await expectScreenshotWithSchemes("draft-participant-picker", {
@@ -225,7 +223,7 @@ test.describe("Draft form", () => {
 		await part.fill("2");
 		await part.press("Tab");
 		await expect(card.getByRole("button", { name: "2 / 3" })).toBeVisible();
-		for (const status of await card.locator(icon("check")).all()) {
+		for (const status of await icon("check").within(card).all()) {
 			await expect(status).toHaveCSS("opacity", "0");
 		}
 		await expectScreenshotWithSchemes("draft-item-shares", {
