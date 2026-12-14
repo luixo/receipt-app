@@ -1,8 +1,7 @@
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 
-const rootPath = import.meta.dirname;
-const vitestRoot = path.resolve(rootPath, "testing/vitest");
+const vitestRoot = path.resolve(import.meta.dirname, "testing/vitest");
 
 export default defineConfig({
 	resolve: {
@@ -19,20 +18,19 @@ export default defineConfig({
 			reporter: ["text", "html", "lcov", "json-summary", "json"],
 			include: ["apps/web/src/**/*.{ts,tsx}", "packages/db/src/**/*.{ts,tsx}"],
 			exclude: [
-				path.resolve(rootPath, "apps/web/src/providers/**/*"),
-				path.resolve(rootPath, "apps/web/src/hooks/**/*"),
-				path.resolve(rootPath, "apps/web/src/entry/**/*"),
-				path.resolve(rootPath, "apps/web/src/pages/*"),
-				path.resolve(rootPath, "**/__tests__/**/*"),
-				path.resolve(rootPath, "**/*.typecheck.ts"),
-				path.resolve(rootPath, "apps/web/src/pages/!(api)**/*"),
-				path.resolve(rootPath, "apps/web/src/utils/navigation.ts"),
-				path.resolve(rootPath, "apps/web/src/utils/request.ts"),
-				path.resolve(rootPath, "apps/web/src/utils/sentry.ts"),
-				path.resolve(rootPath, "apps/web/src/utils/ssr.tsx"),
-				path.resolve(rootPath, "apps/web/src/utils/store.ts"),
-				path.resolve(rootPath, "apps/web/src/utils/storage.ts"),
-				path.resolve(rootPath, "apps/web/src/utils/i18n.ts"),
+				"apps/web/src/providers/**/*",
+				"apps/web/src/hooks/**/*",
+				"apps/web/src/entry/**/*",
+				"apps/web/src/pages/**/*",
+				"**/__tests__/**/*",
+				"**/*.typecheck.ts",
+				"apps/web/src/utils/navigation.ts",
+				"apps/web/src/utils/request.ts",
+				"apps/web/src/utils/sentry.ts",
+				"apps/web/src/utils/ssr.tsx",
+				"apps/web/src/utils/store.ts",
+				"apps/web/src/utils/storage.ts",
+				"apps/web/src/utils/i18n.ts",
 			],
 			allowExternal: true,
 			reportsDirectory: path.resolve(vitestRoot, "./coverage"),
