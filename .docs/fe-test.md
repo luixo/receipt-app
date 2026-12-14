@@ -2,7 +2,7 @@
 
 Before working on tests, you need to pre-build the server (`bun run web:build --mode test`). If you're only editing test files, the existing build stays valid — re-run tests directly.
 
-No `.env` or `DATABASE_URL` is needed to build or run these tests. `PLAYWRIGHT=true` (set by `webServer.env` in `playwright.config.ts`) makes env validation a no-op (`packages/utils/src/env.ts:26`) and the tRPC handler short-circuits before touching the real DB (`apps/web/src/pages/api/trpc/$.ts:124`).
+No `.env` or `DATABASE_URL` is needed to build or run these tests. `bun run frontend:test` runs Playwright under Bun with `PLAYWRIGHT=true` so loading tests doesn't require app credentials. The test web server still runs under Node to collect server coverage.
 
 ## File conventions
 
@@ -17,12 +17,12 @@ No `.env` or `DATABASE_URL` is needed to build or run these tests. `PLAYWRIGHT=t
 - **On non-Linux machines, run and update snapshots via Docker only.** Local browsers render differently per OS/arch than CI image, so running or `--update-snapshots`-ing outside Linux produces diffs.
 - **The build itself stays on the host**, Docker (when needed) is only used to run/update the tests against that build.
 
-To run tests in Docker (only needed on non-Linux hosts):
+To run visual tests in the same Docker image as CI:
 
 ```sh
 # Optionally add a single test file / grep for test case
 # Drop `--update-snapshots` to just verify snapshots match instead of regenerating them
-docker run --rm -v ${PWD}:/work/ -w /work/ --user "$(id -u):$(id -g)" -e HOME=/tmp --entrypoint /bin/bash "mcr.microsoft.com/playwright:v$(grep -m1 '"playwright":' package.json | sed -E 's/.*"([0-9.]+)".*/\1/')" -c "npm install -g --prefix /tmp/npm-global \"bun@$(node -p "require('./package.json').packageManager.replace(/^bun@/,'').split('+')[0]")\" && export PATH=\"/tmp/npm-global/bin:\$PATH\" && PW_SERVER=true bun run frontend:test --update-snapshots"
+docker run --rm --init --ipc=host -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" -e HOME=/tmp --entrypoint /bin/bash "mcr.microsoft.com/playwright:v$(node -p "require('./package.json').catalog.playwright")" -c "npm install -g --prefix /tmp/npm-global \"bun@$(node -p "require('./package.json').packageManager.replace(/^bun@/,'').split('+')[0]")\" && export PATH=\"/tmp/npm-global/bin:\$PATH\" && PW_SERVER=true bun run frontend:test '\.visual\.spec\.ts' --update-snapshots"
 ```
 
 ## API mocking

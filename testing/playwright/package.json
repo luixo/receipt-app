@@ -3,7 +3,7 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
-		"test": "TZ=UTC bun run --env-file=../../.env,../../.env.local playwright test -c playwright.config.ts"
+		"test": "PLAYWRIGHT=true TZ=UTC bun --env-file=../../.env,../../.env.local cli.ts test"
 	},
 	"devDependencies": {
 		"@faker-js/faker": "catalog:",
