@@ -74,7 +74,7 @@
 		"@oxiul/i18n": "0.4.1",
 		"@oxiul/storage": "0.1.0",
 		"@heroui/react": "2.8.4",
-		"@playwright/test": "1.63.0",
+		"@playwright/test": "1.66.0",
 		"@t3-oss/env-core": "^0.13.11",
 		"@tanstack/react-query": "5.80.6",
 		"@tanstack/react-router": "1.170.16",
