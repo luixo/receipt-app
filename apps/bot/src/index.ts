@@ -23,7 +23,7 @@ const botTrpcClient = getServerTrpcClient({
 
 const threadManager = createThreadManager();
 
-const { bot, generalBot } = getRunner();
+const { bot, generalBot, run } = getRunner();
 
 bot.command("start", async (ctx) => {
 	const i18n = getI18n(ctx.from.language_code);
@@ -119,3 +119,5 @@ generalBot.catch(async ({ ctx, error: botError }) => {
 		logger.error("Failed to send error message", { error });
 	}
 });
+
+await run();

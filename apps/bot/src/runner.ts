@@ -40,13 +40,13 @@ export const getRunner = () => {
 			await bot.init();
 			const runner = run(bot, { sink: { concurrency: 20 } });
 			logger.info("Telegram bot started");
-			await runner.task();
 			setupStopSignals(async () => {
 				await runner.stop();
 				while (runner.size() > 0) {
 					await wait(30);
 				}
 			});
+			await runner.task();
 		},
 	};
 };
