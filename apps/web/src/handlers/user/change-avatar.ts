@@ -5,7 +5,7 @@ import { avatarFormSchema } from "~app/utils/validation";
 import { MAX_AVATAR_BYTESIZE, MAX_AVATAR_SIDE_SIZE } from "~utils/images";
 import { authProcedure } from "~web/handlers/trpc";
 import { S3_AVATAR_PREFIX, getAvatarUrl } from "~web/handlers/user/utils";
-import { getS3Client } from "~web/providers/s3";
+import { getS3Client } from "~web/providers/server/s3";
 
 const ALLOWED_FORMATS = new Set(["png", "jpg"]);
 

@@ -13,6 +13,7 @@
 		"@grammyjs/stream": "^1.1.0",
 		"@grammyjs/transformer-throttler": "^1.2.1",
 		"@oxiul/i18n": "catalog:",
+		"@ra/utils": "workspace:*",
 		"@t3-oss/env-core": "catalog:",
 		"@tanstack/ai": "^1.13.1",
 		"@tanstack/ai-compaction": "^1.1.1",
@@ -22,8 +23,6 @@
 		"@traversable/zod": "^0.0.57",
 		"@trpc/client": "catalog:",
 		"grammy": "^1.48.0",
-		"pino": "catalog:",
-		"pino-pretty": "catalog:",
 		"telegram-md-entities": "^0.9.1",
 		"zod": "catalog:"
 	}

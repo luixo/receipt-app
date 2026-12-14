@@ -100,9 +100,9 @@ export const unauthProcedure = t.procedure
 			durationMs: duration,
 		};
 		if (result.ok) {
-			ctx.logger.trace(options, "OK request timing:");
+			ctx.logger.trace("OK request timing:", options);
 		} else {
-			ctx.logger.trace(options, "Non-OK request timing:");
+			ctx.logger.trace("Non-OK request timing:", options);
 		}
 
 		return result;
@@ -350,7 +350,7 @@ export const authProcedure = unauthProcedure.use(
 			ctx: {
 				...ctx,
 				...authorization,
-				logger: ctx.logger.child({ userId: authorization.auth.userId }),
+				logger: ctx.logger.with({ userId: authorization.auth.userId }),
 			},
 		});
 	},

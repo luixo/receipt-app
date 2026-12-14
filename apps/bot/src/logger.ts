@@ -1,4 +1,3 @@
-import pino from "pino";
-import pinoPretty from "pino-pretty";
+import { getServerLogger } from "~utils/server/logger";
 
-export const logger = pino({ level: "info" }, pinoPretty({ colorize: true }));
+export const logger = getServerLogger("bot");

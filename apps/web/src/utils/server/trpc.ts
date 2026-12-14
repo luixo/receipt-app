@@ -11,7 +11,7 @@ import type { AppRouter } from "~app/trpc";
 import { getDatabase } from "~db/database";
 import { transformer } from "~utils/transformer";
 import type { UnauthorizedContext } from "~web/handlers/context";
-import { baseLogger } from "~web/providers/logger";
+import { baseLogger } from "~web/providers/server/logger";
 import { env } from "~web/utils/env";
 
 /* c8 ignore start */
@@ -26,7 +26,7 @@ export const createServerContext = (req: Request): UnauthorizedContext => {
 		logger: baseLogger,
 		database: getDatabase({
 			logger: req.headers.get("x-debug")
-				? baseLogger.child({ url: req.url || "unknown" })
+				? baseLogger.with({ url: req.url || "unknown" })
 				: undefined,
 			connectionString: env.DATABASE_URL,
 			sharedKey: "tRPC",

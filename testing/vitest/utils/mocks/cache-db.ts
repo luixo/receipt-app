@@ -1,5 +1,8 @@
 import type { KeysMatching } from "~utils/types";
-import type { CacheDbOptions, CacheInstance } from "~web/providers/cache-db";
+import type {
+	CacheDbOptions,
+	CacheInstance,
+} from "~web/providers/server/cache-db";
 
 // oxlint-disable-next-line typescript/no-explicit-any
 type CacheFunctionKey = KeysMatching<CacheInstance, (...args: any) => any>;

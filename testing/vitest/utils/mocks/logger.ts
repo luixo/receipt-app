@@ -1,13 +1,9 @@
-import { entries, keys, mapValues } from "remeda";
+import { keys, mapValues } from "remeda";
 
 import type { Tail } from "~utils/types";
-import type { Bindings, Level, Logger } from "~web/providers/logger";
+import type { Bindings, Level, Logger } from "~web/providers/server/logger";
 
-type LevelWithSilent = Level | "silent";
-
-// see https://github.com/pinojs/pino/blob/master/docs/api.md#loggerlevel-string-gettersetter
-const LEVELS: Record<LevelWithSilent, number> = {
-	silent: Infinity,
+const LEVELS: Record<Level, number> = {
 	fatal: 60,
 	error: 50,
 	warn: 40,
@@ -15,7 +11,7 @@ const LEVELS: Record<LevelWithSilent, number> = {
 	debug: 20,
 	trace: 10,
 };
-type Message = [number, ...unknown[]];
+type Message = [number, string, Bindings?];
 type MessagesHandler = {
 	addMessage: (message: Message) => void;
 	getMessages: () => Message[];
@@ -34,6 +30,7 @@ const createMessagesHandler = (): MessagesHandler => {
 	};
 };
 export type LoggerMock = Logger & {
+	level: Level;
 	getMessages: () => Tail<Message>[];
 	resetMessages: () => void;
 };
@@ -41,38 +38,30 @@ export const getLogger = (
 	bindings: Bindings = {},
 	messagesHandler: MessagesHandler = createMessagesHandler(),
 ): LoggerMock => {
-	// see https://github.com/pinojs/pino/blob/master/docs/api.md#optionslevel-string
-	let innerLevel: number = LEVELS.info;
-	const levels = mapValues(LEVELS, (levelValue) => (...args: unknown[]) => {
-		const values: Message = [levelValue, ...args];
-		if (keys(bindings).length !== 0) {
-			values.splice(1, 0, bindings);
-		}
-		messagesHandler.addMessage(values);
-	});
-	return {
-		get level() {
-			const matchedLevel = entries(LEVELS).find(
-				([, levelValue]) => innerLevel === levelValue,
+	const levels = mapValues(
+		LEVELS,
+		(levelValue) => (message: string, properties?: Bindings) => {
+			const fields = { ...bindings, ...properties };
+			messagesHandler.addMessage(
+				keys(fields).length === 0
+					? [levelValue, message]
+					: [levelValue, message, fields],
 			);
-			if (!matchedLevel) {
-				throw new Error(`Unexpected inner level ${innerLevel}`);
-			}
-			return matchedLevel[0];
 		},
-		set level(value) {
-			innerLevel = LEVELS[value];
-		},
+	);
+	const logger: LoggerMock = {
+		level: "info",
 		...levels,
 		getMessages: () =>
 			messagesHandler
 				.getMessages()
-				.filter(([levelValue]) => levelValue >= innerLevel)
+				.filter(([value]) => value >= LEVELS[logger.level])
 				.map(([, ...rest]) => rest),
 		resetMessages: () => {
 			messagesHandler.resetMessages();
 		},
-		child: (childBindings) =>
-			getLogger({ ...bindings, ...childBindings }, messagesHandler) as Logger,
-	} as LoggerMock;
+		with: (properties) =>
+			getLogger({ ...bindings, ...properties }, messagesHandler),
+	};
+	return logger;
 };

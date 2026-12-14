@@ -7,6 +7,8 @@
 	],
 	"dependencies": {
 		"@js-temporal/polyfill": "0.5.1",
+		"@logtape/logtape": "^2.4.3",
+		"@logtape/pretty": "^2.4.3",
 		"@tanstack/router-core": "catalog:",
 		"superjson": "catalog:",
 		"zod": "catalog:"

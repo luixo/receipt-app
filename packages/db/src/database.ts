@@ -12,7 +12,7 @@ import { entries, isPlainObject, mapValues } from "remeda";
 
 import type { DB } from "~db/types.gen";
 import type { TemporalMapping } from "~utils/temporal";
-import type { Logger } from "~web/providers/logger";
+import type { Logger } from "~web/providers/server/logger";
 
 export type Database = Kysely<DB>;
 
@@ -24,9 +24,9 @@ const getLogger = (logger: Logger) => (logEvent: LogEvent) => {
 		duration: logEvent.queryDurationMillis,
 	};
 	if (logEvent.level === "query") {
-		logger.debug(common);
+		logger.debug("Database query", common);
 	} else {
-		logger.error({ ...common, error: logEvent.error });
+		logger.error("Database query failed", { ...common, error: logEvent.error });
 	}
 };
 

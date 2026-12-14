@@ -41,23 +41,23 @@ describe("procedures", () => {
 			const loggedMessages = ctx.logger.getMessages();
 			expect(Array.isArray(loggedMessages)).toBe(true);
 			const loggedProcedureMessage = loggedMessages.at(-1) as [
+				string,
 				{
 					durationMs: number;
 					path: string;
 					type: string;
 				},
-				string,
 			];
-			expect(loggedProcedureMessage[0].durationMs).toBeTypeOf("number");
+			expect(loggedProcedureMessage[1].durationMs).toBeTypeOf("number");
 			expect(loggedProcedureMessage).toStrictEqual<
 				typeof loggedProcedureMessage
 			>([
+				"OK request timing:",
 				{
-					durationMs: loggedProcedureMessage[0].durationMs,
+					durationMs: loggedProcedureMessage[1].durationMs,
 					path: "sessions.cleanup",
 					type: "mutation",
 				},
-				"OK request timing:",
 			]);
 		});
 		test("failed logged data", async ({ ctx }) => {
@@ -69,23 +69,23 @@ describe("procedures", () => {
 			const loggedMessages = ctx.logger.getMessages();
 			expect(Array.isArray(loggedMessages)).toBe(true);
 			const loggedProcedureMessage = loggedMessages.at(-1) as [
+				string,
 				{
 					durationMs: number;
 					path: string;
 					type: string;
 				},
-				string,
 			];
-			expect(loggedProcedureMessage[0].durationMs).toBeTypeOf("number");
+			expect(loggedProcedureMessage[1].durationMs).toBeTypeOf("number");
 			expect(loggedProcedureMessage).toStrictEqual<
 				typeof loggedProcedureMessage
 			>([
+				"Non-OK request timing:",
 				{
-					durationMs: loggedProcedureMessage[0].durationMs,
+					durationMs: loggedProcedureMessage[1].durationMs,
 					path: "user.get",
 					type: "query",
 				},
-				"Non-OK request timing:",
 			]);
 		});
 	});

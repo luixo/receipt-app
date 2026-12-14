@@ -112,10 +112,10 @@ bot.on(supportedMessages, async (ctx) => {
 
 generalBot.catch(async ({ ctx, error: botError }) => {
 	const i18n = getI18n(ctx.from?.language_code);
-	logger.error("Telegram bot error:", botError);
+	logger.error("Telegram bot error", { error: botError });
 	try {
 		await ctx.reply(i18n.error.somethingWentWrong);
 	} catch (error) {
-		logger.error(`Failed to send error message`, error);
+		logger.error("Failed to send error message", { error });
 	}
 });

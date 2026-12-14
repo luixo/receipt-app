@@ -41,8 +41,6 @@
 		"idb-keyval": "^6.2.1",
 		"image-size": "catalog:",
 		"kysely": "catalog:",
-		"pino": "catalog:",
-		"pino-pretty": "catalog:",
 		"postmark": "^3.0.18",
 		"react-i18next": "catalog:",
 		"react-native-web": "^0.21.2",

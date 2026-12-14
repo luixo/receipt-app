@@ -4,7 +4,7 @@ import { z } from "zod";
 import { generateResetPasswordEmail } from "~web/email/utils";
 import { unauthProcedure } from "~web/handlers/trpc";
 import { MAX_INTENTIONS_AMOUNT, emailSchema } from "~web/handlers/validation";
-import { getEmailClient } from "~web/providers/email";
+import { getEmailClient } from "~web/providers/server/email";
 
 export const procedure = unauthProcedure
 	.meta({

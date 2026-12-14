@@ -1,5 +1,5 @@
 import type { AddParameters } from "~utils/types";
-import type { ExchangeRateOptions } from "~web/providers/exchange-rate";
+import type { ExchangeRateOptions } from "~web/providers/server/exchange-rate";
 
 export type ExchangeRateOptionsMock = ExchangeRateOptions & {
 	broken: boolean;

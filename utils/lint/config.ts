@@ -93,6 +93,11 @@ const restrictedImports: ((
 		omitTags: ["client-only"],
 	},
 	{
+		from: /~web\/provider\/server.*/,
+		message: "Do not import server providers from the client",
+		omitTags: ["client-only"],
+	},
+	{
 		from: /~utils\/server.*/,
 		message: "Do not import server-side utils from the client",
 		omitTags: ["client-only"],
@@ -238,6 +243,7 @@ const restrictedSyntaxRules: [string[], RestrictedTag[]][] = [
 		[
 			"apps/web/src/handlers/**/*",
 			"apps/web/src/pages/api/**/*",
+			"apps/web/src/providers/server/**/*",
 			"apps/web/src/entry/server.tsx",
 			"apps/web/src/email/**/*",
 			"testing/**",

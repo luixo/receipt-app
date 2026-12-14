@@ -4,11 +4,11 @@ import type { StandardSchemaV1 } from "@trpc/server/unstable-core-do-not-import"
 import type { Database } from "~db/database";
 import type { TestContext } from "~tests/backend/utils/test";
 import type { authProcedure } from "~web/handlers/trpc";
-import type { CacheDbOptions } from "~web/providers/cache-db";
-import type { EmailOptions } from "~web/providers/email";
-import type { ExchangeRateOptions } from "~web/providers/exchange-rate";
-import type { Logger } from "~web/providers/logger";
-import type { S3Options } from "~web/providers/s3";
+import type { CacheDbOptions } from "~web/providers/server/cache-db";
+import type { EmailOptions } from "~web/providers/server/email";
+import type { ExchangeRateOptions } from "~web/providers/server/exchange-rate";
+import type { Logger } from "~web/providers/server/logger";
+import type { S3Options } from "~web/providers/server/s3";
 
 type TestContextPicks = Pick<TestContext, "getSalt" | "getUuid"> & {
 	database: Database;

@@ -8,7 +8,7 @@ import {
 	getEmptyCoverage,
 	mergeCoverageMaps,
 } from "~coverage/index";
-import { baseLogger } from "~web/providers/logger";
+import { baseLogger } from "~web/providers/server/logger";
 
 const rootDir = path.join(import.meta.dirname, "../..");
 const coverageDir = path.join(rootDir, "testing/playwright/coverage");

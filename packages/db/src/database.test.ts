@@ -13,9 +13,10 @@ describe("database", () => {
 		const loggedMessages = ctx.logger.getMessages();
 		expect(loggedMessages).toHaveLength(1);
 		assert(loggedMessages[0]);
-		expect(loggedMessages[0]).toHaveLength(1);
+		expect(loggedMessages[0]).toHaveLength(2);
+		expect(loggedMessages[0][0]).toBe("Database query failed");
 		type MessageType = { duration: number; sql: string; error: Error };
-		const typedMessage = loggedMessages[0][0] as MessageType;
+		const typedMessage = loggedMessages[0][1] as MessageType;
 		expect(typedMessage.duration).toBeTypeOf("number");
 		expect(typedMessage.error.toString()).toStrictEqual(
 			'error: column "foo" does not exist',

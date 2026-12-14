@@ -4,8 +4,8 @@ import { z } from "zod";
 
 import type { CurrencyCode } from "~app/utils/currency";
 import type { UnauthorizedContext } from "~web/handlers/context";
-import type { CacheInstance } from "~web/providers/cache-db";
-import { getCacheInstance } from "~web/providers/cache-db";
+import type { CacheInstance } from "~web/providers/server/cache-db";
+import { getCacheInstance } from "~web/providers/server/cache-db";
 import { env } from "~web/utils/env";
 
 export type ExchangeRateOptions = {
@@ -239,7 +239,7 @@ export const getExchangeRates = async (
 				?.setValue(cacheKey, fetchedRate.toString(), { expiryInS: CACHE_TTL })
 				.catch((error) => {
 					// Failing on this action doesn't matter much
-					ctx.logger.warn("Cache DB setex action failed", error);
+					ctx.logger.warn("Cache DB setex action failed", { error });
 				});
 			return { toCode, rate: fetchedRate };
 		}),

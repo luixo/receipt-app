@@ -9,7 +9,7 @@ import type { PasswordData } from "~utils/server/crypto";
 import { verifyTelegramInitData } from "~utils/server/crypto";
 import { generateConfirmEmailEmail } from "~web/email/utils";
 import type { UnauthorizedContext } from "~web/handlers/context";
-import { getEmailClient } from "~web/providers/email";
+import { getEmailClient } from "~web/providers/server/email";
 import { env } from "~web/utils/env";
 
 // How long a session should last

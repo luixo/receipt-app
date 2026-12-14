@@ -28,8 +28,8 @@ import { useI18nHelper } from "~web/hooks/use-i18-helper";
 import { useStoreLocalSettings } from "~web/hooks/use-local-settings";
 import { useQueryClientHelper } from "~web/hooks/use-query-client-helper";
 import { useToastHelper } from "~web/hooks/use-toast-helper";
-import { DevToolsProvider } from "~web/providers/client/devtools";
-import { NavigationProvider } from "~web/providers/client/navigation";
+import { DevToolsProvider } from "~web/providers/devtools";
+import { NavigationProvider } from "~web/providers/navigation";
 import { getTitle } from "~web/utils/i18n";
 import {
 	navigationContext,

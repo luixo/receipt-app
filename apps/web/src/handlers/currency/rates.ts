@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { authProcedure } from "~web/handlers/trpc";
 import { currencyCodeSchema } from "~web/handlers/validation";
-import { getExchangeRates } from "~web/providers/exchange-rate";
+import { getExchangeRates } from "~web/providers/server/exchange-rate";
 
 export const procedure = authProcedure
 	.meta({

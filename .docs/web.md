@@ -28,7 +28,7 @@ Language is resolved from cookie → `Accept-Language` header → base locale. L
 
 ## Providers
 
-`src/providers/` holds singleton server-side provider instances (logger via pino, cache-db, s3, exchange-rate, email). Import the typed instance, not the raw library.
+`src/providers/` holds singleton server-side provider instances (logger via logtape, cache-db, s3, exchange-rate, email). Import the typed instance, not the raw library.
 
 ## Error handling
 
