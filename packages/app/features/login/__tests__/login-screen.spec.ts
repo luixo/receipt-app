@@ -23,6 +23,7 @@ test("Telegram login preserves launch data and waits for Link bot", async ({
 	api,
 	fields,
 	loginButton,
+	injectTelegramInitData,
 	verifyToastTexts,
 	snapshotQueries,
 }) => {
@@ -31,6 +32,7 @@ test("Telegram login preserves launch data and waits for Link bot", async ({
 		user: JSON.stringify({ id: 42, first_name: "Test User" }),
 		hash: "test",
 	}).toString();
+	await injectTelegramInitData(data);
 	const botHash = `#tgWebAppData=${encodeURIComponent(data)}`;
 	await page.addInitScript((hash) => {
 		history.replaceState(history.state, "", hash);
