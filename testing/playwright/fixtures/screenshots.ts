@@ -7,6 +7,7 @@ import type {
 	TestInfo,
 } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { Image } from "bun";
 import { Jimp, JimpMime } from "jimp";
 import assert from "node:assert";
 import * as fs from "node:fs/promises";
@@ -436,13 +437,15 @@ export const screenshotsFixtures = test.extend<
 						[lightImage, darkImage],
 						0x00_ff_00_ff,
 					);
-					expect
-						.soft(await mergedImage.getBuffer(JimpMime.png))
-						.toMatchSnapshot(`${name}.png`, {
-							maxDiffPixelRatio,
-							maxDiffPixels,
-							threshold,
-						});
+					const png = await mergedImage.getBuffer(JimpMime.png);
+					const snapshot = await new Image(png)
+						.webp({ lossless: true })
+						.buffer();
+					expect.soft(snapshot).toMatchSnapshot(`${name}.webp`, {
+						maxDiffPixelRatio,
+						maxDiffPixels,
+						threshold,
+					});
 				} finally {
 					for (const styleHandle of styleHandles) {
 						await styleHandle.evaluate((style) => style.remove());

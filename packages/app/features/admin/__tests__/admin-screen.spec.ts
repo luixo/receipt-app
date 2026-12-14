@@ -94,6 +94,7 @@ test("Become can be cancelled, confirmed, persists through navigation and reload
 			await becomeDialog.getByRole("button", { name: "Yes" }).click();
 			await expect(becomeDialog).toBeHidden();
 			await expect(adminCards.first()).toContainText(candidatePeer.name);
+			await awaitCacheKey("admin.users", 0);
 		},
 		{ name: "become" },
 	);

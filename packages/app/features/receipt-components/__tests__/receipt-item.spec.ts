@@ -122,9 +122,11 @@ test.describe(`"receiptItems.remove" mutation`, () => {
 		snapshotQueries,
 		verifyToastTexts,
 	}) => {
+		const requestReceived = api.createPause();
 		const pause = api.createPause();
 		const mockErrorMessage = `Mock "receiptItems.remove" error`;
 		api.mockFirst("receiptItems.remove", async () => {
+			requestReceived.resolve();
 			await pause.promise;
 			throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 		});
@@ -136,6 +138,7 @@ test.describe(`"receiptItems.remove" mutation`, () => {
 			async () => {
 				await card.page().getByText("Remove item").click();
 				await awaitCacheKey("receiptItems.remove", { input, pending: 1 });
+				await requestReceived.promise;
 			},
 			{ name: "pending" },
 		);

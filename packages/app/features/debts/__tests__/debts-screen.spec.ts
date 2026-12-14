@@ -81,7 +81,10 @@ test("Show resolved debts toggle filters debts", async ({
 	await snapshotQueries(
 		async () => {
 			await showResolvedDebtsSwitch.click();
-			await awaitCacheKey("debts.getAll");
+			await awaitCacheKey("debts.getPeersPaged", {
+				input: { cursor: 0, limit: 10, filters: { showResolved: true } },
+				success: 1,
+			});
 		},
 		{ name: "show-resolved" },
 	);
