@@ -83,7 +83,7 @@
 		"@react-native-vector-icons/lucide": "13.1.4",
 		"superjson": "2.2.2",
 		"pino": "^8.14.1",
-		"pino-pretty": "^10.1.0",
+		"pino-pretty": "^13.0.0",
 		"@trpc/client": "11.9.0",
 		"@trpc/react-query": "11.9.0",
 		"@trpc/server": "11.9.0",
