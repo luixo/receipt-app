@@ -2,8 +2,6 @@ import { mergeTests } from "@playwright/test";
 import assert from "node:assert";
 
 import { test as addDebtTest } from "~app/features/add-debt/__tests__/utils";
-import { getCurrencyDescription } from "~app/utils/currency";
-import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { CURRENCY_CODES } from "~utils/currency-data";
 
@@ -30,14 +28,18 @@ test("Lists top currencies", async ({
 	await expect(currencyButton()).toHaveCount(CURRENCY_CODES.length);
 	await expect(divider).toBeVisible();
 
-	const restCurrenciesTexts = await currencyButton()
+	const restCurrencyButtonCodes = await currencyButton()
 		.and(currenciesPicker.locator('[data-testid="divider"] ~ button'))
-		.allTextContents();
-	const topCurrenciesTexts = await currencyButton()
+		.evaluateAll((buttons) =>
+			buttons.map((button) => button.getAttribute("title")),
+		);
+	const topCurrencyButtonCodes = await currencyButton()
 		.and(
 			currenciesPicker.locator('button:not([data-testid="divider"] ~ button)'),
 		)
-		.allTextContents();
+		.evaluateAll((buttons) =>
+			buttons.map((button) => button.getAttribute("title")),
+		);
 
 	const topCurrencyCodes = topCurrencies.map(
 		({ currencyCode }) => currencyCode,
@@ -45,16 +47,8 @@ test("Lists top currencies", async ({
 	const restCurrencyCodes = CURRENCY_CODES.filter(
 		(currencyCode) => !topCurrencyCodes.includes(currencyCode),
 	);
-	expect(topCurrenciesTexts).toStrictEqual(
-		topCurrencyCodes.map((currencyCode) =>
-			getCurrencyDescription(localSettings.locale, currencyCode),
-		),
-	);
-	expect(restCurrenciesTexts).toStrictEqual(
-		restCurrencyCodes.map((currencyCode) =>
-			getCurrencyDescription(localSettings.locale, currencyCode),
-		),
-	);
+	expect(topCurrencyButtonCodes).toStrictEqual(topCurrencyCodes);
+	expect(restCurrencyButtonCodes).toStrictEqual(restCurrencyCodes);
 });
 
 test("Highlights the selected currency and swaps it on click", async ({

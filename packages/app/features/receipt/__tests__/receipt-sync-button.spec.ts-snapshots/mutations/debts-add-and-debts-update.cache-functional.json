@@ -5,7 +5,7 @@
 				"data": {
 					"id": "2a4f5c78-e379-4759-9d81-b26a97cff2e4",
 					"amount": 26839.85,
-					"currencyCode": "THB",
+					"currencyCode": "UGX",
 					"peerId": "6864b95f-5cea-4bd8-a1c0-ff77283a54e5",
 					"timestamp": "2020-01-01",
 					"note": "Receipt \"alienus vesica aqua\"",
@@ -13,7 +13,7 @@
 					"their": {
 						"timestamp": "2020-01-01",
 						"amount": 26839.85,
-						"currencyCode": "THB",
+						"currencyCode": "UGX",
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]"
 					},
 					"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
@@ -31,7 +31,7 @@
 				"data": {
 					"id": "5d222d15-f4d7-4830-ade5-faee7cb656c5",
 					"amount": 21938.87,
-					"currencyCode": "THB",
+					"currencyCode": "UGX",
 					"peerId": "ebdcd7f1-302d-4081-a2f4-65f01b85f5fe",
 					"timestamp": "2020-01-01",
 					"note": "Receipt \"alienus vesica aqua\"",
@@ -39,7 +39,7 @@
 					"their": {
 						"timestamp": "2020-01-01",
 						"amount": 21938.87,
-						"currencyCode": "THB",
+						"currencyCode": "UGX",
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]"
 					},
 					"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
@@ -102,7 +102,7 @@
 					"status": "success",
 					"variables": {
 						"note": "Receipt \"alienus vesica aqua\"",
-						"currencyCode": "THB",
+						"currencyCode": "UGX",
 						"peerId": "6864b95f-5cea-4bd8-a1c0-ff77283a54e5",
 						"amount": 26839.85,
 						"timestamp": "2020-01-01",
@@ -122,7 +122,7 @@
 					"status": "success",
 					"variables": {
 						"note": "Receipt \"alienus vesica aqua\"",
-						"currencyCode": "THB",
+						"currencyCode": "UGX",
 						"peerId": "ebdcd7f1-302d-4081-a2f4-65f01b85f5fe",
 						"amount": 21938.87,
 						"timestamp": "2020-01-01",
@@ -145,7 +145,7 @@
 						"id": "a9fda622-3ef3-4157-b9d9-044754e6505c",
 						"update": {
 							"amount": 16414.7,
-							"currencyCode": "THB",
+							"currencyCode": "UGX",
 							"timestamp": "2020-01-01",
 							"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
 						}
@@ -165,7 +165,7 @@
 						"id": "aff29a3a-f5d2-477b-9c28-914ea466b32f",
 						"update": {
 							"amount": 15848.77,
-							"currencyCode": "THB",
+							"currencyCode": "UGX",
 							"timestamp": "2020-01-01",
 							"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
 						}

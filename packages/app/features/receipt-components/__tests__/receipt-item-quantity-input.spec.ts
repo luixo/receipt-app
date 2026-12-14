@@ -1,13 +1,13 @@
 import { TRPCError } from "@trpc/server";
 
-import { formatCurrency } from "~app/utils/currency";
-import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
+import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
 
 import { test } from "./receipt-item.utils";
 
 test.describe(`"receiptItems.update" mutation`, () => {
 	test("success", async ({
+		page,
 		api,
 		mockItem,
 		openReceipt,
@@ -38,8 +38,8 @@ test.describe(`"receiptItems.update" mutation`, () => {
 		});
 		await expect(
 			card.getByText(
-				formatCurrency(
-					localSettings.locale,
+				await formatBrowserCurrency(
+					page,
 					receipt.currencyCode,
 					item.price * nextQuantity,
 				),
@@ -48,6 +48,7 @@ test.describe(`"receiptItems.update" mutation`, () => {
 	});
 
 	test("pending / error", async ({
+		page,
 		api,
 		mockItem,
 		openReceipt,
@@ -89,8 +90,8 @@ test.describe(`"receiptItems.update" mutation`, () => {
 		);
 		await expect(
 			card.getByText(
-				formatCurrency(
-					localSettings.locale,
+				await formatBrowserCurrency(
+					page,
 					receipt.currencyCode,
 					item.price * item.quantity,
 				),

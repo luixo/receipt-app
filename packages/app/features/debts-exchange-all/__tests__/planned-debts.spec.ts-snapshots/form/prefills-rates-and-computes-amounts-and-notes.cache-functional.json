@@ -1,10 +1,10 @@
 {
 	"queries": {
-		"currency.rates:[{\"from\":\"NAD\",\"to\":[\"BOB\",\"BGN\"]}]": {
+		"currency.rates:[{\"from\":\"NAD\",\"to\":[\"BIF\",\"BDT\"]}]": {
 			"state": {
 				"data": {
-					"BOB": 72.74,
-					"BGN": 272.44
+					"BIF": 72.74,
+					"BDT": 272.44
 				},
 				"dataUpdateCount": 1,
 				"error": null,
@@ -23,11 +23,11 @@
 							"sum": -7901.26
 						},
 						{
-							"currencyCode": "BOB",
+							"currencyCode": "BIF",
 							"sum": -3897.26
 						},
 						{
-							"currencyCode": "BGN",
+							"currencyCode": "BDT",
 							"sum": -4511.27
 						}
 					]

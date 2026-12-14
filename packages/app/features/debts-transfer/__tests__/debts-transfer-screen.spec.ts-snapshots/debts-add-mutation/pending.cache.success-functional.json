@@ -5,7 +5,7 @@
 				"data": {
 					"id": "test-id",
 					"amount": 10,
-					"currencyCode": "KRW",
+					"currencyCode": "KRO",
 					"peerId": "a02d8e10-6b12-42ad-b00b-1807b2931f87",
 					"timestamp": "2019-12-31",
 					"note": "Transferred from Javonte Rowe",

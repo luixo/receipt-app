@@ -5,23 +5,23 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "GTQ",
+							"currencyCode": "GHC",
 							"count": 94
 						},
 						{
-							"currencyCode": "MXN",
+							"currencyCode": "MXP",
 							"count": 76
 						},
 						{
-							"currencyCode": "VES",
+							"currencyCode": "XOF",
 							"count": 58
 						},
 						{
-							"currencyCode": "ZWG",
+							"currencyCode": "ZWL",
 							"count": 28
 						},
 						{
-							"currencyCode": "RWF",
+							"currencyCode": "SHP",
 							"count": 21
 						}
 					]

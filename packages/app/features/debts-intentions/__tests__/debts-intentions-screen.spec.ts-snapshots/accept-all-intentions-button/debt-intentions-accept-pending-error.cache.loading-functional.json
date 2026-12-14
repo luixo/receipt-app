@@ -5,7 +5,7 @@
 				"data": {
 					"id": "33d24ca1-6b39-42f7-8eeb-f4f3f1911e03",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
-					"currencyCode": "TMT",
+					"currencyCode": "UYI",
 					"amount": 5730.5,
 					"timestamp": "2019-12-20",
 					"note": "deprecator decens conatus cognatus",
@@ -14,7 +14,7 @@
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-20",
 						"amount": 5730.5,
-						"currencyCode": "TMT"
+						"currencyCode": "UYI"
 					},
 					"receiptId": "<undefined>"
 				},
@@ -31,7 +31,7 @@
 				"data": {
 					"id": "529cc769-7e27-440a-80eb-41389c3be516",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
-					"currencyCode": "SYP",
+					"currencyCode": "TZS",
 					"amount": 5559.82,
 					"timestamp": "2019-12-09",
 					"note": "subito voluntarius conduco socius",
@@ -40,7 +40,7 @@
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-09",
 						"amount": 5559.82,
-						"currencyCode": "SYP"
+						"currencyCode": "TZS"
 					},
 					"receiptId": "<undefined>"
 				},
@@ -109,7 +109,7 @@
 				"data": {
 					"id": "cecc00d3-bca1-4b77-8ed4-7d5e1c1e2c0d",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
-					"currencyCode": "COP",
+					"currencyCode": "CAD",
 					"amount": 6513.87,
 					"timestamp": "2019-12-22",
 					"note": "utpote ratione combibo sto",
@@ -118,7 +118,7 @@
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-22",
 						"amount": 6513.87,
-						"currencyCode": "COP"
+						"currencyCode": "CAD"
 					},
 					"receiptId": "<undefined>"
 				},
@@ -135,7 +135,7 @@
 				"data": {
 					"id": "fb6bc500-ea15-498f-81ee-104a76f7ac78",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
-					"currencyCode": "MRU",
+					"currencyCode": "MTL",
 					"amount": 5824.74,
 					"timestamp": "2019-12-27",
 					"note": "paulatim testimonium temeritas comitatus",
@@ -144,7 +144,7 @@
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-27",
 						"amount": 5824.74,
-						"currencyCode": "MRU"
+						"currencyCode": "MTL"
 					},
 					"receiptId": "<undefined>"
 				},

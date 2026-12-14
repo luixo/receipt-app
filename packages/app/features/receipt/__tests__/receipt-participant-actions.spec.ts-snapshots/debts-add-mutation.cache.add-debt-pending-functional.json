@@ -7,7 +7,7 @@
 					"isPaused": false,
 					"status": "pending",
 					"variables": {
-						"currencyCode": "NPR",
+						"currencyCode": "OMR",
 						"peerId": "25808942-7dd6-4ca5-b433-3c499cffa21f",
 						"amount": 33397.15,
 						"timestamp": "2020-01-01",

@@ -51,6 +51,7 @@ test("On load", async ({
 test("Transfer link preserves the peer", async ({ page, api, mockDebts }) => {
 	const { debtPeer } = await mockDebts();
 	api.mockFirst("peers.suggestTop", { items: [] });
+	api.mockFirst("peers.suggest", { cursor: 0, count: 0, items: [] });
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
 	await page.getByRole("button", { name: "Transfer debts" }).click();
 	await page.expectUrl({

@@ -5,7 +5,7 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "USD",
+							"currencyCode": "XBB",
 							"sum": 7565.56
 						},
 						{
@@ -13,51 +13,51 @@
 							"sum": 841.26
 						},
 						{
-							"currencyCode": "IDR",
+							"currencyCode": "GYD",
 							"sum": 4896.73
 						},
 						{
-							"currencyCode": "LAK",
+							"currencyCode": "LSL",
 							"sum": 7786.74
 						},
 						{
-							"currencyCode": "BIF",
+							"currencyCode": "BEL",
 							"sum": -6599.17
 						},
 						{
-							"currencyCode": "RON",
+							"currencyCode": "SAR",
 							"sum": 5336.22
 						},
 						{
-							"currencyCode": "DOP",
+							"currencyCode": "CSK",
 							"sum": -8467.31
 						},
 						{
-							"currencyCode": "CHF",
+							"currencyCode": "BUK",
 							"sum": 8455.63
 						},
 						{
-							"currencyCode": "DJF",
+							"currencyCode": "COP",
 							"sum": -2589.63
 						},
 						{
-							"currencyCode": "GYD",
+							"currencyCode": "GHC",
 							"sum": -9811.46
 						},
 						{
-							"currencyCode": "QAR",
+							"currencyCode": "RUR",
 							"sum": -7199.26
 						},
 						{
-							"currencyCode": "ZAR",
+							"currencyCode": "ZMW",
 							"sum": -2457.5
 						},
 						{
-							"currencyCode": "BDT",
+							"currencyCode": "BAM",
 							"sum": -6735.79
 						},
 						{
-							"currencyCode": "NGN",
+							"currencyCode": "NIC",
 							"sum": 5701.53
 						}
 					]
@@ -75,23 +75,23 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "DOP",
+							"currencyCode": "CSK",
 							"sum": -8467.31
 						},
 						{
-							"currencyCode": "CHF",
+							"currencyCode": "BUK",
 							"sum": 8455.63
 						},
 						{
-							"currencyCode": "DJF",
+							"currencyCode": "COP",
 							"sum": -2589.63
 						},
 						{
-							"currencyCode": "GYD",
+							"currencyCode": "GHC",
 							"sum": -9811.46
 						},
 						{
-							"currencyCode": "QAR",
+							"currencyCode": "RUR",
 							"sum": -7199.26
 						}
 					]
@@ -109,7 +109,7 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "USD",
+							"currencyCode": "XBB",
 							"sum": 7565.56
 						},
 						{
@@ -117,19 +117,19 @@
 							"sum": 841.26
 						},
 						{
-							"currencyCode": "IDR",
+							"currencyCode": "GYD",
 							"sum": 4896.73
 						},
 						{
-							"currencyCode": "LAK",
+							"currencyCode": "LSL",
 							"sum": 7786.74
 						},
 						{
-							"currencyCode": "BIF",
+							"currencyCode": "BEL",
 							"sum": -6599.17
 						},
 						{
-							"currencyCode": "RON",
+							"currencyCode": "SAR",
 							"sum": 5336.22
 						}
 					]
@@ -147,15 +147,15 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "ZAR",
+							"currencyCode": "ZMW",
 							"sum": -2457.5
 						},
 						{
-							"currencyCode": "BDT",
+							"currencyCode": "BAM",
 							"sum": -6735.79
 						},
 						{
-							"currencyCode": "NGN",
+							"currencyCode": "NIC",
 							"sum": 5701.53
 						}
 					]

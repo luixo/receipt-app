@@ -1,7 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
-import { formatCurrency } from "~app/utils/currency";
 import { DEFAULT_LIMIT, LIMITS } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
 import { expect } from "~tests/frontend/fixtures";
@@ -11,6 +10,7 @@ import {
 	defaultGenerateReceiptItemsWithConsumers,
 } from "~tests/frontend/generators/receipts";
 import { generateAmount } from "~tests/frontend/generators/utils";
+import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
 import { round } from "~utils/math";
 
 import { test } from "./receipts-screen.utils";
@@ -622,7 +622,9 @@ test.describe("Receipt preview", () => {
 			);
 			await expect(receiptPreviewNamed(receipt.name)).toBeVisible();
 			await expect(
-				page.getByText(formatCurrency("en-US", receipt.currencyCode, sum)),
+				page.getByText(
+					await formatBrowserCurrency(page, receipt.currencyCode, sum),
+				),
 			).toBeVisible();
 		}
 		await expect(icon("key")).toHaveCount(2);

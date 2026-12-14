@@ -5,23 +5,23 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "WST",
+							"currencyCode": "XPT",
 							"count": 58
 						},
 						{
-							"currencyCode": "GYD",
+							"currencyCode": "GHC",
 							"count": 73
 						},
 						{
-							"currencyCode": "FJD",
+							"currencyCode": "ECV",
 							"count": 76
 						},
 						{
-							"currencyCode": "CVE",
+							"currencyCode": "CNX",
 							"count": 94
 						},
 						{
-							"currencyCode": "MXN",
+							"currencyCode": "MXP",
 							"count": 100
 						}
 					]

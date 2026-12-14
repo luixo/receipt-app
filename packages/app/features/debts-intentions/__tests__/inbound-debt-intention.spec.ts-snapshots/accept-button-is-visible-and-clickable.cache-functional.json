@@ -5,7 +5,7 @@
 				"data": {
 					"id": "87ee3729-4463-468c-9bf5-6bb70f57b1b8",
 					"peerId": "9e187464-3f33-41b4-a088-7e028a709d77",
-					"currencyCode": "TOP",
+					"currencyCode": "UZS",
 					"amount": -3700.36,
 					"timestamp": "2019-12-02",
 					"note": "vindico custodia est trucido",
@@ -14,7 +14,7 @@
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-02",
 						"amount": -3700.36,
-						"currencyCode": "TOP"
+						"currencyCode": "UZS"
 					},
 					"receiptId": "<undefined>"
 				},

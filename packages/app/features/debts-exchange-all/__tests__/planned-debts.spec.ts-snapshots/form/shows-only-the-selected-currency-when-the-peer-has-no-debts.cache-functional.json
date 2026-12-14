@@ -1,6 +1,6 @@
 {
 	"queries": {
-		"currency.rates:[{\"from\":\"AZN\",\"to\":[]}]": {
+		"currency.rates:[{\"from\":\"ATS\",\"to\":[]}]": {
 			"state": {
 				"data": {},
 				"dataUpdateCount": 1,

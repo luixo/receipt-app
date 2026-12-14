@@ -4,7 +4,7 @@
 			"state": {
 				"data": {
 					"id": "69380e1c-200e-47b7-a6cc-b1637df444b6",
-					"currencyCode": "XCD",
+					"currencyCode": "XUA",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-26",
 					"note": "subseco cohors qui arceo",
@@ -26,7 +26,7 @@
 			"state": {
 				"data": {
 					"id": "94e8142e-2d04-4086-81d5-e228db020b20",
-					"currencyCode": "BIF",
+					"currencyCode": "BEL",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-23",
 					"note": "spargo demum vicinus adinventitias",
@@ -48,7 +48,7 @@
 			"state": {
 				"data": {
 					"id": "a32df93b-5c82-49c7-b4c5-409053a91564",
-					"currencyCode": "EUR",
+					"currencyCode": "DOP",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-13",
 					"note": "decerno ascisco asper error",
@@ -70,7 +70,7 @@
 			"state": {
 				"data": {
 					"id": "d0062b17-5c0d-4cce-aabb-daf428287d4b",
-					"currencyCode": "KHR",
+					"currencyCode": "KES",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-26",
 					"note": "bene apud coadunatio depulso",
@@ -92,7 +92,7 @@
 			"state": {
 				"data": {
 					"id": "d778d9d5-cfa5-40e8-9abd-9086d3353f99",
-					"currencyCode": "CHF",
+					"currencyCode": "BUK",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-19",
 					"note": "canonicus appello curto aqua",
@@ -114,7 +114,7 @@
 			"state": {
 				"data": {
 					"id": "f2cce9b8-bab5-45fc-94cb-c67d48529eb4",
-					"currencyCode": "ILS",
+					"currencyCode": "HNL",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-28",
 					"note": "officiis vitium tabella voveo",
@@ -137,27 +137,27 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "EUR",
+							"currencyCode": "DOP",
 							"sum": 8027.02
 						},
 						{
-							"currencyCode": "ILS",
+							"currencyCode": "HNL",
 							"sum": 9062.57
 						},
 						{
-							"currencyCode": "BIF",
+							"currencyCode": "BEL",
 							"sum": -8704.12
 						},
 						{
-							"currencyCode": "KHR",
+							"currencyCode": "KES",
 							"sum": 7048.3
 						},
 						{
-							"currencyCode": "XCD",
+							"currencyCode": "XUA",
 							"sum": 8742.92
 						},
 						{
-							"currencyCode": "CHF",
+							"currencyCode": "BUK",
 							"sum": -8434.12
 						}
 					]

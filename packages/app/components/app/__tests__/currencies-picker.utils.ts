@@ -1,9 +1,7 @@
 import { expect, test as originalTest } from "@playwright/test";
 import type { Locator } from "@playwright/test";
 
-import { getCurrencyDescription } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
-import { localSettings } from "~tests/frontend/consts";
 
 export type Fixtures = {
 	currencyButton: (currencyCode?: string) => Locator;
@@ -28,8 +26,9 @@ export const test = originalTest.extend<Fixtures>({
 		use(page.getByTestId("currencies-picker")),
 	expectCurrency: async ({}, use) => {
 		await use(async (locator, currencyCode) => {
+			// Browsers can display a different currency name than Bun.
 			await expect(locator).toHaveValue(
-				getCurrencyDescription(localSettings.locale, currencyCode),
+				new RegExp(`\\b${RegExp.escape(currencyCode)}\\)?$`),
 			);
 		});
 	},

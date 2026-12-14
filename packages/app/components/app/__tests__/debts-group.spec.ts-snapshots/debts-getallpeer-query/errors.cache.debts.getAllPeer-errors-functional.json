@@ -26,7 +26,7 @@
 			"state": {
 				"data": {
 					"id": "a20ab4bc-1dca-43b2-8ea9-8210825f7460",
-					"currencyCode": "SVC",
+					"currencyCode": "TTD",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-30",
 					"note": "aro cur usque articulus",
@@ -48,7 +48,7 @@
 			"state": {
 				"data": {
 					"id": "fc562804-9bac-4f6f-a72c-0175c0ee5952",
-					"currencyCode": "XCG",
+					"currencyCode": "XXX",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-04",
 					"note": "bene cernuus pecus curso",
