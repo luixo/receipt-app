@@ -57,7 +57,7 @@
 		"@types/telegram-web-app": "^10.1.0",
 		"bun-types": "^1.4.3",
 		"knip": "^6.42.0",
-		"oxfmt": "^0.73.0",
+		"oxfmt": "^0.83.0",
 		"oxlint": "^1.88.0",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"
