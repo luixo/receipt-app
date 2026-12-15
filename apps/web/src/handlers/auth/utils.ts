@@ -67,16 +67,16 @@ export const getBotIdentity = (botAuth: BotAuth) => {
 	switch (botAuth.type) {
 		// oxlint-disable-next-line typescript/no-unnecessary-condition
 		case "telegram": {
-			if (!env.TELEGRAM_BOT_TOKEN) {
+			const botToken = env.TELEGRAM_BOT_TOKEN;
+			/* c8 ignore start */
+			if (!botToken) {
 				throw new TRPCError({
 					code: "FORBIDDEN",
 					message: "Bot linking is not configured.",
 				});
 			}
-			const verified = verifyTelegramInitData(
-				botAuth.data,
-				env.TELEGRAM_BOT_TOKEN,
-			);
+			/* c8 ignore stop */
+			const verified = verifyTelegramInitData(botAuth.data, botToken);
 			if (!verified) {
 				throw new TRPCError({
 					code: "UNAUTHORIZED",
@@ -90,7 +90,11 @@ export const getBotIdentity = (botAuth: BotAuth) => {
 					message: "Telegram user not found.",
 				});
 			}
-			return { botType: botAuth.type, botIdentification: String(user.id) };
+			return {
+				botType: botAuth.type,
+				botIdentification: String(user.id),
+				languageCode: user.language_code,
+			};
 		}
 	}
 };

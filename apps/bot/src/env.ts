@@ -6,8 +6,9 @@ export const env = createEnv({
 	server: {
 		// Needed to verify that we're in a bot to skip web env validation
 		IS_BOT_RUNTIME: z.literal("true"),
-		// A token to verify the request happens from authorized bot
-		BOT_AUTH_TOKEN: z.string(),
+		// Shared token for requests between the web server and bot.
+		BOT_AUTH_TOKEN: z.string().min(1),
+		BOT_SERVER_PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
 		// Telegram token
 		TELEGRAM_BOT_TOKEN: z.string(),
 		CACHE_DATABASE_URL: z.url(),

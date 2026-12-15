@@ -20,8 +20,9 @@ export const env = createEnv({
 		NODE_V8_COVERAGE: z.string().optional(),
 		// Used to verify Telegram Mini App authorization data.
 		TELEGRAM_BOT_TOKEN: z.string().optional(),
-		// Token to verify the request is incoming from an authorized bot
+		// Shared token for requests between the web server and bot.
 		BOT_AUTH_TOKEN: z.string(),
+		BOT_SERVER_URL: z.url(),
 		INFERENCE_USAGE_LIMIT_USD: z.coerce.number().default(1),
 	},
 	clientPrefix: "VITE_",

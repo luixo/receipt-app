@@ -1,5 +1,7 @@
+import { BOT_AUTH_HEADER } from "@ra/web/src/utils/server/bot";
 import {
 	createTRPCClient,
+	httpBatchStreamLink,
 	unstable_localLink as localLink,
 } from "@trpc/client";
 import type { AnyRouter } from "@trpc/server/unstable-core-do-not-import";
@@ -41,6 +43,16 @@ export const createServerContext = (req: Request): UnauthorizedContext => {
 		cacheDbOptions: {},
 		exchangeRateOptions: {},
 		s3Options: {},
+		botOptions: {
+			links: [
+				httpBatchStreamLink({
+					url: env.BOT_SERVER_URL,
+					headers: {
+						[BOT_AUTH_HEADER]: env.BOT_AUTH_TOKEN,
+					},
+				}),
+			],
+		},
 		getSalt: () => crypto.randomBytes(64).toString("hex"),
 		getUuid: () => v4(),
 		reqHeaders: req.headers,

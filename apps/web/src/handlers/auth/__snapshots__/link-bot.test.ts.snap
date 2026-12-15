@@ -1,5 +1,33 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`auth.linkBot > functionality > keeps the link and logs a failed bot notification 1`] = `
+{
+  "added": {
+    "botLinks": {
+      "botType:telegram|botIdentification:123456789": {
+        "botIdentification": "123456789",
+        "botType": "telegram",
+        "userId": "a9397d52-41d3-4b2b-8b5b-f535a01dbdff",
+      },
+    },
+  },
+}
+`;
+
+exports[`auth.linkBot > functionality > notifies the bot on linking and transfer, once per owner 1`] = `
+{
+  "added": {
+    "botLinks": {
+      "botType:telegram|botIdentification:123456789": {
+        "botIdentification": "123456789",
+        "botType": "telegram",
+        "userId": "c7977141-6faa-4efb-ab3e-cfb163faa707",
+      },
+    },
+  },
+}
+`;
+
 exports[`auth.linkBot > functionality > retrying or transferring a link keeps one owner and leaves sessions intact > linked 1`] = `
 {
   "added": {

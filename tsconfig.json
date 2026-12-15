@@ -18,6 +18,7 @@
 		"types": ["node", "bun-types", "telegram-web-app"],
 		"paths": {
 			"~app/*": ["./packages/app/*"],
+			"~bot/*": ["./apps/bot/src/*"],
 			"~components/*": ["./packages/components/src/*"],
 			"~utils/*": ["./packages/utils/src/*"],
 			"~coverage/*": ["./packages/coverage/src/*"],

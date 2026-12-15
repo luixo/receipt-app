@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { botAuthSchema, getBotIdentity } from "~web/handlers/auth/utils";
 import { authProcedure } from "~web/handlers/trpc";
+import { createBotTrpcClient } from "~web/providers/server/bot";
 
 export const procedure = authProcedure
 	.meta({
@@ -14,14 +15,30 @@ export const procedure = authProcedure
 		}),
 	)
 	.mutation(async ({ input, ctx }) => {
-		const identity = getBotIdentity(input.botAuth);
-		await ctx.database
+		const { botType, botIdentification, languageCode } = getBotIdentity(
+			input.botAuth,
+		);
+		const botTrpcClient = createBotTrpcClient(ctx.botOptions);
+		const { userId } = ctx.auth;
+		const changedLink = await ctx.database
 			.insertInto("botLinks")
-			.values({ ...identity, userId: ctx.auth.userId })
+			.values({ botType, botIdentification, userId })
 			.onConflict((oc) =>
 				oc
 					.columns(["botType", "botIdentification"])
-					.doUpdateSet({ userId: ctx.auth.userId }),
+					.doUpdateSet({ userId })
+					.where("botLinks.userId", "!=", userId),
 			)
-			.execute();
+			.returning("botIdentification")
+			.executeTakeFirst();
+		if (changedLink) {
+			void botTrpcClient.notifyUserLinked
+				.mutate({
+					telegramUserId: Number(changedLink.botIdentification),
+					languageCode,
+				})
+				.catch(() => {
+					ctx.logger.warn("Failed to notify bot of account link", { userId });
+				});
+		}
 	});

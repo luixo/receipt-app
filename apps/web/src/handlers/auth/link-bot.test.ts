@@ -1,7 +1,6 @@
-import * as crypto from "node:crypto";
-import { entries } from "remeda";
-import { describe, vi } from "vitest";
+import { describe, expect } from "vitest";
 
+import type { SessionId } from "~db/ids";
 import { createAuthContext } from "~tests/backend/utils/context";
 import { insertUserWithSession } from "~tests/backend/utils/data";
 import {
@@ -9,54 +8,40 @@ import {
 	expectTRPCError,
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
+import type { TestContext } from "~tests/backend/utils/test";
 import { test } from "~tests/backend/utils/test";
 import { t } from "~web/handlers/trpc";
-import { env } from "~web/utils/env";
 
-const { TEST_BOT_TOKEN } = vi.hoisted(() => ({
-	TEST_BOT_TOKEN: "test-bot-token",
-}));
-
-vi.mock(import("~web/utils/env"), async (importOriginal) => {
-	const original = await importOriginal();
-	return {
-		...original,
-		env: { ...original.env, TELEGRAM_BOT_TOKEN: TEST_BOT_TOKEN },
-	};
-});
-
-const { procedure } = await import("./link-bot");
+import { procedure } from "./link-bot";
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));
 
-const buildInitData = (
-	fields: Record<string, string>,
-	{ botToken = TEST_BOT_TOKEN }: { botToken?: string } = {},
-) => {
-	const dataCheckString = entries(fields)
-		.toSorted(([a], [b]) => a.localeCompare(b))
-		.map(([key, value]) => `${key}=${value}`)
-		.join("\n");
-	const secretKey = crypto
-		.createHmac("sha256", "WebAppData")
-		.update(botToken)
-		.digest();
-	const hash = crypto
-		.createHmac("sha256", secretKey)
-		.update(dataCheckString)
-		.digest("hex");
-	return new URLSearchParams({ ...fields, hash }).toString();
+const linkTelegram = (ctx: TestContext, sessionId: SessionId, data: string) =>
+	createCaller(createAuthContext(ctx, sessionId)).procedure({
+		botAuth: { type: "telegram", data },
+	});
+
+const telegramUser = { id: 123_456_789, first_name: "Test" };
+const initDataFields = {
+	auth_date: "1577836800",
+	signature: "test-signature",
 };
 
-const validFields = () => ({
-	auth_date: String(
-		Math.floor(
-			Temporal.Now.zonedDateTimeISO().toInstant().epochMilliseconds / 1000,
-		),
-	),
-	signature: "test-signature",
-	user: JSON.stringify({ id: 123_456_789, first_name: "Test" }),
-});
+// Signed with Vitest's test token at the fixture's frozen time (2020-01-01 UTC).
+const russianInitData = new URLSearchParams({
+	...initDataFields,
+	user: JSON.stringify({ ...telegramUser, language_code: "ru" }),
+	hash: "92faaa2faea0274e6849847909c69bfabd89117a3ee7d3f25404ef608d5667a9",
+}).toString();
+const initDataWithoutLanguage = new URLSearchParams({
+	...initDataFields,
+	user: JSON.stringify(telegramUser),
+	hash: "4bfc8f0c9b2e69392b7d39d7fba1ef68df46ea583f668ad60c4deacc7038dec7",
+}).toString();
+const initDataWithoutUser = new URLSearchParams({
+	...initDataFields,
+	hash: "a823c41bc797bc604c9d9f2ec65337e8da2c9f04d24774c430259b1959c27325",
+}).toString();
 
 describe("auth.linkBot", () => {
 	describe("input verification", () => {
@@ -65,29 +50,19 @@ describe("auth.linkBot", () => {
 		);
 	});
 	describe("functionality", () => {
-		test("bot token not configured", async ({ ctx }) => {
-			const { sessionId } = await insertUserWithSession(ctx);
-			const caller = createCaller(createAuthContext(ctx, sessionId));
-			const mutableEnv = env as { TELEGRAM_BOT_TOKEN?: string };
-			mutableEnv.TELEGRAM_BOT_TOKEN = undefined;
-			try {
-				await expectTRPCError(
-					() => caller.procedure({ botAuth: { type: "telegram", data: "" } }),
-					"FORBIDDEN",
-					"Bot linking is not configured.",
-				);
-			} finally {
-				mutableEnv.TELEGRAM_BOT_TOKEN = TEST_BOT_TOKEN;
-			}
-		});
-
 		test("invalid signature", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
 			const caller = createCaller(createAuthContext(ctx, sessionId));
-			const initData = buildInitData(validFields(), { botToken: "wrong" });
+			const initData = new URLSearchParams(initDataWithoutLanguage);
+			initData.set(
+				"user",
+				JSON.stringify({ ...telegramUser, id: 987_654_321 }),
+			);
 			await expectTRPCError(
 				() =>
-					caller.procedure({ botAuth: { type: "telegram", data: initData } }),
+					caller.procedure({
+						botAuth: { type: "telegram", data: initData.toString() },
+					}),
 				"UNAUTHORIZED",
 				"Invalid Telegram data.",
 			);
@@ -95,12 +70,10 @@ describe("auth.linkBot", () => {
 
 		test("no Telegram user in verified data", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
-			const { signature, auth_date } = validFields();
-			const data = buildInitData({ signature, auth_date });
 			await expectTRPCError(
 				() =>
 					createCaller(createAuthContext(ctx, sessionId)).procedure({
-						botAuth: { type: "telegram", data },
+						botAuth: { type: "telegram", data: initDataWithoutUser },
 					}),
 				"UNAUTHORIZED",
 				"Telegram user not found.",
@@ -112,21 +85,60 @@ describe("auth.linkBot", () => {
 		}) => {
 			const first = await insertUserWithSession(ctx);
 			const second = await insertUserWithSession(ctx);
-			const input = {
-				botAuth: { type: "telegram", data: buildInitData(validFields()) },
-			} as const;
-			const link = (sessionId: typeof first.sessionId) =>
-				createCaller(createAuthContext(ctx, sessionId)).procedure(input);
 			await expectDatabaseDiffSnapshot(
 				ctx,
-				() => Promise.all([link(first.sessionId), link(first.sessionId)]),
+				() =>
+					Promise.all([
+						linkTelegram(ctx, first.sessionId, russianInitData),
+						linkTelegram(ctx, first.sessionId, russianInitData),
+					]),
 				"linked",
 			);
 			await expectDatabaseDiffSnapshot(
 				ctx,
-				() => link(second.sessionId),
+				() => linkTelegram(ctx, second.sessionId, initDataWithoutLanguage),
 				"transferred",
 			);
+		});
+
+		test("notifies the bot on linking and transfer, once per owner", async ({
+			ctx,
+		}) => {
+			const first = await insertUserWithSession(ctx);
+			const second = await insertUserWithSession(ctx);
+			await expectDatabaseDiffSnapshot(ctx, async () => {
+				await Promise.all([
+					linkTelegram(ctx, first.sessionId, russianInitData),
+					linkTelegram(ctx, first.sessionId, russianInitData),
+				]);
+				await linkTelegram(ctx, second.sessionId, initDataWithoutLanguage);
+			});
+			expect(ctx.botOptions.getRequests()).toStrictEqual([
+				{
+					type: "mutation",
+					path: "notifyUserLinked",
+					input: { telegramUserId: telegramUser.id, languageCode: "ru" },
+				},
+				{
+					type: "mutation",
+					path: "notifyUserLinked",
+					input: { telegramUserId: telegramUser.id, languageCode: undefined },
+				},
+			]);
+		});
+
+		test("keeps the link and logs a failed bot notification", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			ctx.botOptions.setBroken(true);
+			await expectDatabaseDiffSnapshot(ctx, () =>
+				linkTelegram(ctx, sessionId, initDataWithoutLanguage),
+			);
+			expect(ctx.logger.getMessages()).toContainEqual([
+				"Failed to notify bot of account link",
+				{ userId },
+			]);
 		});
 	});
 });

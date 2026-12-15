@@ -4,6 +4,8 @@ import type { Language } from "@oxiul/i18n";
 const dictionaryEn = {
 	authorization: {
 		button: "authorize",
+		success:
+			"Your account is linked! Send me a receipt photo to add it, or ask, “What do I owe?”",
 		warning: "Tap “authorize” next to the message field to link your account.",
 	},
 	newChat: "Started a fresh conversation 👋",
@@ -26,6 +28,8 @@ const dictionaryEn = {
 const dictionaryRu: typeof dictionaryEn = {
 	authorization: {
 		button: "авторизоваться",
+		success:
+			"Аккаунт привязан! Пришлите фото чека, чтобы добавить его, или спросите: «Сколько я должен?»",
 		warning:
 			"Нажмите «авторизоваться» рядом с полем сообщения, чтобы привязать аккаунт.",
 	},

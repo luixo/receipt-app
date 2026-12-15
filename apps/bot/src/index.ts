@@ -2,9 +2,6 @@ import type { AbortSignal as GrammyAbortSignal } from "@grammyjs/stream/out/shim
 import type { FilterQuery } from "grammy";
 import type { MenuButton } from "grammy/types";
 
-import { BOT_AUTH_HEADER } from "~web/utils/server/bot";
-import { getServerTrpcClient } from "~web/utils/trpc";
-
 import { getMessageContent } from "./content";
 import { env } from "./env";
 import { getI18n } from "./i18n";
@@ -12,20 +9,12 @@ import { llmReply } from "./llm";
 import { logger } from "./logger";
 import { clearThread, getThread } from "./persistence";
 import { getRunner } from "./runner";
+import { startServer } from "./server";
+import { botTrpcClient } from "./trpc";
 import { createUsageTracker } from "./usage";
 
-const botTrpcClient = getServerTrpcClient({
-	url: env.API_BASE_URL ?? env.WEB_BASE_URL,
-	source: "bot",
-	headers: {
-		[BOT_AUTH_HEADER]: env.BOT_AUTH_TOKEN,
-	},
-});
-
 const usageTracker = createUsageTracker(botTrpcClient.bot);
-const { bot, generalBot, run } = getRunner({
-	onStop: () => usageTracker.flush(),
-});
+const { bot, generalBot, run } = getRunner();
 
 const getAuthorization = (telegramUserId: number) =>
 	botTrpcClient.bot.getAuthorization.query({
@@ -142,4 +131,15 @@ generalBot.catch(async ({ ctx, error: botError }) => {
 	}
 });
 
-await run();
+const eventServer = startServer({
+	port: env.BOT_SERVER_PORT,
+	bot: generalBot,
+});
+
+await run(async () => {
+	await eventServer.stop();
+	await usageTracker.flush();
+}).catch(async (error: unknown) => {
+	await eventServer.stop(true);
+	throw error;
+});

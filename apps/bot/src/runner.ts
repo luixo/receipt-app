@@ -12,7 +12,7 @@ import { setupStopSignals } from "~utils/server/signals";
 import { env } from "./env";
 import { logger } from "./logger";
 
-export const getRunner = ({ onStop }: { onStop?: () => Promise<void> }) => {
+export const getRunner = () => {
 	const bot = new Bot<StreamFlavor<Context>>(env.TELEGRAM_BOT_TOKEN);
 	const throttleDraft = apiThrottler({
 		out: { maxConcurrent: 1, minTime: 1000 },
@@ -36,7 +36,7 @@ export const getRunner = ({ onStop }: { onStop?: () => Promise<void> }) => {
 	return {
 		generalBot: bot,
 		bot: privateBot,
-		run: async () => {
+		run: async (onStop: () => Promise<void>) => {
 			await bot.init();
 			const runner = run(bot, { sink: { concurrency: 20 } });
 			logger.info("Telegram bot started");
@@ -45,7 +45,7 @@ export const getRunner = ({ onStop }: { onStop?: () => Promise<void> }) => {
 				while (runner.size() > 0) {
 					await wait(30);
 				}
-				await onStop?.();
+				await onStop();
 			});
 			await runner.task();
 		},

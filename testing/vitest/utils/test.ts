@@ -5,6 +5,8 @@ import { test as originalTest } from "vitest";
 
 import type { Database } from "~db/database";
 import type { AppRouter } from "~tests/backend/databases/router";
+import type { BotOptionsMock } from "~tests/backend/utils/mocks/bot";
+import { getBotOptions } from "~tests/backend/utils/mocks/bot";
 import type { CacheDbOptionsMock } from "~tests/backend/utils/mocks/cache-db";
 import { getCacheDbOptions } from "~tests/backend/utils/mocks/cache-db";
 import type { EmailOptionsMock } from "~tests/backend/utils/mocks/email";
@@ -47,6 +49,7 @@ type MockContext = {
 	cacheDbOptions: CacheDbOptionsMock;
 	exchangeRateOptions: ExchangeRateOptionsMock;
 	s3Options: S3OptionsMock;
+	botOptions: BotOptionsMock;
 	baseUrl: string;
 };
 
@@ -80,6 +83,7 @@ export const test = originalTest.extend<TestFixture>({
 		await use({
 			emailOptions: getEmailOptions(),
 			cacheDbOptions: getCacheDbOptions(),
+			botOptions: getBotOptions(),
 			exchangeRateOptions: getExchangeRateOptions(),
 			s3Options: getS3Options(),
 			getUuid: () => handlerIdFaker.string.uuid(),

@@ -25,6 +25,7 @@
 		"@trpc/client": "catalog:",
 		"grammy": "^1.48.0",
 		"telegram-md-entities": "^0.9.1",
+		"trpc-bun": "^0.1.0",
 		"zod": "catalog:"
 	}
 }
