@@ -3,9 +3,8 @@ import type { Language } from "@oxiul/i18n";
 
 const dictionaryEn = {
 	authorization: {
-		prompt: "Authorize to let me act on your behalf:",
-		button: "🔑 Authorize",
-		warning: "Please authorize first with /start",
+		button: "authorize",
+		warning: "Tap “authorize” next to the message field to link your account.",
 	},
 	newChat: "Started a fresh conversation 👋",
 	error: {
@@ -26,9 +25,9 @@ const dictionaryEn = {
 
 const dictionaryRu: typeof dictionaryEn = {
 	authorization: {
-		prompt: "Авторизуйтесь в приложении:",
-		button: "🔑 Авторизоваться",
-		warning: "Чтобы авторизоваться нажмите /start",
+		button: "авторизоваться",
+		warning:
+			"Нажмите «авторизоваться» рядом с полем сообщения, чтобы привязать аккаунт.",
 	},
 	newChat: "Начинаем новый чат 👋",
 	error: {

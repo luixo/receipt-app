@@ -1,6 +1,6 @@
 import type { AbortSignal as GrammyAbortSignal } from "@grammyjs/stream/out/shim.node";
 import type { FilterQuery } from "grammy";
-import { InlineKeyboard } from "grammy";
+import type { MenuButton } from "grammy/types";
 
 import { BOT_AUTH_HEADER } from "~web/utils/server/bot";
 import { getServerTrpcClient } from "~web/utils/trpc";
@@ -29,13 +29,26 @@ const { bot, generalBot, run } = getRunner({
 	onStop: () => usageTracker.flush(),
 });
 
+const getAuthorization = (telegramUserId: number) =>
+	botTrpcClient.bot.getAuthorization.query({
+		botType: "telegram",
+		botIdentification: String(telegramUserId),
+	});
+
+const getAuthorizeMenuButton = (text: string): MenuButton => ({
+	type: "web_app",
+	text,
+	web_app: { url: `${env.WEB_BASE_URL}/login?bot=telegram` },
+});
+
 bot.command("start", async (ctx) => {
 	const i18n = getI18n(ctx.from.language_code);
-	await ctx.reply(i18n.authorization.prompt, {
-		reply_markup: new InlineKeyboard().webApp(
-			i18n.authorization.button,
-			`${env.WEB_BASE_URL}/login?bot=telegram`,
-		),
+	const link = await getAuthorization(ctx.from.id);
+	await ctx.api.setChatMenuButton({
+		chat_id: ctx.chat.id,
+		menu_button: link
+			? { type: "commands" }
+			: getAuthorizeMenuButton(i18n.authorization.button),
 	});
 });
 
@@ -60,12 +73,13 @@ bot.on(supportedMessages, async (ctx) => {
 		return { path: response.file_path, size: response.file_size };
 	};
 
-	const link = await botTrpcClient.bot.getAuthorization.query({
-		botType: "telegram",
-		botIdentification: String(ctx.from.id),
-	});
+	const link = await getAuthorization(ctx.from.id);
 	if (!link) {
 		threadManager.clearThread(ctx.chat.id);
+		await ctx.api.setChatMenuButton({
+			chat_id: ctx.chat.id,
+			menu_button: getAuthorizeMenuButton(i18n.authorization.button),
+		});
 		await ctx.reply(i18n.authorization.warning);
 		return;
 	}
