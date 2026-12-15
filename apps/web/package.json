@@ -43,7 +43,7 @@
 		"kysely": "catalog:",
 		"react-i18next": "catalog:",
 		"react-native-web": "^0.21.2",
-		"redis": "^5.11.0",
+		"redis": "^6.0.0",
 		"resend": "^6.45.0",
 		"tailwindcss": "catalog:",
 		"uniwind": "catalog:",
