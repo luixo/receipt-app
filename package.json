@@ -107,7 +107,7 @@
 		"uniwind": "^1.12.0",
 		"uuid": "14.0.2",
 		"vite": "^8.4.2",
-		"zod": "4.5.4"
+		"zod": "4.6.7"
 	},
 	"patchedDependencies": {
 		"@heroui/theme@2.4.22": "patches/@heroui-theme-npm-2.4.22.patch",
