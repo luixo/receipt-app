@@ -1,5 +1,6 @@
 import { createClient } from "redis";
 
+import { getServerLogger } from "~utils/server/logger";
 import type { UnauthorizedContext } from "~web/handlers/context";
 import { env } from "~web/utils/env";
 
@@ -16,15 +17,37 @@ export type CacheInstance = {
 	) => Promise<void>;
 };
 
-const getRedisInstance = async (): Promise<CacheInstance> => {
+const logger = getServerLogger("cache-db");
+const connectRedis = () => {
 	const database = createClient({
 		url: env.CACHE_DATABASE_URL,
 		socket: {
 			reconnectStrategy: false,
 		},
 	});
+	database.on("error", (error) =>
+		logger.error("Redis connection error", { error }),
+	);
+	return { database, ready: database.connect() };
+};
+let connection: ReturnType<typeof connectRedis> | undefined = undefined;
+
+export const getRedisClient = () => {
+	if (!connection?.database.isOpen) {
+		connection = connectRedis();
+	}
+	return connection.ready;
+};
+
+export const getCacheInstance = async (
+	ctx: UnauthorizedContext,
+): Promise<CacheInstance> => {
+	if (ctx.cacheDbOptions.mock) {
+		return ctx.cacheDbOptions.mock;
+	}
+
 	try {
-		await database.connect();
+		const database = await getRedisClient();
 		return {
 			getValue: (key) => database.get(key),
 			setValue: async (key, value, opts) => {
@@ -37,24 +60,4 @@ const getRedisInstance = async (): Promise<CacheInstance> => {
 	} catch {
 		throw new Error(`Cache DB did not response to ping`);
 	}
-};
-
-let cacheInstance: CacheInstance | undefined = undefined;
-
-export const getCacheInstance = async (
-	ctx: UnauthorizedContext,
-): Promise<CacheInstance> => {
-	if (ctx.cacheDbOptions.mock) {
-		return ctx.cacheDbOptions.mock;
-	}
-
-	if (!cacheInstance) {
-		try {
-			cacheInstance = await getRedisInstance();
-			return cacheInstance;
-		} catch {
-			throw new Error(`Cache DB did not response to ping`);
-		}
-	}
-	return cacheInstance;
 };

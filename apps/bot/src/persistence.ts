@@ -1,58 +1,64 @@
-import {
-	defineAIPersistence,
-	memoryPersistence,
-	withPersistence,
-} from "@tanstack/ai-persistence";
-import { setTimeout } from "node:timers";
+import type { ModelMessage } from "@tanstack/ai";
+import { defineAIPersistence, withPersistence } from "@tanstack/ai-persistence";
 
 import type { UserId } from "~db/ids";
+import { getRedisClient } from "~web/providers/server/cache-db";
 
-const idleTimeout = Temporal.Duration.from({ hours: 1 }).total("milliseconds");
+const idleTimeout = 60 * 60;
 
 type Thread = {
 	id: string;
 	userId: UserId;
-	timeout: NodeJS.Timeout;
-	middleware: ReturnType<typeof withPersistence>;
+	messages: ModelMessage[];
 };
 
-export const createThreadManager = () => {
-	const threads = new Map<number, Thread>();
+const getKey = (chatId: number) => `bot:telegram:chat:${chatId}`;
 
-	const clearThread = (chatId: number) => {
-		const thread = threads.get(chatId);
-		if (thread) {
-			clearTimeout(thread.timeout);
-			threads.delete(chatId);
-		}
+const db = {
+	get: async (chatId: number) => {
+		const database = await getRedisClient();
+		const stored = await database.getEx(getKey(chatId), {
+			type: "EX",
+			value: idleTimeout,
+		});
+		return stored === null ? undefined : (JSON.parse(stored) as Thread);
+	},
+	set: async (chatId: number, thread: Thread) => {
+		const database = await getRedisClient();
+		await database.setEx(getKey(chatId), idleTimeout, JSON.stringify(thread));
+	},
+	delete: async (chatId: number) => {
+		const database = await getRedisClient();
+		await database.del(getKey(chatId));
+	},
+};
+
+export const clearThread = (chatId: number) => db.delete(chatId);
+
+export const getThread = async (chatId: number, userId: UserId) => {
+	const previous = await db.get(chatId);
+	const thread: Thread =
+		previous?.userId === userId
+			? previous
+			: { id: crypto.randomUUID(), userId, messages: [] };
+	const save = async (messages: ModelMessage[]) => {
+		await db.set(chatId, { ...thread, messages });
+		thread.messages = messages;
 	};
+	if (thread !== previous) {
+		await save([]);
+	}
 
-	const getThread = (chatId: number, userId: UserId) => {
-		const currentThread = threads.get(chatId);
-		if (currentThread?.userId === userId) {
-			currentThread.timeout.refresh();
-			return currentThread;
-		}
+	const middleware = withPersistence(
+		defineAIPersistence({
+			stores: {
+				messages: {
+					loadThread: () => Promise.resolve(thread.messages),
+					saveThread: (_threadId, messages) => save(messages),
+				},
+			},
+		}),
+	);
 
-		clearThread(chatId);
-
-		const thread = {
-			id: crypto.randomUUID(),
-			userId,
-			timeout: setTimeout(
-				() => clearThread(chatId),
-				idleTimeout,
-			) as unknown as NodeJS.Timeout,
-			middleware: withPersistence(
-				defineAIPersistence({
-					stores: { messages: memoryPersistence().stores.messages },
-				}),
-			),
-		};
-
-		threads.set(chatId, thread);
-		return thread;
-	};
-
-	return { clearThread, getThread };
+	return { id: thread.id, middleware };
 };

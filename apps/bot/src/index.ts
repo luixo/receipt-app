@@ -10,7 +10,7 @@ import { env } from "./env";
 import { getI18n } from "./i18n";
 import { llmReply } from "./llm";
 import { logger } from "./logger";
-import { createThreadManager } from "./persistence";
+import { clearThread, getThread } from "./persistence";
 import { getRunner } from "./runner";
 import { createUsageTracker } from "./usage";
 
@@ -21,8 +21,6 @@ const botTrpcClient = getServerTrpcClient({
 		[BOT_AUTH_HEADER]: env.BOT_AUTH_TOKEN,
 	},
 });
-
-const threadManager = createThreadManager();
 
 const usageTracker = createUsageTracker(botTrpcClient.bot);
 const { bot, generalBot, run } = getRunner({
@@ -54,7 +52,7 @@ bot.command("start", async (ctx) => {
 
 bot.command("new", async (ctx) => {
 	const i18n = getI18n(ctx.from.language_code);
-	threadManager.clearThread(ctx.chat.id);
+	await clearThread(ctx.chat.id);
 	await ctx.reply(i18n.newChat);
 });
 
@@ -75,7 +73,7 @@ bot.on(supportedMessages, async (ctx) => {
 
 	const link = await getAuthorization(ctx.from.id);
 	if (!link) {
-		threadManager.clearThread(ctx.chat.id);
+		await clearThread(ctx.chat.id);
 		await ctx.api.setChatMenuButton({
 			chat_id: ctx.chat.id,
 			menu_button: getAuthorizeMenuButton(i18n.authorization.button),
@@ -85,7 +83,7 @@ bot.on(supportedMessages, async (ctx) => {
 	}
 
 	const abortController = new AbortController();
-	const thread = threadManager.getThread(ctx.chat.id, link.userId);
+	const thread = await getThread(ctx.chat.id, link.userId);
 	const usage = await usageTracker.get(link.userId);
 	const content = await getMessageContent(ctx.message, {
 		getFile,

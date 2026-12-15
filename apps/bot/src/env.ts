@@ -10,6 +10,7 @@ export const env = createEnv({
 		BOT_AUTH_TOKEN: z.string(),
 		// Telegram token
 		TELEGRAM_BOT_TOKEN: z.string(),
+		CACHE_DATABASE_URL: z.url(),
 		// Public HTTPS URL the /login?bot=<bot> Mini App page is reachable at.
 		WEB_BASE_URL: z.url(),
 		// Internal backend URL, defaults to the public web URL.
