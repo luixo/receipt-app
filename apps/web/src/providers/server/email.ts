@@ -1,4 +1,4 @@
-import * as postmark from "postmark";
+import { Resend } from "resend";
 
 import type { UnauthorizedContext } from "~web/handlers/context";
 import { env } from "~web/utils/env";
@@ -36,17 +36,20 @@ export const getEmailClient = (ctx: UnauthorizedContext): EmailClient => {
 		throw new Error("Expected to have env.MAILER_TOKEN variable!");
 	}
 
-	const postmarkClient = new postmark.ServerClient(MAILER_TOKEN);
+	const resend = new Resend(MAILER_TOKEN);
 	emailClient = {
 		send: async (email: Email) => {
-			await postmarkClient.sendEmail({
-				From: MAILER_SENDER,
-				To: email.address,
-				Subject: email.subject,
-				HtmlBody: email.body,
-				TextBody: email.body,
-				MessageStream: "outbound",
+			const { error } = await resend.emails.send({
+				from: MAILER_SENDER,
+				to: email.address,
+				subject: email.subject,
+				html: email.body,
 			});
+			if (error) {
+				throw new Error(`Resend failed to send the email (${error.name}).`, {
+					cause: error,
+				});
+			}
 		},
 	};
 	return emailClient;
