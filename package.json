@@ -91,7 +91,7 @@
 		"dataloader": "2.2.2",
 		"expo-router": "~57.0.23",
 		"heroui-native": "1.0.9",
-		"i18next": "27.2.11",
+		"i18next": "27.2.13",
 		"image-size": "2.0.2",
 		"jimp": "1.6.1",
 		"playwright": "1.66.0",
