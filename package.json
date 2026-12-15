@@ -112,6 +112,7 @@
 	"patchedDependencies": {
 		"@heroui/theme@2.4.22": "patches/@heroui-theme-npm-2.4.22.patch",
 		"@heroui/toast@2.0.16": "patches/@heroui-toast-npm-2.0.16.patch",
+		"@tanstack/ai-openrouter@1.2.0": "patches/@tanstack-ai-openrouter-npm-1.2.0.patch",
 		"@tanstack/query-core@5.80.6": "patches/@tanstack-query-core-npm-5.80.6.patch",
 		"@tanstack/react-query@5.80.6": "patches/@tanstack-react-query-npm-5.80.6.patch",
 		"@tanstack/start-server-core@1.169.15": "patches/@tanstack-start-server-core-npm-1.169.15.patch",

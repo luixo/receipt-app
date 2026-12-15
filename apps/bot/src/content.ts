@@ -55,12 +55,10 @@ const extractText = async (
 		return bytes.toString("utf8");
 	}
 	if (format !== "pdf") {
-		const extension =
-			format === "audio/mpeg" ? "mp3" : format === "audio/mp4" ? "m4a" : "ogg";
 		const { text } = await generateTranscription({
 			adapter: transcriptionAdapter,
 			threadId: crypto.randomUUID(),
-			audio: new File([bytes], `voice.${extension}`, { type: format }),
+			audio: new Blob([bytes], { type: format }),
 			abortSignal: abortController.signal,
 		});
 		return text.trim();

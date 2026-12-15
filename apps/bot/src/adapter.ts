@@ -1,7 +1,7 @@
-import { createOpenaiTranscription } from "@tanstack/ai-openai";
 import {
 	createOpenRouterResponsesText,
 	createOpenRouterText,
+	createOpenRouterTranscription,
 } from "@tanstack/ai-openrouter";
 
 import { env } from "./env";
@@ -21,8 +21,7 @@ export const documentAdapter = createOpenRouterResponsesText(
 	},
 );
 
-export const transcriptionAdapter = createOpenaiTranscription(
+export const transcriptionAdapter = createOpenRouterTranscription(
 	env.OPENROUTER_TRANSCRIPTION_MODEL,
 	env.OPENROUTER_API_KEY,
-	{ baseURL: "https://openrouter.ai/api/v1" },
 );
