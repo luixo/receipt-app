@@ -22,6 +22,7 @@ export const env = createEnv({
 		TELEGRAM_BOT_TOKEN: z.string().optional(),
 		// Token to verify the request is incoming from an authorized bot
 		BOT_AUTH_TOKEN: z.string(),
+		INFERENCE_USAGE_LIMIT_USD: z.coerce.number().default(1),
 	},
 	clientPrefix: "VITE_",
 	client: {},

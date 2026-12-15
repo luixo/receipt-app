@@ -17,6 +17,7 @@ const dictionaryEn = {
 			"I reached the step limit before finishing. Please check any changes before trying again.",
 		unsupportedAttachment:
 			"Unsupported or oversized attachment. Send an image, PDF, CSV, text file or voice note up to 10 MB.",
+		allowanceOut: "You're out of monthly inference allowance.",
 	},
 	prompt: {
 		confirmQuestion: "Should I make this change?",
@@ -39,6 +40,7 @@ const dictionaryRu: typeof dictionaryEn = {
 			"Слишком много шагов за один запрос. Попробуйте задать вопрос по-другому.",
 		unsupportedAttachment:
 			"Неподдерживаемый или слишком большой файл. Приложените картинку, PDF, CSV, текстовый файл или голосовое размером до 10 Мб.",
+		allowanceOut: "У вас закончился доступ к роботам.",
 	},
 	prompt: {
 		confirmQuestion: "Могу применить эти изменения?",

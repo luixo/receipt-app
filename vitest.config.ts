@@ -41,6 +41,7 @@ export default defineConfig({
 			S3_ENDPOINT: "https://fake-endpoint.org",
 			S3_BUCKET: "test-bucket",
 			BOT_AUTH_TOKEN: "test-token",
+			INFERENCE_USAGE_LIMIT_USD: "1.23456",
 			// This regulates timezone with which expected dates are creates in tests
 			TZ: "UTC",
 		},

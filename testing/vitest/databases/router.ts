@@ -22,6 +22,7 @@ const POSTGRES_TEMP_DIR = "/temp_pgdata";
 const ORDERS = {
 	botLinks: ["botType", "botIdentification"],
 	users: "id",
+	userInferenceUsage: "userId",
 	userSettings: "userId",
 	debts: ["id", "ownerUserId"],
 	receiptItemConsumers: ["itemId", "peerId"],

@@ -12,7 +12,7 @@ import { setupStopSignals } from "~utils/server/signals";
 import { env } from "./env";
 import { logger } from "./logger";
 
-export const getRunner = () => {
+export const getRunner = ({ onStop }: { onStop?: () => Promise<void> }) => {
 	const bot = new Bot<StreamFlavor<Context>>(env.TELEGRAM_BOT_TOKEN);
 	const throttleDraft = apiThrottler({
 		out: { maxConcurrent: 1, minTime: 1000 },
@@ -45,6 +45,7 @@ export const getRunner = () => {
 				while (runner.size() > 0) {
 					await wait(30);
 				}
+				await onStop?.();
 			});
 			await runner.task();
 		},

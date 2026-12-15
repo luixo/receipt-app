@@ -6,6 +6,7 @@ import { richBlocksToMarkdown } from "telegram-md-entities";
 
 import { documentAdapter, transcriptionAdapter } from "./adapter";
 import { env } from "./env";
+import type { Usage } from "./usage";
 
 const MAX_TEXT_LENGTH = 60_000;
 
@@ -45,11 +46,7 @@ const prepareBlocks = (blocks: RichBlock[]): RichBlockNode[] =>
 const extractText = async (
 	bytes: Buffer<ArrayBuffer>,
 	format: string,
-	{
-		abortController,
-	}: {
-		abortController: AbortController;
-	},
+	{ abortController, usage }: Parameters<typeof getMessageContent>[1],
 ) => {
 	if (format === "text") {
 		return bytes.toString("utf8");
@@ -57,6 +54,7 @@ const extractText = async (
 	if (format !== "pdf") {
 		const { text } = await generateTranscription({
 			adapter: transcriptionAdapter,
+			middleware: [usage.transcriptionMiddleware],
 			threadId: crypto.randomUUID(),
 			audio: new Blob([bytes], { type: format }),
 			abortSignal: abortController.signal,
@@ -65,6 +63,7 @@ const extractText = async (
 	}
 	const { text, chunks } = await chat({
 		adapter: documentAdapter,
+		middleware: [usage.middleware],
 		threadId: crypto.randomUUID(),
 		abortController,
 		stream: false,
@@ -141,8 +140,11 @@ const getAttachment = ({ photo, document, voice }: Attachment) => {
 
 const downloadFile = async (
 	fileId: string,
-	{ getFile, abortController }: Parameters<typeof getMessageContent>[1],
+	{ getFile, abortController, usage }: Parameters<typeof getMessageContent>[1],
 ) => {
+	if (usage.exhausted) {
+		return undefined;
+	}
 	const { path } = await getFile(fileId);
 	if (!path) {
 		return undefined;
@@ -181,9 +183,11 @@ const getFileDescription = async (
 			},
 		};
 	}
-	const value = await extractText(bytes, format, {
-		abortController: ctx.abortController,
-	});
+	// Another chat linked to this user may have spent the balance during download.
+	if (format !== "text" && ctx.usage.exhausted) {
+		return;
+	}
+	const value = await extractText(bytes, format, ctx);
 	if (!value) {
 		throw new Error("Attachment extraction returned no text");
 	}
@@ -198,6 +202,7 @@ export const getMessageContent = async (
 	ctx: {
 		getFile: (fileId: string) => Promise<{ path?: string; size?: number }>;
 		abortController: AbortController;
+		usage: Usage;
 	},
 ) => {
 	if (message.text) {

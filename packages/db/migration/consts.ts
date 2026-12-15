@@ -29,6 +29,10 @@ export const SESSIONS = {
 	},
 } as const;
 
+export const USER_INREFENCE_USAGE = {
+	TABLE_NAME: "userInferenceUsage",
+} as const;
+
 export const BOT_LINKS = {
 	TABLE_NAME: "botLinks",
 	INDEXES: {

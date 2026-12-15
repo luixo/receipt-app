@@ -107,6 +107,14 @@ export interface Session {
   userId: UserId;
 }
 
+export interface UserInferenceUsage {
+  lastBatchId: string | null;
+  lastResetAt: Generated<Temporal.ZonedDateTime>;
+  limit: Numeric | null;
+  spent: Generated<Numeric>;
+  userId: UserId;
+}
+
 export interface User {
   avatarTimestamp: Temporal.ZonedDateTime | null;
   confirmationToken: string | null;
@@ -137,6 +145,7 @@ export interface DB {
   receipts: Receipt;
   resetPasswordIntentions: ResetPasswordIntention;
   sessions: Session;
+  userInferenceUsage: UserInferenceUsage;
   users: User;
   userSettings: UserSetting;
 }

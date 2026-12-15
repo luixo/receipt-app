@@ -14,13 +14,14 @@ import type { getMessageContent } from "./content";
 import type { Dictionary } from "./i18n";
 import type { ToolContext } from "./tools";
 import { tools } from "./tools";
+import type { Usage } from "./usage";
 
 type LocalContext = Parameters<typeof llmReply>[2];
 
 // oxlint-disable-next-line func-style
 async function* textDeltas(
 	chunks: AsyncIterable<StreamChunk>,
-	{ i18n }: LocalContext,
+	{ i18n, usage }: LocalContext,
 ) {
 	let currentMessageId: string | undefined = undefined;
 	let loopStopped = false;
@@ -44,7 +45,10 @@ async function* textDeltas(
 		}
 	}
 	if (loopStopped) {
-		yield `${currentMessageId ? "\n\n" : ""}${i18n.chat.stepLimits}`;
+		const message = usage.exhausted
+			? i18n.chat.allowanceOut
+			: i18n.chat.stepLimits;
+		yield `${currentMessageId ? "\n\n" : ""}${message}`;
 	} else if (!currentMessageId) {
 		throw new Error("Inference finished without a text response");
 	}
@@ -74,6 +78,7 @@ export const llmReply = async (
 	ctx: {
 		i18n: Dictionary;
 		abortController: AbortController;
+		usage: Usage;
 	},
 ) => {
 	const clearTyping = await showTyping();

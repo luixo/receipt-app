@@ -208,6 +208,30 @@ export const insertConnectedPeers = async (
 	]);
 };
 
+type InferenceUsage = {
+	userId: UserId;
+	spent: number;
+	limit?: number | null;
+	lastResetAt?: Temporal.ZonedDateTime;
+};
+
+export const insertInferenceUsage = async (
+	ctx: TestContext,
+	data: InferenceUsage,
+) => {
+	const database = assertDatabase(ctx);
+	const result = await database
+		.insertInto("userInferenceUsage")
+		.values(data)
+		.returningAll()
+		.executeTakeFirstOrThrow();
+	return {
+		spent: result.spent,
+		lastResetAt: result.lastResetAt,
+		limit: result.limit,
+	};
+};
+
 export const insertBotLink = (ctx: TestContext, link: BotLink) =>
 	assertDatabase(ctx).insertInto("botLinks").values(link).execute();
 

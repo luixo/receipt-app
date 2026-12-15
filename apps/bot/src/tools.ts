@@ -47,6 +47,8 @@ const forbiddenHandlers = new Set<TRPCKey>([
 	"auth.resetPassword",
 	"auth.voidUser",
 	"bot.getAuthorization",
+	"bot.getUsage",
+	"bot.addUsage",
 	"utils.ping",
 	"sessions.cleanup",
 ]);

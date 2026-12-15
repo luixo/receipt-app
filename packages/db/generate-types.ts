@@ -39,6 +39,7 @@ const TYPES: Record<
 		importSource: "~db/ids",
 		tables: {
 			botLinks: ["userId"],
+			userInferenceUsage: ["userId"],
 			userSettings: ["userId"],
 			sessions: ["userId"],
 			users: ["id"],

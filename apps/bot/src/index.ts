@@ -12,6 +12,7 @@ import { llmReply } from "./llm";
 import { logger } from "./logger";
 import { createThreadManager } from "./persistence";
 import { getRunner } from "./runner";
+import { createUsageTracker } from "./usage";
 
 const botTrpcClient = getServerTrpcClient({
 	url: env.API_BASE_URL ?? env.WEB_BASE_URL,
@@ -23,7 +24,10 @@ const botTrpcClient = getServerTrpcClient({
 
 const threadManager = createThreadManager();
 
-const { bot, generalBot, run } = getRunner();
+const usageTracker = createUsageTracker(botTrpcClient.bot);
+const { bot, generalBot, run } = getRunner({
+	onStop: () => usageTracker.flush(),
+});
 
 bot.command("start", async (ctx) => {
 	const i18n = getI18n(ctx.from.language_code);
@@ -68,11 +72,16 @@ bot.on(supportedMessages, async (ctx) => {
 
 	const abortController = new AbortController();
 	const thread = threadManager.getThread(ctx.chat.id, link.userId);
-
+	const usage = await usageTracker.get(link.userId);
 	const content = await getMessageContent(ctx.message, {
 		getFile,
 		abortController,
+		usage,
 	});
+	if (usage.exhausted) {
+		await ctx.reply(i18n.chat.allowanceOut);
+		return;
+	}
 	if (content === undefined) {
 		await ctx.reply(i18n.chat.unsupportedAttachment);
 		return;
@@ -101,11 +110,12 @@ bot.on(supportedMessages, async (ctx) => {
 					abortController.signal as GrammyAbortSignal,
 				);
 			},
-			middlewares: [thread.middleware],
+			middlewares: [usage.middleware, thread.middleware],
 		},
 		{
 			abortController,
 			i18n,
+			usage,
 		},
 	);
 });
