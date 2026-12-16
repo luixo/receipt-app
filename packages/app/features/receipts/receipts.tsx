@@ -146,8 +146,12 @@ export const Receipts = suspendedFallback<Props>(
 					<Trans
 						t={t}
 						i18nKey="list.empty.message"
+						parent={View}
+						className="flex-row items-center justify-center"
 						components={{
-							text: <Text variant="h3" />,
+							text: (
+								<Text variant="h3" className="shrink text-xl sm:text-2xl" />
+							),
 							icon: (
 								<ButtonLink
 									to="/receipts/add"

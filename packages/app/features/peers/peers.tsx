@@ -20,6 +20,7 @@ import { useTRPC } from "~app/utils/trpc";
 import { Icon } from "~components/icons";
 import { ButtonLink, Link } from "~components/link";
 import { Text } from "~components/text";
+import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
 
 const PeerPreview = suspendedFallback<{
@@ -64,8 +65,12 @@ export const Peers: React.FC<Props> = suspendedFallback(
 					<Trans
 						t={t}
 						i18nKey="list.empty.message"
+						parent={View}
+						className="flex-row items-center justify-center"
 						components={{
-							text: <Text variant="h3" />,
+							text: (
+								<Text variant="h3" className="shrink text-xl sm:text-2xl" />
+							),
 							icon: (
 								<ButtonLink
 									to="/peers/add"
