@@ -85,6 +85,7 @@ export const ITEM_PARTICIPANTS_DEPRECATED = {
 } as const;
 
 export const RECEIPT_ITEM_CONSUMERS = {
+	TABLE_NAME: "receiptItemConsumers",
 	INDEXES: {
 		ITEM_ID: "receiptItemConsumers:itemId:index",
 	},
