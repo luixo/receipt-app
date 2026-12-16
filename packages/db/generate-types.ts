@@ -1,10 +1,10 @@
-import type { IdentifierNode } from "kysely-codegen";
 import {
 	AliasDeclarationNode,
 	Cli,
+	IdentifierNode,
 	TypeScriptSerializer,
 } from "kysely-codegen";
-import { entries, fromEntries, values } from "remeda";
+import { entries, fromEntries, mapValues } from "remeda";
 
 import type { DB } from "~db/types.gen";
 
@@ -19,23 +19,20 @@ const typeMapping = {
 const TYPES: Record<
 	string,
 	{
-		expression: string;
-		importSource?: string;
+		importSource: string;
 		tables: Partial<{
 			[K in keyof DB]: (keyof DB[K])[];
 		}>;
 	}
 > = {
-	currencyCode: {
-		expression: "CurrencyCode",
+	CurrencyCode: {
 		importSource: "~app/utils/currency",
 		tables: {
 			debts: ["currencyCode"],
 			receipts: ["currencyCode"],
 		},
 	},
-	userId: {
-		expression: "UserId",
+	UserId: {
 		importSource: "~db/ids",
 		tables: {
 			botLinks: ["userId"],
@@ -46,30 +43,20 @@ const TYPES: Record<
 			debts: ["ownerUserId"],
 			receipts: ["ownerUserId"],
 			resetPasswordIntentions: ["userId"],
-			peers: ["ownerUserId"],
+			peers: ["ownerUserId", "connectedUserId"],
 		},
 	},
-	botIdentification: {
-		expression: "BotIdentification",
+	BotIdentification: {
 		importSource: "~db/ids",
 		tables: { botLinks: ["botIdentification"] },
 	},
-	// Kysely can't introspect references ids yet
-	userIdNullable: {
-		expression: "UserId | null",
-		tables: {
-			peers: ["connectedUserId"],
-		},
-	},
-	debtId: {
-		expression: "DebtId",
+	DebtId: {
 		importSource: "~db/ids",
 		tables: {
 			debts: ["id"],
 		},
 	},
-	receiptItemId: {
-		expression: "ReceiptItemId",
+	ReceiptItemId: {
 		importSource: "~db/ids",
 		tables: {
 			receiptItemConsumers: ["itemId"],
@@ -77,31 +64,22 @@ const TYPES: Record<
 			receiptItemPayers: ["itemId"],
 		},
 	},
-	receiptId: {
-		expression: "ReceiptId",
+	ReceiptId: {
 		importSource: "~db/ids",
 		tables: {
+			debts: ["receiptId"],
 			receiptItems: ["receiptId"],
 			receiptParticipants: ["receiptId"],
 			receipts: ["id"],
 		},
 	},
-	// Kysely can't introspect references ids yet
-	receiptIdNullable: {
-		expression: "ReceiptId | null",
-		tables: {
-			debts: ["receiptId"],
-		},
-	},
-	sessionsSessionId: {
-		expression: "SessionId",
+	SessionId: {
 		importSource: "~db/ids",
 		tables: {
 			sessions: ["sessionId"],
 		},
 	},
-	peerId: {
-		expression: "PeerId",
+	PeerId: {
 		importSource: "~db/ids",
 		tables: {
 			debts: ["peerId"],
@@ -139,18 +117,18 @@ await new Cli().run({
 		camelCase: true,
 		outFile: "src/types.gen.ts",
 		serializer: { serializeFile: serializer.serializeFile.bind(serializer) },
-		customImports: fromEntries(
-			values(TYPES).flatMap(({ expression, importSource }) =>
-				importSource ? [[expression, importSource] as const] : [],
-			),
-		),
+		customImports: mapValues(TYPES, ({ importSource }) => importSource),
 		overrides: {
+			// String overrides use the legacy TypeScript compiler API and skip nullability.
 			columns: fromEntries(
-				values(TYPES).flatMap(({ expression, tables }) =>
+				entries(TYPES).flatMap(([typeName, { tables }]) =>
 					entries(tables).flatMap(([tableName, columnNames]) =>
 						columnNames.map(
 							(columnName) =>
-								[`${tableName}.${columnName}`, expression] as const,
+								[
+									`${tableName}.${columnName}`,
+									new IdentifierNode(typeName),
+								] as const,
 						),
 					),
 				),
