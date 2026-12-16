@@ -8,7 +8,7 @@ test("Missing Telegram user", async ({
 	expectScreenshotWithSchemes,
 }) => {
 	await openBot({ injectedData: "" });
-	await expect(emptyCard("Can't link the bot")).toBeVisible();
+	await expect(emptyCard("Can't link the bot").visible()).toHaveCount(1);
 	await expectScreenshotWithSchemes("missing-user", {
 		noStickyMenuMask: true,
 	});
