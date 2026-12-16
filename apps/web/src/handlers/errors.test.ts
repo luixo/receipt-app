@@ -25,9 +25,6 @@ describe("errors formatting", () => {
 			const queryError = await client.user.get.query().catch((error) => error);
 			expect(queryError).toBeInstanceOf(TRPCClientError);
 			const typedError = queryError as TRPCClientError<typeof router>;
-			expect(typedError.shape?.data.stack).toMatch(
-				/^TRPCError: Session id mismatch\n/,
-			);
 			expect(typedError.shape).toStrictEqual<(typeof typedError)["shape"]>({
 				code: TRPC_ERROR_CODES_BY_KEY.UNAUTHORIZED,
 				message: "Session id mismatch",
@@ -35,10 +32,25 @@ describe("errors formatting", () => {
 					code: "UNAUTHORIZED",
 					httpStatus: 401,
 					path: "user.get",
-					stack: typedError.shape?.data.stack,
 				},
-				input: undefined,
 			});
+		});
+	});
+
+	test("serialized recovery errors omit credentials", async ({ ctx }) => {
+		await withTestServer(ctx, router, async ({ url }) => {
+			const client = getTestClient<typeof router>(ctx, url);
+			const token = ctx.getTestUuid();
+			const password = "synthetic-password";
+			const failure = await client.auth.resetPassword
+				.mutate({ token, password })
+				.catch((error: unknown) => error);
+			expect(failure).toBeInstanceOf(TRPCClientError);
+			const serialized = JSON.stringify(
+				(failure as TRPCClientError<typeof router>).shape,
+			);
+			expect(serialized).not.toContain(token);
+			expect(serialized).not.toContain(password);
 		});
 	});
 

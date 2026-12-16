@@ -1,6 +1,6 @@
 import { TRPCError, initTRPC } from "@trpc/server";
 import { performance } from "node:perf_hooks";
-import { isNonNullish, unique } from "remeda";
+import { isNonNullish, omit, unique } from "remeda";
 
 import { AUTH_COOKIE } from "~app/utils/auth";
 import {
@@ -36,11 +36,14 @@ export const t = initTRPC
 	.create({
 		transformer,
 		errorFormatter: (opts) => {
-			const { shape, error, input } = opts;
+			const { shape, error } = opts;
 			return {
 				...shape,
-				message: formatErrorMessage(error, shape.message),
-				input,
+				message:
+					error.code === "INTERNAL_SERVER_ERROR"
+						? "Internal server error"
+						: formatErrorMessage(error, shape.message),
+				data: omit(shape.data, ["stack"]),
 			};
 		},
 		defaultMeta: {

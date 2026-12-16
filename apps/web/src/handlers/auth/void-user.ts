@@ -26,7 +26,7 @@ export const procedure = unauthProcedure
 		if (!user) {
 			throw new TRPCError({
 				code: "NOT_FOUND",
-				message: `There is no user with confirmation token "${input.token}".`,
+				message: "There is no user with this confirmation token.",
 			});
 		}
 		await database

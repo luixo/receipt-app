@@ -155,7 +155,7 @@ describe("batching", () => {
 				const [, error] = elements;
 				expect(error).toBeInstanceOf(TRPCClientError);
 				const typedError = error as TRPCClientError<typeof router>;
-				expect(typedError.shape?.message).toMatch("Failed mapElement call");
+				expect(typedError.shape?.message).toBe("Internal server error");
 			});
 		});
 
@@ -174,13 +174,9 @@ describe("batching", () => {
 					(error) => error as TRPCClientError<typeof router>,
 				);
 				assert(typedErrors[0]);
-				expect(typedErrors[0].shape?.message).toMatch(
-					"Failed getElements call",
-				);
+				expect(typedErrors[0].shape?.message).toMatch("Internal server error");
 				assert(typedErrors[1]);
-				expect(typedErrors[1].shape?.message).toMatch(
-					"Failed getElements call",
-				);
+				expect(typedErrors[1].shape?.message).toMatch("Internal server error");
 			});
 		});
 
@@ -200,7 +196,7 @@ describe("batching", () => {
 				const [, error] = elements;
 				expect(error).toBeInstanceOf(TRPCClientError);
 				const typedError = error as TRPCClientError<typeof router>;
-				expect(typedError.shape?.message).toMatch("Missing element error");
+				expect(typedError.shape?.message).toBe("Internal server error");
 			});
 		});
 	});

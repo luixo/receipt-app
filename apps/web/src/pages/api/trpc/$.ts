@@ -2,7 +2,6 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
 import type { Register, RouteMethodHandlerFn } from "@tanstack/react-start";
 import { proxyRequest } from "@tanstack/react-start/server";
-import { TRPCError } from "@trpc/server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
 import { DEFAULT_TRPC_ENDPOINT } from "~app/contexts/links-context";
@@ -96,36 +95,11 @@ const callback = async (
 			if (!ctx) {
 				return;
 			}
-			if (error instanceof TRPCError && !error.message) {
-				const errors =
-					error.cause instanceof AggregateError ? error.cause.errors : [error];
-				const internalConnectionError = errors.find(
-					(
-						subError: Record<string, unknown>,
-					): subError is {
-						syscall: "connect";
-						code: "ECONNREFUSED";
-						address: string;
-						port: number;
-					} =>
-						subError.syscall === "connect" && subError.code === "ECONNREFUSED",
-				);
-				if (internalConnectionError) {
-					throw new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: `Can't connect to the ${internalConnectionError.address}:${internalConnectionError.port}`,
-					});
-				}
-			}
 			if (error.code === "UNAUTHORIZED" && path === "user.get") {
 				// Do not log an attempt to fetch the  user without a cookie
 				return;
 			}
-			ctx.logger.error(
-				`[${error.code}] [${
-					ctx.reqHeaders.get("user-agent") ?? "no-user-agent"
-				}] ${type} "${path}": ${error.message}`,
-			);
+			ctx.logger.error(`[${error.code}] ${type} "${path}"`);
 		},
 		responseMeta: ({ ctx }) => ({
 			status: 200,

@@ -173,9 +173,7 @@ describe("tRPC endpoint", () => {
 				headers: { "x-error": errorMessage, "user-agent": userAgent },
 			});
 			expect(spy).toHaveBeenCalledTimes(1);
-			expect(spy).toHaveBeenLastCalledWith(
-				`[BAD_REQUEST] [${userAgent}] query "query": ${errorMessage}`,
-			);
+			expect(spy).toHaveBeenLastCalledWith(`[BAD_REQUEST] query "query"`);
 			spy.mockRestore();
 		});
 

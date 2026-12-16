@@ -48,7 +48,7 @@ describe("auth.voidUser", () => {
 			await expectTRPCError(
 				() => caller.procedure({ token: confirmationToken }),
 				"NOT_FOUND",
-				`There is no user with confirmation token "${confirmationToken}".`,
+				"There is no user with this confirmation token.",
 			);
 		});
 	});
