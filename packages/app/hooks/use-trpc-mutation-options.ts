@@ -116,7 +116,7 @@ export const useTrpcMutationOptions = <
 					toastObject,
 				};
 			},
-			onError: (error, vars, internalContext) => {
+			onError: (error, vars, internalContext, mutationContext) => {
 				// We're sure `internalContext` exists here
 				// oxlint-disable-next-line typescript/no-non-null-assertion
 				const sureInternalContext = internalContext!;
@@ -127,18 +127,19 @@ export const useTrpcMutationOptions = <
 				} = sureInternalContext;
 				void mutationToaster.errorToast({
 					toastArgs: getToastArgs(sureInternalContext),
-					errorArgs: [error, vars, lifecycleContext],
+					errorArgs: [error, vars, lifecycleContext, mutationContext],
 					toastObject,
 				});
-				onError?.(error, vars, lifecycleContext);
+				onError?.(error, vars, lifecycleContext, mutationContext);
 				revertFn?.();
 				return onErrorTrpc?.(...getTrpcArgs(sureInternalContext))(
 					error,
 					vars,
 					lifecycleContext,
+					mutationContext,
 				);
 			},
-			onSuccess: (result, vars, internalContext) => {
+			onSuccess: (result, vars, internalContext, mutationContext) => {
 				const {
 					toastObject,
 					context: lifecycleContext,
@@ -149,7 +150,7 @@ export const useTrpcMutationOptions = <
 				const sureLifecycleContext = lifecycleContext!;
 				void mutationToaster.successToast({
 					toastArgs: getToastArgs(internalContext),
-					successArgs: [result, vars, sureLifecycleContext],
+					successArgs: [result, vars, sureLifecycleContext, mutationContext],
 					toastObject,
 				});
 				finalizeFn?.();
@@ -157,21 +158,23 @@ export const useTrpcMutationOptions = <
 					result,
 					vars,
 					sureLifecycleContext,
+					mutationContext,
 				);
-				onSuccess?.(result, vars, sureLifecycleContext);
+				onSuccess?.(result, vars, sureLifecycleContext, mutationContext);
 				return trpcResult;
 			},
-			onSettled: (result, error, vars, internalContext) => {
+			onSettled: (result, error, vars, internalContext, mutationContext) => {
 				// We're sure `internalContext` exists here
 				// oxlint-disable-next-line typescript/no-non-null-assertion
 				const sureInternalContext = internalContext!;
 				const { context: lifecycleContext } = sureInternalContext;
-				onSettled?.(result, error, vars, lifecycleContext);
+				onSettled?.(result, error, vars, lifecycleContext, mutationContext);
 				return onSettledTrpc?.(...getTrpcArgs(sureInternalContext))(
 					result,
 					error,
 					vars,
 					lifecycleContext,
+					mutationContext,
 				);
 			},
 			...rest,

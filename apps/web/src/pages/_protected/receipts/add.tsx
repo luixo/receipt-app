@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_protected/receipts/add")({
 	loader: async (ctx) => {
 		await ctx.context.i18nContext.loadNamespaces("receipts");
 		const trpc = getLoaderTrpcClient(ctx.context);
-		await Promise.all([
-			ctx.context.queryClient.prefetchQuery(trpc.user.get.queryOptions()),
-			ctx.context.queryClient.prefetchQuery(
+		await Promise.allSettled([
+			ctx.context.queryClient.query(trpc.user.get.queryOptions()),
+			ctx.context.queryClient.query(
 				trpc.currency.top.queryOptions({ options: { type: "receipts" } }),
 			),
 		]);

@@ -3,6 +3,7 @@ import assert from "node:assert";
 
 import { PRETEND_USER_STORE_NAME } from "~app/utils/store/pretend-user";
 import { expect } from "~tests/frontend/fixtures";
+import { defaultGenerateDebtIntentions } from "~tests/frontend/generators/debts";
 
 import { test } from "./utils";
 
@@ -144,6 +145,34 @@ test("Become can be cancelled, confirmed, persists through navigation and reload
 	expect(
 		await cookieManager.getCookie(PRETEND_USER_STORE_NAME),
 	).toBeUndefined();
+});
+
+test("Switching accounts restores each user's cached debt count", async ({
+	api,
+	page,
+	faker,
+	mockAdmin,
+	becomeButton,
+	becomeDialog,
+}) => {
+	const { peer } = await mockAdmin();
+	const items = defaultGenerateDebtIntentions({
+		faker,
+		amount: 2,
+		peerId: peer.id,
+	});
+	api.mockFirst("debtIntentions.getAll", { items: items.slice(0, 1) });
+	await page.navigate({ to: "/admin" });
+	const badge = page.getByRole("link", { name: /Debts/ }).getByTestId("badge");
+	await expect(badge).toHaveText("1");
+
+	api.mockFirst("debtIntentions.getAll", { items });
+	await becomeButton.first().click();
+	await becomeDialog.getByRole("button", { name: "Yes" }).click();
+	await expect(badge).toHaveText("2");
+
+	await page.getByRole("button", { name: "Reset to self" }).click();
+	await expect(badge).toHaveText("1");
 });
 
 test("admin.users failure shows an error", async ({

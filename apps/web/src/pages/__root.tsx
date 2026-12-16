@@ -3,7 +3,7 @@ import { AppRegistry } from "react-native";
 
 import type { I18nContext } from "@oxiul/i18n";
 import type { QueryClient } from "@tanstack/react-query";
-import { isServer } from "@tanstack/react-query";
+import { environmentManager } from "@tanstack/react-query";
 import {
 	HeadContent,
 	Outlet,
@@ -105,6 +105,7 @@ const RootComponent = () => {
 
 	const linksContext = React.useMemo<LinksContextType>(() => {
 		const headers = getHeaders();
+		const isServer = environmentManager.isServer();
 		return {
 			debug: searchParams.debug,
 			url:

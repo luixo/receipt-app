@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_protected/debts/intentions")({
 	loader: async (ctx) => {
 		await ctx.context.i18nContext.loadNamespaces("debts");
 		const trpc = getLoaderTrpcClient(ctx.context);
-		await ctx.context.queryClient.fetchQuery(
+		await ctx.context.queryClient.query(
 			trpc.debtIntentions.getAll.queryOptions(),
 		);
 	},

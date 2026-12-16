@@ -16,10 +16,12 @@ The fallback can be a static `ReactNode` or a `React.FC<Props>` if the skeleton 
 When a query input depends on optional data, pass `skipToken` as the input:
 
 ```ts
-trpc.receipts.get.useQuery(receiptId ? { id: receiptId } : skipToken);
+useQuery(
+	trpc.receipts.get.queryOptions(receiptId ? { id: receiptId } : skipToken),
+);
 ```
 
-Both `useQuery` and `useSuspenseQuery` accept `skipToken`. With `useSuspenseQuery`, the component suspends until the token becomes non-skip and data is available.
+`useSuspenseQuery` and `usePrefetchQuery` require a query function. Use `useQuery` for optional data, or render the Suspense component only when the input is ready.
 
 ## Type-safe cache reads
 
@@ -31,12 +33,12 @@ Both `useQuery` and `useSuspenseQuery` accept `skipToken`. With `useSuspenseQuer
 
 ## Prefetching sibling data
 
-When nearby items will be needed but aren't cached yet, prefetch them:
+Use `queryClient.query` to fetch and cache data. For optional prefetches, catch errors with `noop` from `@tanstack/react-query` so the consuming component handles them:
 
 ```ts
-useEffect(() => {
-	queryClient.prefetchQuery(trpc.some.procedure.queryOptions(input));
-}, [ids]);
+React.useEffect(() => {
+	void queryClient.query(trpc.peers.get.queryOptions({ id })).catch(noop);
+}, [id, queryClient, trpc]);
 ```
 
 Server-side batching makes this cheap.

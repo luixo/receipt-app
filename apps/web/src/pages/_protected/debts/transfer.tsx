@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_protected/debts/transfer")({
 		await Promise.all(
 			[ctx.deps.to, ctx.deps.from].map(async (peerId) => {
 				if (peerId) {
-					await ctx.context.queryClient.fetchQuery(
+					await ctx.context.queryClient.query(
 						trpc.peers.get.queryOptions({ id: peerId }),
 					);
 				}

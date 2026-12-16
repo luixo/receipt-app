@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ResetPasswordScreen } from "~app/features/reset-password/reset-password-screen";
@@ -13,11 +14,13 @@ export const Route = createFileRoute("/_public/reset-password")({
 		await ctx.context.i18nContext.loadNamespaces("reset-password");
 		const trpc = getLoaderTrpcClient(ctx.context);
 		if (ctx.deps.token) {
-			await ctx.context.queryClient.prefetchQuery(
-				trpc.resetPasswordIntentions.get.queryOptions({
-					token: ctx.deps.token,
-				}),
-			);
+			await ctx.context.queryClient
+				.query(
+					trpc.resetPasswordIntentions.get.queryOptions({
+						token: ctx.deps.token,
+					}),
+				)
+				.catch(noop);
 		}
 	},
 	head: ({ match }) => ({

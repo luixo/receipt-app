@@ -1,7 +1,7 @@
 import type React from "react";
 
 import type { QueryKey } from "@tanstack/react-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { noop, useQueryClient } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
 import type { ResolverDef, TRPCQueryOptions } from "@trpc/tanstack-react-query";
@@ -20,9 +20,7 @@ const getPrefetchPromise = async (
 	options: ReturnType<TRPCQueryOptions<ResolverDef>>,
 ) => {
 	try {
-		const query = (await ctx.context.queryClient.fetchQuery(
-			options,
-		)) as unknown;
+		const query = await ctx.context.queryClient.query(options);
 		return transformer.serialize(query);
 	} catch (error) {
 		return { [ERROR_TAG]: true, message: String(error) };
@@ -95,16 +93,18 @@ export const HydrationBoundary: React.FC<React.PropsWithChildren> = ({
 	useMountEffect(setMounted);
 	if (!isMounted) {
 		for (const query of prefetchedQueries) {
-			void localQueryClient.prefetchQuery({
-				queryKey: query.queryKey,
-				queryFn: async () => {
-					const result = await query.promise;
-					if (ERROR_TAG in result) {
-						throw new TRPCClientError(result.message);
-					}
-					return transformer.deserialize(result);
-				},
-			});
+			void localQueryClient
+				.query({
+					queryKey: query.queryKey,
+					queryFn: async () => {
+						const result = await query.promise;
+						if (ERROR_TAG in result) {
+							throw new TRPCClientError(result.message);
+						}
+						return transformer.deserialize(result);
+					},
+				})
+				.catch(noop);
 		}
 		for (const error of matchErrors) {
 			if ("errorObject" in error) {
@@ -113,12 +113,14 @@ export const HydrationBoundary: React.FC<React.PropsWithChildren> = ({
 					castedError.queryKey,
 					castedError.errorObject,
 				);
-				void localQueryClient.prefetchQuery({
-					queryKey: serializedError.queryKey,
-					queryFn: () => {
-						throw serializedError.errorObject;
-					},
-				});
+				void localQueryClient
+					.query({
+						queryKey: serializedError.queryKey,
+						queryFn: () => {
+							throw serializedError.errorObject;
+						},
+					})
+					.catch(noop);
 			}
 		}
 	}

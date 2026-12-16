@@ -9,7 +9,7 @@
 				"errorUpdateCount": 1,
 				"fetchFailureCount": 1,
 				"fetchMeta": null,
-				"isInvalidated": false,
+				"isInvalidated": true,
 				"status": "error",
 				"fetchStatus": "idle"
 			}

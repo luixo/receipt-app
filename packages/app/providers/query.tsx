@@ -5,7 +5,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { QueryClientsRecord } from "~app/contexts/query-clients-context";
 import {
 	QueryClientsContext,
-	SELF_QUERY_CLIENT_KEY,
 	getQueryClient,
 } from "~app/contexts/query-clients-context";
 
@@ -18,6 +17,10 @@ export const QueryProvider: React.FC<React.PropsWithChildren<Props>> = ({
 	children,
 }) => {
 	const [queryClients, setQueryClients] = React.use(QueryClientsContext);
+	const queryClient = React.useMemo(
+		() => queryClients[queryClientKey] ?? getQueryClient(),
+		[queryClientKey, queryClients],
+	);
 	React.useEffect(() => {
 		setQueryClients((prevQueryClients) => {
 			if (prevQueryClients[queryClientKey]) {
@@ -25,15 +28,14 @@ export const QueryProvider: React.FC<React.PropsWithChildren<Props>> = ({
 			}
 			return {
 				...prevQueryClients,
-				[queryClientKey]: getQueryClient(),
+				[queryClientKey]: queryClient,
 			};
 		});
-	}, [queryClientKey, setQueryClients]);
-	const queryClient = React.useMemo(
-		() => queryClients[queryClientKey] || queryClients[SELF_QUERY_CLIENT_KEY],
-		[queryClientKey, queryClients],
-	);
+	}, [queryClient, queryClientKey, setQueryClients]);
+	// Query observers keep the client they were created with.
 	return (
-		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+		<QueryClientProvider key={String(queryClientKey)} client={queryClient}>
+			{children}
+		</QueryClientProvider>
 	);
 };

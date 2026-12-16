@@ -1,9 +1,9 @@
-import { isServer } from "@tanstack/react-query";
+import { environmentManager } from "@tanstack/react-query";
 import { del, get, set } from "idb-keyval";
 
 import type { Props } from "~app/providers/persist-client";
 
-export const storage: Props["storage"] = isServer
+export const storage: Props["storage"] = environmentManager.isServer()
 	? undefined
 	: {
 			setItem: set,

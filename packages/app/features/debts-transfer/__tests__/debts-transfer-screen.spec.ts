@@ -130,11 +130,15 @@ test.describe("Peer selection", () => {
 		openDebtsTransferScreen,
 		awaitCacheKey,
 		transferForm,
+		allMaxButton,
+		submitButton,
 	}) => {
 		const { fromPeer } = await mockDebtsTransfer();
 		await openDebtsTransferScreen({ fromPeerId: fromPeer.id });
 		await awaitCacheKey("debts.getAllPeer");
 		await expect(transferForm).toBeVisible();
+		await allMaxButton.click();
+		await expect(submitButton).toBeDisabled();
 	});
 
 	test("Only to peer selected without from shows no form", async ({

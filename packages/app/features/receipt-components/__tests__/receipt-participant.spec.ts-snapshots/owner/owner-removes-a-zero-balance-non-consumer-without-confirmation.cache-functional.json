@@ -8,7 +8,8 @@
 				"status": "pending",
 				"fetchStatus": "idle"
 			},
-			"promise": "<undefined>"
+			"promise": "<undefined>",
+			"queryType": "infinite"
 		},
 		"peers.suggestTop:[{\"filterIds\":[\"665ac126-a572-4125-a2ff-61a9e6bf75e6\",\"95697967-1264-4f20-a726-f6297a147b31\",\"3b92fa36-c649-48e2-85dd-78aac05c4424\"],\"limit\":5,\"options\":{\"receiptId\":\"82d51d0b-5d31-479c-8a08-d981fe210b82\",\"type\":\"not-connected-receipt\"}}]": {
 			"state": {

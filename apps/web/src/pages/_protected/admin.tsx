@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_protected/admin")({
 	loader: async (ctx) => {
 		await ctx.context.i18nContext.loadNamespaces("admin");
 		const trpc = getLoaderTrpcClient(ctx.context);
-		const user = await ctx.context.queryClient.fetchQuery(
+		const user = await ctx.context.queryClient.query(
 			trpc.user.get.queryOptions(),
 		);
 		if (user.user.role !== "admin") {

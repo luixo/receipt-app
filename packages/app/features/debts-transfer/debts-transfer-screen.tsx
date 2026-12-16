@@ -4,8 +4,7 @@ import {
 	hashKey,
 	skipToken,
 	useMutation,
-	usePrefetchQuery,
-	useQueryClient,
+	useQuery,
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -71,14 +70,13 @@ const DebtsListForm = suspendedFallback<{
 			CurrencyCode[]
 		>([]);
 
-		const queryClient = useQueryClient();
 		const { data: fromPeerData } = useSuspenseQuery(
 			trpc.debts.getAllPeer.queryOptions({ peerId: fromPeerId }),
 		);
 		const { data: fromPeer } = useSuspenseQuery(
 			trpc.peers.get.queryOptions({ id: fromPeerId }),
 		);
-		usePrefetchQuery(
+		const { data: toPeer } = useQuery(
 			trpc.peers.get.queryOptions(toPeerId ? { id: toPeerId } : skipToken),
 		);
 		const [showResolvedDebts] = useShowResolvedDebts();
@@ -118,12 +116,6 @@ const DebtsListForm = suspendedFallback<{
 				onSubmit: formSchema,
 			},
 			onSubmit: ({ value }) => {
-				if (!toPeerId) {
-					throw new Error(`Expected to have target peer id`);
-				}
-				const toPeer = queryClient.getQueryData(
-					trpc.peers.get.queryOptions({ id: toPeerId }).queryKey,
-				);
 				if (!toPeer) {
 					throw new Error(`Expected to have target peer`);
 				}
@@ -330,7 +322,10 @@ const DebtsListForm = suspendedFallback<{
 								<Button
 									variant={mutationError ? "danger" : undefined}
 									isDisabled={
-										!canSubmit || mutationPending || fromPeerId === toPeerId
+										!canSubmit ||
+										mutationPending ||
+										!toPeer ||
+										fromPeerId === toPeerId
 									}
 									isLoading={mutationPending}
 									type="submit"

@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ConnectionIntentionsScreen } from "~app/features/connection-intentions/connection-intentions-screen";
@@ -9,9 +10,9 @@ export const Route = createFileRoute("/_protected/peers/connections")({
 	loader: async (ctx) => {
 		await ctx.context.i18nContext.loadNamespaces("peers");
 		const trpc = getLoaderTrpcClient(ctx.context);
-		await ctx.context.queryClient.prefetchQuery(
-			trpc.userConnectionIntentions.getAll.queryOptions(),
-		);
+		await ctx.context.queryClient
+			.query(trpc.userConnectionIntentions.getAll.queryOptions())
+			.catch(noop);
 	},
 	head: ({ match }) => ({
 		meta: [{ title: getTitle(match.context.i18nContext, "peersConnections") }],

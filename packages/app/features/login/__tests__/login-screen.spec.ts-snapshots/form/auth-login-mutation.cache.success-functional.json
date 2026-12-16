@@ -18,6 +18,7 @@
 				"error": null,
 				"errorUpdateCount": -1,
 				"fetchFailureCount": -1,
+				"isInvalidated": false,
 				"status": "success"
 			}
 		}

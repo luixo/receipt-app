@@ -16,14 +16,14 @@ export const Route = createFileRoute("/_protected/debts/peer/$id/exchange/all")(
 				return;
 			}
 			const trpc = getLoaderTrpcClient(ctx.context);
-			const debts = await ctx.context.queryClient.fetchQuery(
+			const debts = await ctx.context.queryClient.query(
 				trpc.debts.getAllPeer.queryOptions({ peerId: ctx.params.id }),
 			);
 			if (ctx.deps.from) {
 				const nonResolvedDebts = debts.items.filter(
 					(element) => element.sum !== 0,
 				);
-				await ctx.context.queryClient.fetchQuery(
+				await ctx.context.queryClient.query(
 					trpc.currency.rates.queryOptions({
 						from: ctx.deps.from,
 						to: nonResolvedDebts

@@ -122,7 +122,8 @@
 				"status": "pending",
 				"fetchStatus": "idle"
 			},
-			"promise": "<undefined>"
+			"promise": "<undefined>",
+			"queryType": "infinite"
 		},
 		"peers.suggestTop:[{\"filterIds\":[],\"limit\":5}]": {
 			"state": {

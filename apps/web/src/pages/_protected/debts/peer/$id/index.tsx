@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_protected/debts/peer/$id/")({
 			ctx,
 			async () => {
 				const [peerPaged] = await Promise.all([
-					ctx.context.queryClient.fetchQuery(
+					ctx.context.queryClient.query(
 						trpc.debts.getByPeerPaged.queryOptions({
 							peerId: ctx.params.id,
 							limit: withDefaultLimit(ctx.deps.limit, ctx.context),
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/_protected/debts/peer/$id/")({
 							},
 						}),
 					),
-					ctx.context.queryClient.fetchQuery(
+					ctx.context.queryClient.query(
 						trpc.debts.getAllPeer.queryOptions({ peerId: ctx.params.id }),
 					),
 				]);

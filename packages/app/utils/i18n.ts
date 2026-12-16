@@ -1,6 +1,6 @@
 import type { I18nContext, ResourceFetcher } from "@oxiul/i18n";
 import { createI18nContext as createOxiulI18nContext } from "@oxiul/i18n";
-import { isServer } from "@tanstack/react-query";
+import { environmentManager } from "@tanstack/react-query";
 import type { i18n as I18n, PostProcessorModule } from "i18next";
 import { capitalize, unique } from "remeda";
 import { z } from "zod";
@@ -94,7 +94,7 @@ export const configureI18nContext = (context: I18nContext) => {
 			unique(errors.map((error) => error.message)).join("\n"),
 		);
 	});
-	if (!isServer) {
+	if (!environmentManager.isServer()) {
 		context.on("init", () => {
 			if (isLanguage(instance.language)) {
 				void configureValidator(instance, instance.language);

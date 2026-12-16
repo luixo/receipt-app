@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_protected/debts/")({
 		const prefetched = await prefetchQueriesWith(
 			ctx,
 			() =>
-				ctx.context.queryClient.fetchQuery(
+				ctx.context.queryClient.query(
 					trpc.debts.getPeersPaged.queryOptions({
 						limit: withDefaultLimit(ctx.deps.limit, ctx.context),
 						cursor: ctx.deps.offset,

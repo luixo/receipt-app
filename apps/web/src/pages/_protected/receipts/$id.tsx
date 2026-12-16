@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_protected/receipts/$id")({
 	loader: async (ctx) => {
 		await ctx.context.i18nContext.loadNamespaces("receipts");
 		const trpc = getLoaderTrpcClient(ctx.context);
-		const receipt = await ctx.context.queryClient.fetchQuery(
+		const receipt = await ctx.context.queryClient.query(
 			trpc.receipts.get.queryOptions({ id: ctx.params.id }),
 		);
 		return { receiptName: receipt.name };

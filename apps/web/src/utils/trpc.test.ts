@@ -60,9 +60,7 @@ describe("Loader tRPC client", () => {
 					},
 				}),
 			});
-			await queryClient.fetchQuery(
-				client.utils.ping.queryOptions({ timeout: 0 }),
-			);
+			await queryClient.query(client.utils.ping.queryOptions({ timeout: 0 }));
 			expect(fetch).toHaveBeenCalledWith(
 				expect.stringMatching(/^https:\/\/receipt\.luixo\.me\//),
 				expect.objectContaining({
@@ -85,7 +83,7 @@ describe("Loader tRPC client", () => {
 				queryClient,
 				request: new Request(url),
 			});
-			const result = await queryClient.fetchQuery(
+			const result = await queryClient.query(
 				client.utils.ping.queryOptions({ timeout: 0 }),
 			);
 			expect(result).toStrictEqual({ message: "PONG" });
@@ -102,7 +100,7 @@ describe("Loader tRPC client", () => {
 					headers: { cookie: `${apiCookieNames.proxyPort}=1234` },
 				}),
 			});
-			const resultHeaders = await queryClient.fetchQuery(
+			const resultHeaders = await queryClient.query(
 				client.getHeaders.queryOptions(),
 			);
 			const expectedHeaders = [

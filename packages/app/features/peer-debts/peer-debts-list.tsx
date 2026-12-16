@@ -1,6 +1,7 @@
 import React from "react";
 
 import {
+	noop,
 	skipToken,
 	useMutation,
 	useQuery,
@@ -81,9 +82,9 @@ const useDebtsByIds = (debtIds: DebtId[]) => {
 	React.useEffect(() => {
 		for (const missingId of missingIds) {
 			// Debts are batched server-side so we can fetch all of them at once
-			void queryClient.prefetchQuery(
-				trpc.debts.get.queryOptions({ id: missingId }),
-			);
+			void queryClient
+				.query(trpc.debts.get.queryOptions({ id: missingId }))
+				.catch(noop);
 		}
 	}, [missingIds, queryClient, trpc]);
 	return debts;
@@ -196,12 +197,14 @@ const useConsecutiveDebtIds = ({
 	React.useEffect(() => {
 		for (const missingCursor of missingCursors) {
 			// Lists are batched server-side so we can fetch all of them at once
-			void queryClient.prefetchQuery(
-				trpc.debts.getByPeerPaged.queryOptions({
-					...input,
-					cursor: missingCursor,
-				}),
-			);
+			void queryClient
+				.query(
+					trpc.debts.getByPeerPaged.queryOptions({
+						...input,
+						cursor: missingCursor,
+					}),
+				)
+				.catch(noop);
 		}
 	}, [input, missingCursors, queryClient, trpc]);
 	return debtIds;
