@@ -40,9 +40,11 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 		snapshotQueries,
 		verifyToastTexts,
 	}) => {
+		const requestReceived = api.createPause();
 		const pause = api.createPause();
 		const mockErrorMessage = `Mock "receiptItemPayers.add" error`;
 		api.mockFirst("receiptItemPayers.add", async () => {
+			requestReceived.resolve();
 			await pause.promise;
 			throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 		});
@@ -56,6 +58,7 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 			async () => {
 				await modal().getByRole("option").nth(1).click();
 				await awaitCacheKey("receiptItemPayers.add", { input, pending: 1 });
+				await requestReceived.promise;
 			},
 			{ name: "pending" },
 		);
