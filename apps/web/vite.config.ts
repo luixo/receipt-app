@@ -33,9 +33,6 @@ const optimizedDeps = [
 	"react-native-safe-area-context",
 	"react-native-reanimated",
 	"react-native-worklets",
-	// https://github.com/ValentinH/react-easy-crop/issues/490#issuecomment-2034722747
-	"react-easy-crop",
-	"tslib",
 ];
 
 const rootDir = path.resolve(import.meta.dirname, "../..");
