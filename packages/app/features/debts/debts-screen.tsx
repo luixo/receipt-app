@@ -28,7 +28,6 @@ export const DebtsScreen = () => {
 					<>
 						<ButtonLink
 							to="/debts/transfer"
-							tone="accent"
 							title={t("list.buttons.transfer")}
 							variant="outline"
 							isIconOnly
@@ -37,7 +36,6 @@ export const DebtsScreen = () => {
 						</ButtonLink>
 						<ButtonLink
 							to="/debts/add"
-							tone="accent"
 							title={t("list.buttons.add")}
 							variant="outline"
 							isIconOnly
@@ -49,7 +47,6 @@ export const DebtsScreen = () => {
 								<ButtonLink
 									key="intentions"
 									to="/debts/intentions"
-									tone="accent"
 									title={t("list.buttons.intentions")}
 									variant="outline"
 									isDisabled={amount === 0}

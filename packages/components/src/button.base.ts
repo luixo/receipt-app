@@ -5,18 +5,7 @@ import type { Props as ViewProps, ViewReactNode } from "./view";
 
 export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 	size?: "sm" | "md" | "lg";
-	variant?:
-		| "primary"
-		| "secondary"
-		| "tertiary"
-		| "outline"
-		| "ghost"
-		| "danger"
-		| "danger-soft"
-		| "soft"
-		| "muted";
-	tone?: "neutral" | "accent" | "secondary" | "success" | "warning" | "danger";
-	radius?: "none" | "sm" | "md" | "lg" | "full";
+	variant?: keyof typeof appearance;
 	fullWidth?: boolean;
 	isDisabled?: boolean;
 	isIconOnly?: boolean;
@@ -35,12 +24,10 @@ export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 
 export type ButtonGroupProps = Pick<
 	ButtonProps,
-	| "tone"
 	| "className"
 	| "fullWidth"
 	| "size"
 	| "variant"
-	| "radius"
 	| "isDisabled"
 	| "isIconOnly"
 	| "testID"
@@ -48,45 +35,15 @@ export type ButtonGroupProps = Pick<
 	children?: React.ReactNode;
 };
 
-const variants = {
-	primary: "solid",
-	secondary: "solid",
-	tertiary: "light",
-	outline: "bordered",
-	ghost: "ghost",
-	danger: "solid",
-	"danger-soft": "flat",
-	soft: "flat",
-	muted: "faded",
+const appearance = {
+	primary: { variant: "solid", color: "primary" },
+	secondary: { variant: "solid", color: "secondary" },
+	tertiary: { variant: "light", color: "default" },
+	outline: { variant: "bordered", color: "default" },
+	ghost: { variant: "ghost", color: "default" },
+	danger: { variant: "solid", color: "danger" },
+	"danger-soft": { variant: "flat", color: "danger" },
 } as const;
 
-const defaultColors: Partial<
-	Record<keyof typeof variants, "primary" | "secondary" | "danger">
-> = {
-	primary: "primary",
-	secondary: "secondary",
-	danger: "danger",
-	"danger-soft": "danger",
-};
-
-const colors = {
-	neutral: "default",
-	accent: "primary",
-	secondary: "secondary",
-	success: "success",
-	warning: "warning",
-	danger: "danger",
-} as const;
-
-export const getAppearance = (
-	variant: ButtonProps["variant"],
-	tone: ButtonProps["tone"],
-) => ({
-	variant: variant === undefined ? undefined : variants[variant],
-	color:
-		tone === undefined
-			? variant === undefined
-				? undefined
-				: defaultColors[variant]
-			: colors[tone],
-});
+export const getAppearance = (variant: ButtonProps["variant"]) =>
+	variant === undefined ? undefined : appearance[variant];

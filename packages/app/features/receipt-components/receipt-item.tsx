@@ -89,7 +89,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 								/>
 								{canEdit && notAddedParticipantsIds.length > 1 ? (
 									<Button
-										variant="muted"
+										variant="secondary"
 										size="sm"
 										onPress={onAddEveryItemParticipant}
 									>

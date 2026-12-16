@@ -15,8 +15,6 @@ const variants = [
 	"ghost",
 	"danger",
 	"danger-soft",
-	"soft",
-	"muted",
 ] as const;
 
 const ButtonExample = () => {
@@ -52,8 +50,8 @@ const ButtonGroupShowcase = () => (
 			<Button>Third</Button>
 			<Button>Fourth</Button>
 		</ButtonGroup>
-		<Text>Outline / secondary tone</Text>
-		<ButtonGroup variant="outline" tone="secondary">
+		<Text>Outline</Text>
+		<ButtonGroup variant="outline">
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>

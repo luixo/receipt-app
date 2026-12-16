@@ -11,12 +11,11 @@ import { getAppearance } from "./button.base";
 export const Button: React.FC<ButtonProps> = ({
 	testID,
 	variant,
-	tone,
 	...props
 }) => (
 	<ButtonRaw
 		{...props}
-		{...getAppearance(variant, tone)}
+		{...getAppearance(variant)}
 		aria-label={
 			props["aria-label"] ?? (props.isIconOnly ? props.title : undefined)
 		}
@@ -27,12 +26,7 @@ export const Button: React.FC<ButtonProps> = ({
 export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	testID,
 	variant,
-	tone,
 	...props
 }) => (
-	<ButtonGroupRaw
-		{...props}
-		{...getAppearance(variant, tone)}
-		data-testid={testID}
-	/>
+	<ButtonGroupRaw {...props} {...getAppearance(variant)} data-testid={testID} />
 );

@@ -17,13 +17,7 @@ import { FormContext, formHandlersById } from "./form.native";
 
 const ButtonGroupProvider = React.createContext<Pick<
 	ButtonProps,
-	| "size"
-	| "tone"
-	| "variant"
-	| "radius"
-	| "isDisabled"
-	| "isIconOnly"
-	| "fullWidth"
+	"size" | "variant" | "isDisabled" | "isIconOnly" | "fullWidth"
 > | null>(null);
 
 const baseButtonClasses = button.base;
@@ -54,9 +48,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		type,
 		form,
 		size,
-		tone,
 		variant,
-		radius,
 		fullWidth,
 		isDisabled: isDisabledRaw,
 		isIconOnly,
@@ -86,16 +78,10 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		return <Component {...props} />;
 	}
 	const isDisabled = isDisabledRaw ?? sureGroupContext.isDisabled;
-	const groupAppearance = getAppearance(
-		sureGroupContext.variant,
-		sureGroupContext.tone,
-	);
-	const appearance = getAppearance(variant, tone);
 	const className = button({
-		variant: appearance.variant ?? groupAppearance.variant,
-		color: appearance.color ?? groupAppearance.color,
+		...getAppearance(variant ?? sureGroupContext.variant),
 		fullWidth: fullWidth ?? sureGroupContext.fullWidth,
-		radius: radius ?? sureGroupContext.radius ?? "md",
+		radius: "md",
 		isInGroup: Boolean(groupContext),
 		isDisabled,
 		className: rawClassName,
@@ -163,9 +149,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 
 export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	size,
-	tone,
 	variant,
-	radius,
 	isDisabled,
 	isIconOnly,
 	fullWidth,
@@ -177,14 +161,12 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	const buttonGroupContext = React.useMemo(
 		() => ({
 			size,
-			tone,
 			variant,
-			radius,
 			isDisabled,
 			isIconOnly,
 			fullWidth,
 		}),
-		[size, tone, variant, radius, isDisabled, isIconOnly, fullWidth],
+		[size, variant, isDisabled, isIconOnly, fullWidth],
 	);
 	return (
 		<View

@@ -179,13 +179,12 @@ const PeerPublicNameInput = suspendedFallback<PublicNameProps>(
 								{peer.publicName === undefined ? null : (
 									<Button
 										title={t("peer.publicName.remove.title")}
-										variant="tertiary"
+										variant="danger-soft"
 										isLoading={updatePeerMutation.isPending}
 										onPress={() => {
 											field.setValue(null);
 											void field.form.handleSubmit();
 										}}
-										tone="danger"
 										isIconOnly
 									>
 										<Icon name="trash" className="size-6" />

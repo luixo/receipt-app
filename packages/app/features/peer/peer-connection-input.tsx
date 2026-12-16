@@ -94,9 +94,8 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 					endContent={
 						<Button
 							title={t("peer.connection.cancel.title")}
-							variant="tertiary"
+							variant="danger-soft"
 							isLoading={cancelRequestMutation.isPending}
-							tone="danger"
 							isIconOnly
 							onPress={() => cancelRequest(outboundConnectionIntention.user.id)}
 						>
