@@ -6,6 +6,7 @@ import { partSchema } from "~app/utils/validation";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { getReceiptsWithAccess } from "~web/handlers/receipts/utils";
 import { authProcedure } from "~web/handlers/trpc";
 import {
 	peerIdSchema,
@@ -35,46 +36,26 @@ const getData = async (
 					"in",
 					unique(inputs.map((input) => input.peerId)),
 				)
-				.innerJoin("receipts", (qb) =>
-					qb.onRef("receipts.id", "=", "receiptParticipants.receiptId"),
+				.innerJoin(
+					"receiptItems",
+					"receiptItems.receiptId",
+					"receiptParticipants.receiptId",
 				)
-				.select(["receiptParticipants.peerId"])
-				.execute(),
-			ctx.database
-				.selectFrom("receiptItems")
 				.where(
 					"receiptItems.id",
 					"in",
 					unique(inputs.map((input) => input.itemId)),
 				)
-				.innerJoin("receipts", (qb) =>
-					qb.onRef("receipts.id", "=", "receiptItems.receiptId"),
-				)
-				.leftJoin("receiptParticipants", (jb) =>
-					jb.onRef("receipts.id", "=", "receiptParticipants.receiptId"),
-				)
-				.leftJoin("peers", (jb) =>
-					jb.onRef("peers.id", "=", "receiptParticipants.peerId"),
-				)
-				.leftJoin("users", (jb) =>
-					jb
-						.onRef("users.id", "=", "peers.connectedUserId")
-						.on("users.id", "=", ctx.auth.userId),
-				)
-				.groupBy([
-					"users.id",
-					"receipts.ownerUserId",
-					"receipts.id",
-					"receiptParticipants.role",
+				.select(["receiptParticipants.peerId", "receiptItems.id as itemId"])
+				.execute(),
+			getReceiptsWithAccess(ctx.database, ctx.auth.userId)
+				.innerJoin("receiptItems", "receiptItems.receiptId", "receipts.id")
+				.where(
 					"receiptItems.id",
-				])
-				.select([
-					"users.id as selfUserId",
-					"receipts.ownerUserId",
-					"receipts.id as receiptId",
-					"receiptParticipants.role",
-					"receiptItems.id as itemId",
-				])
+					"in",
+					unique(inputs.map((input) => input.itemId)),
+				)
+				.select("receiptItems.id as itemId")
 				.execute(),
 			ctx.database
 				.selectFrom("receiptItemPayers")
@@ -108,22 +89,18 @@ const getPayersOrErrors = (
 	}: Awaited<ReturnType<typeof getData>>,
 ) =>
 	inputs.map((input) => {
-		const matchedReceiptItems = receiptItems.filter(
-			(receiptItem) => receiptItem.itemId === input.itemId,
+		const receiptItem = receiptItems.find(
+			({ itemId }) => itemId === input.itemId,
 		);
-		const [firstReceiptItem] = matchedReceiptItems;
-		if (!firstReceiptItem) {
+		if (!receiptItem) {
 			return new TRPCError({
 				code: "NOT_FOUND",
 				message: `Receipt item "${input.itemId}" does not exist.`,
 			});
 		}
-		const { receiptId, ownerUserId } = firstReceiptItem;
+		const { id: receiptId, ownerUserId, role } = receiptItem;
 		if (ownerUserId !== ctx.auth.userId) {
-			const selfReceiptItemRole = matchedReceiptItems.find(
-				(receiptItem) => receiptItem.selfUserId === ctx.auth.userId,
-			)?.role;
-			const parsed = roleSchema.safeParse(selfReceiptItemRole);
+			const parsed = roleSchema.safeParse(role);
 			if (!parsed.success) {
 				return new TRPCError({
 					code: "PRECONDITION_FAILED",
@@ -149,7 +126,8 @@ const getPayersOrErrors = (
 			});
 		}
 		const matchedPeer = receiptParticipants.find(
-			(receiptParticipant) => receiptParticipant.peerId === input.peerId,
+			({ peerId, itemId }) =>
+				peerId === input.peerId && itemId === input.itemId,
 		);
 		if (!matchedPeer) {
 			return new TRPCError({

@@ -11,6 +11,7 @@ import type { ReceiptItemId } from "~db/ids";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { getReceiptsWithAccess } from "~web/handlers/receipts/utils";
 import { authProcedure } from "~web/handlers/trpc";
 import { receiptIdSchema, roleSchema } from "~web/handlers/validation";
 
@@ -30,21 +31,8 @@ const getData = async (
 	ctx: AuthorizedContext,
 	items: readonly z.infer<typeof addItemSchema>[],
 ) =>
-	ctx.database
-		.selectFrom("receipts")
+	getReceiptsWithAccess(ctx.database, ctx.auth.userId)
 		.where("receipts.id", "in", unique(items.map((item) => item.receiptId)))
-		.leftJoin("receiptParticipants", (jb) =>
-			jb.onRef("receipts.id", "=", "receiptParticipants.receiptId"),
-		)
-		.leftJoin("peers", (jb) =>
-			jb.onRef("peers.id", "=", "receiptParticipants.peerId"),
-		)
-		.leftJoin("users", (jb) =>
-			jb
-				.onRef("users.id", "=", "peers.connectedUserId")
-				.on("users.id", "=", ctx.auth.userId),
-		)
-		.select(["receipts.ownerUserId", "receipts.id", "receiptParticipants.role"])
 		.execute();
 
 const getItemsOrErrors = (

@@ -204,6 +204,23 @@ describe("receiptItemPayers.add", () => {
 				);
 			});
 
+			test("membership on another receipt does not allow a split", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const receipt = await insertReceipt(ctx, userId);
+				const other = await insertReceipt(ctx, userId);
+				const item = await insertReceiptItem(ctx, receipt.id);
+				const peer = await insertPeer(ctx, userId);
+				await insertReceiptParticipant(ctx, other.id, peer.id);
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await expectTRPCError(
+					() => caller.procedure({ itemId: item.id, peerId: peer.id, part: 1 }),
+					"PRECONDITION_FAILED",
+					`Peer "${peer.id}" doesn't participate in receipt "${receipt.id}".`,
+				);
+			});
+
 			test("does not participate in the receipt", async ({ ctx }) => {
 				const { sessionId } = await insertUserWithSession(ctx);
 				const { id: foreignUserId } = await insertUser(ctx);

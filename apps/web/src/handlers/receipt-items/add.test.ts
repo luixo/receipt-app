@@ -5,6 +5,7 @@ import { describe, expect } from "vitest";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
 	insertConnectedPeers,
+	insertPeer,
 	insertReceipt,
 	insertReceiptParticipant,
 	insertUser,
@@ -81,16 +82,40 @@ describe("receiptItems.add", () => {
 			);
 		});
 
+		test("another editor cannot grant access to a one-way connection", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId, user } = await insertUserWithSession(ctx);
+			const owner = await insertUser(ctx);
+			const receipt = await insertReceipt(ctx, owner.id);
+			const pending = await insertPeer(ctx, owner.id, {
+				connectedUserId: userId,
+			});
+			await insertReceiptParticipant(ctx, receipt.id, owner.peerId);
+			await insertReceiptParticipant(ctx, receipt.id, pending.id, {
+				role: "editor",
+			});
+			await expectTRPCError(
+				() =>
+					createCaller(createAuthContext(ctx, sessionId)).procedure(
+						getValidReceiptItem(receipt.id),
+					),
+				"FORBIDDEN",
+				`Receipt "${receipt.id}" is not allowed to be modified by "${user.email}"`,
+			);
+		});
+
 		test("receipt role is lower than editor", async ({ ctx }) => {
 			const { sessionId, userId, user } = await insertUserWithSession(ctx);
 			await insertReceipt(ctx, userId);
 
-			const { id: foreignUserId } = await insertUser(ctx);
+			const { id: foreignUserId, peerId: ownerPeerId } = await insertUser(ctx);
 			const [{ id: foreignToSelfPeerId }] = await insertConnectedPeers(ctx, [
 				foreignUserId,
 				userId,
 			]);
 			const { id: foreignReceiptId } = await insertReceipt(ctx, foreignUserId);
+			await insertReceiptParticipant(ctx, foreignReceiptId, ownerPeerId);
 			await insertReceiptParticipant(
 				ctx,
 				foreignReceiptId,
@@ -142,6 +167,10 @@ describe("receiptItems.add", () => {
 
 			const { id: receiptId } = await insertReceipt(ctx, userId);
 			const { id: foreignReceiptId } = await insertReceipt(ctx, foreignUserId);
+			const viewer = await insertPeer(ctx, foreignUserId);
+			await insertReceiptParticipant(ctx, foreignReceiptId, viewer.id, {
+				role: "viewer",
+			});
 			await insertReceiptParticipant(
 				ctx,
 				foreignReceiptId,

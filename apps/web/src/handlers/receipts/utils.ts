@@ -10,6 +10,34 @@ import { roleSchema } from "~web/handlers/validation";
 export type Role = z.infer<typeof roleSchema>;
 export type AssignableRole = z.infer<typeof assignableRoleSchema>;
 
+const getParticipantRoles = (database: Database, userId: string) =>
+	database
+		.selectFrom("receiptParticipants")
+		.innerJoin("peers", (jb) =>
+			jb.onRef("peers.id", "=", "receiptParticipants.peerId"),
+		)
+		.where("peers.connectedUserId", "=", userId)
+		.innerJoin("peers as reciprocalPeers", (jb) =>
+			jb
+				.onRef("reciprocalPeers.ownerUserId", "=", "peers.connectedUserId")
+				.onRef("reciprocalPeers.connectedUserId", "=", "peers.ownerUserId"),
+		)
+		.select([
+			"receiptParticipants.role",
+			"receiptParticipants.receiptId",
+			"peers.ownerUserId",
+		]);
+
+export const getReceiptsWithAccess = (database: Database, userId: UserId) =>
+	database
+		.selectFrom("receipts")
+		.leftJoin(getParticipantRoles(database, userId).as("actor"), (join) =>
+			join
+				.onRef("actor.receiptId", "=", "receipts.id")
+				.onRef("actor.ownerUserId", "=", "receipts.ownerUserId"),
+		)
+		.select(["receipts.id", "receipts.ownerUserId", "actor.role"]);
+
 export const getAccessRole = async (
 	database: Database,
 	receipt: { ownerUserId: string; id: string },
@@ -18,26 +46,9 @@ export const getAccessRole = async (
 	if (receipt.ownerUserId === userId) {
 		return "owner";
 	}
-	const participant = await database
-		.selectFrom("receiptParticipants")
-		.innerJoin("peers", (jb) =>
-			jb.onRef("peers.id", "=", "receiptParticipants.peerId"),
-		)
-		.innerJoin("users", (jb) =>
-			jb.onRef("users.id", "=", "peers.connectedUserId"),
-		)
-		.innerJoin("peers as reciprocalPeers", (jb) =>
-			jb
-				.onRef("reciprocalPeers.ownerUserId", "=", "peers.connectedUserId")
-				.onRef("reciprocalPeers.connectedUserId", "=", "peers.ownerUserId"),
-		)
-		.where((eb) =>
-			eb.and({
-				"users.id": userId,
-				receiptId: receipt.id,
-			}),
-		)
-		.select("receiptParticipants.role")
+	const participant = await getParticipantRoles(database, userId)
+		.where("receiptId", "=", receipt.id)
+		.where("peers.ownerUserId", "=", receipt.ownerUserId)
 		.limit(1)
 		.executeTakeFirst();
 	if (!participant) {
