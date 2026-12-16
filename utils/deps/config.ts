@@ -22,6 +22,7 @@ export const config = getKnipConfig({
 	ignoreDependencies: ["@ra/.+"],
 	workspaces: {
 		".": {
+			entry: ["!.worktrees/**"],
 			// Used only inside ignored .opencode/.
 			ignoreDependencies: ["@opencode/plugin"],
 		},
