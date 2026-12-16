@@ -17,7 +17,6 @@
 		"@trpc/server": "catalog:",
 		"colors": "^1.4.0",
 		"deep-object-diff": "catalog:",
-		"devtools-protocol": "0.0.1774225",
 		"jimp": "catalog:",
 		"lighthouse": "^13.0.1",
 		"playwright": "catalog:",

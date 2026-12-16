@@ -1,6 +1,5 @@
-import browserProtocol from "devtools-protocol/json/browser_protocol.json" with { type: "json" };
-import jsProtocol from "devtools-protocol/json/js_protocol.json" with { type: "json" };
 import lighthouse from "lighthouse";
+import EventEmitter from "node:events";
 import type { CDPSession } from "playwright";
 
 import type { NavigationOptions, RouteTo } from "~app/utils/navigation";
@@ -21,65 +20,17 @@ type Fixtures = {
 	) => Promise<Record<CategoryName, number>>;
 };
 
-const cdpEventNames = [
-	...browserProtocol.domains,
-	...jsProtocol.domains,
-].flatMap(
-	(domain) =>
-		domain.events?.map((event) => `${domain.domain}.${event.name}`) ?? [],
-) as Parameters<CDPSession["on"]>[0][];
-
 const adaptCdpSession = (session: CDPSession) => {
-	const wildcardListeners = new Map<
-		(...args: unknown[]) => void,
-		{
-			name: Parameters<CDPSession["on"]>[0];
-			listener: (...args: unknown[]) => void;
-		}[]
-	>();
-	const originalOn = session.on.bind(session);
-	const originalOff = session.off.bind(session);
-	const originalSend = session.send.bind(session);
-	const adaptedSession = Object.assign(session, {
+	// Lighthouse expects Puppeteer's on/off API with named and wildcard events.
+	// oxlint-disable-next-line unicorn/prefer-event-target
+	const adaptedSession = Object.assign(new EventEmitter(), {
 		id: () => "playwright-page",
-		send<T extends Parameters<CDPSession["send"]>[0]>(
-			method: T,
-			params?: Parameters<CDPSession["send"]>[1],
-		) {
-			return originalSend(method, params as never);
-		},
-		on<T extends Parameters<CDPSession["on"]>[0]>(
-			event: T | "*",
-			listener: (...args: unknown[]) => void,
-		) {
-			if (event !== "*") {
-				originalOn(event, listener);
-				return adaptedSession;
-			}
-			wildcardListeners.set(
-				listener,
-				cdpEventNames.map((name) => {
-					const eventListener = (params: unknown) => listener(name, params);
-					originalOn(name, eventListener);
-					return { name, listener: eventListener };
-				}),
-			);
-			return adaptedSession;
-		},
-		off<T extends Parameters<(typeof session)["off"]>[0]>(
-			event: T | "*",
-			listener: (...args: unknown[]) => void,
-		) {
-			if (event !== "*") {
-				originalOff(event, listener);
-				return adaptedSession;
-			}
-			for (const item of wildcardListeners.get(listener) ?? []) {
-				originalOff(item.name, item.listener);
-			}
-			wildcardListeners.delete(listener);
-			return adaptedSession;
-		},
+		send: session.send.bind(session),
+		detach: session.detach.bind(session),
+	});
+	session.on("event", ({ method, params }) => {
+		adaptedSession.emit(method, params);
+		adaptedSession.emit("*", method, params);
 	});
 	return adaptedSession;
 };
