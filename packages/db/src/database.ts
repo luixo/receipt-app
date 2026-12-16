@@ -30,8 +30,6 @@ const getLogger = (logger: Logger) => (logEvent: LogEvent) => {
 	}
 };
 
-/* c8 ignore start */
-
 type BuiltinType = Exclude<
 	(typeof types.builtins)[keyof typeof types.builtins],
 	string
@@ -61,7 +59,6 @@ const dbParsers: Partial<Record<BuiltinType, TypeParser>> = {
 	[types.builtins.BOOL as typeof types.TypeId.BOOL]: (value) =>
 		value === "t" ? "true" : "false",
 	[types.builtins.INT8 as typeof types.TypeId.INT8]: Number,
-	/* c8 ignore stop */
 };
 const serializer: Serializer = (input) => {
 	if (

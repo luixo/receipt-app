@@ -27,11 +27,9 @@ const getTestRequestHandlerProps = ({
 	// @ts-expect-error This is a hack for tests
 	router: overrideRouter,
 }: Omit<Parameters<Callback>[0], "request">): object => {
-	/* c8 ignore start */
 	if (!import.meta.env.VITEST) {
 		return {};
 	}
-	/* c8 ignore stop */
 	return { endpoint: "", router: overrideRouter as unknown };
 };
 
@@ -95,11 +93,9 @@ const callback = async (
 		router,
 		createContext: (opts) => createServerContext(opts.req),
 		onError: ({ error, type, path, ctx }) => {
-			/* c8 ignore start */
 			if (!ctx) {
 				return;
 			}
-			/* c8 ignore stop */
 			if (error instanceof TRPCError && !error.message) {
 				const errors =
 					error.cause instanceof AggregateError ? error.cause.errors : [error];
