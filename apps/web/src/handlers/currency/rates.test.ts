@@ -153,7 +153,7 @@ describe("currency.rates", () => {
 						[
 							`${currencyFrom}->${currencyTo}`,
 							result[currencyTo]?.toString(),
-							{ expiryInS: 1_440_000 },
+							{ expiryInS: 86_400 },
 						],
 						{ result: undefined },
 					]),
@@ -207,7 +207,7 @@ describe("currency.rates", () => {
 							[
 								`${currencyFrom}->${currencyTo}`,
 								result[currencyTo]?.toString(),
-								{ expiryInS: 1_440_000 },
+								{ expiryInS: 86_400 },
 							],
 							{ result: undefined },
 						]),

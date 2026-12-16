@@ -15,6 +15,7 @@ export type ExchangeRateOptions = {
 };
 
 type ExchangeRateInput = { fromCode: CurrencyCode; toCode: CurrencyCode };
+const REQUEST_TIMEOUT_MS = 5000;
 
 // see https://github.com/fawazahmed0/exchange-api
 const CDN_MAIN_BASE_URL = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/{fromCode}.min.json`;
@@ -29,7 +30,9 @@ const fetchCDNRate =
 			string,
 			...string[],
 		];
-		const response = await fetch(baseUrl.replace("{fromCode}", fromCodeLower));
+		const response = await fetch(baseUrl.replace("{fromCode}", fromCodeLower), {
+			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+		});
 		if (response.status !== 200) {
 			throw new Error(
 				`Response to exchange rate request is ${response.status}`,
@@ -70,6 +73,7 @@ const fetchERARate = async (
 	const toCodesUpper = toCodes.map((code) => code.toUpperCase());
 	const response = await fetch(
 		`${ERA_BASE_URL}${ERA_API_KEY}/latest/${fromCodeUpper}`,
+		{ signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
 	);
 	if (response.status !== 200) {
 		throw new Error(`Response to exchange rate request is ${response.status}`);
@@ -198,13 +202,12 @@ const exchangeRateDataloader = new Dataloader<
 		batchScheduleFn: (callback) => {
 			setTimeout(callback, SCHEDULE_DELAY);
 		},
-		cacheKeyFn: JSON.stringify,
+		cache: false,
 		name: "exchange-rate",
 	},
 );
 
-// Seconds
-const CACHE_TTL = 24 * 60 * 1000;
+const CACHE_TTL_SECONDS = 24 * 60 * 60;
 
 const getKey = (fromCode: CurrencyCode, toCode: CurrencyCode): string =>
 	`${fromCode}->${toCode}`;
@@ -236,7 +239,9 @@ export const getExchangeRates = async (
 						toCode,
 					}));
 			cacheInstance
-				?.setValue(cacheKey, fetchedRate.toString(), { expiryInS: CACHE_TTL })
+				?.setValue(cacheKey, fetchedRate.toString(), {
+					expiryInS: CACHE_TTL_SECONDS,
+				})
 				.catch((error) => {
 					// Failing on this action doesn't matter much
 					ctx.logger.warn("Cache DB setex action failed", { error });
