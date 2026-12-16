@@ -18,15 +18,13 @@ export type Database = Kysely<DB>;
 
 const getLogger = (logger: Logger) => (logEvent: LogEvent) => {
 	const common = {
-		sql: logEvent.query.sql.replaceAll(/\$\d+/g, (input) =>
-			String(logEvent.query.parameters[Number(input.slice(1))]),
-		),
+		sql: logEvent.query.sql,
 		duration: logEvent.queryDurationMillis,
 	};
 	if (logEvent.level === "query") {
 		logger.debug("Database query", common);
 	} else {
-		logger.error("Database query failed", { ...common, error: logEvent.error });
+		logger.error("Database query failed", common);
 	}
 };
 

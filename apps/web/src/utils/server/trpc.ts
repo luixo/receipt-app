@@ -28,7 +28,7 @@ export const createServerContext = (req: Request): UnauthorizedContext => {
 		logger: baseLogger,
 		database: getDatabase({
 			logger: req.headers.get("x-debug")
-				? baseLogger.with({ url: req.url || "unknown" })
+				? baseLogger.with({ path: new URL(req.url).pathname })
 				: undefined,
 			connectionString: env.DATABASE_URL,
 			sharedKey: "tRPC",

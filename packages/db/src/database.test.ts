@@ -7,24 +7,20 @@ import { test } from "~tests/backend/utils/test";
 describe("database", () => {
 	test("SQL error logger works", async ({ ctx }) => {
 		const database = assertDatabase(ctx);
-		await expect(() => sql`SELECT foo`.execute(database)).rejects.toThrow(
-			`column "foo" does not exist`,
-		);
+		await expect(() =>
+			sql`SELECT foo, ${"synthetic-secret"}`.execute(database),
+		).rejects.toThrow(`column "foo" does not exist`);
 		const loggedMessages = ctx.logger.getMessages();
 		expect(loggedMessages).toHaveLength(1);
 		assert(loggedMessages[0]);
 		expect(loggedMessages[0]).toHaveLength(2);
 		expect(loggedMessages[0][0]).toBe("Database query failed");
-		type MessageType = { duration: number; sql: string; error: Error };
+		type MessageType = { duration: number; sql: string };
 		const typedMessage = loggedMessages[0][1] as MessageType;
 		expect(typedMessage.duration).toBeTypeOf("number");
-		expect(typedMessage.error.toString()).toStrictEqual(
-			'error: column "foo" does not exist',
-		);
 		expect(typedMessage).toStrictEqual<typeof typedMessage>({
 			duration: typedMessage.duration,
-			error: typedMessage.error,
-			sql: "SELECT foo",
+			sql: "SELECT foo, $1",
 		});
 	});
 });
