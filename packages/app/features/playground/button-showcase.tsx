@@ -21,7 +21,7 @@ const ButtonExample = () => {
 	const [presses, setPresses] = React.useState(0);
 	return (
 		<Section title="Button">
-			<View className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+			<View className="flex flex-row flex-wrap gap-2">
 				{variants.map((variant) => (
 					<Button
 						key={variant}
@@ -42,7 +42,7 @@ const ButtonExample = () => {
 };
 
 const ButtonGroupShowcase = () => (
-	<Section title="ButtonGroup">
+	<Section title="ButtonGroup" className="items-center">
 		<Text>Primary</Text>
 		<ButtonGroup variant="primary">
 			<Button>First</Button>
@@ -57,8 +57,22 @@ const ButtonGroupShowcase = () => (
 			<Button>Third</Button>
 			<Button>Fourth</Button>
 		</ButtonGroup>
-		<Text>Danger soft / disabled</Text>
-		<ButtonGroup variant="danger-soft" isDisabled>
+		<Text>Secondary</Text>
+		<ButtonGroup variant="secondary">
+			<Button>First</Button>
+			<Button>Second</Button>
+			<Button>Third</Button>
+			<Button>Fourth</Button>
+		</ButtonGroup>
+		<Text>Ghost</Text>
+		<ButtonGroup variant="ghost">
+			<Button>First</Button>
+			<Button>Second</Button>
+			<Button>Third</Button>
+			<Button>Fourth</Button>
+		</ButtonGroup>
+		<Text>Danger / disabled</Text>
+		<ButtonGroup variant="danger" isDisabled>
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>

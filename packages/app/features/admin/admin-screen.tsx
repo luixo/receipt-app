@@ -133,7 +133,6 @@ const AdminScreenInner = suspendedFallback(
 							onPress={() => {
 								void resetPretendUser();
 							}}
-							variant="primary"
 						>
 							{t("pretend.resetToSelfButton")}
 						</Button>

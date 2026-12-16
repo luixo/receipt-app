@@ -1,8 +1,5 @@
 import React from "react";
 
-// We currently reuse the styles from button / buttonGroup of the web components
-// oxlint-disable-next-line eslint-js/no-restricted-syntax
-import { button } from "@heroui/react";
 import { Button as ButtonRaw } from "heroui-native/button";
 
 import { Spinner } from "~components/spinner";
@@ -12,7 +9,6 @@ import { cn } from "~components/utils";
 import { View } from "~components/view";
 
 import type { ButtonGroupProps, ButtonProps } from "./button.base";
-import { getAppearance } from "./button.base";
 import { FormContext, formHandlersById } from "./form.native";
 
 const ButtonGroupProvider = React.createContext<Pick<
@@ -20,26 +16,22 @@ const ButtonGroupProvider = React.createContext<Pick<
 	"size" | "variant" | "isDisabled" | "isIconOnly" | "fullWidth"
 > | null>(null);
 
-const baseButtonClasses = button.base;
-
-// This is needed for tailwind to find `rounded-s-medimm` -> `rounded-l-medium` change
-// rounded-s and rounded-e are not supported on native yet
-// oxlint-disable-next-line typescript/no-unused-vars
-const classesNeeded = [
-	"rounded-l-none",
-	"rounded-r-none",
-	"rounded-l-small",
-	"rounded-r-small",
-	"rounded-l-medium",
-	"rounded-r-medium",
-	"rounded-l-large",
-	"rounded-r-large",
-];
-
 const ButtonGroupIndexContent = React.createContext<{
 	index: number;
 	total: number;
 }>({ index: 0, total: 0 });
+
+const getButtonClassName = (
+	props: ButtonProps,
+	group: Partial<ButtonProps>,
+	child: { index: number; total: number },
+) =>
+	cn(
+		(props.fullWidth ?? group.fullWidth) && "w-full",
+		child.total > 0 && child.index > 0 && "rounded-l-none",
+		child.total > 0 && child.index < child.total - 1 && "rounded-r-none",
+		props.className,
+	);
 
 export const Button: React.FC<ButtonProps> = (props) => {
 	const {
@@ -78,45 +70,15 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		return <Component {...props} />;
 	}
 	const isDisabled = isDisabledRaw ?? sureGroupContext.isDisabled;
-	const className = button({
-		...getAppearance(variant ?? sureGroupContext.variant),
-		fullWidth: fullWidth ?? sureGroupContext.fullWidth,
-		radius: "md",
-		isInGroup: Boolean(groupContext),
-		isDisabled,
-		className: rawClassName,
-		// We forcefully want to ignore size properties of a web heroui button
-		size: "undefined" as unknown as undefined,
-		// oxlint-disable-next-line typescript/strict-boolean-expressions
-		isIconOnly: !children,
-	})
-		.split(" ")
-		.filter((element) => !baseButtonClasses.includes(element))
-		.filter((element) => {
-			if (childContext.total === 0) {
-				return true;
-			}
-			if (childContext.index === 0) {
-				return !element.includes("last:");
-			}
-			if (childContext.index === childContext.total - 1) {
-				return !element.includes("first:");
-			}
-			return !element.includes("last:") && !element.includes("first:");
-		})
-		.map((element) =>
-			element
-				.replace("border-medium", "border-2")
-				.replace("data-[hover=true]", "active")
-				.replace("first:", "")
-				.replace("last:", "")
-				.replace("rounded-s", "rounded-l")
-				.replace("rounded-e", "rounded-r"),
-		)
-		.join(" ");
+	const className = getButtonClassName(
+		{ fullWidth, className: rawClassName },
+		sureGroupContext,
+		childContext,
+	);
 	return (
 		<ButtonRaw
 			size={size ?? sureGroupContext.size}
+			variant={variant ?? sureGroupContext.variant}
 			isDisabled={isDisabled}
 			isIconOnly={isIconOnly ?? sureGroupContext.isIconOnly}
 			onPress={isDisabled ? undefined : onPress}
@@ -169,13 +131,7 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 		[size, variant, isDisabled, isIconOnly, fullWidth],
 	);
 	return (
-		<View
-			className={cn(
-				"inline-flex h-auto flex-row items-center justify-center",
-				fullWidth && "w-full",
-				className,
-			)}
-		>
+		<View className={cn("flex-row", fullWidth && "w-full", className)}>
 			<ButtonGroupProvider value={buttonGroupContext}>
 				{/* oxlint-disable-next-line react/no-react-children */}
 				{React.Children.map(children, (child, index) => (

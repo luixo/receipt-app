@@ -328,7 +328,7 @@ const DebtsListForm = suspendedFallback<{
 						>
 							{(canSubmit) => (
 								<Button
-									variant={mutationError ? "danger" : "primary"}
+									variant={mutationError ? "danger" : undefined}
 									isDisabled={
 										!canSubmit || mutationPending || fromPeerId === toPeerId
 									}
@@ -378,9 +378,7 @@ const DebtsListForm = suspendedFallback<{
 						</View>
 					))}
 				</View>
-				<Button variant="primary" isDisabled>
-					{t("transfer.form.submit")}
-				</Button>
+				<Button isDisabled>{t("transfer.form.submit")}</Button>
 			</View>
 		);
 	},

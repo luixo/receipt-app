@@ -6,21 +6,43 @@ import {
 	useButtonGroupContext,
 } from "@heroui/button";
 
+import { cn } from "~components/utils";
+
 import type { ButtonGroupProps, ButtonProps } from "./button.base";
-import { getAppearance } from "./button.base";
+
+const appearance = {
+	primary: { variant: "solid", color: "primary" },
+	secondary: { variant: "flat", color: "primary" },
+	tertiary: { variant: "solid", color: "default" },
+	outline: { variant: "bordered", color: "default" },
+	ghost: { variant: "light", color: "default" },
+	danger: { variant: "solid", color: "danger" },
+	"danger-soft": { variant: "flat", color: "danger" },
+} as const;
 
 export const Button: React.FC<ButtonProps> = ({
 	testID,
 	variant,
+	className,
 	...props
 }) => {
-	const isInGroup = Boolean(useButtonGroupContext());
-	const appearance =
-		variant === undefined && isInGroup ? undefined : getAppearance(variant);
+	const group = useButtonGroupContext();
+	const { variant: webVariant, color } =
+		variant === undefined && Boolean(group)
+			? group
+			: appearance[variant ?? "primary"];
 	return (
 		<ButtonRaw
 			{...props}
-			{...appearance}
+			variant={webVariant}
+			color={color}
+			className={cn(
+				webVariant === "flat" &&
+					(color === "danger"
+						? "text-danger-700"
+						: "bg-default text-primary-700"),
+				className,
+			)}
 			aria-label={
 				props["aria-label"] ?? (props.isIconOnly ? props.title : undefined)
 			}
@@ -31,8 +53,8 @@ export const Button: React.FC<ButtonProps> = ({
 
 export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	testID,
-	variant,
+	variant = "primary",
 	...props
 }) => (
-	<ButtonGroupRaw {...props} {...getAppearance(variant)} data-testid={testID} />
+	<ButtonGroupRaw {...props} {...appearance[variant]} data-testid={testID} />
 );

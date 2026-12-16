@@ -7,11 +7,14 @@ import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 
 export const SkeletonRemoveButton: React.FC<
-	React.ComponentProps<typeof Button>
+	Omit<
+		React.ComponentProps<typeof Button>,
+		"variant" | "isIconOnly" | "startContent"
+	>
 > = ({ children, ...props }) => (
 	<Button
-		variant="danger"
 		{...props}
+		variant="danger"
 		startContent={<Icon className="size-6" name="trash" />}
 		// oxlint-disable-next-line typescript/strict-boolean-expressions
 		isIconOnly={!children}

@@ -5,7 +5,14 @@ import type { Props as ViewProps, ViewReactNode } from "./view";
 
 export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 	size?: "sm" | "md" | "lg";
-	variant?: keyof typeof appearance;
+	variant?:
+		| "primary"
+		| "secondary"
+		| "tertiary"
+		| "outline"
+		| "ghost"
+		| "danger"
+		| "danger-soft";
 	fullWidth?: boolean;
 	isDisabled?: boolean;
 	isIconOnly?: boolean;
@@ -34,16 +41,3 @@ export type ButtonGroupProps = Pick<
 > & {
 	children?: React.ReactNode;
 };
-
-const appearance = {
-	primary: { variant: "solid", color: "primary" },
-	secondary: { variant: "solid", color: "secondary" },
-	tertiary: { variant: "solid", color: "default" },
-	outline: { variant: "bordered", color: "default" },
-	ghost: { variant: "ghost", color: "default" },
-	danger: { variant: "solid", color: "danger" },
-	"danger-soft": { variant: "flat", color: "danger" },
-} as const;
-
-export const getAppearance = (variant: ButtonProps["variant"] = "tertiary") =>
-	appearance[variant];

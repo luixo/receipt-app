@@ -177,6 +177,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 
 	return wrap(
 		<Button
+			variant="outline"
 			onPress={setEditing}
 			isDisabled={isDisabled}
 			isIconOnly

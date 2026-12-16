@@ -137,7 +137,6 @@ const PeerPublicNameInput = suspendedFallback<PublicNameProps>(
 		if (!showInput) {
 			return (
 				<Button
-					variant="primary"
 					isDisabled={updatePeerMutation.isPending || isLoading}
 					onPress={setInput}
 				>

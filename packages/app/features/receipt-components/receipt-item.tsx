@@ -127,7 +127,11 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 										},
 									]}
 								>
-									<Button variant="ghost" isIconOnly testID="receipt-item-menu">
+									<Button
+										variant="outline"
+										isIconOnly
+										testID="receipt-item-menu"
+									>
 										<Icon name="ellipsis" className="size-4" />
 									</Button>
 								</Dropdown>

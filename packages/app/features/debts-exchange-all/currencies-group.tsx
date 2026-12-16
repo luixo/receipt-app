@@ -40,7 +40,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 		const locale = useLocale();
 		return (
 			<ButtonGroup
-				variant="primary"
+				variant="outline"
 				className="flex-wrap"
 				testID="currencies-group"
 			>
@@ -48,7 +48,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 					<Button
 						key={debt.currencyCode}
 						variant={
-							selectedCurrencyCode === debt.currencyCode ? undefined : "ghost"
+							selectedCurrencyCode === debt.currencyCode ? "primary" : undefined
 						}
 						onPress={() => setSelectedCurrencyCode(debt.currencyCode)}
 						testID="currency-button"
@@ -57,7 +57,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 					</Button>
 				))}
 				<Button
-					variant={isSelectedOther ? undefined : "ghost"}
+					variant={isSelectedOther ? "primary" : undefined}
 					onPress={onSelectOther}
 					testID="currency-button"
 				>
@@ -68,11 +68,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 			</ButtonGroup>
 		);
 	},
-	<ButtonGroup
-		variant="primary"
-		className="flex-wrap"
-		testID="currencies-group-skeleton"
-	>
+	<ButtonGroup className="flex-wrap" testID="currencies-group-skeleton">
 		{Array.from({ length: 3 }).map((_, index) => (
 			// oxlint-disable-next-line react/no-array-index-key
 			<Button key={index} variant="ghost">

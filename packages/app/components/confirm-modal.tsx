@@ -79,7 +79,7 @@ export const ConfirmModal: React.FC<Props> = ({
 				>
 					{defaultYesText}
 				</Button>
-				<Button variant="primary" onPress={onNoClick} isDisabled={isLoading}>
+				<Button onPress={onNoClick} isDisabled={isLoading}>
 					{defaultNoText}
 				</Button>
 			</Modal>

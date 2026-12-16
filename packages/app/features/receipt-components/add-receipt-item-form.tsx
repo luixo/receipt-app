@@ -139,7 +139,6 @@ export const AddReceiptItemForm: React.FC = () => {
 					<form.Subscribe selector={(state) => state.canSubmit}>
 						{(canSubmit) => (
 							<Button
-								variant="primary"
 								isDisabled={!canSubmit || isDisabled}
 								className="w-full"
 								isLoading={isPending}
