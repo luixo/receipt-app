@@ -203,28 +203,23 @@ describe("user.changeAvatar", () => {
 			const { sessionId, userId } = await insertUserWithSession(ctx);
 			const caller = createCaller(createAuthContext(ctx, sessionId));
 
-			const result = await expectDatabaseDiffSnapshot(ctx, async () =>
-				caller.procedure(
-					await generateFormWithImage(
-						MAX_AVATAR_SIDE_SIZE,
-						MAX_AVATAR_SIDE_SIZE,
-					),
-				),
+			const formData = await generateFormWithImage(
+				MAX_AVATAR_SIDE_SIZE,
+				MAX_AVATAR_SIDE_SIZE,
+			);
+			const avatar = formData.get("avatar");
+			assert(avatar instanceof File);
+			const result = await expectDatabaseDiffSnapshot(ctx, () =>
+				caller.procedure(formData),
 			);
 			const key = [S3_AVATAR_PREFIX, `${userId}.png`].join("/");
 			const url = `${[env.S3_ENDPOINT, env.S3_BUCKET, key].join(
 				"/",
 			)}?lastModified=${Temporal.Now.instant().epochMilliseconds}`;
 			expect(result).toStrictEqual({ url });
-			expect(ctx.s3Options.mock.getMessages()).toHaveLength(1);
-			const [message] = ctx.s3Options.mock.getMessages();
-			assert(message);
-			expect(message.objectLength).toBeGreaterThan(1000);
-			expect(message.objectLength).toBeLessThan(5000);
-			expect(message).toStrictEqual<typeof message>({
-				key,
-				objectLength: message.objectLength,
-			});
+			expect(ctx.s3Options.mock.getMessages()).toStrictEqual([
+				{ key, objectLength: avatar.size },
+			]);
 		});
 
 		test("uploads an avatar when none exists", async ({ ctx }) => {
