@@ -1,5 +1,38 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`auth.voidUser > functionality > user details are removed 1`] = `
+{
+  "deleted": {
+    "debts": {
+      "id:15432a97-3d73-4fee-b1dc-aa28ed2df7fd|ownerUserId:e8965b0e-ab1c-46c4-8269-f3470a7d00c9": undefined,
+      "id:60c90fca-2968-43cf-9511-b65a8305071a|ownerUserId:99c5c23d-e9c6-46f5-9338-4d9c80e3259b": undefined,
+    },
+    "peers": {
+      "id:0ec10f57-c7a2-40b2-a9e1-a0773817ae17": undefined,
+      "id:195c0dd5-71af-4c0b-aee4-b1279735f24e": undefined,
+      "id:e8965b0e-ab1c-46c4-8269-f3470a7d00c9": undefined,
+    },
+    "receiptItems": {
+      "id:3b419854-3dfc-49f5-bfc6-ff8319f61843": undefined,
+      "id:5680a918-ab05-49c9-a1ad-ce355b88311b": undefined,
+    },
+    "receipts": {
+      "id:5680a918-ab05-49c9-a1ad-ce355b88311b": undefined,
+    },
+    "resetPasswordIntentions": {
+      "userId:e8965b0e-ab1c-46c4-8269-f3470a7d00c9|token:10d2ea84-51d8-455f-8db2-5c24ca969790": undefined,
+    },
+    "userSettings": {
+      "userId:e8965b0e-ab1c-46c4-8269-f3470a7d00c9": undefined,
+    },
+    "users": {
+      "id:e8965b0e-ab1c-46c4-8269-f3470a7d00c9": undefined,
+    },
+  },
+  "updated": {},
+}
+`;
+
 exports[`auth.voidUser > functionality > user voided 1`] = `
 {
   "deleted": {

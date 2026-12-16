@@ -3,7 +3,16 @@ import assert from "node:assert";
 import { describe, expect } from "vitest";
 
 import { createContext } from "~tests/backend/utils/context";
-import { insertUserWithSession } from "~tests/backend/utils/data";
+import {
+	insertDebt,
+	insertPeer,
+	insertReceipt,
+	insertReceiptItem,
+	insertResetPasswordIntention,
+	insertUser,
+	insertUserSettings,
+	insertUserWithSession,
+} from "~tests/backend/utils/data";
 import {
 	expectDatabaseDiffSnapshot,
 	expectTRPCError,
@@ -68,11 +77,26 @@ describe("auth.voidUser", () => {
 			expect(result).toStrictEqual<typeof result>({ email });
 		});
 
-		test.todo("verify user peers are removed");
-		test.todo("verify user debts are removed");
-		test.todo("verify user receipts are removed");
-		test.todo("verify user connection intentions are removed");
-		test.todo("verify user settings are removed");
-		test.todo("verify user reset password intentions are removed");
+		test("user details are removed", async ({ ctx }) => {
+			const user = await insertUser(ctx, { confirmation: {} });
+			const other = await insertUser(ctx);
+			await insertPeer(ctx, user.id);
+			await insertPeer(ctx, other.id);
+			await insertDebt(ctx, user.id, other.peerId);
+			await insertDebt(ctx, other.id, user.peerId);
+			const receipt = await insertReceipt(ctx, user.id);
+			await insertReceiptItem(ctx, receipt.id);
+			const otherReceipt = await insertReceipt(ctx, other.id);
+			await insertReceiptItem(ctx, otherReceipt.id);
+			await insertPeer(ctx, user.id, { connectedUserId: other.id });
+			await insertUserSettings(ctx, user.id, { manualAcceptDebts: true });
+			await insertUserSettings(ctx, other.id, { manualAcceptDebts: true });
+			await insertResetPasswordIntention(ctx, user.id);
+			await insertResetPasswordIntention(ctx, other.id);
+			const { confirmationToken: token } = user;
+			assert.ok(token);
+			const caller = createCaller(createContext(ctx));
+			await expectDatabaseDiffSnapshot(ctx, () => caller.procedure({ token }));
+		});
 	});
 });
