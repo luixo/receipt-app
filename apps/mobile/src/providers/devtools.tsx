@@ -10,6 +10,7 @@ export const DevToolsProvider: React.FC<React.PropsWithChildren<object>> = ({
 	children,
 }) => {
 	const queryClient = useQueryClient();
+	const nodeEnv = process.env.NODE_ENV as string | undefined;
 	useSyncQueriesExternal({
 		queryClient,
 		socketURL: "http://localhost:42831",
@@ -21,9 +22,7 @@ export const DevToolsProvider: React.FC<React.PropsWithChildren<object>> = ({
 			appVersion: "1.0.0",
 		},
 		enableLogs: false,
-		envVariables: {
-			NODE_ENV: process.env.NODE_ENV,
-		},
+		envVariables: nodeEnv ? { NODE_ENV: nodeEnv } : undefined,
 		asyncStorage: AsyncStorage,
 		secureStorage: SecureStore,
 		secureStorageKeys: [
