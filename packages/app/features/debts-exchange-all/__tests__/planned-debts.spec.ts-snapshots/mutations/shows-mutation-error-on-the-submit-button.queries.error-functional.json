@@ -1,5 +1,5 @@
 {
-	"debts.add": {
-		"clientCalls": 5
+	"debts.addGroup": {
+		"clientCalls": 1
 	}
 }

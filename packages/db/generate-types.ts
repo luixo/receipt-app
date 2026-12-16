@@ -41,6 +41,7 @@ const TYPES: Record<
 			sessions: ["userId"],
 			users: ["id"],
 			debts: ["ownerUserId"],
+			debtOperations: ["ownerUserId"],
 			receipts: ["ownerUserId"],
 			resetPasswordIntentions: ["userId"],
 			peers: ["ownerUserId", "connectedUserId"],
@@ -49,6 +50,10 @@ const TYPES: Record<
 	BotIdentification: {
 		importSource: "~db/ids",
 		tables: { botLinks: ["botIdentification"] },
+	},
+	DebtOperationId: {
+		importSource: "~db/ids",
+		tables: { debtOperations: ["id"] },
 	},
 	DebtId: {
 		importSource: "~db/ids",

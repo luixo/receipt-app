@@ -15,7 +15,7 @@ import {
 
 import { upsertAutoAcceptedDebts } from "./utils";
 
-const addDebtSchema = z.strictObject({
+export const addDebtSchema = z.strictObject({
 	note: debtNoteSchema,
 	currencyCode: currencyCodeSchema,
 	peerId: peerIdSchema,
@@ -202,7 +202,7 @@ const addDebts = async (
 	});
 };
 
-const insertDebts = async (
+export const insertDebts = async (
 	ctx: AuthorizedContext,
 	inputs: (z.infer<typeof addDebtSchema> & { generatedId: DebtId })[],
 ) => {

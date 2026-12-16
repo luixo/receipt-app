@@ -4,7 +4,6 @@ import assert from "node:assert";
 import { expect } from "~tests/frontend/fixtures";
 
 import { exchangeError, test } from "./planned-debts.utils";
-import { getPlannedDebtsAmount } from "./utils";
 
 test.describe("Form", () => {
 	test("Form", async ({
@@ -87,7 +86,7 @@ test.describe("Form", () => {
 });
 
 test.describe("Mutation", () => {
-	test("Partial exchange failure", async ({
+	test("Exchange failure before retry", async ({
 		openExchangeForRetry,
 		sendButton,
 		verifyToastTexts,
@@ -98,7 +97,7 @@ test.describe("Mutation", () => {
 		skip(testInfo, "only-biggest");
 		await openExchangeForRetry();
 		await sendButton.click();
-		await verifyToastTexts(["2 debts added", exchangeError]);
+		await verifyToastTexts(`Error adding 3 debts: ${exchangeError}`);
 		await expect(sendButton).toHaveText(exchangeError);
 		await expectScreenshotWithSchemes("partial-exchange", {
 			locator: plannedDebtsForm,
@@ -121,13 +120,8 @@ test.describe("Mutation", () => {
 		assert.ok(debts[0]);
 		const fromCurrencyCode = debts[0].currencyCode;
 		const createPause = api.createPause();
-		api.mockFirst("debts.add", async () => {
+		api.mockFirst("debts.addGroup", async () => {
 			await createPause.promise;
-			return {
-				id: "test-debt-id",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
-				reverseAccepted: false,
-			};
 		});
 		await page.navigate({
 			to: "/debts/peer/$id/exchange/all",
@@ -136,8 +130,8 @@ test.describe("Mutation", () => {
 		});
 
 		await sendButton.click();
-		await awaitCacheKey("debts.add", {
-			pending: getPlannedDebtsAmount(debts, fromCurrencyCode),
+		await awaitCacheKey("debts.addGroup", {
+			pending: 1,
 		});
 		await clearToasts(1);
 
@@ -162,7 +156,7 @@ test.describe("Mutation", () => {
 		assert.ok(debts[0]);
 		const fromCurrencyCode = debts[0].currencyCode;
 		const mockErrorMessage = `Mock "debts.add" error`;
-		api.mockFirst("debts.add", () => {
+		api.mockFirst("debts.addGroup", () => {
 			throw new TRPCError({
 				code: "FORBIDDEN",
 				message: mockErrorMessage,
@@ -175,8 +169,8 @@ test.describe("Mutation", () => {
 		});
 
 		await sendButton.click();
-		await awaitCacheKey("debts.add", {
-			error: getPlannedDebtsAmount(debts, fromCurrencyCode),
+		await awaitCacheKey("debts.addGroup", {
+			error: 1,
 		});
 		await verifyToastTexts(mockErrorMessage);
 

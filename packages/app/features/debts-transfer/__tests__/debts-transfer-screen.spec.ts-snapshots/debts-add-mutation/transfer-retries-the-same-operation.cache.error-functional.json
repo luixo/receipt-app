@@ -1,0 +1,36 @@
+{
+	"mutations": {
+		"debts.addGroup": [
+			{
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Could not debit source peer"
+					},
+					"failureCount": 1,
+					"isPaused": false,
+					"status": "error",
+					"variables": {
+						"operationId": "20fabf00-25da-4e6a-bf3a-2a22db85b1ac",
+						"debts": [
+							{
+								"note": "Transferred to Lloyd Murazik",
+								"currencyCode": "EUR",
+								"peerId": "947aad79-b176-4d05-9712-e5ba91cdb53f",
+								"amount": -10,
+								"timestamp": "2019-12-31"
+							},
+							{
+								"note": "Transferred from Marcella Schuppe",
+								"currencyCode": "EUR",
+								"peerId": "0f6a1ffc-75b7-4bd5-b266-7ced83eeaf58",
+								"amount": 10,
+								"timestamp": "2019-12-31"
+							}
+						]
+					}
+				}
+			}
+		]
+	}
+}

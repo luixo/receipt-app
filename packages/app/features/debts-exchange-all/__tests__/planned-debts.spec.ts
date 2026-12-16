@@ -257,7 +257,7 @@ test.describe("Form", () => {
 });
 
 test.describe("Mutations", () => {
-	test("Partial exchange retries only the failed currency before navigating", async ({
+	test("Exchange retries the same operation before navigating", async ({
 		api,
 		page,
 		openExchangeForRetry,
@@ -271,11 +271,11 @@ test.describe("Mutations", () => {
 		await snapshotQueries(
 			async () => {
 				await sendButton.click();
-				await awaitCacheKey("debts.add", { success: 2, error: 1 });
-				await verifyToastTexts(["2 debts added", exchangeError]);
+				await awaitCacheKey("debts.addGroup", { error: 1 });
+				await verifyToastTexts(`Error adding 3 debts: ${exchangeError}`);
 				await expect(sendButton).toHaveText(exchangeError);
 				await expect(sendButton).toBeEnabled();
-				await expect(rateInput("EUR")).not.toBeAttached();
+				await expect(rateInput("EUR")).toHaveValue("2");
 				await expect(rateInput("GBP")).toHaveValue("3");
 				await page.expectUrl({
 					to: "/debts/peer/$id/exchange/all",
@@ -283,30 +283,17 @@ test.describe("Mutations", () => {
 					search: { from: "USD" },
 				});
 			},
-			{ name: "partial" },
+			{ name: "error" },
 		);
 
-		api.clearActions();
 		await sendButton.click();
-		await verifyToastTexts("added");
+		await verifyToastTexts("3 debts added");
 		const actions = await api.getActions();
 		const writes = actions
-			.filter(([, key]) => key === "debts.add")
+			.filter(([, key]) => key === "debts.addGroup")
 			.map((action) => action[2]);
-		expect(writes).toContainEqual(
-			expect.objectContaining({
-				peerId: id,
-				currencyCode: "GBP",
-				amount: -12,
-			}),
-		);
-		// Keep soft snapshot mismatches outside the expected failure.
-		expect(test.info().errors).toHaveLength(0);
-		test.fail(
-			true,
-			"Retry credits USD again and the previous error blocks navigation",
-		);
-		expect.soft(writes).toHaveLength(1);
+		expect(writes).toHaveLength(2);
+		expect(writes[1]).toEqual(writes[0]);
 		await page.expectUrl({ to: "/debts/peer/$id", params: { id } });
 	});
 
@@ -320,13 +307,8 @@ test.describe("Mutations", () => {
 	}) => {
 		const { debtPeer, debts } = await mockDebts();
 		const createPause = api.createPause();
-		api.mockFirst("debts.add", async () => {
+		api.mockFirst("debts.addGroup", async () => {
 			await createPause.promise;
-			return {
-				id: "test-debt-id",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
-				reverseAccepted: false,
-			};
 		});
 		assert.ok(debts[0]);
 		const fromCurrencyCode = debts[0].currencyCode;
@@ -357,11 +339,7 @@ test.describe("Mutations", () => {
 		page,
 	}) => {
 		const { debtPeer, debts } = await mockDebts();
-		api.mockFirst("debts.add", () => ({
-			id: "test-debt-id",
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
-			reverseAccepted: false,
-		}));
+		api.mockFirst("debts.addGroup", () => undefined);
 		assert.ok(debts[0]);
 		const fromCurrencyCode = debts[0].currencyCode;
 		await page.navigate({
@@ -377,7 +355,7 @@ test.describe("Mutations", () => {
 		await snapshotQueries(
 			async () => {
 				await sendButton.click();
-				await awaitCacheKey("debts.add", plannedDebtsAmount);
+				await awaitCacheKey("debts.addGroup");
 				await verifyToastTexts(
 					plannedDebtsAmount === 1
 						? "debt added"
@@ -409,7 +387,7 @@ test.describe("Mutations", () => {
 	}) => {
 		const { debtPeer, debts } = await mockDebts();
 		const mockErrorMessage = `Mock "debts.add" error`;
-		api.mockFirst("debts.add", () => {
+		api.mockFirst("debts.addGroup", () => {
 			throw new TRPCError({
 				code: "FORBIDDEN",
 				message: mockErrorMessage,
@@ -423,11 +401,10 @@ test.describe("Mutations", () => {
 			search: { from: fromCurrencyCode },
 		});
 
-		const plannedDebtsAmount = getPlannedDebtsAmount(debts, fromCurrencyCode);
 		await snapshotQueries(
 			async () => {
 				await sendButton.click();
-				await awaitCacheKey("debts.add", { error: plannedDebtsAmount });
+				await awaitCacheKey("debts.addGroup", { error: 1 });
 				await verifyToastTexts(mockErrorMessage);
 			},
 			{ name: "error" },

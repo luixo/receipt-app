@@ -1,16 +1,15 @@
 import React from "react";
 
 import { useStore } from "@tanstack/react-form";
-import { hashKey, useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { entries, isNonNullish, unique } from "remeda";
+import { entries, unique } from "remeda";
 import { z } from "zod";
 
 import { suspendedFallback } from "~app/components/suspense-wrapper";
+import { useDebtGroup } from "~app/hooks/use-debt-group";
 import { useLocale } from "~app/hooks/use-locale";
-import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
@@ -27,7 +26,6 @@ import { SkeletonNumberInput } from "~components/skeleton-number-input";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { options as debtsAddOptions } from "~mutations/debts/add";
 import { round } from "~utils/math";
 
 const createFormSchema = (t: TFunction<"debts">) =>
@@ -150,12 +148,8 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 				{},
 			),
 		};
-		const addMutation = useMutation(
-			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
-		);
-		const [lastMutationTimestamps, setLastMutationTimestamps] = React.useState<
-			string[]
-		>([]);
+		const { submit, mutationPending, mutationError, isSuccess } =
+			useDebtGroup();
 		const formSchema = React.useMemo(() => createFormSchema(t), [t]);
 		const form = useAppForm({
 			defaultValues: defaultValues as Form,
@@ -165,51 +159,33 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 				onSubmit: formSchema,
 			},
 			onSubmit: ({ value }) => {
-				setLastMutationTimestamps(
-					allCurrencyCodes.reduce<string[]>((acc, currencyCode) => {
-						const debt = getDebt(
-							t,
-							currencyCode,
-							selectedCurrencyCode,
-							nonResolvedDebts,
-							value[selectedCurrencyCode] ?? {},
-							locale,
-						);
-						const mutationVars = {
-							note: debt.note,
-							currencyCode,
-							peerId,
-							amount: debt.amount,
-							timestamp: Temporal.Now.plainDateISO(),
-						};
-						addMutation.mutate(mutationVars);
-						return [...acc, hashKey([mutationVars])];
-					}, []),
+				const timestamp = Temporal.Now.plainDateISO();
+				return submit(
+					allCurrencyCodes
+						.map((currencyCode) => {
+							const debt = getDebt(
+								t,
+								currencyCode,
+								selectedCurrencyCode,
+								nonResolvedDebts,
+								value[selectedCurrencyCode] ?? {},
+								locale,
+							);
+							return { ...debt, peerId, timestamp };
+						})
+						.filter(({ amount }) => amount !== 0),
 				);
 			},
 		});
-		const lastMutationStates = useTrpcMutationStates<"debts.add">(
-			trpc.debts.add.mutationKey(),
-			(vars) => lastMutationTimestamps.includes(hashKey([vars])),
-		);
 		const selectedRates = useStore(
 			form.store,
 			(store) => store.values[selectedCurrencyCode],
 		);
-		const isEveryMutationSuccessful =
-			lastMutationStates.length !== 0 &&
-			lastMutationStates.every((mutation) => mutation.status === "success");
 		React.useEffect(() => {
-			if (isEveryMutationSuccessful) {
+			if (isSuccess) {
 				onDone();
 			}
-		}, [isEveryMutationSuccessful, onDone]);
-		const mutationPending = lastMutationStates.some(
-			(mutation) => mutation.status === "pending",
-		);
-		const mutationError = lastMutationStates
-			.map((mutation) => mutation.error)
-			.find(isNonNullish);
+		}, [isSuccess, onDone]);
 
 		return (
 			<form.AppForm>

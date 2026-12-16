@@ -1,0 +1,117 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`debts.addGroup > functionality > a late failure rolls back all legs, mirrors and the retry marker 1`] = `
+{
+  "added": {
+    "debtOperations": {
+      "ownerUserId:447b3057-9374-48c7-a1b9-66a17d1d1d71|id:2cee5c33-7b6b-44eb-8e09-5d74597eb769": {
+        "id": "2cee5c33-7b6b-44eb-8e09-5d74597eb769",
+        "ownerUserId": "447b3057-9374-48c7-a1b9-66a17d1d1d71",
+        "requestHash": "b54df26775ca850a51b5f3aa74545bad62d07a4013527b27931e3b4a10ff82fb",
+      },
+    },
+    "debts": {
+      "id:464c59e5-39d0-40a8-b060-07825793c2c9|ownerUserId:447b3057-9374-48c7-a1b9-66a17d1d1d71": {
+        "amount": "9.0000",
+        "createdAt": "2020-01-01 00:00:00+00",
+        "currencyCode": "EUR",
+        "id": "464c59e5-39d0-40a8-b060-07825793c2c9",
+        "note": "ventosus synagoga deleo",
+        "ownerUserId": "447b3057-9374-48c7-a1b9-66a17d1d1d71",
+        "peerId": "35e8cb96-210e-43d4-9b88-240a1a869df1",
+        "receiptId": null,
+        "timestamp": "2020-01-01",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+      "id:464c59e5-39d0-40a8-b060-07825793c2c9|ownerUserId:6948314b-1dd6-426c-8f51-1a33fecb2b3d": {
+        "amount": "-9.0000",
+        "createdAt": "2020-01-01 00:00:00+00",
+        "currencyCode": "EUR",
+        "id": "464c59e5-39d0-40a8-b060-07825793c2c9",
+        "note": "ventosus synagoga deleo",
+        "ownerUserId": "6948314b-1dd6-426c-8f51-1a33fecb2b3d",
+        "peerId": "3c1cf948-b1f7-487c-8990-3105c68a1376",
+        "receiptId": null,
+        "timestamp": "2020-01-01",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+      "id:6217ef4b-eacf-4a60-87de-76ad65f5ea86|ownerUserId:447b3057-9374-48c7-a1b9-66a17d1d1d71": {
+        "amount": "-10.0000",
+        "createdAt": "2020-01-01 00:00:00+00",
+        "currencyCode": "USD",
+        "id": "6217ef4b-eacf-4a60-87de-76ad65f5ea86",
+        "note": "praesentium tabula arcus",
+        "ownerUserId": "447b3057-9374-48c7-a1b9-66a17d1d1d71",
+        "peerId": "35e8cb96-210e-43d4-9b88-240a1a869df1",
+        "receiptId": null,
+        "timestamp": "2020-01-01",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+      "id:6217ef4b-eacf-4a60-87de-76ad65f5ea86|ownerUserId:6948314b-1dd6-426c-8f51-1a33fecb2b3d": {
+        "amount": "10.0000",
+        "createdAt": "2020-01-01 00:00:00+00",
+        "currencyCode": "USD",
+        "id": "6217ef4b-eacf-4a60-87de-76ad65f5ea86",
+        "note": "praesentium tabula arcus",
+        "ownerUserId": "6948314b-1dd6-426c-8f51-1a33fecb2b3d",
+        "peerId": "3c1cf948-b1f7-487c-8990-3105c68a1376",
+        "receiptId": null,
+        "timestamp": "2020-01-01",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+    },
+  },
+}
+`;
+
+exports[`debts.addGroup > functionality > concurrent retries create one transfer and cannot change its legs 1`] = `
+{
+  "added": {
+    "debtOperations": {
+      "ownerUserId:81f6bb25-77ae-47a4-bee8-b48094dd2917|id:2f49790c-cb5e-4a3e-957b-8dc895aa9824": {
+        "id": "2f49790c-cb5e-4a3e-957b-8dc895aa9824",
+        "ownerUserId": "81f6bb25-77ae-47a4-bee8-b48094dd2917",
+        "requestHash": "1fc70175cbbce81f67175aac8b68cd2a5686053a37f130dc5920aa5a87ff1338",
+      },
+    },
+    "debts": {
+      "id:262d7db3-5db8-4924-982a-5900df27077b|ownerUserId:23020d5a-26ff-47fd-9006-1870940c392f": {
+        "amount": "12.0000",
+        "createdAt": "2020-01-01 00:00:00+00",
+        "currencyCode": "USD",
+        "id": "262d7db3-5db8-4924-982a-5900df27077b",
+        "note": "vix sint tremo",
+        "ownerUserId": "23020d5a-26ff-47fd-9006-1870940c392f",
+        "peerId": "7bc80319-fb71-4a32-a4cb-7c2a91c4b91c",
+        "receiptId": null,
+        "timestamp": "2020-01-01",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+      "id:262d7db3-5db8-4924-982a-5900df27077b|ownerUserId:81f6bb25-77ae-47a4-bee8-b48094dd2917": {
+        "amount": "-12.0000",
+        "createdAt": "2020-01-01 00:00:00+00",
+        "currencyCode": "USD",
+        "id": "262d7db3-5db8-4924-982a-5900df27077b",
+        "note": "vix sint tremo",
+        "ownerUserId": "81f6bb25-77ae-47a4-bee8-b48094dd2917",
+        "peerId": "9123d6c0-50c1-4340-aeed-a97f701780cc",
+        "receiptId": null,
+        "timestamp": "2020-01-01",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+      "id:ec59ef52-c85e-449e-afd1-e6adf855dffd|ownerUserId:81f6bb25-77ae-47a4-bee8-b48094dd2917": {
+        "amount": "12.0000",
+        "createdAt": "2020-01-01 00:00:00+00",
+        "currencyCode": "USD",
+        "id": "ec59ef52-c85e-449e-afd1-e6adf855dffd",
+        "note": "tremo tutamen tergum",
+        "ownerUserId": "81f6bb25-77ae-47a4-bee8-b48094dd2917",
+        "peerId": "a0b9edd7-eb16-49e4-8aa9-f2a6023283eb",
+        "receiptId": null,
+        "timestamp": "2020-01-01",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+    },
+  },
+}
+`;

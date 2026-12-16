@@ -1,6 +1,6 @@
 {
 	"mutations": {
-		"debts.add": [
+		"debts.addGroup": [
 			{
 				"state": {
 					"error": {
@@ -11,83 +11,44 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to ARA 2.14",
-						"currencyCode": "QAR",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": 1871.33,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"error": {
-						"type": "TRPCClientError",
-						"message": "Mock \"debts.add\" error"
-					},
-					"failureCount": 1,
-					"isPaused": false,
-					"status": "error",
-					"variables": {
-						"note": "Converted to -ARA 4.60",
-						"currencyCode": "HTG",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": -982.57,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"error": {
-						"type": "TRPCClientError",
-						"message": "Mock \"debts.add\" error"
-					},
-					"failureCount": 1,
-					"isPaused": false,
-					"status": "error",
-					"variables": {
-						"note": "Converted to -ARA 2.22",
-						"currencyCode": "XBD",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": -1702.59,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"error": {
-						"type": "TRPCClientError",
-						"message": "Mock \"debts.add\" error"
-					},
-					"failureCount": 1,
-					"isPaused": false,
-					"status": "error",
-					"variables": {
-						"note": "Converted to -ARA 14.43",
-						"currencyCode": "LYD",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": -9983.87,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"error": {
-						"type": "TRPCClientError",
-						"message": "Mock \"debts.add\" error"
-					},
-					"failureCount": 1,
-					"isPaused": false,
-					"status": "error",
-					"variables": {
-						"note": "Converted from -QAR 1,871.33, HTG 982.57, XBD 1,702.59, LYD 9,983.870",
-						"currencyCode": "ARA",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": 19.11,
-						"timestamp": "2019-12-31"
+						"operationId": "04c98c46-99da-46d9-a5cc-78fc4e13f6ef",
+						"debts": [
+							{
+								"amount": 1871.33,
+								"currencyCode": "QAR",
+								"note": "Converted to ARA 2.14",
+								"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": -982.57,
+								"currencyCode": "HTG",
+								"note": "Converted to -ARA 4.60",
+								"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": -1702.59,
+								"currencyCode": "XBD",
+								"note": "Converted to -ARA 2.22",
+								"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": -9983.87,
+								"currencyCode": "LYD",
+								"note": "Converted to -ARA 14.43",
+								"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": 19.11,
+								"currencyCode": "ARA",
+								"note": "Converted from -QAR 1,871.33, HTG 982.57, XBD 1,702.59, LYD 9,983.870",
+								"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
+								"timestamp": "2019-12-31"
+							}
+						]
 					}
 				}
 			}

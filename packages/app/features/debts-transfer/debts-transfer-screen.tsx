@@ -1,14 +1,8 @@
 import React from "react";
 
-import {
-	hashKey,
-	skipToken,
-	useMutation,
-	useQuery,
-	useSuspenseQuery,
-} from "@tanstack/react-query";
+import { skipToken, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { entries, isNonNullish, pullObject } from "remeda";
+import { entries, pullObject } from "remeda";
 import { z } from "zod";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
@@ -18,10 +12,9 @@ import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { ShowResolvedDebtsOption } from "~app/features/settings/show-resolved-debts-option";
 import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
+import { useDebtGroup } from "~app/hooks/use-debt-group";
 import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
-import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
@@ -40,7 +33,6 @@ import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { options as debtsAddOptions } from "~mutations/debts/add";
 
 const formSchema = z
 	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0)))
@@ -97,13 +89,8 @@ const DebtsListForm = suspendedFallback<{
 			],
 			[aggregatedDebts, extraCurrencyCodes],
 		);
-		const addMutation = useMutation(
-			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
-		);
+		const { submit, mutationPending, mutationError } = useDebtGroup();
 		const locale = useLocale();
-		const [lastMutationTimestamps, setLastMutationTimestamps] = React.useState<
-			string[]
-		>([]);
 		const form = useAppForm({
 			defaultValues: pullObject(
 				aggregatedDebts,
@@ -119,11 +106,12 @@ const DebtsListForm = suspendedFallback<{
 				if (!toPeer) {
 					throw new Error(`Expected to have target peer`);
 				}
-				setLastMutationTimestamps(
-					allCurrenciesWithSums.reduce<string[]>((acc, { currencyCode }) => {
+				const timestamp = Temporal.Now.plainDateISO();
+				return submit(
+					allCurrenciesWithSums.flatMap(({ currencyCode }) => {
 						const amount = value[currencyCode] ?? 0;
 						if (amount === 0) {
-							return acc;
+							return [];
 						}
 						const fromMutationVars = {
 							note: t("transfer.defaultNoteTo", {
@@ -132,9 +120,8 @@ const DebtsListForm = suspendedFallback<{
 							currencyCode,
 							peerId: fromPeerId,
 							amount: -amount,
-							timestamp: Temporal.Now.plainDateISO(),
+							timestamp,
 						};
-						addMutation.mutate(fromMutationVars);
 						const toMutationVars = {
 							note: t("transfer.defaultNoteFrom", {
 								peer: fromPeer.publicName || fromPeer.name,
@@ -142,22 +129,13 @@ const DebtsListForm = suspendedFallback<{
 							currencyCode,
 							peerId: toPeer.id,
 							amount,
-							timestamp: Temporal.Now.plainDateISO(),
+							timestamp,
 						};
-						addMutation.mutate(toMutationVars);
-						return [
-							...acc,
-							hashKey([fromMutationVars]),
-							hashKey([toMutationVars]),
-						];
-					}, []),
+						return [fromMutationVars, toMutationVars];
+					}),
 				);
 			},
 		});
-		const lastMutationStates = useTrpcMutationStates<"debts.add">(
-			trpc.debts.add.mutationKey(),
-			(vars) => lastMutationTimestamps.includes(hashKey([vars])),
-		);
 		const setAllMax = React.useCallback(() => {
 			for (const { currencyCode, sum } of allCurrenciesWithSums) {
 				if (sum !== null) {
@@ -195,13 +173,6 @@ const DebtsListForm = suspendedFallback<{
 			},
 			[form],
 		);
-
-		const mutationPending = lastMutationStates.some(
-			(mutation) => mutation.status === "pending",
-		);
-		const mutationError = lastMutationStates
-			.map((mutation) => mutation.error)
-			.find(isNonNullish);
 
 		return (
 			<>

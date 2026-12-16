@@ -4,7 +4,7 @@
  */
 
 import type { CurrencyCode } from "~app/utils/currency";
-import type { BotIdentification, DebtId, PeerId, ReceiptId, ReceiptItemId, SessionId, UserId } from "~db/ids";
+import type { BotIdentification, DebtId, DebtOperationId, PeerId, ReceiptId, ReceiptItemId, SessionId, UserId } from "~db/ids";
 import type { ColumnType } from "kysely";
 
 export type BotType = "telegram";
@@ -21,6 +21,12 @@ export interface BotLink {
   botIdentification: BotIdentification;
   botType: BotType;
   userId: UserId;
+}
+
+export interface DebtOperation {
+  id: DebtOperationId;
+  ownerUserId: UserId;
+  requestHash: string;
 }
 
 export interface Debt {
@@ -136,6 +142,7 @@ export interface UserSetting {
 
 export interface DB {
   botLinks: BotLink;
+  debtOperations: DebtOperation;
   debts: Debt;
   peers: Peer;
   receiptItemConsumers: ReceiptItemConsumer;

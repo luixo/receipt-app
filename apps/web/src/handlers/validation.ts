@@ -5,6 +5,7 @@ import { flavored } from "~app/utils/validation";
 import type {
 	BotIdentification,
 	DebtId,
+	DebtOperationId,
 	ReceiptId,
 	ReceiptItemId,
 	SessionId,
@@ -29,6 +30,7 @@ export const botIdentitySchema = z.strictObject({
 	botIdentification: flavored<BotIdentification>(z.string().min(1)),
 });
 export const debtIdSchema = flavored<DebtId>(z.uuid());
+export const debtOperationIdSchema = flavored<DebtOperationId>(z.uuid());
 export const emailSchema = z.codec(
 	z.string().refine((value) => z.email().safeParse(value).success, {
 		params: { i18nKey: "validation.invalidEmail" },

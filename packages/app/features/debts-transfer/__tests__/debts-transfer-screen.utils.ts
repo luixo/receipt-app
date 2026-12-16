@@ -20,19 +20,10 @@ export const test = originalTest.extend<{
 			api.mockFirst("debts.getAllPeer", {
 				items: [{ currencyCode: "EUR", sum: 25 }],
 			});
-			let failed = false;
-			let added = 0;
-			api.mockFirst("debts.add", ({ input }) => {
-				if (input.peerId === fromPeer.id && !failed) {
-					failed = true;
+			api.mockFirst("debts.addGroup", ({ calls }) => {
+				if (calls === 0) {
 					throw new TRPCError({ code: "FORBIDDEN", message: transferError });
 				}
-				added += 1;
-				return {
-					id: `transfer-debt-${added}`,
-					updatedAt: Temporal.Now.zonedDateTimeISO(),
-					reverseAccepted: false,
-				};
 			});
 			await openDebtsTransferScreen({
 				fromPeerId: fromPeer.id,

@@ -158,6 +158,11 @@ export const RESET_PASSWORD_INTENTIONS = {
 	},
 } as const;
 
+export const DEBT_OPERATIONS = {
+	TABLE_NAME: "debtOperations",
+	CONSTRAINTS: { PRIMARY_KEY: "debtOperations:ownerUserId-id:primaryKey" },
+} as const;
+
 export const DEBTS = {
 	INDEXES: {
 		OWNER_USER_ID: "debts:ownerUserId:index",

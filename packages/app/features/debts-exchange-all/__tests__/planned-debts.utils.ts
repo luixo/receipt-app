@@ -21,19 +21,10 @@ export const test = originalTest.extend<{
 			});
 			api.mockFirst("currency.rates", { EUR: 2, GBP: 3 });
 			api.mockFirst("debts.getByPeerPaged", { items: [], count: 0, cursor: 0 });
-			let failed = false;
-			let added = 0;
-			api.mockFirst("debts.add", ({ input }) => {
-				if (input.currencyCode === "GBP" && !failed) {
-					failed = true;
+			api.mockFirst("debts.addGroup", ({ calls }) => {
+				if (calls === 0) {
 					throw new TRPCError({ code: "FORBIDDEN", message: exchangeError });
 				}
-				added += 1;
-				return {
-					id: `exchange-debt-${added}`,
-					updatedAt: Temporal.Now.zonedDateTimeISO(),
-					reverseAccepted: false,
-				};
 			});
 			await page.navigate({
 				to: "/debts/peer/$id/exchange/all",

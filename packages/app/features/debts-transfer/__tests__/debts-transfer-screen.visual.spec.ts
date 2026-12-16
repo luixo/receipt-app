@@ -18,7 +18,7 @@ const test = mergeTests(
 	currenciesPickerFixture,
 );
 
-test("Partial transfer failure", async ({
+test("Transfer failure before retry", async ({
 	openTransferForRetry,
 	submitButton,
 	verifyToastTexts,
@@ -29,7 +29,7 @@ test("Partial transfer failure", async ({
 	skip(testInfo, "only-biggest");
 	await openTransferForRetry();
 	await submitButton.click();
-	await verifyToastTexts(["Debt added", `Error adding debt: ${transferError}`]);
+	await verifyToastTexts(`Error adding 2 debts: ${transferError}`);
 	await expectScreenshotWithSchemes("partial-transfer", {
 		locator: transferForm,
 	});

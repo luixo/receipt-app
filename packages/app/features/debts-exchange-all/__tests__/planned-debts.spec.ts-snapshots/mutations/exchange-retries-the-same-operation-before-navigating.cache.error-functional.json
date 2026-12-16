@@ -1,0 +1,43 @@
+{
+	"mutations": {
+		"debts.addGroup": [
+			{
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Could not convert GBP"
+					},
+					"failureCount": 1,
+					"isPaused": false,
+					"status": "error",
+					"variables": {
+						"operationId": "c6267f67-1732-46c1-978f-26c66b4848ae",
+						"debts": [
+							{
+								"amount": -20,
+								"currencyCode": "EUR",
+								"note": "Converted to -$10.00",
+								"peerId": "13f2a462-7afe-45d7-ae9f-8ab3e567cc61",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": -12,
+								"currencyCode": "GBP",
+								"note": "Converted to -$4.00",
+								"peerId": "13f2a462-7afe-45d7-ae9f-8ab3e567cc61",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": 14,
+								"currencyCode": "USD",
+								"note": "Converted from €20.00, £12.00",
+								"peerId": "13f2a462-7afe-45d7-ae9f-8ab3e567cc61",
+								"timestamp": "2019-12-31"
+							}
+						]
+					}
+				}
+			}
+		]
+	}
+}

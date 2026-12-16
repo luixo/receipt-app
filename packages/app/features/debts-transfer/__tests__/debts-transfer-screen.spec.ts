@@ -427,7 +427,7 @@ test.describe("Show resolved debts option", () => {
 });
 
 test.describe("'debts.add' mutation", () => {
-	test("Partial transfer retries only the failed source debt", async ({
+	test("Transfer retries the same operation", async ({
 		api,
 		page,
 		openTransferForRetry,
@@ -442,40 +442,24 @@ test.describe("'debts.add' mutation", () => {
 		await snapshotQueries(
 			async () => {
 				await submitButton.click();
-				await awaitCacheKey("debts.add", { success: 1, error: 1 });
-				await verifyToastTexts([
-					"Debt added",
-					`Error adding debt: ${transferError}`,
-				]);
+				await awaitCacheKey("debts.addGroup", { error: 1 });
+				await verifyToastTexts(`Error adding 2 debts: ${transferError}`);
 				await expect(retryButton).toBeEnabled();
 				await expect(amountInput("EUR")).toHaveValue("+10");
 				await page.expectUrl({ to: "/debts/transfer", search });
 			},
-			{ name: "partial", blacklistKeys: ["peers.suggest"] },
+			{ name: "error", blacklistKeys: ["peers.suggest"] },
 		);
 
-		api.clearActions();
 		await retryButton.click();
-		await verifyToastTexts("added");
+		await verifyToastTexts("2 debts added");
 		const actions = await api.getActions();
 		const writes = actions
-			.filter(([, key]) => key === "debts.add")
+			.filter(([, key]) => key === "debts.addGroup")
 			.map((action) => action[2]);
 		await page.expectUrl({ to: "/debts/transfer", search });
-		expect(writes).toContainEqual(
-			expect.objectContaining({
-				peerId: search.from,
-				currencyCode: "EUR",
-				amount: -10,
-			}),
-		);
-		// Keep soft snapshot mismatches outside the expected failure.
-		expect(test.info().errors).toHaveLength(0);
-		test.fail(
-			true,
-			"Retry credits the destination twice and retains the first error",
-		);
-		expect.soft(writes).toHaveLength(1);
+		expect(writes).toHaveLength(2);
+		expect(writes[1]).toEqual(writes[0]);
 		await expect(submitButton).toBeVisible();
 	});
 
@@ -501,7 +485,7 @@ test.describe("'debts.add' mutation", () => {
 		await firstDebtAmountInput.press("Tab");
 
 		const mockErrorMessage = `Mock "debts.add" error`;
-		api.mockFirst("debts.add", () => {
+		api.mockFirst("debts.addGroup", () => {
 			throw new TRPCError({
 				code: "FORBIDDEN",
 				message: mockErrorMessage,
@@ -511,7 +495,7 @@ test.describe("'debts.add' mutation", () => {
 		await snapshotQueries(
 			async () => {
 				await submitButton.click();
-				await awaitCacheKey("debts.add", { error: 2 });
+				await awaitCacheKey("debts.addGroup", { error: 1 });
 				await verifyToastTexts(mockErrorMessage);
 			},
 			{
@@ -544,13 +528,8 @@ test.describe("'debts.add' mutation", () => {
 		await firstDebtAmountInput.press("Tab");
 
 		const createPause = api.createPause();
-		api.mockFirst("debts.add", async () => {
+		api.mockFirst("debts.addGroup", async () => {
 			await createPause.promise;
-			return {
-				id: "test-id",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
-				reverseAccepted: false,
-			};
 		});
 		const buttonWithLoader = withLoader(submitButton);
 		await expect(buttonWithLoader).toBeHidden();
@@ -570,7 +549,7 @@ test.describe("'debts.add' mutation", () => {
 		await snapshotQueries(
 			async () => {
 				createPause.resolve();
-				await awaitCacheKey("debts.add", { success: 2 });
+				await awaitCacheKey("debts.addGroup", { success: 1 });
 				await verifyToastTexts("2 debts added");
 			},
 			{
@@ -604,7 +583,7 @@ test.describe("Error handling", () => {
 			toPeerId: toPeer.id,
 			awaitCache: false,
 		});
-		await awaitCacheKey("peers.get", { success: 2 });
+		await awaitCacheKey("debts.getAllPeer", { error: 1 });
 		await expect(errorMessage(mockErrorMessage)).toBeVisible();
 	});
 

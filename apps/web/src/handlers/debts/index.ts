@@ -1,4 +1,5 @@
 import { procedure as add } from "./add";
+import { procedure as addGroup } from "./add-group";
 import { procedure as get } from "./get";
 import { procedure as getAll } from "./get-all";
 import { procedure as getAllPeer } from "./get-all-peer";
@@ -16,4 +17,5 @@ export const router = {
 	update,
 	remove,
 	add,
+	addGroup,
 };

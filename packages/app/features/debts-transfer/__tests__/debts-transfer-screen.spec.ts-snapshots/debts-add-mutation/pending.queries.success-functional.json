@@ -1,1 +1,5 @@
-{}
+{
+	"debts.getAllPeer": {
+		"clientCalls": 1
+	}
+}

@@ -1,102 +1,43 @@
 {
-	"queries": {
-		"debts.get:[{\"id\":\"test-debt-id\"}]": {
-			"state": {
-				"data": {
-					"id": "test-debt-id",
-					"amount": -88.43,
-					"currencyCode": "MAD",
-					"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-					"timestamp": "2019-12-31",
-					"note": "Converted from -XBA 9,840.95, -STN 1,791.05, -BAN 1,033.10",
-					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
-					"their": "<undefined>",
-					"receiptId": "<undefined>"
-				},
-				"dataUpdateCount": 4,
-				"error": null,
-				"fetchMeta": null,
-				"isInvalidated": false,
-				"status": "success",
-				"fetchStatus": "idle"
-			}
-		}
-	},
 	"mutations": {
-		"debts.add": [
+		"debts.addGroup": [
 			{
 				"state": {
-					"data": {
-						"id": "test-debt-id",
-						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
-						"reverseAccepted": false
-					},
 					"error": null,
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Converted to MAD 84.00",
-						"currencyCode": "XBA",
-						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 9840.95,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"data": {
-						"id": "test-debt-id",
-						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
-						"reverseAccepted": false
-					},
-					"error": null,
-					"isPaused": false,
-					"status": "success",
-					"variables": {
-						"note": "Converted to MAD 2.96",
-						"currencyCode": "STN",
-						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 1791.05,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"data": {
-						"id": "test-debt-id",
-						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
-						"reverseAccepted": false
-					},
-					"error": null,
-					"isPaused": false,
-					"status": "success",
-					"variables": {
-						"note": "Converted to MAD 1.47",
-						"currencyCode": "BAN",
-						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 1033.1,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"data": {
-						"id": "test-debt-id",
-						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
-						"reverseAccepted": false
-					},
-					"error": null,
-					"isPaused": false,
-					"status": "success",
-					"variables": {
-						"note": "Converted from -XBA 9,840.95, -STN 1,791.05, -BAN 1,033.10",
-						"currencyCode": "MAD",
-						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": -88.43,
-						"timestamp": "2019-12-31"
+						"operationId": "bc6c430e-d8e5-40dc-8b23-ae9f7c05474c",
+						"debts": [
+							{
+								"amount": 9840.95,
+								"currencyCode": "XBA",
+								"note": "Converted to MAD 84.00",
+								"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": 1791.05,
+								"currencyCode": "STN",
+								"note": "Converted to MAD 2.96",
+								"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": 1033.1,
+								"currencyCode": "BAN",
+								"note": "Converted to MAD 1.47",
+								"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
+								"timestamp": "2019-12-31"
+							},
+							{
+								"amount": -88.43,
+								"currencyCode": "MAD",
+								"note": "Converted from -XBA 9,840.95, -STN 1,791.05, -BAN 1,033.10",
+								"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
+								"timestamp": "2019-12-31"
+							}
+						]
 					}
 				}
 			}

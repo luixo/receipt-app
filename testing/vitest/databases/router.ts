@@ -25,6 +25,7 @@ const ORDERS = {
 	userInferenceUsage: "userId",
 	userSettings: "userId",
 	debts: ["id", "ownerUserId"],
+	debtOperations: ["ownerUserId", "id"],
 	receiptItemConsumers: ["itemId", "peerId"],
 	receiptItemPayers: ["itemId", "peerId"],
 	receiptItems: "id",
