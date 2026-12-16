@@ -182,12 +182,17 @@ export const cacheFixtures = test.extend<CacheFixtures>({
 							switch (typeInner) {
 								case "mutation": {
 									const cache = queryClient.getMutationCache();
+									const matchingMutations = () =>
+										cache.findAll({
+											mutationKey: [keyInner.split(".")],
+											predicate: ({ state }) =>
+												inputInner === undefined ||
+												window.isDeepEqual(state.variables, inputInner),
+										});
 									const notifyCache = () =>
 										window.onCacheEvent(
 											keyInner,
-											getAmounts(
-												cache.findAll({ mutationKey: [keyInner.split(".")] }),
-											),
+											getAmounts(matchingMutations()),
 										);
 									window.querySubscriptions[id].push(
 										cache.subscribe((cacheNotifyEvent) => {
