@@ -51,10 +51,12 @@ export const getCacheInstance = async (
 		return {
 			getValue: (key) => database.get(key),
 			setValue: async (key, value, opts) => {
-				if (opts?.expiryInS) {
-					await database.setEx(key, opts.expiryInS, value);
-				}
-				await database.set(key, value);
+				await database.set(key, value, {
+					expiration:
+						opts?.expiryInS === undefined
+							? undefined
+							: { type: "EX", value: opts.expiryInS },
+				});
 			},
 		};
 	} catch {
