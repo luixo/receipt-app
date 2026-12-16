@@ -55,7 +55,7 @@ Wrap every mutation that modifies DB state in `expectDatabaseDiffSnapshot(ctx, f
 
 All mocks are reset automatically between tests. Inspect or configure them via `ctx`:
 
-- `ctx.emailOptions` — `.mock.getMessages()`, `.broken = true`, `.active = false`
+- `ctx.emailOptions` — `.mock.getMessages()` returns delivered emails. The first send starts a test-local inbox automatically. Use `.setBroken(true)` to simulate a failure or `.setActive(false)` to disable email.
 - `ctx.s3Options` — `.broken`, `.mock.getMessages()`, `.mock.endpoint`, `.mock.bucket`
 - `ctx.cacheDbOptions` — `.mock` for cache-layer assertions
 - `ctx.exchangeRateOptions` — mock exchange rate service

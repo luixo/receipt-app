@@ -26,6 +26,14 @@ Run development (web & mobile):
 bun run dev
 ```
 
+## Testing email locally
+
+With Docker running, start Mailpit in one terminal and leave it running:
+
+```sh
+bun run mailpit:dev
+```
+
 # Testing
 
 ## Backend

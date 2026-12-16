@@ -41,6 +41,7 @@
 		"idb-keyval": "^6.2.1",
 		"image-size": "catalog:",
 		"kysely": "catalog:",
+		"mailpit-api": "^2.3.0",
 		"react-i18next": "catalog:",
 		"react-native-web": "^0.21.2",
 		"redis": "^6.4.0",

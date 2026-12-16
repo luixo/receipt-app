@@ -1,3 +1,4 @@
+import { MailpitClient } from "mailpit-api";
 import { Resend } from "resend";
 
 import type { UnauthorizedContext } from "~web/handlers/context";
@@ -21,9 +22,34 @@ type EmailClient = {
 
 let emailClient: EmailClient | undefined = undefined;
 
+export const sendMailpitEmail = async (url: string, email: Email) => {
+	const mailpit = new MailpitClient(url);
+	try {
+		const { ID } = await mailpit.sendMessage({
+			From: { Email: "receipt@example.test", Name: "Receipt App" },
+			To: [{ Email: email.address }],
+			Subject: email.subject,
+			HTML: email.body,
+			Text: email.body,
+		});
+		return { mailpit, id: ID };
+	} catch (error) {
+		throw new Error("Mailpit failed to send the email.", { cause: error });
+	}
+};
+
 export const getEmailClient = (ctx: UnauthorizedContext): EmailClient => {
 	if (ctx.emailOptions.mock) {
 		return ctx.emailOptions.mock;
+	}
+	const { MAILPIT_URL } = env;
+	if (MAILPIT_URL) {
+		const { origin } = new URL(MAILPIT_URL);
+		return {
+			send: async (email) => {
+				await sendMailpitEmail(origin, email);
+			},
+		};
 	}
 	if (emailClient) {
 		return emailClient;

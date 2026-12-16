@@ -26,6 +26,7 @@
 		"install:immutable": "bun install --frozen-lockfile",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
+		"mailpit:dev": "docker run --rm -p 8025:8025 axllent/mailpit",
 		"native:dev": "bun --cwd apps/mobile expo start",
 		"native:doctor": "bun --cwd apps/mobile expo-doctor",
 		"native:prebuild": "bun --cwd apps/mobile expo prebuild",

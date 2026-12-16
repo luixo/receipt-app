@@ -12,6 +12,7 @@ export const env = createEnv({
 		BASE_URL: z.url().optional(),
 		MAILER_SENDER: z.string().optional(),
 		MAILER_TOKEN: z.string().optional(),
+		MAILPIT_URL: z.url({ protocol: /^https?$/ }).optional(),
 		S3_BUCKET: z.string(),
 		S3_ENDPOINT: z.url(),
 		S3_REGION: z.string(),
