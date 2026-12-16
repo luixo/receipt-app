@@ -18,7 +18,7 @@ import {
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import { getHash } from "~utils/server/crypto";
-import { t } from "~web/handlers/trpc";
+import { authProcedure, t } from "~web/handlers/trpc";
 
 import { procedure } from "./reset-password";
 
@@ -104,6 +104,43 @@ describe("auth.resetPassword", () => {
 	});
 
 	describe("functionality", () => {
+		test("only one reset succeeds and the previous session immediately stops working", async ({
+			ctx,
+		}) => {
+			const { userId, sessionId } = await insertUserWithSession(ctx);
+			const { token } = await insertResetPasswordIntention(ctx, userId);
+			const checkSession = () =>
+				t
+					.createCallerFactory(
+						t.router({ check: authProcedure.query(() => true) }),
+					)(
+						createContext(ctx, {
+							reqHeaders: { cookie: `authToken=${sessionId}` },
+						}),
+					)
+					.check();
+			await expect(checkSession()).resolves.toBe(true);
+			const reset = () =>
+				createCaller(createContext(ctx)).procedure({
+					token,
+					password: "new-password",
+				});
+			const results = await Promise.allSettled([reset(), reset()]);
+			expect(
+				results.filter(({ status }) => status === "fulfilled"),
+			).toHaveLength(1);
+			expect(results.find(({ status }) => status === "rejected")).toMatchObject(
+				{
+					reason: { code: "NOT_FOUND" },
+				},
+			);
+			await expectTRPCError(
+				checkSession,
+				"UNAUTHORIZED",
+				"Session id mismatch",
+			);
+		});
+
 		test("password reset", async ({ ctx }) => {
 			const { userId } = await insertUserWithSession(ctx);
 			// Verifying other users are not affected

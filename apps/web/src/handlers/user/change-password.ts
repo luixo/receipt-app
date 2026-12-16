@@ -3,14 +3,14 @@ import { z } from "zod";
 
 import { passwordSchema } from "~app/utils/validation";
 import { generatePasswordData, getHash } from "~utils/server/crypto";
-import { updatePasswordAndRevokeBots } from "~web/handlers/auth/utils";
+import { updatePasswordAndRevokeAccess } from "~web/handlers/auth/utils";
 import { authProcedure } from "~web/handlers/trpc";
 
 export const procedure = authProcedure
 	.meta({
 		title: "Change user password",
 		description:
-			"Verifies the previous password, changes the user's password and revokes all bot links.",
+			"Verifies the previous password, changes it and revokes other sessions, bot links and pending resets.",
 	})
 	.input(
 		z.strictObject({
@@ -19,25 +19,28 @@ export const procedure = authProcedure
 		}),
 	)
 	.mutation(async ({ input, ctx }) => {
-		const { database } = ctx;
-		const user = await database
-			.selectFrom("users")
-			.select(["passwordHash", "passwordSalt"])
-			.where("id", "=", ctx.auth.userId)
-			.executeTakeFirstOrThrow();
-		const isPrevPasswordValid =
-			(await getHash(input.prevPassword, user.passwordSalt)) ===
-			user.passwordHash;
-		if (!isPrevPasswordValid) {
-			throw new TRPCError({
-				code: "UNAUTHORIZED",
-				message: `Change password of  user "${ctx.auth.email}" failed: password doesn't match.`,
-			});
-		}
-		const passwordData = await generatePasswordData(ctx, input.password);
-		await database
-			.transaction()
-			.execute((tx) =>
-				updatePasswordAndRevokeBots(tx, ctx.auth.userId, passwordData),
+		await ctx.database.transaction().execute(async (tx) => {
+			const user = await tx
+				.selectFrom("users")
+				.forUpdate()
+				.select(["passwordHash", "passwordSalt"])
+				.where("id", "=", ctx.auth.userId)
+				.executeTakeFirstOrThrow();
+			const isPrevPasswordValid =
+				(await getHash(input.prevPassword, user.passwordSalt)) ===
+				user.passwordHash;
+			if (!isPrevPasswordValid) {
+				throw new TRPCError({
+					code: "UNAUTHORIZED",
+					message: `Change password of  user "${ctx.auth.email}" failed: password doesn't match.`,
+				});
+			}
+			const passwordData = await generatePasswordData(ctx, input.password);
+			await updatePasswordAndRevokeAccess(
+				tx,
+				ctx.auth.userId,
+				passwordData,
+				ctx.authToken,
 			);
+		});
 	});

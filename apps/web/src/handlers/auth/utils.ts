@@ -42,10 +42,11 @@ export const createAuthorizationSession = async (
 	};
 };
 
-export const updatePasswordAndRevokeBots = async (
+export const updatePasswordAndRevokeAccess = async (
 	tx: Transaction<DB>,
 	userId: UserId,
 	{ hash, salt }: PasswordData,
+	currentSession?: SessionId | null,
 ) => {
 	await tx
 		.updateTable("users")
@@ -53,6 +54,15 @@ export const updatePasswordAndRevokeBots = async (
 		.where("id", "=", userId)
 		.execute();
 	await tx.deleteFrom("botLinks").where("userId", "=", userId).execute();
+	await tx
+		.deleteFrom("resetPasswordIntentions")
+		.where("userId", "=", userId)
+		.execute();
+	let sessions = tx.deleteFrom("sessions").where("userId", "=", userId);
+	if (currentSession) {
+		sessions = sessions.where("sessionId", "!=", currentSession);
+	}
+	await sessions.execute();
 };
 
 export const botAuthSchema = z.discriminatedUnion("type", [

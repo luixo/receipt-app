@@ -8,6 +8,8 @@ import {
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
 	insertBotLink,
+	insertResetPasswordIntention,
+	insertSession,
 	insertUserWithSession,
 } from "~tests/backend/utils/data";
 import {
@@ -96,6 +98,8 @@ describe("user.changePassword", () => {
 			const { sessionId, userId } = await insertUserWithSession(ctx, {
 				user: { password: currentPassword },
 			});
+			await insertSession(ctx, userId);
+			await insertResetPasswordIntention(ctx, userId);
 			await insertBotLink(ctx, {
 				userId,
 				botType: "telegram",
