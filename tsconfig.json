@@ -26,6 +26,7 @@
 			"~db/migration/*": ["./packages/db/migration/*"],
 			"~mutations/*": ["./packages/mutations/src/*"],
 			"~web/*": ["./apps/web/src/*"],
+			"~web/public/*": ["./apps/web/public/*"],
 			"~mobile/*": ["./apps/mobile/src/*"],
 			"~mobile/app/*": ["./apps/mobile/app/*"],
 			"~tests/backend/*": ["./testing/vitest/*"],

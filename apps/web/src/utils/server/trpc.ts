@@ -1,4 +1,3 @@
-import { BOT_AUTH_HEADER } from "@ra/web/src/utils/server/bot";
 import {
 	createTRPCClient,
 	httpBatchStreamLink,
@@ -15,6 +14,7 @@ import { transformer } from "~utils/transformer";
 import type { UnauthorizedContext } from "~web/handlers/context";
 import { baseLogger } from "~web/providers/server/logger";
 import { env } from "~web/utils/env";
+import { BOT_AUTH_HEADER } from "~web/utils/server/bot";
 
 /* c8 ignore start */
 export const createServerContext = (req: Request): UnauthorizedContext => {

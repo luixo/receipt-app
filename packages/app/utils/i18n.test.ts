@@ -1,5 +1,3 @@
-import enDefault from "@ra/web/public/locales/en/default.json" with { type: "json" };
-import ruDefault from "@ra/web/public/locales/ru/default.json" with { type: "json" };
 import { createInstance } from "i18next";
 import { expect, test } from "vitest";
 
@@ -10,6 +8,8 @@ import {
 	peerNameSchema,
 	priceSchema,
 } from "~app/utils/validation";
+import enDefault from "~web/public/locales/en/default.json" with { type: "json" };
+import ruDefault from "~web/public/locales/ru/default.json" with { type: "json" };
 
 test.describe("Zod validation", () => {
 	test.describe("translates", async () => {

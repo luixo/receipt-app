@@ -1,4 +1,3 @@
-import baseDefault from "@ra/web/public/locales/en/default.json" with { type: "json" };
 // oxlint-disable vitest/require-top-level-describe
 import { createTRPCClient, httpBatchStreamLink } from "@trpc/client";
 import { createInstance } from "i18next";
@@ -12,6 +11,7 @@ import { getDatabase } from "~db/database";
 import { freezeTemporal } from "~tests/utils/temporal-freeze";
 import { transformer } from "~utils/transformer";
 import type { Writeable } from "~utils/types";
+import baseDefault from "~web/public/locales/en/default.json" with { type: "json" };
 
 import { makeConnectionString } from "./databases/connection";
 import type { appRouter } from "./databases/router";
