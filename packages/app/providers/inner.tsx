@@ -8,8 +8,8 @@ import { NavigationContext } from "~app/contexts/navigation-context";
 import type { StoreAdapter } from "~app/utils/store-data";
 import { StoredDataProvider } from "~app/utils/store-data";
 
-import { PersisterProvider } from "./persist-client";
 import type { Props as PersisterProps } from "./persist-client";
+import { PersisterProvider } from "./persist-client";
 import { QueryProviderWithPretend } from "./query-with-pretend";
 import { ShimsProvider } from "./shims";
 import { ThemeProvider } from "./theme";

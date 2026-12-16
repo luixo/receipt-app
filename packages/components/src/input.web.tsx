@@ -4,12 +4,12 @@ import { Input as InputRaw, Textarea } from "@heroui/input";
 
 import { cn } from "~components/utils";
 
+import type { Props } from "./input.base";
 import {
 	getFieldAppearance,
 	useMutationErrors,
 	usePasswordVisibility,
 } from "./input.base";
-import type { Props } from "./input.base";
 
 export type { Props, InputHandler } from "./input.base";
 

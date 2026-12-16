@@ -1,6 +1,6 @@
 import { TraceMap } from "@jridgewell/trace-mapping";
-import istanbulCoverage from "istanbul-lib-coverage";
 import type { FileCoverageData, Range } from "istanbul-lib-coverage";
+import istanbulCoverage from "istanbul-lib-coverage";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import * as fs from "node:fs/promises";

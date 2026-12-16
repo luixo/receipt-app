@@ -1,5 +1,5 @@
-import istanbulCoverage from "istanbul-lib-coverage";
 import type { CoverageMap, CoverageMapData } from "istanbul-lib-coverage";
+import istanbulCoverage from "istanbul-lib-coverage";
 import { createContext as createCoverageContext } from "istanbul-lib-report";
 import reports from "istanbul-reports";
 import * as fs from "node:fs/promises";

@@ -10,8 +10,8 @@ import { TextWrapper } from "~components/text.native";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 
-import { getAppearance } from "./button.base";
 import type { ButtonGroupProps, ButtonProps } from "./button.base";
+import { getAppearance } from "./button.base";
 import { FormContext, formHandlersById } from "./form.native";
 
 const ButtonGroupProvider = React.createContext<Pick<

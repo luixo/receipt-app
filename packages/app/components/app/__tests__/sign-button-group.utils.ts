@@ -1,5 +1,5 @@
-import { test as originalTest } from "@playwright/test";
 import type { Locator } from "@playwright/test";
+import { test as originalTest } from "@playwright/test";
 
 export type Fixtures = {
 	signButtonGroup: Locator;

@@ -1,5 +1,5 @@
-import { createStore } from "@oxiul/storage";
 import type { StoreContextType, StoreOutputs } from "@oxiul/storage";
+import { createStore } from "@oxiul/storage";
 
 import {
 	SELECTED_COLOR_MODE_STORE_NAME,

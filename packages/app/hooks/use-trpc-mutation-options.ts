@@ -52,11 +52,10 @@ export const useTrpcMutationOptions = <
 			? TRPCMutationOptions<Path, LifecycleContext> & {
 					context: OuterContext | typeof skipToken;
 				}
-			:
-					| (TRPCMutationOptions<Path, LifecycleContext> & {
-							context?: OuterContext | typeof skipToken;
-					  })
-					| undefined
+			: | (TRPCMutationOptions<Path, LifecycleContext> & {
+						context?: OuterContext | typeof skipToken;
+				  })
+				| undefined
 	>
 ): TRPCMutationOptions<
 	Path,

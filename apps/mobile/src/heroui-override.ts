@@ -1,7 +1,7 @@
+import type { ColorScale, ThemeColors } from "@heroui/theme";
 // We intentionally copy semantic colors from the theme
 // oxlint-disable-next-line eslint-js/no-restricted-syntax
 import { semanticColors } from "@heroui/theme";
-import type { ColorScale, ThemeColors } from "@heroui/theme";
 import { entries, fromEntries, mapKeys, mapValues, omitBy } from "remeda";
 import createPlugin from "tailwindcss/plugin";
 

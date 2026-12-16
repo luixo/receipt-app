@@ -12,8 +12,8 @@ import {
 	getSnapshotName,
 } from "~tests/frontend/utils/test-info";
 
-import { apiFixtures as test } from "./api";
 import type { ApiManager } from "./api";
+import { apiFixtures as test } from "./api";
 
 type SnapshotQueryCacheOptions = {
 	name: string;

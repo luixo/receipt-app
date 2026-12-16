@@ -19,10 +19,7 @@ const formatZodErrors = (error: z.ZodError) =>
 		})
 		.join("\n\n")}`;
 
-export const formatErrorMessage = (
-	error: TRPCError,
-	fallbackMessage: string,
-) =>
+export const formatErrorMessage = (error: TRPCError, fallbackMessage: string) =>
 	error.code === "BAD_REQUEST" && error.cause instanceof ZodError
 		? formatZodErrors(error.cause)
 		: fallbackMessage;

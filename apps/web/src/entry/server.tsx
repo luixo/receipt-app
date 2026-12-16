@@ -4,11 +4,11 @@ import { createElement } from "react";
 
 import * as Sentry from "@sentry/tanstackstart-react";
 import type { AnyRouter } from "@tanstack/react-router";
+import type { HandlerCallback } from "@tanstack/react-router/ssr/server";
 import {
 	createSsrStreamResponse,
 	transformReadableStreamWithRouter,
 } from "@tanstack/react-router/ssr/server";
-import type { HandlerCallback } from "@tanstack/react-router/ssr/server";
 import { StartServer } from "@tanstack/react-start-server";
 import { createStartHandler, getRequest } from "@tanstack/react-start/server";
 import { createServerEntry } from "@tanstack/react-start/server-entry";

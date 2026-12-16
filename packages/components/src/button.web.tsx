@@ -5,8 +5,8 @@ import {
 	Button as ButtonRaw,
 } from "@heroui/button";
 
-import { getAppearance } from "./button.base";
 import type { ButtonGroupProps, ButtonProps } from "./button.base";
+import { getAppearance } from "./button.base";
 
 export const Button: React.FC<ButtonProps> = ({
 	testID,

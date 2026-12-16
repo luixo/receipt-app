@@ -10,8 +10,8 @@ import type {
 	GenerateReceiptParticipants,
 	GenerateReceiptPayers,
 } from "./receipts";
-import { generateAmount, generateCurrencyCode } from "./utils";
 import type { GeneratorFnWithAmount, GeneratorFnWithFaker } from "./utils";
+import { generateAmount, generateCurrencyCode } from "./utils";
 
 export type GenerateDebts = GeneratorFnWithAmount<Debt, { peerId: PeerId }>;
 

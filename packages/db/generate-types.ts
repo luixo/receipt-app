@@ -1,9 +1,9 @@
+import type { IdentifierNode } from "kysely-codegen";
 import {
 	AliasDeclarationNode,
 	Cli,
 	TypeScriptSerializer,
 } from "kysely-codegen";
-import type { IdentifierNode } from "kysely-codegen";
 import { entries, fromEntries, values } from "remeda";
 
 import type { DB } from "~db/types.gen";

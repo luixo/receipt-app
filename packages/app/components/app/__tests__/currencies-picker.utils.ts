@@ -1,5 +1,5 @@
-import { expect, test as originalTest } from "@playwright/test";
 import type { Locator } from "@playwright/test";
+import { expect, test as originalTest } from "@playwright/test";
 
 import type { CurrencyCode } from "~app/utils/currency";
 

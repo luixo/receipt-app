@@ -2,8 +2,8 @@ import React from "react";
 import { AppRegistry } from "react-native";
 
 import type { I18nContext } from "@oxiul/i18n";
-import { isServer } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
+import { isServer } from "@tanstack/react-query";
 import {
 	HeadContent,
 	Outlet,

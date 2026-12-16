@@ -1,7 +1,7 @@
 import { autoRetry } from "@grammyjs/auto-retry";
 import { run, sequentialize } from "@grammyjs/runner";
-import { stream as grammyStream } from "@grammyjs/stream";
 import type { StreamFlavor } from "@grammyjs/stream";
+import { stream as grammyStream } from "@grammyjs/stream";
 import { apiThrottler } from "@grammyjs/transformer-throttler";
 import type { Context } from "grammy";
 import { Bot } from "grammy";

@@ -1,5 +1,5 @@
-import { createI18nContext as createOxiulI18nContext } from "@oxiul/i18n";
 import type { I18nContext, ResourceFetcher } from "@oxiul/i18n";
+import { createI18nContext as createOxiulI18nContext } from "@oxiul/i18n";
 import { isServer } from "@tanstack/react-query";
 import type { i18n as I18n, PostProcessorModule } from "i18next";
 import { capitalize, unique } from "remeda";

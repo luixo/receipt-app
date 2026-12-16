@@ -1,5 +1,5 @@
-import { getDomain } from "@oxiul/i18n";
 import type { Language } from "@oxiul/i18n";
+import { getDomain } from "@oxiul/i18n";
 
 const dictionaryEn = {
 	authorization: {

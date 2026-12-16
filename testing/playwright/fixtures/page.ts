@@ -1,5 +1,5 @@
-import { expect } from "@playwright/test";
 import type { Page as OriginalPage, Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import type { NavigationOptions, RouteTo } from "~app/utils/navigation";
 import type { ExtractFixture } from "~tests/frontend/types";

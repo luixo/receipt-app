@@ -1,5 +1,5 @@
-import istanbulCoverage from "istanbul-lib-coverage";
 import type { FileCoverageData } from "istanbul-lib-coverage";
+import istanbulCoverage from "istanbul-lib-coverage";
 import { fromEntries, isNonNullish } from "remeda";
 
 import { baseLogger } from "~web/providers/server/logger";
