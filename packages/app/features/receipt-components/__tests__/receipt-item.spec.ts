@@ -37,12 +37,12 @@ test.describe("Editable item", () => {
 		api.mockFirst("receiptItemConsumers.add", () => ({
 			createdAt: Temporal.Now.zonedDateTimeISO(),
 		}));
-		const { receipt, peerIds } = await mockItem({ consumers: 1 });
+		const { receipt, peers } = await mockItem({ consumers: 1 });
 		await openReceipt(receipt);
 		await snapshotQueries(async () => {
 			await card.getByRole("button", { name: "Consumed by everyone" }).click();
 			await awaitCacheKey("receiptItemConsumers.add", {
-				success: peerIds.length - 1,
+				success: peers.length,
 			});
 		});
 		await expect(card.getByText("Consumed by everyone")).not.toBeAttached();

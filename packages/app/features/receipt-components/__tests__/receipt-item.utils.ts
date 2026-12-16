@@ -2,7 +2,12 @@ import type { Locator, Page } from "@playwright/test";
 import assert from "node:assert";
 
 import { test as base } from "~app/features/receipt/__tests__/utils";
-import type { Receipt, ReceiptItem, ReceiptParticipant } from "~app/trpc-types";
+import type {
+	Peer,
+	Receipt,
+	ReceiptItem,
+	ReceiptParticipant,
+} from "~app/trpc-types";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import {
 	defaultGenerateReceipt,
@@ -19,8 +24,7 @@ type MockResult = {
 	receipt: Receipt;
 	item: ReceiptItem;
 	participants: ReceiptParticipant[];
-	peerIds: string[];
-	peerNames: string[];
+	peers: Peer[];
 };
 
 export const getItemCards = (page: Page) => page.getByTestId("receipt-item");
@@ -159,8 +163,7 @@ export const test = base.extend<Fixtures>({
 				receipt: result.receipt,
 				item,
 				participants: result.participants,
-				peerIds: result.participants.map(({ peerId }) => peerId),
-				peerNames: result.peers.map(({ name }) => name),
+				peers: result.peers,
 			};
 		}),
 });

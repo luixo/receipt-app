@@ -16,16 +16,18 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 		api.mockFirst("receiptItemPayers.add", () => ({
 			createdAt: Temporal.Now.zonedDateTimeISO(),
 		}));
-		const { receipt, item, peerIds } = await mockItem({ payers: 0 });
-		const [, peerId] = peerIds;
-		assert.ok(peerId);
+		const { receipt, item, peers } = await mockItem({ payers: 0 });
+		const [payer] = peers;
+		assert.ok(payer);
 		await openReceipt(receipt);
 		await itemPayers.click();
 		await snapshotQueries(async () => {
-			await modal().getByRole("option").nth(1).click();
+			await modal()
+				.getByRole("option", { name: `avatar ${payer.name}` })
+				.click();
 			await awaitCacheKey("receiptItemPayers.add", {
 				success: 1,
-				input: { itemId: item.id, peerId, part: 1 },
+				input: { itemId: item.id, peerId: payer.id, part: 1 },
 			});
 		});
 	});
@@ -48,15 +50,17 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 			await pause.promise;
 			throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 		});
-		const { receipt, item, peerIds } = await mockItem({ payers: 0 });
-		const [, peerId] = peerIds;
-		assert.ok(peerId);
+		const { receipt, item, peers } = await mockItem({ payers: 0 });
+		const [, payer] = peers;
+		assert.ok(payer);
 		await openReceipt(receipt);
 		await itemPayers.click();
-		const input = { itemId: item.id, peerId, part: 1 };
+		const input = { itemId: item.id, peerId: payer.id, part: 1 };
 		await snapshotQueries(
 			async () => {
-				await modal().getByRole("option").nth(1).click();
+				await modal()
+					.getByRole("option", { name: `avatar ${payer.name}` })
+					.click();
 				await awaitCacheKey("receiptItemPayers.add", { input, pending: 1 });
 				await requestReceived.promise;
 			},
