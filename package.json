@@ -116,7 +116,6 @@
 		"@tanstack/query-core@5.80.6": "patches/@tanstack-query-core-npm-5.80.6.patch",
 		"@tanstack/react-query@5.80.6": "patches/@tanstack-react-query-npm-5.80.6.patch",
 		"@tanstack/start-server-core@1.169.15": "patches/@tanstack-start-server-core-npm-1.169.15.patch",
-		"lucide-react@0.562.0": "patches/lucide-react-npm-0.562.0.patch",
 		"react-native-color-matrix-image-filters@8.0.2": "patches/react-native-color-matrix-image-filters-npm-8.0.2.patch",
 		"react-native-web@0.21.2": "patches/react-native-web-npm-0.21.2.patch"
 	},

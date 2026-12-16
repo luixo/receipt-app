@@ -245,7 +245,7 @@
         "clsx": "^2.1.1",
         "framer-motion": "^15.0.2",
         "heroui-native": "catalog:",
-        "lucide-react": "^0.562.0",
+        "lucide-react": "^1.92.0",
         "react-easy-crop": "5.4.2",
         "react-i18next": "catalog:",
         "react-native-color-matrix-image-filters": "^8.0.2",
@@ -415,12 +415,11 @@
   ],
   "patchedDependencies": {
     "react-native-color-matrix-image-filters@8.0.2": "patches/react-native-color-matrix-image-filters-npm-8.0.2.patch",
-    "@tanstack/start-server-core@1.169.15": "patches/@tanstack-start-server-core-npm-1.169.15.patch",
     "@heroui/toast@2.0.16": "patches/@heroui-toast-npm-2.0.16.patch",
     "@heroui/theme@2.4.22": "patches/@heroui-theme-npm-2.4.22.patch",
     "react-native-web@0.21.2": "patches/react-native-web-npm-0.21.2.patch",
     "@tanstack/ai-openrouter@1.2.0": "patches/@tanstack-ai-openrouter-npm-1.2.0.patch",
-    "lucide-react@0.562.0": "patches/lucide-react-npm-0.562.0.patch",
+    "@tanstack/start-server-core@1.169.15": "patches/@tanstack-start-server-core-npm-1.169.15.patch",
     "@tanstack/query-core@5.80.6": "patches/@tanstack-query-core-npm-5.80.6.patch",
     "@tanstack/react-query@5.80.6": "patches/@tanstack-react-query-npm-5.80.6.patch",
   },
@@ -3519,7 +3518,7 @@
 
     "lru-cache": ["lru-cache@5.1.1", "", { "dependencies": { "yallist": "^3.0.2" } }, "sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w=="],
 
-    "lucide-react": ["lucide-react@0.562.0", "", { "peerDependencies": { "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-82hOAu7y0dbVuFfmO4bYF1XEwYk/mEbM5E+b1jgci/udUBEE/R7LF5Ip0CCEmXe8AybRM8L+04eP+LGZeDvkiw=="],
+    "lucide-react": ["lucide-react@1.92.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-132BJrvYBJKRNpi7NKbtgc/Lop5ZUIHf4QgbAObkyl3BJm14dozoOuTwxqjOitOqmaPL826wo3705qgeJmbiDQ=="],
 
     "magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
 
