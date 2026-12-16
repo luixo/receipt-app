@@ -64,7 +64,8 @@
 	},
 	"overrides": {
 		"@internationalized/date": "3.12.4",
-		"cosmiconfig": "^10"
+		"cosmiconfig": "^10",
+		"cross-spawn": "7.1.2"
 	},
 	"engines": {
 		"node": "26"
