@@ -7,12 +7,12 @@ import type { AnyRouter } from "@tanstack/react-router";
 import type { HandlerCallback } from "@tanstack/react-router/ssr/server";
 import {
 	createSsrStreamResponse,
+	getSsrStatus,
 	transformReadableStreamWithRouter,
 } from "@tanstack/react-router/ssr/server";
 import { StartServer } from "@tanstack/react-start-server";
 import { createStartHandler, getRequest } from "@tanstack/react-start/server";
 import { createServerEntry } from "@tanstack/react-start/server-entry";
-import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import ReactDOMServer from "react-dom/server";
 import { keys } from "remeda";
 
@@ -77,19 +77,15 @@ const renderServerStream: HandlerCallback<AnyRouter> = async ({
 			},
 		},
 	);
-	const responseStream = transformReadableStreamWithRouter(
-		router,
-		stream as unknown as NodeReadableStream,
-		{
-			onAbort: () => {
-				stream.cancel().catch(() => undefined);
-			},
+	const responseStream = transformReadableStreamWithRouter(router, stream, {
+		onAbort: () => {
+			stream.cancel().catch(() => undefined);
 		},
-	);
+	});
 	return createSsrStreamResponse(
 		router,
-		new Response(responseStream as unknown as BodyInit, {
-			status: router.stores.statusCode.get(),
+		new Response(responseStream, {
+			status: getSsrStatus(router),
 			headers: responseHeaders,
 		}),
 	);

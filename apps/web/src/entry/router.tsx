@@ -53,7 +53,7 @@ const RootErrorComponent: ErrorRouteComponent = ({ error, reset }) => {
 	const router = useRouter();
 	const { captureError } = React.use(LinksContext);
 	React.useEffect(() => {
-		captureError(error);
+		captureError(error instanceof Error ? error : new Error(String(error)));
 	}, [captureError, error]);
 	const resetInvalidate = React.useCallback(() => {
 		reset();

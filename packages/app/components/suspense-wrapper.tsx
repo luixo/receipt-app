@@ -26,7 +26,7 @@ export const ErrorComponent: ErrorRouteComponent = ({
 	}, [resetQuery]);
 	return (
 		<ErrorMessage
-			message={error.message}
+			message={error instanceof Error ? error.message : String(error)}
 			stack={info?.componentStack}
 			button={{
 				text: t("components.errorMessage.refetch"),
@@ -49,7 +49,9 @@ const SuspenseWrapper: React.FC<
 				<CatchBoundary
 					getResetKey={() => "static"}
 					onCatch={(error) => {
-						captureError(error);
+						captureError(
+							error instanceof Error ? error : new Error(String(error)),
+						);
 						// oxlint-disable-next-line no-console
 						console.error(error);
 					}}

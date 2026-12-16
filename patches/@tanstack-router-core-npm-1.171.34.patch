@@ -1,0 +1,28 @@
+diff --git a/dist/cjs/index.cjs b/dist/cjs/index.cjs
+--- a/dist/cjs/index.cjs
++++ b/dist/cjs/index.cjs
+@@ -72,2 +72,3 @@
+ exports.hasMissingPathParams = require_path.hasMissingPathParams;
++exports.parseSegments = require("./new-process-route-tree.cjs").parseSegments;
+ exports.interpolatePath = require_path.interpolatePath;
+diff --git a/dist/cjs/index.d.cts b/dist/cjs/index.d.cts
+--- a/dist/cjs/index.d.cts
++++ b/dist/cjs/index.d.cts
+@@ -1,2 +1,3 @@
+ export * from './global.cjs';
++export { parseSegments } from './new-process-route-tree.cjs';
+ export { TSR_DEFERRED_PROMISE, defer } from './defer.cjs';
+diff --git a/dist/esm/index.d.ts b/dist/esm/index.d.ts
+--- a/dist/esm/index.d.ts
++++ b/dist/esm/index.d.ts
+@@ -1,2 +1,3 @@
+ export * from './global.js';
++export { parseSegments } from './new-process-route-tree.js';
+ export { TSR_DEFERRED_PROMISE, defer } from './defer.js';
+diff --git a/dist/esm/index.js b/dist/esm/index.js
+--- a/dist/esm/index.js
++++ b/dist/esm/index.js
+@@ -23,2 +23,3 @@
+ import { makeSerovalPlugin } from "./ssr/serializer/makeSerovalPlugin.js";
++export { parseSegments } from "./new-process-route-tree.js";
+ import { RawStream } from "./ssr/serializer/RawStream.js";

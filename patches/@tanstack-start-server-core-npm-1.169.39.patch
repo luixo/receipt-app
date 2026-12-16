@@ -1,18 +1,18 @@
 diff --git a/dist/esm/index.js b/dist/esm/index.js
-index b235fa700e3c0d0ca5af2738e654e9065baf0402..647d72f99e0d74f3c1eccfeb604fa1d6dede1442 100644
+index 2e73d8328135479bc088bb670656d11d97687482..d3cbb4eccb4ade68e3e679f66a21f095a736b76e 100644
 --- a/dist/esm/index.js
 +++ b/dist/esm/index.js
 @@ -1,6 +1,6 @@
 -import { clearResponseHeaders, clearSession, deleteCookie, getCookie, getCookies, getRequest, getRequestHeader, getRequestHeaders, getRequestHost, getRequestIP, getRequestProtocol, getRequestUrl, getResponse, getResponseHeader, getResponseHeaders, getResponseStatus, getSession, getValidatedQuery, removeResponseHeader, requestHandler, sealSession, setCookie, setResponseHeader, setResponseHeaders, setResponseStatus, unsealSession, updateSession, useSession } from "./request-response.js";
-+import { clearResponseHeaders, clearSession, deleteCookie, getCookie, getCookies, getRequest, getRequestHeader, getRequestHeaders, getRequestHost, getRequestIP, getRequestProtocol, getRequestUrl, getResponse, getResponseHeader, getResponseHeaders, getResponseStatus, getSession, getValidatedQuery, removeResponseHeader, requestHandler, sealSession, setCookie, setResponseHeader, setResponseHeaders, setResponseStatus, unsealSession, updateSession, useSession, proxyRequest } from "./request-response.js";
++import { proxyRequest, clearResponseHeaders, clearSession, deleteCookie, getCookie, getCookies, getRequest, getRequestHeader, getRequestHeaders, getRequestHost, getRequestIP, getRequestProtocol, getRequestUrl, getResponse, getResponseHeader, getResponseHeaders, getResponseStatus, getSession, getValidatedQuery, removeResponseHeader, requestHandler, sealSession, setCookie, setResponseHeader, setResponseHeaders, setResponseStatus, unsealSession, updateSession, useSession } from "./request-response.js";
  import { HEADERS } from "./constants.js";
- import { createStartHandler } from "./createStartHandler.js";
+ import { createStartHandler, transferResponseBodyOwnership } from "./createStartHandler.js";
  import { VIRTUAL_MODULES } from "./virtual-modules.js";
  import { attachRouterServerSsrUtils, createRequestHandler, defineHandlerCallback, transformPipeableStreamWithRouter, transformReadableStreamWithRouter } from "@tanstack/router-core/ssr/server";
--export { HEADERS, VIRTUAL_MODULES, attachRouterServerSsrUtils, clearResponseHeaders, clearSession, createRequestHandler, createStartHandler, defineHandlerCallback, deleteCookie, getCookie, getCookies, getRequest, getRequestHeader, getRequestHeaders, getRequestHost, getRequestIP, getRequestProtocol, getRequestUrl, getResponse, getResponseHeader, getResponseHeaders, getResponseStatus, getSession, getValidatedQuery, removeResponseHeader, requestHandler, sealSession, setCookie, setResponseHeader, setResponseHeaders, setResponseStatus, transformPipeableStreamWithRouter, transformReadableStreamWithRouter, unsealSession, updateSession, useSession };
-+export { HEADERS, VIRTUAL_MODULES, attachRouterServerSsrUtils, clearResponseHeaders, clearSession, createRequestHandler, createStartHandler, defineHandlerCallback, deleteCookie, getCookie, getCookies, getRequest, getRequestHeader, getRequestHeaders, getRequestHost, getRequestIP, getRequestProtocol, getRequestUrl, getResponse, getResponseHeader, getResponseHeaders, getResponseStatus, getSession, getValidatedQuery, removeResponseHeader, requestHandler, sealSession, setCookie, setResponseHeader, setResponseHeaders, setResponseStatus, transformPipeableStreamWithRouter, transformReadableStreamWithRouter, unsealSession, updateSession, useSession, proxyRequest };
+-export { HEADERS, VIRTUAL_MODULES, attachRouterServerSsrUtils, clearResponseHeaders, clearSession, createRequestHandler, createStartHandler, defineHandlerCallback, deleteCookie, getCookie, getCookies, getRequest, getRequestHeader, getRequestHeaders, getRequestHost, getRequestIP, getRequestProtocol, getRequestUrl, getResponse, getResponseHeader, getResponseHeaders, getResponseStatus, getSession, getValidatedQuery, removeResponseHeader, requestHandler, sealSession, setCookie, setResponseHeader, setResponseHeaders, setResponseStatus, transferResponseBodyOwnership, transformPipeableStreamWithRouter, transformReadableStreamWithRouter, unsealSession, updateSession, useSession };
++export { proxyRequest, HEADERS, VIRTUAL_MODULES, attachRouterServerSsrUtils, clearResponseHeaders, clearSession, createRequestHandler, createStartHandler, defineHandlerCallback, deleteCookie, getCookie, getCookies, getRequest, getRequestHeader, getRequestHeaders, getRequestHost, getRequestIP, getRequestProtocol, getRequestUrl, getResponse, getResponseHeader, getResponseHeaders, getResponseStatus, getSession, getValidatedQuery, removeResponseHeader, requestHandler, sealSession, setCookie, setResponseHeader, setResponseHeaders, setResponseStatus, transferResponseBodyOwnership, transformPipeableStreamWithRouter, transformReadableStreamWithRouter, unsealSession, updateSession, useSession };
 diff --git a/dist/esm/request-response.d.ts b/dist/esm/request-response.d.ts
-index f96569c16263a8138d4c99c3acc5df88a8f8e982..43127174e96914145397df4107383a198eb167a2 100644
+index f96569c16263a8138d4c99c3acc5df88a8f8e982..b0f4e0a7ba6be83889171a6efad8abcde465fac0 100644
 --- a/dist/esm/request-response.d.ts
 +++ b/dist/esm/request-response.d.ts
 @@ -3,6 +3,7 @@ import { CookieSerializeOptions } from 'cookie-es';
@@ -40,7 +40,7 @@ index f96569c16263a8138d4c99c3acc5df88a8f8e982..43127174e96914145397df4107383a19
   * Remove a cookie by name.
   * @param name Name of the cookie to delete
 diff --git a/dist/esm/request-response.js b/dist/esm/request-response.js
-index 4ce23fae2de3772646a2380a9e64c3f468b051f6..242c1da7424120dc8c062ff2eb552a754745dfa0 100644
+index a4c1114c148bb6c173e07dea7784c96b871073e9..a23405009f8e0e662507742f2949b279d24b5fdd 100644
 --- a/dist/esm/request-response.js
 +++ b/dist/esm/request-response.js
 @@ -1,5 +1,5 @@
@@ -50,7 +50,7 @@ index 4ce23fae2de3772646a2380a9e64c3f468b051f6..242c1da7424120dc8c062ff2eb552a75
  //#region src/request-response.ts
  var GLOBAL_EVENT_STORAGE_KEY = Symbol.for("tanstack-start:event-storage");
  var globalObj = globalThis;
-@@ -84,6 +84,21 @@ function getRequestUrl(opts) {
+@@ -100,6 +100,21 @@ function getRequestUrl(opts) {
  	return getRequestURL(getH3Event(), opts);
  }
  /**
@@ -72,7 +72,7 @@ index 4ce23fae2de3772646a2380a9e64c3f468b051f6..242c1da7424120dc8c062ff2eb552a75
  * Get the request protocol.
  *
  * If `x-forwarded-proto` header is set to "https", it will return "https". You can disable this behavior by setting `xForwardedProto` to `false`.
-@@ -225,6 +240,6 @@ function getValidatedQuery(schema) {
+@@ -246,6 +261,6 @@ function getValidatedQuery(schema) {
  	return getValidatedQuery$1(getH3Event(), schema);
  }
  //#endregion

@@ -1,4 +1,9 @@
-import { defaultStringifySearch, interpolatePath } from "@tanstack/router-core";
+import {
+	defaultStringifySearch,
+	hasMissingPathParams,
+	interpolatePath,
+	parseSegments,
+} from "@tanstack/router-core";
 
 import type { NavigationOptions, RouteTo } from "~app/utils/navigation";
 
@@ -8,14 +13,12 @@ export const buildUrl = <K extends RouteTo>({
 	search,
 	hash,
 }: NavigationOptions<K>) => {
-	const { interpolatedPath, isMissingParams } = interpolatePath({
-		path: to,
-		params: params === true ? {} : params,
-	});
-
-	if (isMissingParams) {
-		throw new Error(`Missing path params for ${to}`);
+	const path = to ?? "/";
+	const segments = parseSegments(false, { fullPath: path }, 0);
+	const values = params === true ? {} : params;
+	if (hasMissingPathParams(segments, values)) {
+		throw new TypeError(`Missing path params for ${path}`);
 	}
-
+	const interpolatedPath = interpolatePath(path, segments, values);
 	return `${interpolatedPath}${defaultStringifySearch(search ?? {})}${hash ?? ""}`;
 };

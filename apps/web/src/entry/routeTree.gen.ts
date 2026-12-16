@@ -9,101 +9,56 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './../pages/__root'
-import { Route as PublicRouteImport } from './../pages/_public'
-import { Route as ProtectedRouteImport } from './../pages/_protected'
 import { Route as IndexRouteImport } from './../pages/index'
-import { Route as ApiPingRouteImport } from './../pages/api/ping'
-import { Route as ApiCoverageRouteImport } from './../pages/api/coverage'
-import { Route as PublicVoidUserRouteImport } from './../pages/_public/void-user'
-import { Route as PublicResetPasswordRouteImport } from './../pages/_public/reset-password'
-import { Route as PublicRegisterRouteImport } from './../pages/_public/register'
-import { Route as PublicPlaygroundRouteImport } from './../pages/_public/playground'
-import { Route as PublicLoginRouteImport } from './../pages/_public/login'
-import { Route as PublicConfirmEmailRouteImport } from './../pages/_public/confirm-email'
-import { Route as ProtectedUserRouteImport } from './../pages/_protected/user'
-import { Route as ProtectedSettingsRouteImport } from './../pages/_protected/settings'
-import { Route as ProtectedBotRouteImport } from './../pages/_protected/bot'
+import { Route as ProtectedRouteImport } from './../pages/_protected'
+import { Route as PublicRouteImport } from './../pages/_public'
 import { Route as ProtectedAdminRouteImport } from './../pages/_protected/admin'
-import { Route as ProtectedReceiptsIndexRouteImport } from './../pages/_protected/receipts/index'
-import { Route as ProtectedPeersIndexRouteImport } from './../pages/_protected/peers/index'
+import { Route as ProtectedBotRouteImport } from './../pages/_protected/bot'
+import { Route as ProtectedSettingsRouteImport } from './../pages/_protected/settings'
+import { Route as ProtectedUserRouteImport } from './../pages/_protected/user'
+import { Route as PublicConfirmEmailRouteImport } from './../pages/_public/confirm-email'
+import { Route as PublicLoginRouteImport } from './../pages/_public/login'
+import { Route as PublicPlaygroundRouteImport } from './../pages/_public/playground'
+import { Route as PublicRegisterRouteImport } from './../pages/_public/register'
+import { Route as PublicResetPasswordRouteImport } from './../pages/_public/reset-password'
+import { Route as PublicVoidUserRouteImport } from './../pages/_public/void-user'
+import { Route as ApiCoverageRouteImport } from './../pages/api/coverage'
+import { Route as ApiPingRouteImport } from './../pages/api/ping'
 import { Route as ProtectedDebtsIndexRouteImport } from './../pages/_protected/debts/index'
-import { Route as ApiUtilsCleanupRouteImport } from './../pages/api/utils/cleanup'
-import { Route as ApiTrpcSplatRouteImport } from './../pages/api/trpc/$'
-import { Route as ProtectedReceiptsAddRouteImport } from './../pages/_protected/receipts/add'
-import { Route as ProtectedReceiptsIdRouteImport } from './../pages/_protected/receipts/$id'
-import { Route as ProtectedPeersConnectionsRouteImport } from './../pages/_protected/peers/connections'
-import { Route as ProtectedPeersAddRouteImport } from './../pages/_protected/peers/add'
-import { Route as ProtectedPeersIdRouteImport } from './../pages/_protected/peers/$id'
-import { Route as ProtectedDebtsTransferRouteImport } from './../pages/_protected/debts/transfer'
-import { Route as ProtectedDebtsIntentionsRouteImport } from './../pages/_protected/debts/intentions'
-import { Route as ProtectedDebtsAddRouteImport } from './../pages/_protected/debts/add'
 import { Route as ProtectedDebtsIdRouteImport } from './../pages/_protected/debts/$id'
+import { Route as ProtectedDebtsAddRouteImport } from './../pages/_protected/debts/add'
+import { Route as ProtectedDebtsIntentionsRouteImport } from './../pages/_protected/debts/intentions'
+import { Route as ProtectedDebtsTransferRouteImport } from './../pages/_protected/debts/transfer'
+import { Route as ProtectedPeersIndexRouteImport } from './../pages/_protected/peers/index'
+import { Route as ProtectedPeersIdRouteImport } from './../pages/_protected/peers/$id'
+import { Route as ProtectedPeersAddRouteImport } from './../pages/_protected/peers/add'
+import { Route as ProtectedPeersConnectionsRouteImport } from './../pages/_protected/peers/connections'
+import { Route as ProtectedReceiptsIndexRouteImport } from './../pages/_protected/receipts/index'
+import { Route as ProtectedReceiptsIdRouteImport } from './../pages/_protected/receipts/$id'
+import { Route as ProtectedReceiptsAddRouteImport } from './../pages/_protected/receipts/add'
+import { Route as ApiTrpcSplatRouteImport } from './../pages/api/trpc/$'
+import { Route as ApiUtilsCleanupRouteImport } from './../pages/api/utils/cleanup'
 import { Route as ProtectedDebtsPeerIdIndexRouteImport } from './../pages/_protected/debts/peer/$id/index'
 import { Route as ProtectedDebtsPeerIdExchangeIndexRouteImport } from './../pages/_protected/debts/peer/$id/exchange/index'
-import { Route as ProtectedDebtsPeerIdExchangeSpecificRouteImport } from './../pages/_protected/debts/peer/$id/exchange/specific'
 import { Route as ProtectedDebtsPeerIdExchangeAllRouteImport } from './../pages/_protected/debts/peer/$id/exchange/all'
+import { Route as ProtectedDebtsPeerIdExchangeSpecificRouteImport } from './../pages/_protected/debts/peer/$id/exchange/specific'
 
-const PublicRoute = PublicRouteImport.update({
-  id: '/_public',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const PublicRoute = PublicRouteImport.update({
+  id: '/_public',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPingRoute = ApiPingRouteImport.update({
-  id: '/api/ping',
-  path: '/api/ping',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiCoverageRoute = ApiCoverageRouteImport.update({
-  id: '/api/coverage',
-  path: '/api/coverage',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PublicVoidUserRoute = PublicVoidUserRouteImport.update({
-  id: '/void-user',
-  path: '/void-user',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicResetPasswordRoute = PublicResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicRegisterRoute = PublicRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicPlaygroundRoute = PublicPlaygroundRouteImport.update({
-  id: '/playground',
-  path: '/playground',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicLoginRoute = PublicLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicConfirmEmailRoute = PublicConfirmEmailRouteImport.update({
-  id: '/confirm-email',
-  path: '/confirm-email',
-  getParentRoute: () => PublicRoute,
-} as any)
-const ProtectedUserRoute = ProtectedUserRouteImport.update({
-  id: '/user',
-  path: '/user',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const ProtectedAdminRoute = ProtectedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedBotRoute = ProtectedBotRouteImport.update({
@@ -111,65 +66,69 @@ const ProtectedBotRoute = ProtectedBotRouteImport.update({
   path: '/bot',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedAdminRoute = ProtectedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedReceiptsIndexRoute = ProtectedReceiptsIndexRouteImport.update({
-  id: '/receipts/',
-  path: '/receipts/',
+const ProtectedUserRoute = ProtectedUserRouteImport.update({
+  id: '/user',
+  path: '/user',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedPeersIndexRoute = ProtectedPeersIndexRouteImport.update({
-  id: '/peers/',
-  path: '/peers/',
-  getParentRoute: () => ProtectedRoute,
+const PublicConfirmEmailRoute = PublicConfirmEmailRouteImport.update({
+  id: '/confirm-email',
+  path: '/confirm-email',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicLoginRoute = PublicLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicPlaygroundRoute = PublicPlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicRegisterRoute = PublicRegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicResetPasswordRoute = PublicResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicVoidUserRoute = PublicVoidUserRouteImport.update({
+  id: '/void-user',
+  path: '/void-user',
+  getParentRoute: () => PublicRoute,
+} as any)
+const ApiCoverageRoute = ApiCoverageRouteImport.update({
+  id: '/api/coverage',
+  path: '/api/coverage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPingRoute = ApiPingRouteImport.update({
+  id: '/api/ping',
+  path: '/api/ping',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedDebtsIndexRoute = ProtectedDebtsIndexRouteImport.update({
   id: '/debts/',
   path: '/debts/',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ApiUtilsCleanupRoute = ApiUtilsCleanupRouteImport.update({
-  id: '/api/utils/cleanup',
-  path: '/api/utils/cleanup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
-  id: '/api/trpc/$',
-  path: '/api/trpc/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProtectedReceiptsAddRoute = ProtectedReceiptsAddRouteImport.update({
-  id: '/receipts/add',
-  path: '/receipts/add',
+const ProtectedDebtsIdRoute = ProtectedDebtsIdRouteImport.update({
+  id: '/debts/$id',
+  path: '/debts/$id',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedReceiptsIdRoute = ProtectedReceiptsIdRouteImport.update({
-  id: '/receipts/$id',
-  path: '/receipts/$id',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedPeersConnectionsRoute =
-  ProtectedPeersConnectionsRouteImport.update({
-    id: '/peers/connections',
-    path: '/peers/connections',
-    getParentRoute: () => ProtectedRoute,
-  } as any)
-const ProtectedPeersAddRoute = ProtectedPeersAddRouteImport.update({
-  id: '/peers/add',
-  path: '/peers/add',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedPeersIdRoute = ProtectedPeersIdRouteImport.update({
-  id: '/peers/$id',
-  path: '/peers/$id',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedDebtsTransferRoute = ProtectedDebtsTransferRouteImport.update({
-  id: '/debts/transfer',
-  path: '/debts/transfer',
+const ProtectedDebtsAddRoute = ProtectedDebtsAddRouteImport.update({
+  id: '/debts/add',
+  path: '/debts/add',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedDebtsIntentionsRoute =
@@ -178,15 +137,56 @@ const ProtectedDebtsIntentionsRoute =
     path: '/debts/intentions',
     getParentRoute: () => ProtectedRoute,
   } as any)
-const ProtectedDebtsAddRoute = ProtectedDebtsAddRouteImport.update({
-  id: '/debts/add',
-  path: '/debts/add',
+const ProtectedDebtsTransferRoute = ProtectedDebtsTransferRouteImport.update({
+  id: '/debts/transfer',
+  path: '/debts/transfer',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedDebtsIdRoute = ProtectedDebtsIdRouteImport.update({
-  id: '/debts/$id',
-  path: '/debts/$id',
+const ProtectedPeersIndexRoute = ProtectedPeersIndexRouteImport.update({
+  id: '/peers/',
+  path: '/peers/',
   getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedPeersIdRoute = ProtectedPeersIdRouteImport.update({
+  id: '/peers/$id',
+  path: '/peers/$id',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedPeersAddRoute = ProtectedPeersAddRouteImport.update({
+  id: '/peers/add',
+  path: '/peers/add',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedPeersConnectionsRoute =
+  ProtectedPeersConnectionsRouteImport.update({
+    id: '/peers/connections',
+    path: '/peers/connections',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedReceiptsIndexRoute = ProtectedReceiptsIndexRouteImport.update({
+  id: '/receipts/',
+  path: '/receipts/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedReceiptsIdRoute = ProtectedReceiptsIdRouteImport.update({
+  id: '/receipts/$id',
+  path: '/receipts/$id',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedReceiptsAddRoute = ProtectedReceiptsAddRouteImport.update({
+  id: '/receipts/add',
+  path: '/receipts/add',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
+  id: '/api/trpc/$',
+  path: '/api/trpc/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUtilsCleanupRoute = ApiUtilsCleanupRouteImport.update({
+  id: '/api/utils/cleanup',
+  path: '/api/utils/cleanup',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedDebtsPeerIdIndexRoute =
   ProtectedDebtsPeerIdIndexRouteImport.update({
@@ -200,16 +200,16 @@ const ProtectedDebtsPeerIdExchangeIndexRoute =
     path: '/debts/peer/$id/exchange/',
     getParentRoute: () => ProtectedRoute,
   } as any)
-const ProtectedDebtsPeerIdExchangeSpecificRoute =
-  ProtectedDebtsPeerIdExchangeSpecificRouteImport.update({
-    id: '/debts/peer/$id/exchange/specific',
-    path: '/debts/peer/$id/exchange/specific',
-    getParentRoute: () => ProtectedRoute,
-  } as any)
 const ProtectedDebtsPeerIdExchangeAllRoute =
   ProtectedDebtsPeerIdExchangeAllRouteImport.update({
     id: '/debts/peer/$id/exchange/all',
     path: '/debts/peer/$id/exchange/all',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedDebtsPeerIdExchangeSpecificRoute =
+  ProtectedDebtsPeerIdExchangeSpecificRouteImport.update({
+    id: '/debts/peer/$id/exchange/specific',
+    path: '/debts/peer/$id/exchange/specific',
     getParentRoute: () => ProtectedRoute,
   } as any)
 
@@ -431,11 +431,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_public': {
-      id: '/_public'
-      path: ''
+    '/': {
+      id: '/'
+      path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof PublicRouteImport
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected': {
@@ -445,81 +445,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
+    '/_public': {
+      id: '/_public'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof PublicRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/ping': {
-      id: '/api/ping'
-      path: '/api/ping'
-      fullPath: '/api/ping'
-      preLoaderRoute: typeof ApiPingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/coverage': {
-      id: '/api/coverage'
-      path: '/api/coverage'
-      fullPath: '/api/coverage'
-      preLoaderRoute: typeof ApiCoverageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_public/void-user': {
-      id: '/_public/void-user'
-      path: '/void-user'
-      fullPath: '/void-user'
-      preLoaderRoute: typeof PublicVoidUserRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/reset-password': {
-      id: '/_public/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof PublicResetPasswordRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/register': {
-      id: '/_public/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof PublicRegisterRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/playground': {
-      id: '/_public/playground'
-      path: '/playground'
-      fullPath: '/playground'
-      preLoaderRoute: typeof PublicPlaygroundRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/login': {
-      id: '/_public/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof PublicLoginRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/confirm-email': {
-      id: '/_public/confirm-email'
-      path: '/confirm-email'
-      fullPath: '/confirm-email'
-      preLoaderRoute: typeof PublicConfirmEmailRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_protected/user': {
-      id: '/_protected/user'
-      path: '/user'
-      fullPath: '/user'
-      preLoaderRoute: typeof ProtectedUserRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/settings': {
-      id: '/_protected/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof ProtectedSettingsRouteImport
+    '/_protected/admin': {
+      id: '/_protected/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof ProtectedAdminRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/bot': {
@@ -529,26 +466,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedBotRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/admin': {
-      id: '/_protected/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof ProtectedAdminRouteImport
+    '/_protected/settings': {
+      id: '/_protected/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ProtectedSettingsRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/receipts/': {
-      id: '/_protected/receipts/'
-      path: '/receipts'
-      fullPath: '/receipts/'
-      preLoaderRoute: typeof ProtectedReceiptsIndexRouteImport
+    '/_protected/user': {
+      id: '/_protected/user'
+      path: '/user'
+      fullPath: '/user'
+      preLoaderRoute: typeof ProtectedUserRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/peers/': {
-      id: '/_protected/peers/'
-      path: '/peers'
-      fullPath: '/peers/'
-      preLoaderRoute: typeof ProtectedPeersIndexRouteImport
-      parentRoute: typeof ProtectedRoute
+    '/_public/confirm-email': {
+      id: '/_public/confirm-email'
+      path: '/confirm-email'
+      fullPath: '/confirm-email'
+      preLoaderRoute: typeof PublicConfirmEmailRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/login': {
+      id: '/_public/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof PublicLoginRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/playground': {
+      id: '/_public/playground'
+      path: '/playground'
+      fullPath: '/playground'
+      preLoaderRoute: typeof PublicPlaygroundRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/register': {
+      id: '/_public/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof PublicRegisterRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/reset-password': {
+      id: '/_public/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof PublicResetPasswordRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/void-user': {
+      id: '/_public/void-user'
+      path: '/void-user'
+      fullPath: '/void-user'
+      preLoaderRoute: typeof PublicVoidUserRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/api/coverage': {
+      id: '/api/coverage'
+      path: '/api/coverage'
+      fullPath: '/api/coverage'
+      preLoaderRoute: typeof ApiCoverageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ping': {
+      id: '/api/ping'
+      path: '/api/ping'
+      fullPath: '/api/ping'
+      preLoaderRoute: typeof ApiPingRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_protected/debts/': {
       id: '/_protected/debts/'
@@ -557,67 +543,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDebtsIndexRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/api/utils/cleanup': {
-      id: '/api/utils/cleanup'
-      path: '/api/utils/cleanup'
-      fullPath: '/api/utils/cleanup'
-      preLoaderRoute: typeof ApiUtilsCleanupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/trpc/$': {
-      id: '/api/trpc/$'
-      path: '/api/trpc/$'
-      fullPath: '/api/trpc/$'
-      preLoaderRoute: typeof ApiTrpcSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_protected/receipts/add': {
-      id: '/_protected/receipts/add'
-      path: '/receipts/add'
-      fullPath: '/receipts/add'
-      preLoaderRoute: typeof ProtectedReceiptsAddRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/receipts/$id': {
-      id: '/_protected/receipts/$id'
-      path: '/receipts/$id'
-      fullPath: '/receipts/$id'
-      preLoaderRoute: typeof ProtectedReceiptsIdRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/peers/connections': {
-      id: '/_protected/peers/connections'
-      path: '/peers/connections'
-      fullPath: '/peers/connections'
-      preLoaderRoute: typeof ProtectedPeersConnectionsRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/peers/add': {
-      id: '/_protected/peers/add'
-      path: '/peers/add'
-      fullPath: '/peers/add'
-      preLoaderRoute: typeof ProtectedPeersAddRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/peers/$id': {
-      id: '/_protected/peers/$id'
-      path: '/peers/$id'
-      fullPath: '/peers/$id'
-      preLoaderRoute: typeof ProtectedPeersIdRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/debts/transfer': {
-      id: '/_protected/debts/transfer'
-      path: '/debts/transfer'
-      fullPath: '/debts/transfer'
-      preLoaderRoute: typeof ProtectedDebtsTransferRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/debts/intentions': {
-      id: '/_protected/debts/intentions'
-      path: '/debts/intentions'
-      fullPath: '/debts/intentions'
-      preLoaderRoute: typeof ProtectedDebtsIntentionsRouteImport
+    '/_protected/debts/$id': {
+      id: '/_protected/debts/$id'
+      path: '/debts/$id'
+      fullPath: '/debts/$id'
+      preLoaderRoute: typeof ProtectedDebtsIdRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/debts/add': {
@@ -627,12 +557,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDebtsAddRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/debts/$id': {
-      id: '/_protected/debts/$id'
-      path: '/debts/$id'
-      fullPath: '/debts/$id'
-      preLoaderRoute: typeof ProtectedDebtsIdRouteImport
+    '/_protected/debts/intentions': {
+      id: '/_protected/debts/intentions'
+      path: '/debts/intentions'
+      fullPath: '/debts/intentions'
+      preLoaderRoute: typeof ProtectedDebtsIntentionsRouteImport
       parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/debts/transfer': {
+      id: '/_protected/debts/transfer'
+      path: '/debts/transfer'
+      fullPath: '/debts/transfer'
+      preLoaderRoute: typeof ProtectedDebtsTransferRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/peers/': {
+      id: '/_protected/peers/'
+      path: '/peers'
+      fullPath: '/peers/'
+      preLoaderRoute: typeof ProtectedPeersIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/peers/$id': {
+      id: '/_protected/peers/$id'
+      path: '/peers/$id'
+      fullPath: '/peers/$id'
+      preLoaderRoute: typeof ProtectedPeersIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/peers/add': {
+      id: '/_protected/peers/add'
+      path: '/peers/add'
+      fullPath: '/peers/add'
+      preLoaderRoute: typeof ProtectedPeersAddRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/peers/connections': {
+      id: '/_protected/peers/connections'
+      path: '/peers/connections'
+      fullPath: '/peers/connections'
+      preLoaderRoute: typeof ProtectedPeersConnectionsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/receipts/': {
+      id: '/_protected/receipts/'
+      path: '/receipts'
+      fullPath: '/receipts/'
+      preLoaderRoute: typeof ProtectedReceiptsIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/receipts/$id': {
+      id: '/_protected/receipts/$id'
+      path: '/receipts/$id'
+      fullPath: '/receipts/$id'
+      preLoaderRoute: typeof ProtectedReceiptsIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/receipts/add': {
+      id: '/_protected/receipts/add'
+      path: '/receipts/add'
+      fullPath: '/receipts/add'
+      preLoaderRoute: typeof ProtectedReceiptsAddRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/api/trpc/$': {
+      id: '/api/trpc/$'
+      path: '/api/trpc/$'
+      fullPath: '/api/trpc/$'
+      preLoaderRoute: typeof ApiTrpcSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/utils/cleanup': {
+      id: '/api/utils/cleanup'
+      path: '/api/utils/cleanup'
+      fullPath: '/api/utils/cleanup'
+      preLoaderRoute: typeof ApiUtilsCleanupRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_protected/debts/peer/$id/': {
       id: '/_protected/debts/peer/$id/'
@@ -648,18 +648,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDebtsPeerIdExchangeIndexRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/debts/peer/$id/exchange/specific': {
-      id: '/_protected/debts/peer/$id/exchange/specific'
-      path: '/debts/peer/$id/exchange/specific'
-      fullPath: '/debts/peer/$id/exchange/specific'
-      preLoaderRoute: typeof ProtectedDebtsPeerIdExchangeSpecificRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
     '/_protected/debts/peer/$id/exchange/all': {
       id: '/_protected/debts/peer/$id/exchange/all'
       path: '/debts/peer/$id/exchange/all'
       fullPath: '/debts/peer/$id/exchange/all'
       preLoaderRoute: typeof ProtectedDebtsPeerIdExchangeAllRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/debts/peer/$id/exchange/specific': {
+      id: '/_protected/debts/peer/$id/exchange/specific'
+      path: '/debts/peer/$id/exchange/specific'
+      fullPath: '/debts/peer/$id/exchange/specific'
+      preLoaderRoute: typeof ProtectedDebtsPeerIdExchangeSpecificRouteImport
       parentRoute: typeof ProtectedRoute
     }
   }
