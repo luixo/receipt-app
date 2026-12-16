@@ -10,7 +10,7 @@
 	],
 	"type": "module",
 	"scripts": {
-		"backend:test": "vitest --configLoader native",
+		"backend:test": "bun --bun vitest --configLoader native",
 		"bot:build": "bun run --cwd apps/bot build",
 		"bot:dev": "bun run --cwd apps/bot dev",
 		"bot:start": "bun run --cwd apps/bot start",

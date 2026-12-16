@@ -42,7 +42,7 @@ exports[`debtIntentions.accept > functionality > debt existed on our  user befor
     "debts": {
       "id:f740eadf-c639-4879-9cc5-ebfe5e73b22f|ownerUserId:ba3e5908-7197-4a4a-9450-3e85d53be5aa": {
         "amount": "-881.5600",
-        "currencyCode": "SDG",
+        "currencyCode": "SOS",
         "timestamp": "2020-04-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
@@ -73,13 +73,13 @@ exports[`debtIntentions.accept > functionality > multiple different debts with m
     "debts": {
       "id:4cf9dbb9-533b-45e6-b9ab-af9c177fe39a|ownerUserId:23e84239-9142-44d8-8eef-6c8da9fd21fa": {
         "amount": "551.5600",
-        "currencyCode": "TOP",
+        "currencyCode": "UZS",
         "timestamp": "2020-04-01",
         "updatedAt": "2020-01-01 00:02:00+00",
       },
       "id:683719a8-df12-46a8-8295-4701aca86cf9|ownerUserId:23e84239-9142-44d8-8eef-6c8da9fd21fa": {
         "amount": "-508.7100",
-        "currencyCode": "TWD",
+        "currencyCode": "VES",
         "timestamp": "2020-04-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },

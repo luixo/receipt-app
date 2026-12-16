@@ -64,15 +64,12 @@ export const queueList = async <
 	inputs: readonly I[],
 	fetchPage: (inputs: I) => Promise<O>,
 ): Promise<(O | TRPCError)[]> => {
-	const mappedInputs = inputs.reduce<Partial<Record<string, I[]>>>(
-		(acc, input) => {
-			const key = hashKey([omit(input, ["cursor", "limit"])]);
-			return { ...acc, [key]: [...(acc[key] ?? []), input] };
-		},
-		{},
-	);
+	const mappedInputs = inputs.reduce<Record<string, I[]>>((acc, input) => {
+		const key = hashKey([omit(input, ["cursor", "limit"])]);
+		return { ...acc, [key]: [...(acc[key] ?? []), input] };
+	}, {});
 	const compactInputsMap = new Map<I, I>(
-		values(mappedInputs).flatMap((mappedInput = []) => {
+		values(mappedInputs).flatMap((mappedInput) => {
 			const compactInput = mergeInputs(mappedInput);
 			return mappedInput.map(
 				// oxlint-disable-next-line typescript/no-non-null-assertion

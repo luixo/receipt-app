@@ -17,7 +17,7 @@ exports[`receipts.add > functionality > empty receipt 1`] = `
     "receipts": {
       "id:77ce22c5-ef8a-48af-b7dc-70443373f2e6": {
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "RWF",
+        "currencyCode": "SGD",
         "id": "77ce22c5-ef8a-48af-b7dc-70443373f2e6",
         "issued": "2020-01-01",
         "name": "temperantia cunae vapulus",
@@ -112,7 +112,7 @@ exports[`receipts.add > functionality > receipt with consumers 1`] = `
     "receipts": {
       "id:80c204c8-f18a-4fe6-a069-f950e73f6752": {
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "VUV",
+        "currencyCode": "XPD",
         "id": "80c204c8-f18a-4fe6-a069-f950e73f6752",
         "issued": "2020-01-01",
         "name": "arca adnuo apostolus",
@@ -159,7 +159,7 @@ exports[`receipts.add > functionality > receipt with items 1`] = `
     "receipts": {
       "id:8d1da110-db7e-4565-b1ed-6fda17cc0052": {
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "CRC",
+        "currencyCode": "CHF",
         "id": "8d1da110-db7e-4565-b1ed-6fda17cc0052",
         "issued": "2020-01-01",
         "name": "iure culpo unus",
@@ -204,7 +204,7 @@ exports[`receipts.add > functionality > receipt with participants 1`] = `
     "receipts": {
       "id:8dd65dc8-e9fe-400a-8f49-d80a41448177": {
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "SDG",
+        "currencyCode": "SRG",
         "id": "8dd65dc8-e9fe-400a-8f49-d80a41448177",
         "issued": "2020-01-01",
         "name": "administratio subito comis",
@@ -265,7 +265,7 @@ exports[`receipts.add > functionality > receipt with payers 1`] = `
     "receipts": {
       "id:226d5e72-176f-4b9f-b93f-282e7bb931e2": {
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "KRW",
+        "currencyCode": "KRH",
         "id": "226d5e72-176f-4b9f-b93f-282e7bb931e2",
         "issued": "2020-01-01",
         "name": "coruscus pecus tutis",

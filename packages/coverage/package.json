@@ -16,7 +16,6 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "catalog:",
-		"@types/istanbul-lib-instrument": "^1.7.8",
-		"rolldown": "^1.2.3"
+		"@types/istanbul-lib-instrument": "^1.7.8"
 	}
 }

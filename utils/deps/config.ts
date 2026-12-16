@@ -58,10 +58,6 @@ export const config = getKnipConfig({
 		"packages/components": {
 			metro: { entry: platformEntries },
 		},
-		"packages/coverage": {
-			// Fixtures are used in tests
-			ignoreFiles: ["src/fixtures/**"],
-		},
 		"packages/db": {
 			// Migration files are used in the migration
 			entry: [configEntry, "migration/migrations/[0-9][0-9][0-9][0-9]-*.ts"],
