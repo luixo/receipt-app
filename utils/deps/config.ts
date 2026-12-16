@@ -69,6 +69,9 @@ export const config = getKnipConfig({
 				"src/cache/**/get*.ts": ["nsExports"],
 			},
 		},
+		"packages/utils": {
+			metro: { entry: platformEntries },
+		},
 		"utils/lint": {
 			// Loaded by specifier in config.ts
 			ignoreDependencies: [
