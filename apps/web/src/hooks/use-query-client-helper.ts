@@ -4,7 +4,6 @@ import type { DehydratedState, QueryClient } from "@tanstack/react-query";
 import { dehydrate, useQueryClient } from "@tanstack/react-query";
 import { isDeepEqual } from "remeda";
 
-import type { TRPCKey } from "~app/trpc";
 import type { ActualCacheAmounts } from "~tests/frontend/fixtures/cache";
 import { promisifyEvent } from "~utils/promise";
 import { transformer } from "~utils/transformer";
@@ -17,7 +16,7 @@ declare global {
 		queryClient?: QueryClient;
 		querySubscriptions: Record<string, (() => void)[]>;
 		isDeepEqual: typeof isDeepEqual;
-		onCacheEvent: (key: TRPCKey, amounts: ActualCacheAmounts) => void;
+		onCacheEvent: (id: string, amounts: ActualCacheAmounts) => void;
 	}
 }
 

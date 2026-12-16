@@ -34,13 +34,24 @@ test.describe("Editable item", () => {
 		awaitCacheKey,
 		snapshotQueries,
 	}) => {
-		api.mockFirst("receiptItemConsumers.add", () => ({
-			createdAt: Temporal.Now.zonedDateTimeISO(),
-		}));
-		const { receipt, peers } = await mockItem({ consumers: 1 });
+		const pause = api.createPause();
+		api.mockFirst("receiptItemConsumers.add", async () => {
+			await pause.promise;
+			return { createdAt: Temporal.Now.zonedDateTimeISO() };
+		});
+		const { receipt, item, peers } = await mockItem({ consumers: 1 });
 		await openReceipt(receipt);
 		await snapshotQueries(async () => {
 			await card.getByRole("button", { name: "Consumed by everyone" }).click();
+			await Promise.all(
+				peers.map(({ id }) =>
+					awaitCacheKey("receiptItemConsumers.add", {
+						input: { itemId: item.id, peerId: id, part: 1 },
+						pending: 1,
+					}),
+				),
+			);
+			pause.resolve();
 			await awaitCacheKey("receiptItemConsumers.add", {
 				success: peers.length,
 			});

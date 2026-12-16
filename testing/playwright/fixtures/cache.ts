@@ -2,7 +2,6 @@ import type { Mutation, Query } from "@tanstack/react-query";
 import type { AnyTRPCProcedure, AnyTRPCRouter } from "@trpc/server";
 import type { RouterRecord } from "@trpc/server/unstable-core-do-not-import";
 import assert from "node:assert";
-import EventEmitter from "node:events";
 import { capitalize, isNonNullish, keys } from "remeda";
 
 import type {
@@ -140,35 +139,28 @@ type CacheFixtures = {
 
 export const cacheFixtures = test.extend<CacheFixtures>({
 	cache: [
-		async ({ page }, use) => {
-			// oxlint-disable-next-line unicorn/prefer-event-target
-			const cacheEventEmitter = new EventEmitter<
-				Record<TRPCKey, ActualCacheAmounts[]>
-			>();
+		async ({ page, faker }, use) => {
+			const listeners = new Map<string, (values: ActualCacheAmounts) => void>();
 			// oxlint-disable-next-line no-unused-vars
 			await using exposedFunction = await page.exposeFunction(
 				"onCacheEvent",
-				(key: TRPCKey, values: ActualCacheAmounts) =>
-					cacheEventEmitter.emit(key, values),
+				(id: string, values: ActualCacheAmounts) => listeners.get(id)?.(values),
 			);
 			await use({
 				subscribe: async ({ key, type, listener, input }) => {
-					let unsubscribeId = "unknown";
-					// oxlint-disable-next-line typescript/no-unnecessary-type-assertion
-					const typedKey = key as TRPCKey;
-
 					await page.waitForFunction(() => Boolean(window.queryClient));
-					cacheEventEmitter.on(typedKey, listener);
-					unsubscribeId = await page.evaluate(
+					// Keep the same seeded UUID sequence as the browser's crypto.randomUUID mock.
+					const unsubscribeId = faker.string.uuid();
+					listeners.set(unsubscribeId, listener);
+					await page.evaluate(
 						/* oxlint-disable unicorn/consistent-function-scoping */
-						([keyInner, typeInner, inputInner]) => {
+						([keyInner, typeInner, inputInner, id]) => {
 							// oxlint-disable-next-line typescript/no-unnecessary-condition
 							window.querySubscriptions ??= {};
 							const { queryClient } = window;
 							if (!queryClient) {
 								throw new Error("window.queryClient is not defined yet");
 							}
-							const id = crypto.randomUUID();
 							window.querySubscriptions[id] = [];
 							const getAmounts = (values: (Query | Mutation)[]) =>
 								// oxlint-disable-next-line no-restricted-properties
@@ -190,10 +182,7 @@ export const cacheFixtures = test.extend<CacheFixtures>({
 												window.isDeepEqual(state.variables, inputInner),
 										});
 									const notifyCache = () =>
-										window.onCacheEvent(
-											keyInner,
-											getAmounts(matchingMutations()),
-										);
+										window.onCacheEvent(id, getAmounts(matchingMutations()));
 									window.querySubscriptions[id].push(
 										cache.subscribe((cacheNotifyEvent) => {
 											const rawMutationKey = cacheNotifyEvent.mutation?.options
@@ -224,10 +213,7 @@ export const cacheFixtures = test.extend<CacheFixtures>({
 									const matchingQueries = () =>
 										cache.findAll({ queryKey: queryKeyFilter });
 									const notifyCache = () =>
-										window.onCacheEvent(
-											keyInner,
-											getAmounts(matchingQueries()),
-										);
+										window.onCacheEvent(id, getAmounts(matchingQueries()));
 									window.querySubscriptions[id].push(
 										cache.subscribe((cacheNotifyEvent) => {
 											const rawQueryKey = cacheNotifyEvent.query
@@ -251,13 +237,12 @@ export const cacheFixtures = test.extend<CacheFixtures>({
 									break;
 								}
 							}
-							return id;
 						},
-						[key, type, input] as const,
+						[key, type, input, unsubscribeId] as const,
 						/* oxlint-enable unicorn/consistent-function-scoping */
 					);
 					return async () => {
-						cacheEventEmitter.off(typedKey, listener);
+						listeners.delete(unsubscribeId);
 						await page.evaluate(
 							([unsubscribeIdInner]) => {
 								const unsubscribers =
