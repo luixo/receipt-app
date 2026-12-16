@@ -312,7 +312,6 @@ export const PeersSuggest: React.FC<Props> = ({
 					endContent={
 						<Button
 							isIconOnly
-							variant="tertiary"
 							size="sm"
 							className={value ? "rounded-full" : "hidden rounded-full"}
 							onPress={openAddPeer}

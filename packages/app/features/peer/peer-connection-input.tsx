@@ -139,7 +139,6 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 									peer.connectedUser ? (
 										<Button
 											title={t("peer.connection.unlink.title")}
-											variant="tertiary"
 											isLoading={unlinkMutation.isPending}
 											isIconOnly
 											onPress={unlinkPeer}
@@ -149,7 +148,6 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 									) : (
 										<Button
 											title={t("peer.connection.link.title")}
-											variant="tertiary"
 											isLoading={connectPeerMutation.isPending}
 											isDisabled={!canSubmit}
 											onPress={() => {

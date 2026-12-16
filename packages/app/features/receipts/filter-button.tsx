@@ -71,7 +71,6 @@ export const FilterButton: React.FC<Props> = ({
 				bodyClassName="items-center"
 			>
 				<Button
-					variant="tertiary"
 					onPress={sortSelectOnPress}
 					startContent={<Icon name={sortIconName} className="size-6" />}
 				>

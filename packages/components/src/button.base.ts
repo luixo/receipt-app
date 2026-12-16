@@ -38,12 +38,12 @@ export type ButtonGroupProps = Pick<
 const appearance = {
 	primary: { variant: "solid", color: "primary" },
 	secondary: { variant: "solid", color: "secondary" },
-	tertiary: { variant: "light", color: "default" },
+	tertiary: { variant: "solid", color: "default" },
 	outline: { variant: "bordered", color: "default" },
 	ghost: { variant: "ghost", color: "default" },
 	danger: { variant: "solid", color: "danger" },
 	"danger-soft": { variant: "flat", color: "danger" },
 } as const;
 
-export const getAppearance = (variant: ButtonProps["variant"]) =>
-	variant === undefined ? undefined : appearance[variant];
+export const getAppearance = (variant: ButtonProps["variant"] = "tertiary") =>
+	appearance[variant];

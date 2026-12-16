@@ -19,12 +19,7 @@ export const SkeletonOutboundConnectionIntention: React.FC = () => {
 		<SkeletonInput
 			skeletonClassName="w-48"
 			endContent={
-				<Button
-					title={t("intentions.unlinkPeerButton")}
-					variant="tertiary"
-					isIconOnly
-					isDisabled
-				>
+				<Button title={t("intentions.unlinkPeerButton")} isIconOnly isDisabled>
 					<Icon name="unlink" className="size-6" />
 				</Button>
 			}
@@ -60,7 +55,6 @@ export const OutboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 				endContent={
 					<Button
 						title={t("intentions.unlinkPeerButton")}
-						variant="tertiary"
 						isLoading={removeConnectionMutation.isPending}
 						isIconOnly
 						onPress={removeConnection}
