@@ -149,7 +149,7 @@ const getCustomTypes = (getTypeParser: GetTypeParser): typeof types => ({
 	},
 });
 const customizedTypes: typeof types = getCustomTypes((oid) => dbParsers[oid]);
-const sharedPools: Partial<Record<string, Pool>> = {};
+const sharedPools = new Map<string, Pool>();
 export const getDatabase = ({
 	logger,
 	connectionString,
@@ -158,9 +158,9 @@ export const getDatabase = ({
 	serialization,
 	...props
 }: DatabaseOptions) => {
-	const pool =
-		(sharedKey && sharedPools[sharedKey]) ||
-		new Pool({
+	let pool = sharedKey ? sharedPools.get(sharedKey) : undefined;
+	if (!pool || pool.ending) {
+		pool = new Pool({
 			connectionString,
 			/* c8 ignore start */
 			types: customGetTypeParser
@@ -169,12 +169,10 @@ export const getDatabase = ({
 			/* c8 ignore stop */
 			...props,
 		});
-	if (sharedKey) {
-		sharedPools[sharedKey] = pool;
+		if (sharedKey) {
+			sharedPools.set(sharedKey, pool);
+		}
 	}
-	pool.on("remove", () => {
-		delete sharedPools[connectionString];
-	});
 	return new Kysely<DB>({
 		dialect: new PostgresDialect({ pool }),
 		log: logger && getLogger(logger),
