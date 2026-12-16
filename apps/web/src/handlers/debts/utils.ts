@@ -45,9 +45,6 @@ export const upsertAutoAcceptedDebts = async (
 	const counterpartyDebts = debts.map((debt) =>
 		fetchedDebts.find((fetchedDebt) => {
 			if (debt.isNew) {
-				if (!debt.receiptId || !fetchedDebt.receiptId) {
-					return false;
-				}
 				return (
 					fetchedDebt.ownerUserId === debt.ownerUserId &&
 					fetchedDebt.peerId === debt.peerId &&

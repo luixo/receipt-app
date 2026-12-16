@@ -5,8 +5,6 @@ import { z } from "zod";
 import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
 import type { DebtId } from "~db/ids";
 import { temporalSchemas } from "~utils/temporal";
-import type { BatchLoadContextFn } from "~web/handlers/batch";
-import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
 import { authProcedure } from "~web/handlers/trpc";
 import {
@@ -177,9 +175,6 @@ const addDebts = async (
 		ReturnType<typeof addAutoAcceptingDebts>
 	>["reverseIdMap"],
 ) => {
-	if (debts.length === 0) {
-		return [];
-	}
 	const values = await ctx.database
 		.insertInto("debts")
 		.values(
@@ -207,34 +202,27 @@ const addDebts = async (
 	});
 };
 
-const batchFn: BatchLoadContextFn<
-	AuthorizedContext,
-	z.infer<typeof addDebtSchema>,
-	{
-		id: DebtId;
-		updatedAt: Temporal.ZonedDateTime;
-		// `undefined` signifies that peer is local
-		reverseAccepted: boolean | undefined;
-	},
-	TRPCError
-> = (ctx) => async (inputs) => {
+const insertDebts = async (
+	ctx: AuthorizedContext,
+	inputs: (z.infer<typeof addDebtSchema> & { generatedId: DebtId })[],
+) => {
 	const { peers, debtReceiptTuples } = await getData(ctx, inputs);
-	const debtsOrErrors = inputs.map((debt) => {
+	const debts = inputs.map((debt) => {
 		const matchedPeer = peers.find((result) => result.peerId === debt.peerId);
 		if (!matchedPeer) {
-			return new TRPCError({
+			throw new TRPCError({
 				code: "NOT_FOUND",
 				message: `Peer "${debt.peerId}" does not exist.`,
 			});
 		}
 		if (matchedPeer.selfUserId !== ctx.auth.userId) {
-			return new TRPCError({
+			throw new TRPCError({
 				code: "FORBIDDEN",
 				message: `Peer "${debt.peerId}" is not owned by "${ctx.auth.email}".`,
 			});
 		}
 		if (debt.peerId === matchedPeer.selfUserId) {
-			return new TRPCError({
+			throw new TRPCError({
 				code: "FORBIDDEN",
 				message: `Cannot add a debt for yourself.`,
 			});
@@ -244,17 +232,13 @@ const batchFn: BatchLoadContextFn<
 				peerId === debt.peerId && receiptId === debt.receiptId,
 		);
 		if (matchedDebtReceipt) {
-			return new TRPCError({
+			throw new TRPCError({
 				code: "FORBIDDEN",
 				message: `There is already a debt for peer "${matchedDebtReceipt.peerId}" in receipt "${matchedDebtReceipt.receiptId}".`,
 			});
 		}
-		return { ...debt, generatedId: ctx.getUuid() };
+		return debt;
 	});
-	const debts = debtsOrErrors.filter(
-		(debtOrError): debtOrError is Exclude<typeof debtOrError, TRPCError> =>
-			!(debtOrError instanceof TRPCError),
-	);
 	const { reverseIdMap, acceptedPeerIds } = await addAutoAcceptingDebts(
 		ctx,
 		peers,
@@ -266,19 +250,15 @@ const batchFn: BatchLoadContextFn<
 			.map((peer) => peer.peerId),
 	);
 	const addedDebts = await addDebts(ctx, debts, reverseIdMap);
-	return debtsOrErrors.map((debtOrError) => {
-		if (debtOrError instanceof TRPCError) {
-			return debtOrError;
-		}
+	return debts.map((debt) => {
 		const id =
-			reverseIdMap[getDebtPeerReceiptTupleId(debtOrError)] ||
-			debtOrError.generatedId;
+			reverseIdMap[getDebtPeerReceiptTupleId(debt)] || debt.generatedId;
 		const matchedAddedDebt = addedDebts.find(
 			(addedDebt) => addedDebt.id === id,
 		);
 		/* c8 ignore start */
 		if (!matchedAddedDebt) {
-			return new TRPCError({
+			throw new TRPCError({
 				code: "INTERNAL_SERVER_ERROR",
 				message: `Expected to have matched added debt for id "${id}".`,
 			});
@@ -287,9 +267,9 @@ const batchFn: BatchLoadContextFn<
 		return {
 			id,
 			updatedAt: matchedAddedDebt.updatedAt,
-			reverseAccepted: localPeerIds.has(debtOrError.peerId)
+			reverseAccepted: localPeerIds.has(debt.peerId)
 				? undefined
-				: acceptedPeerIds.includes(debtOrError.peerId),
+				: acceptedPeerIds.includes(debt.peerId),
 		};
 	});
 };
@@ -301,4 +281,14 @@ export const procedure = authProcedure
 			"Adds a debt for a given peerId, auto-accepting the mirrored debt on the counterparty's  user unless they require manual acceptance.",
 	})
 	.input(addDebtSchema)
-	.mutation(queueCallFactory(batchFn, { cache: false }));
+	.mutation(({ ctx, input }) => {
+		const generatedId = ctx.getUuid();
+		return ctx.database.transaction().execute(async (tx) => {
+			const [debt] = await insertDebts({ ...ctx, database: tx }, [
+				{ ...input, generatedId },
+			]);
+			// One result per input.
+			// oxlint-disable-next-line typescript/no-non-null-assertion
+			return debt!;
+		});
+	});
