@@ -5,6 +5,7 @@ import React from "react";
 import { button } from "@heroui/react";
 import { Button as ButtonRaw } from "heroui-native/button";
 
+import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { TextWrapper } from "~components/text.native";
 import { cn } from "~components/utils";
@@ -80,7 +81,6 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		}
 		onPressRaw?.();
 	}, [onPressRaw, formContext, type, form]);
-	const spinner = <View className="size-4 rounded-full bg-red-500" />;
 	if (as !== undefined) {
 		const Component = as;
 		return <Component {...props} />;
@@ -140,7 +140,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		>
 			<TextWrapper className={className}>
 				{startContent}
-				{isLoading ? spinner : null}
+				{isLoading ? <Spinner size="sm" /> : null}
 				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 				{isIconOnly && (isLoading || !children) ? null : typeof children ===
 						"string" ||

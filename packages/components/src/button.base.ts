@@ -26,6 +26,7 @@ export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 	endContent?: ViewReactNode;
 	title?: string;
 	"aria-label"?: string;
+	"aria-pressed"?: boolean;
 	as?: React.ElementType;
 	type?: "button" | "submit" | "reset";
 	form?: string;

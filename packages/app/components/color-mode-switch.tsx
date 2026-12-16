@@ -30,10 +30,7 @@ export const ColorModeSwitch: React.FC<{
 			}}
 			className={className}
 		>
-			<Icon
-				name={colorMode === "light" ? "moon" : "sun"}
-				className="text-foreground"
-			/>
+			<Icon name={colorMode === "light" ? "moon" : "sun"} />
 		</Button>
 	);
 };

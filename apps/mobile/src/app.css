@@ -1,7 +1,4 @@
-/* remove this section when https://github.com/heroui-inc/heroui-native/issues/133 is fixed */
-@import "tailwindcss";
-@import "uniwind";
-/* end of remove section */
+@import "../../../packages/app/global.css";
 @import "heroui-native/styles";
 @import "./variables.css";
 

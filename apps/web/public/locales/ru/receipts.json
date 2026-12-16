@@ -44,6 +44,11 @@
 		"controlButton": {
 			"incomingDebt": "Входящий долг"
 		},
+		"syncStatus": {
+			"synced": "Синхронизировано",
+			"unsynced": "Не синхронизировано",
+			"desynced": "Рассинхронизировано"
+		},
 		"syncButton": {
 			"update": "Обновить долги",
 			"propagate": "Распространить долги",

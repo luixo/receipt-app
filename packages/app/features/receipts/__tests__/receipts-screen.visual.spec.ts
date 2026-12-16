@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import assert from "node:assert";
 
 import { DEFAULT_LIMIT } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
@@ -44,6 +45,17 @@ test("Full screen", async ({
 			};
 		},
 		generateDebts: (opts) => {
+			if (opts.index === 2) {
+				const [debt] = defaultGenerateDebtsFromReceipt({
+					...opts,
+					selfPeerId: foreignOwnerId,
+				});
+				assert.ok(debt);
+				return remapDebts(
+					ourDesynced,
+					theirSynced,
+				)([{ ...debt, peerId: foreignOwnerId }]);
+			}
 			const defaultDebtsFromReceipt = defaultGenerateDebtsFromReceipt(opts);
 			if (opts.index === 0) {
 				return remapDebts(ourSynced, theirSynced)(defaultDebtsFromReceipt);
@@ -54,17 +66,22 @@ test("Full screen", async ({
 					theirNonExistent,
 				)(defaultDebtsFromReceipt);
 			}
-			if (opts.index === 2) {
-				return remapDebts(ourDesynced, theirSynced)(defaultDebtsFromReceipt);
-			}
 			return defaultDebtsFromReceipt;
 		},
 		generateReceipt: (opts) => {
 			const defaultReceipt = defaultGenerateReceipt(opts);
 			if (opts.index === 2) {
+				const [debt] = opts.receiptDebts;
+				assert.ok(debt);
 				return {
 					...defaultReceipt,
 					ownerPeerId: foreignOwnerId,
+					debts: {
+						direction: "incoming",
+						id: debt.id,
+						hasMine: true,
+						hasForeign: true,
+					},
 				};
 			}
 			return defaultReceipt;

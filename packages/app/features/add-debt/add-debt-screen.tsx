@@ -30,7 +30,7 @@ import { temporalSchemas } from "~utils/temporal";
 
 const formSchema = z.object({
 	amount: debtAmountSchema,
-	direction: z.literal(["-", "+"]),
+	direction: z.literal(["negative", "positive"]),
 	currencyCode: currencyCodeSchema,
 	peerId: peerIdSchema,
 	note: debtNoteSchema,
@@ -58,7 +58,7 @@ export const AddDebtScreen = () => {
 
 	const defaultValues: Partial<Form> = {
 		note: "",
-		direction: "+",
+		direction: "positive",
 		timestamp: Temporal.Now.plainDateISO(),
 		peerId: undefined,
 	};
@@ -75,7 +75,7 @@ export const AddDebtScreen = () => {
 				note: value.note,
 				currencyCode: value.currencyCode,
 				peerId: value.peerId,
-				amount: value.amount * (value.direction === "+" ? 1 : -1),
+				amount: value.amount * (value.direction === "positive" ? 1 : -1),
 				timestamp: value.timestamp,
 			});
 		},

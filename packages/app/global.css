@@ -2,6 +2,11 @@
 @import "uniwind";
 
 @theme {
+	--color-credit: oklch(73.29% 0.1939 151.32);
+	--color-credit-foreground: oklch(21.03% 0.0059 151.32);
+	--color-debit: oklch(57% 0.195 26.25);
+	--color-debit-foreground: oklch(99.11% 0 0);
+
 	/* Sync this with styles.ts */
 	--breakpoint-xs: 320px;
 	--breakpoint-sm: 480px;

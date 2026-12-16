@@ -30,7 +30,7 @@ export const SkeletonInboundConnectionIntention = () => {
 					label={t("intentions.form.email.label")}
 					skeletonClassName="w-48"
 				/>
-				<Button tone="warning" variant="outline" isDisabled>
+				<Button variant="danger-soft" isDisabled>
 					{t("intentions.form.rejectButton")}
 				</Button>
 			</View>
@@ -107,8 +107,7 @@ export const InboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 					type="email"
 				/>
 				<Button
-					tone="warning"
-					variant="outline"
+					variant="danger-soft"
 					isDisabled={isLoading}
 					onPress={rejectConnection}
 				>

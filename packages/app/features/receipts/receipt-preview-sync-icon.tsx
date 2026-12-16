@@ -1,40 +1,39 @@
 import type React from "react";
 
+import { useTranslation } from "react-i18next";
+
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useParticipantsWithDebts } from "~app/hooks/use-participants";
 import type { Receipt } from "~app/trpc-types";
 import { isDebtInSyncWithReceipt } from "~app/utils/debts";
-import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { Skeleton } from "~components/skeleton";
+import { cn } from "~components/utils";
+import { View } from "~components/view";
 
 export const skeletonReceiptPreviewSyncIcon = (
 	<Skeleton className="size-6 rounded-sm" />
 );
 
-const StatusButton: React.FC<{ type: "synced" | "desynced" | "unsynced" }> = ({
+const statusColors = {
+	synced: "text-success",
+	unsynced: "text-warning",
+	desynced: "text-danger",
+} as const;
+
+const SyncStatus: React.FC<{ type: keyof typeof statusColors }> = ({
 	type,
 }) => {
-	switch (type) {
-		case "synced":
-			return (
-				<Button variant="tertiary" isDisabled isIconOnly tone="success">
-					<Icon name="sync" className="size-6" />
-				</Button>
-			);
-		case "unsynced":
-			return (
-				<Button variant="tertiary" isDisabled isIconOnly tone="warning">
-					<Icon name="unsync" className="size-6" />
-				</Button>
-			);
-		case "desynced":
-			return (
-				<Button variant="tertiary" isDisabled isIconOnly tone="danger">
-					<Icon name="unsync" className="size-6" />
-				</Button>
-			);
-	}
+	const { t } = useTranslation("receipts");
+	return (
+		// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Label the inline icon on both platforms.
+		<View role="img" aria-label={t(`receipt.syncStatus.${type}`)}>
+			<Icon
+				name={type === "synced" ? "sync" : "unsync"}
+				className={cn("size-6", statusColors[type])}
+			/>
+		</View>
+	);
 };
 
 type Props = {
@@ -52,7 +51,7 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 			(item) => item.consumers.length === 0,
 		);
 		if (hasNonDistributedItems) {
-			return <StatusButton type="unsynced" />;
+			return <SyncStatus type="unsynced" />;
 		}
 		if (receipt.selfPeerId === receipt.ownerPeerId) {
 			const syncedParticipants = syncableParticipants.filter((participant) =>
@@ -64,9 +63,9 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 					: false,
 			);
 			if (syncableParticipants.length === syncedParticipants.length) {
-				return <StatusButton type="synced" />;
+				return <SyncStatus type="synced" />;
 			}
-			return <StatusButton type="unsynced" />;
+			return <SyncStatus type="unsynced" />;
 		}
 		const selfParticipant = participantsWithDebts.find(
 			(participant) => participant.peerId === receipt.selfPeerId,
@@ -80,7 +79,7 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 			return null;
 		}
 		if (!selfParticipant.currentDebt?.our) {
-			return <StatusButton type="unsynced" />;
+			return <SyncStatus type="unsynced" />;
 		}
 
 		if (
@@ -89,9 +88,9 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 				selfParticipant.currentDebt.our,
 			)
 		) {
-			return <StatusButton type="desynced" />;
+			return <SyncStatus type="desynced" />;
 		}
-		return <StatusButton type="synced" />;
+		return <SyncStatus type="synced" />;
 	},
 	skeletonReceiptPreviewSyncIcon,
 );

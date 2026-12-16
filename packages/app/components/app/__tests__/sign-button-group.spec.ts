@@ -27,6 +27,8 @@ test("Clicking the button", async ({
 	await openDebtScreen(debt.id);
 	await expect(signButtonPositive).toBeVisible();
 	await expect(signButtonNegative).toBeVisible();
+	await expect(signButtonPositive).toHaveAttribute("aria-pressed", "true");
+	await expect(signButtonNegative).toHaveAttribute("aria-pressed", "false");
 
 	await snapshotQueries(async () => {
 		await signButtonPositive.click();
@@ -37,6 +39,8 @@ test("Clicking the button", async ({
 		await signButtonNegative.click();
 		await awaitCacheKey("debts.update");
 	});
+	await expect(signButtonPositive).toHaveAttribute("aria-pressed", "false");
+	await expect(signButtonNegative).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Loading state", async ({

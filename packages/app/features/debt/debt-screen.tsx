@@ -400,10 +400,10 @@ const DebtSignButtonGroup = suspendedFallback<{
 			),
 		);
 		const setDirection = React.useCallback(
-			(direction: "+" | "-") => {
+			(direction: "positive" | "negative") => {
 				if (
-					(direction === "+" && debt.amount >= 0) ||
-					(direction === "-" && debt.amount < 0)
+					(direction === "positive" && debt.amount >= 0) ||
+					(direction === "negative" && debt.amount < 0)
 				) {
 					return;
 				}
@@ -419,7 +419,7 @@ const DebtSignButtonGroup = suspendedFallback<{
 				disabled={disabled}
 				isLoading={updateMutation.isPending}
 				onUpdate={setDirection}
-				direction={debt.amount >= 0 ? "+" : "-"}
+				direction={debt.amount >= 0 ? "positive" : "negative"}
 			/>
 		);
 	},
@@ -451,7 +451,6 @@ const DebtHeader = suspendedFallback<{ debtId: DebtId }>(
 								to="/receipts/$id"
 								params={{ id: debt.receiptId }}
 								variant="outline"
-								tone="success"
 								isIconOnly
 							>
 								<Icon name="receipt" className="size-6" />

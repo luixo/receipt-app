@@ -44,6 +44,11 @@
 		"controlButton": {
 			"incomingDebt": "Incoming debt"
 		},
+		"syncStatus": {
+			"synced": "Synced",
+			"unsynced": "Not synced",
+			"desynced": "Out of sync"
+		},
 		"syncButton": {
 			"update": "Update debts",
 			"propagate": "Propagate debts",
