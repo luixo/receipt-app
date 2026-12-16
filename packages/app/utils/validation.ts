@@ -113,7 +113,7 @@ const createNumberSchema = ({
 	}
 	if (max !== undefined) {
 		schema = schema.refine(
-			(value) => value <= (typeof max === "number" ? max : max.value),
+			(value) => Math.abs(value) <= (typeof max === "number" ? max : max.value),
 			{
 				params: {
 					i18nKey: "validation.lessThan",
@@ -145,7 +145,7 @@ export const quantitySchema = createNumberSchema({
 	name: "validation.fields.quantity",
 	decimals: quantitySchemaDecimal,
 	max: {
-		visual: "1 million",
+		visual: "1 billion",
 		value: 10 ** 9,
 	},
 });
@@ -154,7 +154,7 @@ export const partSchema = createNumberSchema({
 	name: "validation.fields.part",
 	decimals: partSchemaDecimal,
 	max: {
-		visual: "1 million",
+		visual: "1 billion",
 		value: 10 ** 9,
 	},
 });

@@ -125,7 +125,7 @@ describe("receiptItemConsumers.update", () => {
 							update: { type: "part", part: 10 ** 9 + 1 },
 						}),
 					"BAD_REQUEST",
-					`Zod error\n\nAt "update.part": Part should be less than 1 million`,
+					`Zod error\n\nAt "update.part": Part should be less than 1 billion`,
 				);
 			});
 		});

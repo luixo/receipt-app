@@ -136,7 +136,7 @@ export const verifyQuantity = <T>(
 			await expectTRPCError(
 				() => runProcedure(context, 10 ** 9 + 1),
 				"BAD_REQUEST",
-				`Zod error\n\nAt "${prefix}quantity": Quantity should be less than 1 million`,
+				`Zod error\n\nAt "${prefix}quantity": Quantity should be less than 1 billion`,
 			);
 		});
 	});

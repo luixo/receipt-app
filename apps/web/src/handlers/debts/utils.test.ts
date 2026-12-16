@@ -60,11 +60,13 @@ export const verifyAmount = <T>(
 		test("too big", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
-			await expectTRPCError(
-				() => runProcedure(context, 10 ** 15),
-				"BAD_REQUEST",
-				`Zod error\n\nAt "${prefix}amount": Debt amount should be less than 10^15`,
-			);
+			for (const amount of [10 ** 15, -(10 ** 15)]) {
+				await expectTRPCError(
+					() => runProcedure(context, amount),
+					"BAD_REQUEST",
+					`Zod error\n\nAt "${prefix}amount": Debt amount should be less than 10^15`,
+				);
+			}
 		});
 	});
 };
