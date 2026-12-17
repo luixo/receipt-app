@@ -2,7 +2,6 @@ import React from "react";
 
 import { Autocomplete } from "~components/autocomplete";
 import { Button } from "~components/button";
-import { Checkbox } from "~components/checkbox";
 import { DateInput } from "~components/date-input";
 import { FileInput } from "~components/file-input";
 import { Form } from "~components/form";
@@ -11,7 +10,6 @@ import { Input } from "~components/input";
 import { NumberInput } from "~components/number-input";
 import { Slider } from "~components/slider";
 import { Text } from "~components/text";
-import { View } from "~components/view";
 
 import { Group, Section } from "./showcase-section";
 
@@ -45,44 +43,6 @@ const AutocompleteShowcase = () => {
 				]}
 			</Autocomplete>
 			<Text>Selected: {selectedKey ?? "none"}</Text>
-		</Section>
-	);
-};
-
-const CheckboxShowcase = () => {
-	const [selected, setSelected] = React.useState<Record<string, boolean>>({
-		primary: true,
-	});
-	return (
-		<Section title="Checkbox">
-			<View className="flex flex-row flex-wrap gap-3">
-				{(["primary", "secondary"] as const).map((variant) => (
-					<Checkbox
-						key={variant}
-						variant={variant}
-						isSelected={Boolean(selected[variant])}
-						onValueChange={(value) =>
-							setSelected((previous) => ({ ...previous, [variant]: value }))
-						}
-					>
-						{variant}
-					</Checkbox>
-				))}
-				<Checkbox isIndeterminate>Indeterminate</Checkbox>
-				<Checkbox isDisabled>Disabled</Checkbox>
-				<Checkbox
-					isSelected={Boolean(selected.custom)}
-					onValueChange={(custom) =>
-						setSelected((previous) => ({ ...previous, custom }))
-					}
-					// oxlint-disable-next-line react/no-unstable-nested-components
-					icon={({ isSelected }) => (
-						<Icon name={isSelected ? "moon" : "sun"} className="size-3" />
-					)}
-				>
-					Custom icon
-				</Checkbox>
-			</View>
 		</Section>
 	);
 };
@@ -190,7 +150,6 @@ const SliderShowcase = () => {
 export const InputsShowcase = () => (
 	<Group title="Inputs">
 		<AutocompleteShowcase />
-		<CheckboxShowcase />
 		<DateInputShowcase />
 		<FileInputShowcase />
 		<FormShowcase />

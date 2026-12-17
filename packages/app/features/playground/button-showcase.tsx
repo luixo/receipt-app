@@ -92,7 +92,7 @@ const SaveButtonShowcase = () => {
 };
 
 export const ButtonShowcase = () => (
-	<Group title="Button">
+	<Group title="Buttons">
 		<ButtonExample />
 		<ButtonGroupShowcase />
 		<SaveButtonShowcase />

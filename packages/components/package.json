@@ -23,6 +23,7 @@
 		"@heroui/slider": "2.4.23",
 		"@heroui/spinner": "2.2.23",
 		"@heroui/switch": "2.2.23",
+		"@heroui/tabs": "2.2.23",
 		"@heroui/toast": "2.0.16",
 		"@heroui/tooltip": "2.2.23",
 		"@heroui/use-infinite-scroll": "2.2.11",

@@ -1,5 +1,6 @@
 import React from "react";
 
+import { AppVersion } from "~app/components/app-version";
 import { Accordion, AccordionItem } from "~components/accordion";
 import { Avatar } from "~components/avatar";
 import { Badge } from "~components/badge";
@@ -185,5 +186,6 @@ export const MiscShowcase = () => (
 		<ScrollViewShowcase />
 		<SpinnerShowcase />
 		<ViewShowcase />
+		<AppVersion />
 	</Group>
 );

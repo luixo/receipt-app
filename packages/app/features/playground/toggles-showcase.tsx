@@ -1,11 +1,50 @@
 import React from "react";
 
+import { Checkbox } from "~components/checkbox";
 import { Icon } from "~components/icons";
 import { Switch } from "~components/switch";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 
 import { Group, Section } from "./showcase-section";
+
+const CheckboxShowcase = () => {
+	const [selected, setSelected] = React.useState<Record<string, boolean>>({
+		primary: true,
+	});
+	return (
+		<Section title="Checkbox">
+			<View className="flex flex-row flex-wrap gap-3">
+				{(["primary", "secondary"] as const).map((variant) => (
+					<Checkbox
+						key={variant}
+						variant={variant}
+						isSelected={Boolean(selected[variant])}
+						onValueChange={(value) =>
+							setSelected((previous) => ({ ...previous, [variant]: value }))
+						}
+					>
+						{variant}
+					</Checkbox>
+				))}
+				<Checkbox isIndeterminate>Indeterminate</Checkbox>
+				<Checkbox isDisabled>Disabled</Checkbox>
+				<Checkbox
+					isSelected={Boolean(selected.custom)}
+					onValueChange={(custom) =>
+						setSelected((previous) => ({ ...previous, custom }))
+					}
+					// oxlint-disable-next-line react/no-unstable-nested-components
+					icon={({ isSelected }) => (
+						<Icon name={isSelected ? "moon" : "sun"} className="size-3" />
+					)}
+				>
+					Custom icon
+				</Checkbox>
+			</View>
+		</Section>
+	);
+};
 
 const SwitchShowcase = () => {
 	const [selected, setSelected] = React.useState<Record<string, boolean>>({
@@ -51,8 +90,9 @@ const SwitchShowcase = () => {
 	);
 };
 
-export const SwitchesShowcase = () => (
-	<Group title="Switches">
+export const TogglesShowcase = () => (
+	<Group title="Toggles">
+		<CheckboxShowcase />
 		<SwitchShowcase />
 	</Group>
 );
