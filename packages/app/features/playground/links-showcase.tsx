@@ -7,6 +7,12 @@ import { Group, Section } from "./showcase-section";
 const LinkShowcase = () => (
 	<Section title="Link">
 		<Link to="/login">Login link</Link>
+		<Link to="/login" className="text-foreground">
+			Foreground link
+		</Link>
+		<Link to="/login" disabled>
+			Disabled link
+		</Link>
 	</Section>
 );
 
