@@ -187,4 +187,4 @@ export const procedure = authProcedure
 			"Adds a given peerId as a participant of a given receipt with an assigned role.",
 	})
 	.input(addParticipantSchema)
-	.mutation(queueCallFactory(batchFn));
+	.mutation(queueCallFactory(batchFn, { cache: false }));

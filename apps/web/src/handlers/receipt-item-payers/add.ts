@@ -218,4 +218,4 @@ export const procedure = authProcedure
 			"Assigns a participating peerId as a payer of a given receipt item with a given part share.",
 	})
 	.input(addItemPayerSchema)
-	.mutation(queueCallFactory(batchFn));
+	.mutation(queueCallFactory(batchFn, { cache: false }));

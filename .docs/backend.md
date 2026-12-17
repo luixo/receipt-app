@@ -36,7 +36,7 @@ Use `CURRENT_TIMESTAMP` from `~db/migration/consts` in migrations (not `` sql`CU
 
 ## Batched procedures
 
-Procedures that use `queueCallFactory` must also export the raw `batchFn` (typed as `BatchLoadContextFn<C, I, O>`) so orchestrating handlers can call it directly inside a transaction without going through the tRPC layer. The exported `procedure` wires the same `batchFn` via `.mutation(queueCallFactory(batchFn))`.
+For mutations, use `.mutation(queueCallFactory(batchFn, { cache: false }))` so identical writes reach the batch function as separate inputs. Type `batchFn` as `BatchLoadContextFn<C, I, O>` and export it when another handler calls it directly inside a transaction.
 
 When work inside a `database.transaction()` delegates to a `batchFn` or helper, pass `{ ...ctx, database: tx }` so downstream queries participate in the same transaction.
 

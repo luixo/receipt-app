@@ -6,6 +6,7 @@ import { z } from "zod";
 import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
 import type { DB } from "~db/types.gen";
 import { temporalSchemas } from "~utils/temporal";
+import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
 import { authProcedure } from "~web/handlers/trpc";
@@ -225,15 +226,16 @@ const updateDebts = async (
 	return results;
 };
 
-const queueUpdateDebt = queueCallFactory<
+const batchFn: BatchLoadContextFn<
 	AuthorizedContext,
 	z.infer<typeof updateDebtSchema>,
 	{
 		updatedAt: Temporal.ZonedDateTime;
 		// `undefined` signifies that peer is local
 		reverseUpdated: boolean | undefined;
-	}
->((ctx) => async (updates) => {
+	},
+	TRPCError
+> = (ctx) => async (updates) => {
 	const debts = await fetchDebts(ctx, updates);
 	const updatesOrErrors = updates.map((update) => {
 		const matchedDebt = debts.find((debt) => debt.id === update.id);
@@ -283,7 +285,7 @@ const queueUpdateDebt = queueCallFactory<
 				: reverseUpdatedDebtsIds.includes(updateOrError.debt.id),
 		};
 	});
-});
+};
 
 export const procedure = authProcedure
 	.meta({
@@ -292,4 +294,4 @@ export const procedure = authProcedure
 			"Updates a debt owned by the current  user, auto-updating the counterparty's mirrored debt unless they require manual acceptance.",
 	})
 	.input(updateDebtSchema)
-	.mutation(queueUpdateDebt);
+	.mutation(queueCallFactory(batchFn, { cache: false }));

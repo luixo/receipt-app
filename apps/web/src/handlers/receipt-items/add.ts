@@ -131,4 +131,4 @@ export const procedure = authProcedure
 			"Adds a new item with a name, price and quantity to a given receiptId.",
 	})
 	.input(addItemSchema)
-	.mutation(queueCallFactory(batchFn));
+	.mutation(queueCallFactory(batchFn, { cache: false }));

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { peerNameSchema } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
 import type { DB } from "~db/types.gen";
+import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
 import { authProcedure } from "~web/handlers/trpc";
@@ -76,7 +77,7 @@ const insertPeers = async (
 	await ctx.database.insertInto("peers").values(peers).execute();
 };
 
-const queueAddPeer = queueCallFactory<
+const batchFn: BatchLoadContextFn<
 	AuthorizedContext,
 	z.infer<typeof addPeerSchema>,
 	{
@@ -87,8 +88,9 @@ const queueAddPeer = queueCallFactory<
 			>[number],
 			TRPCError
 		>;
-	}
->((ctx) => async (inputs) => {
+	},
+	TRPCError
+> = (ctx) => async (inputs) => {
 	const peersWithConnections = getPeers(ctx, inputs);
 	await insertPeers(
 		ctx,
@@ -102,7 +104,7 @@ const queueAddPeer = queueCallFactory<
 		id: peer.id,
 		connection: connections[index],
 	}));
-});
+};
 
 export const procedure = authProcedure
 	.meta({
@@ -111,4 +113,4 @@ export const procedure = authProcedure
 			"Creates a new peer owned by the current  user, optionally sending a connection intention to a given email.",
 	})
 	.input(addPeerSchema)
-	.mutation(queueAddPeer);
+	.mutation(queueCallFactory(batchFn, { cache: false }));

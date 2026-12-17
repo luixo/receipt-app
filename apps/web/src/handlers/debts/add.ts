@@ -5,6 +5,7 @@ import { z } from "zod";
 import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
 import type { DebtId } from "~db/ids";
 import { temporalSchemas } from "~utils/temporal";
+import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
 import { authProcedure } from "~web/handlers/trpc";
@@ -206,7 +207,7 @@ const addDebts = async (
 	});
 };
 
-const queueAddDebt = queueCallFactory<
+const batchFn: BatchLoadContextFn<
 	AuthorizedContext,
 	z.infer<typeof addDebtSchema>,
 	{
@@ -214,8 +215,9 @@ const queueAddDebt = queueCallFactory<
 		updatedAt: Temporal.ZonedDateTime;
 		// `undefined` signifies that peer is local
 		reverseAccepted: boolean | undefined;
-	}
->((ctx) => async (inputs) => {
+	},
+	TRPCError
+> = (ctx) => async (inputs) => {
 	const { peers, debtReceiptTuples } = await getData(ctx, inputs);
 	const debtsOrErrors = inputs.map((debt) => {
 		const matchedPeer = peers.find((result) => result.peerId === debt.peerId);
@@ -290,7 +292,7 @@ const queueAddDebt = queueCallFactory<
 				: acceptedPeerIds.includes(debtOrError.peerId),
 		};
 	});
-});
+};
 
 export const procedure = authProcedure
 	.meta({
@@ -299,4 +301,4 @@ export const procedure = authProcedure
 			"Adds a debt for a given peerId, auto-accepting the mirrored debt on the counterparty's  user unless they require manual acceptance.",
 	})
 	.input(addDebtSchema)
-	.mutation(queueAddDebt);
+	.mutation(queueCallFactory(batchFn, { cache: false }));

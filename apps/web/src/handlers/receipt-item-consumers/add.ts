@@ -223,4 +223,4 @@ export const procedure = authProcedure
 			"Assigns a participating peerId as a consumer of a given receipt item with a given part share.",
 	})
 	.input(addItemConsumerSchema)
-	.mutation(queueCallFactory(batchFn));
+	.mutation(queueCallFactory(batchFn, { cache: false }));

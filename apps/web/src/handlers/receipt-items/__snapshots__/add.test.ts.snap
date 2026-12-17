@@ -1,5 +1,41 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`receiptItems.add > functionality > identical requests add distinct items in one insert 1`] = `
+{
+  "added": {
+    "receiptItems": {
+      "id:18460726-137c-4391-9aa3-c7d1d24713fe": {
+        "createdAt": "2020-01-01 00:00:00+00",
+        "id": "18460726-137c-4391-9aa3-c7d1d24713fe",
+        "name": "denego torqueo amoveo",
+        "price": "820.7500",
+        "quantity": "13.00000",
+        "receiptId": "c79657e3-f799-4a07-bcd6-ad7466447814",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+      "id:1a22e7d2-3c40-4934-9628-ca4896ec310a": {
+        "createdAt": "2020-01-01 00:00:00+00",
+        "id": "1a22e7d2-3c40-4934-9628-ca4896ec310a",
+        "name": "denego torqueo amoveo",
+        "price": "820.7500",
+        "quantity": "13.00000",
+        "receiptId": "c79657e3-f799-4a07-bcd6-ad7466447814",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+      "id:f5cffd51-ea0b-450a-ab0f-f7c1488f9378": {
+        "createdAt": "2020-01-01 00:00:00+00",
+        "id": "f5cffd51-ea0b-450a-ab0f-f7c1488f9378",
+        "name": "denego torqueo amoveo",
+        "price": "820.7500",
+        "quantity": "13.00000",
+        "receiptId": "c79657e3-f799-4a07-bcd6-ad7466447814",
+        "updatedAt": "2020-01-01 00:00:00+00",
+      },
+    },
+  },
+}
+`;
+
 exports[`receiptItems.add > functionality > items are added 1`] = `
 {
   "added": {

@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import type { UserId } from "~db/ids";
+import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
 import { authProcedure } from "~web/handlers/trpc";
@@ -125,11 +126,12 @@ export const acceptNewIntentions = async (
 		.execute();
 };
 
-const queueAcceptIntention = queueCallFactory<
+const batchFn: BatchLoadContextFn<
 	AuthorizedContext,
 	Input,
-	{ updatedAt: Temporal.ZonedDateTime }
->((ctx) => async (inputs) => {
+	{ updatedAt: Temporal.ZonedDateTime },
+	TRPCError
+> = (ctx) => async (inputs) => {
 	const intentions = await fetchIntentions(ctx, inputs);
 	const intentionsOrErrors = inputs.map((input) => {
 		const matchedIntention = intentions.find(
@@ -174,7 +176,7 @@ const queueAcceptIntention = queueCallFactory<
 		/* c8 ignore stop */
 		return { updatedAt: anyIntention.updatedAt };
 	});
-});
+};
 
 export const procedure = authProcedure
 	.meta({
@@ -183,4 +185,4 @@ export const procedure = authProcedure
 			"Accepts a counterparty's pending debt change for a given debt id by creating or updating the mirrored debt on the current  user.",
 	})
 	.input(acceptIntentionSchema)
-	.mutation(queueAcceptIntention);
+	.mutation(queueCallFactory(batchFn, { cache: false }));

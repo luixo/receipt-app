@@ -2,7 +2,8 @@ import { faker } from "@faker-js/faker";
 import { TRPCError } from "@trpc/server";
 import { describe, expect } from "vitest";
 
-import { createAuthContext } from "~tests/backend/utils/context";
+import { AUTH_COOKIE } from "~app/utils/auth";
+import { createAuthContext, createContext } from "~tests/backend/utils/context";
 import {
 	insertConnectedPeers,
 	insertPeer,
@@ -157,6 +158,27 @@ describe("receiptItems.add", () => {
 	});
 
 	describe("functionality", () => {
+		test("identical requests add distinct items in one insert", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			const { id } = await insertReceipt(ctx, userId);
+			// Verify unrelated data doesn't affect the result
+			await insertReceipt(ctx, userId);
+			const item = getValidReceiptItem(id);
+			const add = () =>
+				createCaller(
+					createContext(ctx, {
+						reqHeaders: { cookie: `${AUTH_COOKIE}=${sessionId}` },
+					}),
+				).procedure(item);
+
+			const results = await expectDatabaseDiffSnapshot(ctx, () =>
+				Promise.all([add(), add(), add()]),
+			);
+			expect(new Set(results.map((result) => result.id)).size).toBe(3);
+		});
+
 		test("items are added", async ({ ctx }) => {
 			const { sessionId, userId } = await insertUserWithSession(ctx);
 			const { id: foreignUserId } = await insertUser(ctx);

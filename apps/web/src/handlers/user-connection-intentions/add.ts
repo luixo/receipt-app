@@ -429,4 +429,4 @@ export const procedure = authProcedure
 			"Sends an  user connection intention for a given peerId to a given email, or accepts a matching vice-versa intention immediately.",
 	})
 	.input(addConnectionIntentionSchema)
-	.mutation(queueCallFactory(batchFn));
+	.mutation(queueCallFactory(batchFn, { cache: false }));
