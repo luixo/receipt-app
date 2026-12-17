@@ -1,6 +1,7 @@
 import React from "react";
 
 import { Button, ButtonGroup } from "~components/button";
+import { Icon } from "~components/icons";
 import { SaveButton } from "~components/save-button";
 import { Text } from "~components/text";
 import { View } from "~components/view";
@@ -19,22 +20,54 @@ const variants = [
 
 const ButtonExample = () => {
 	const [presses, setPresses] = React.useState(0);
+	const countPress = () => setPresses((count) => count + 1);
 	return (
 		<Section title="Button">
 			<View className="flex flex-row flex-wrap gap-2">
 				{variants.map((variant) => (
-					<Button
-						key={variant}
-						variant={variant}
-						onPress={() => setPresses((count) => count + 1)}
-					>
+					<Button key={variant} variant={variant} onPress={countPress}>
 						{variant}
 					</Button>
 				))}
 			</View>
+			<View className="flex-row flex-wrap items-center gap-2">
+				{(["sm", "md", "lg"] as const).map((size) => (
+					<Button key={size} size={size} onPress={countPress}>
+						{size}
+					</Button>
+				))}
+			</View>
+			<View className="flex-row flex-wrap items-center gap-2">
+				<Button
+					isIconOnly
+					variant="outline"
+					aria-label="Edit"
+					onPress={countPress}
+				>
+					<Icon name="pencil" className="size-5" />
+				</Button>
+				<Button
+					startContent={<Icon name="plus" className="size-5" />}
+					onPress={countPress}
+				>
+					Add
+				</Button>
+				<Button
+					endContent={<Icon name="arrow-right" className="size-5" />}
+					onPress={countPress}
+				>
+					Next
+				</Button>
+			</View>
+			<Button fullWidth variant="secondary" onPress={countPress}>
+				Full width
+			</Button>
 			<View className="flex flex-row flex-wrap gap-2">
 				<Button isDisabled>Disabled</Button>
 				<Button isLoading>Loading</Button>
+				<Button isLoading isIconOnly aria-label="Syncing">
+					<Icon name="sync" className="size-5" />
+				</Button>
 			</View>
 			<Text>Presses: {presses}</Text>
 		</Section>
