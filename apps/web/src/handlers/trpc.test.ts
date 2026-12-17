@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 import { z } from "zod";
 
+import { AUTH_COOKIE } from "~app/utils/auth";
 import { PRETEND_USER_STORE_NAME } from "~app/utils/store/pretend-user";
 import {
 	createAuthContext,
@@ -281,6 +282,35 @@ describe("procedures", () => {
 		});
 
 		describe("pretend peer", () => {
+			test.skip("a cached admin session follows impersonation changes", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx, {
+					user: { role: "admin" },
+				});
+				const first = await insertUser(ctx);
+				const second = await insertUser(ctx);
+				const getUserId = async (email?: string) => {
+					let cookie = `${AUTH_COOKIE}=${sessionId}`;
+					if (email) {
+						cookie += `; ${PRETEND_USER_STORE_NAME}=${JSON.stringify({ email })}`;
+					}
+					const caller = createCaller(
+						createContext(ctx, { reqHeaders: { cookie } }),
+					);
+					const { user } = await caller.user.get();
+					return user.id;
+				};
+
+				const ids = await Promise.all([
+					getUserId(first.email),
+					getUserId(second.email),
+				]);
+				expect(ids).toStrictEqual([first.id, second.id]);
+				await expect(getUserId()).resolves.toBe(userId);
+				await expect(getUserId(second.email)).resolves.toBe(second.id);
+			});
+
 			describe("context is regular", () => {
 				test("with non-admin role", async ({ ctx }) => {
 					const { sessionId, userId } = await insertUserWithSession(ctx);

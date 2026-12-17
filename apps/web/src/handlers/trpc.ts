@@ -152,7 +152,7 @@ const sessionKey = (token: SessionId, keepRealAuth: boolean) =>
 
 const queueSession = queueCallFactory<
 	UnauthorizedContext,
-	{ authToken: string },
+	{ authToken: string; pretendUserEmail?: string },
 	{
 		realAuth: {
 			userId: UserId;
@@ -167,8 +167,12 @@ const queueSession = queueCallFactory<
 >(
 	(ctx) => async (inputs) => {
 		const authTokens = unique(inputs.map(({ authToken }) => authToken));
-		const pretendUserEmail = getPretendUserEmail(ctx);
-		const [sessions, pretendUser] = await Promise.all([
+		const pretendUserEmails = unique(
+			inputs
+				.map(({ pretendUserEmail }) => pretendUserEmail)
+				.filter(isNonNullish),
+		);
+		const [sessions, pretendUsers] = await Promise.all([
 			ctx.database
 				.selectFrom("sessions")
 				.innerJoin("users", (qb) =>
@@ -190,14 +194,13 @@ const queueSession = queueCallFactory<
 				)
 				.forKeyShare("sessions")
 				.execute(),
-			pretendUserEmail
-				? ctx.database
+			pretendUserEmails.length === 0
+				? []
+				: ctx.database
 						.selectFrom("users")
-						.where("users.email", "=", pretendUserEmail)
+						.where("users.email", "in", pretendUserEmails)
 						.select(["users.id", "users.email"])
-						.limit(1)
-						.executeTakeFirst()
-				: undefined,
+						.execute(),
 		]);
 		const sessionsOrErrors = inputs.map((input) => {
 			const matchedSession = sessions.find(
@@ -213,6 +216,9 @@ const queueSession = queueCallFactory<
 				userId: matchedSession.userId,
 				email: matchedSession.email,
 			};
+			const pretendUser = pretendUsers.find(
+				(user) => user.email === input.pretendUserEmail,
+			);
 			if (
 				pretendUser &&
 				matchedSession.role === "admin" &&
@@ -347,7 +353,7 @@ const getRequestAuth = async (ctx: UnauthorizedContext, path: string) => {
 	const { realAuth, auth, role } = await queueSession({
 		path,
 		ctx,
-		input: { authToken },
+		input: { authToken, pretendUserEmail: getPretendUserEmail(ctx) },
 		signal: new AbortController().signal,
 	});
 	return { realAuth, auth, role, authToken };
