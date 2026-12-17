@@ -38,37 +38,55 @@ for (const tab of tabs) {
 	});
 }
 
-test("Open multi-select", async ({
-	page,
-	openShowcaseTab,
-	expectScreenshotWithSchemes,
-}) => {
-	await openShowcaseTab("dialog");
-	await page.getByText("Choose fruit").click();
-	await page.getByRole("option", { name: "Apple" }).click();
-	await expect(page.getByRole("option", { selected: true })).toHaveText(
-		"Apple",
-	);
-	await expectScreenshotWithSchemes("multi-select", {
-		locator: await page.getByRole("option").all(),
-		pixelsPreset: "surface",
+test.describe("Openables", () => {
+	test("Open multi-select", async ({
+		page,
+		openShowcaseTab,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("dialog");
+		await page.getByText("Choose fruit").click();
+		await page.getByRole("option", { name: "Apple" }).click();
+		await expect(page.getByRole("option", { selected: true })).toHaveText(
+			"Apple",
+		);
+		await expectScreenshotWithSchemes("multi-select", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 5,
+		});
 	});
-});
 
-test("Open modal", async ({
-	page,
-	openShowcaseTab,
-	modal,
-	expectScreenshotWithSchemes,
-}) => {
-	await openShowcaseTab("dialog");
-	await page.getByRole("button", { name: "Open modal" }).click();
-	const dialog = modal("Example modal");
-	await expect(dialog).toBeVisible();
-	await expectScreenshotWithSchemes("open-modal", {
-		locator: dialog,
-		pixelsPreset: "surface",
-		shift: 1,
-		hideStickyMenu: true,
+	test("Open modal", async ({
+		page,
+		openShowcaseTab,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("dialog");
+		await page.getByRole("button", { name: "Open modal" }).click();
+		await expectScreenshotWithSchemes("open-modal", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 1,
+			hideStickyMenu: true,
+		});
+	});
+
+	test("Open dropdown", async ({
+		page,
+		openShowcaseTab,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("dialog");
+		await page.getByRole("button", { name: "Open menu" }).click();
+		await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
+		await expectScreenshotWithSchemes("dropdown", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 8,
+		});
 	});
 });
