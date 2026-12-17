@@ -2,27 +2,42 @@ import type React from "react";
 
 import { Checkbox as CheckboxRaw } from "@heroui/react";
 
-export type Props = {
-	className?: string;
-	isSelected?: boolean;
-	onValueChange?: (nextSelected: boolean) => void;
-	isIndeterminate?: boolean;
-	isDisabled?: boolean;
-	color?: React.ComponentProps<typeof CheckboxRaw>["color"];
-	icon?: React.ReactNode;
-	size?: React.ComponentProps<typeof CheckboxRaw>["size"];
-	children?: string;
-	testID?: string;
-};
+import { cn } from "~components/utils";
+
+import type { Props } from "./checkbox.base";
+
+const getIcon = (
+	icon: Props["icon"],
+): React.ComponentProps<typeof CheckboxRaw>["icon"] =>
+	icon === undefined || icon === null
+		? undefined
+		: ({ className, ...state }) => (
+				<span
+					className={cn(className, "flex size-4 items-center justify-center")}
+				>
+					{typeof icon === "function" ? icon(state) : icon}
+				</span>
+			);
 
 export const Checkbox: React.FC<Props> = ({
 	children,
+	variant,
+	icon,
+	className,
 	testID = "checkbox",
 	...props
 }) => (
 	<CheckboxRaw
 		{...props}
-		classNames={children ? undefined : { wrapper: "me-0" }}
+		color={variant}
+		icon={getIcon(icon)}
+		classNames={{
+			wrapper: cn(
+				!children && "me-0",
+				className && "after:bg-inherit",
+				className,
+			),
+		}}
 		data-testid={testID}
 	>
 		{children}

@@ -96,7 +96,7 @@ export const ReceiptPreviewSkeleton = () => (
 				<Skeleton className="h-4 w-14 rounded-sm" />
 			</View>
 		}
-		checkbox={<Checkbox isDisabled color="secondary" />}
+		checkbox={<Checkbox isDisabled variant="secondary" />}
 		sum={<Skeleton className="h-5 w-16 rounded-sm" />}
 		icon={skeletonReceiptPreviewSyncIcon}
 	/>
@@ -176,7 +176,7 @@ export const ReceiptPreview = suspendedFallback<{
 							isSelected={isSelected}
 							onValueChange={isRemoving ? undefined : onValueChange}
 							isDisabled={isRemoving}
-							color="secondary"
+							variant="secondary"
 						/>
 					}
 					infoTooltip={

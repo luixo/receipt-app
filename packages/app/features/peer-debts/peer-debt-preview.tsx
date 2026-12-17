@@ -57,7 +57,7 @@ export const PeerDebtPreviewSkeleton = () => (
 	<PeerDebtPreviewShape
 		startContent={
 			<View className="size-6 shrink-0">
-				<Checkbox isDisabled color="secondary" />
+				<Checkbox isDisabled variant="secondary" />
 			</View>
 		}
 		amount={<Skeleton className="h-6 w-16 rounded-sm" />}
@@ -115,7 +115,7 @@ export const PeerDebtPreview = suspendedFallback<{
 								isSelected={isSelected}
 								onValueChange={isRemoving ? undefined : onValueChange}
 								isDisabled={isRemoving}
-								color="secondary"
+								variant="secondary"
 							/>
 						</View>
 					}

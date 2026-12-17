@@ -56,23 +56,30 @@ const CheckboxShowcase = () => {
 	return (
 		<Section title="Checkbox">
 			<View className="flex flex-row flex-wrap gap-3">
-				{(["default", "primary", "success", "warning", "danger"] as const).map(
-					(color) => (
-						<Checkbox
-							key={color}
-							color={color}
-							isSelected={Boolean(selected[color])}
-							onValueChange={(value) =>
-								setSelected((previous) => ({ ...previous, [color]: value }))
-							}
-						>
-							{color}
-						</Checkbox>
-					),
-				)}
+				{(["primary", "secondary"] as const).map((variant) => (
+					<Checkbox
+						key={variant}
+						variant={variant}
+						isSelected={Boolean(selected[variant])}
+						onValueChange={(value) =>
+							setSelected((previous) => ({ ...previous, [variant]: value }))
+						}
+					>
+						{variant}
+					</Checkbox>
+				))}
 				<Checkbox isIndeterminate>Indeterminate</Checkbox>
 				<Checkbox isDisabled>Disabled</Checkbox>
-				<Checkbox icon={<Icon name="check" className="size-4" />}>
+				<Checkbox
+					isSelected={Boolean(selected.custom)}
+					onValueChange={(custom) =>
+						setSelected((previous) => ({ ...previous, custom }))
+					}
+					// oxlint-disable-next-line react/no-unstable-nested-components
+					icon={({ isSelected }) => (
+						<Icon name={isSelected ? "moon" : "sun"} className="size-3" />
+					)}
+				>
 					Custom icon
 				</Checkbox>
 			</View>
