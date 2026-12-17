@@ -69,7 +69,7 @@ const ReceiptPreviewShape: React.FC<
 						<Icon
 							name="info"
 							className={cn(
-								"size-6 cursor-pointer self-center text-primary opacity-75",
+								"size-6 cursor-pointer self-center text-accent opacity-75",
 								{ hidden: !hasInfoTooltip },
 							)}
 						/>
@@ -156,7 +156,7 @@ export const ReceiptPreview = suspendedFallback<{
 							)}
 						</Badge>
 					</Tooltip>
-					{isOwner ? <Icon name="key" className="size-3 text-primary" /> : null}
+					{isOwner ? <Icon name="key" className="size-3 text-accent" /> : null}
 				</View>
 				<Text className="text-xs text-default-400">
 					{formatPlainDate(receipt.issued)}
@@ -167,9 +167,13 @@ export const ReceiptPreview = suspendedFallback<{
 			receipt.items.reduce((acc, item) => acc + item.price * item.quantity, 0),
 		);
 		return (
-			<Link to="/receipts/$id" params={{ id: receipt.id }} color="foreground">
+			<Link
+				to="/receipts/$id"
+				params={{ id: receipt.id }}
+				className="text-foreground"
+			>
 				<ReceiptPreviewShape
-					className={isSelected ? "bg-secondary/20" : undefined}
+					className={isSelected ? "bg-accent/20" : undefined}
 					title={title}
 					checkbox={
 						<Checkbox

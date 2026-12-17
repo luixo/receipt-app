@@ -9,6 +9,7 @@ import type { LinkOptions, RouteTo } from "~app/utils/navigation";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
 import { Text } from "~components/text";
+import { TextWrapper } from "~components/text.native";
 import { cn } from "~components/utils";
 
 import type { Props } from "./link";
@@ -56,12 +57,14 @@ export const Link: React.FC<Props> = ({
 	replace,
 	hash,
 	className,
-	color = "primary",
+	testID,
 }) => {
 	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 	return (
 		<TouchableOpacity
+			className={className}
+			testID={testID}
 			style={{ pointerEvents: "box-only" }}
 			onPress={() => {
 				navigate({
@@ -74,17 +77,11 @@ export const Link: React.FC<Props> = ({
 			}}
 		>
 			{typeof children === "string" ? (
-				<Text
-					className={cn(
-						"active:opacity-hover",
-						color === "primary" ? "text-primary" : "text-foreground",
-						className,
-					)}
-				>
+				<Text className={cn("text-blue-500 active:opacity-80", className)}>
 					{children}
 				</Text>
 			) : (
-				children
+				<TextWrapper className={className}>{children}</TextWrapper>
 			)}
 		</TouchableOpacity>
 	);

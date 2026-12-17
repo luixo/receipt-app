@@ -103,10 +103,9 @@ export const PeerDebtPreview = suspendedFallback<{
 				to="/debts/$id"
 				params={{ id: debt.id }}
 				className={cn(
-					"overflow-hidden py-2 first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
-					isSelected ? "bg-secondary/20" : "",
+					"overflow-hidden py-2 text-foreground first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
+					isSelected ? "bg-accent/20" : "",
 				)}
-				color="foreground"
 			>
 				<PeerDebtPreviewShape
 					startContent={

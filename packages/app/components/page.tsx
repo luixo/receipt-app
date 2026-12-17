@@ -50,15 +50,15 @@ const MenuItemComponent: React.FC<MenuElement & { selected: boolean }> = ({
 		<Link
 			key={pathname}
 			to={pathname}
-			className="flex flex-1 flex-col items-center justify-center"
-			color={selected ? "primary" : "foreground"}
+			className={cn(
+				"flex flex-1 flex-col items-center justify-center",
+				selected ? "text-blue-500" : "text-foreground",
+			)}
 		>
 			<AmountBadge useAmount={useBadgeAmount}>
 				<Icon name={iconName} className="size-6" />
 			</AmountBadge>
-			<Text className={cn("text-sm/8", selected ? "text-primary" : undefined)}>
-				{text}
-			</Text>
+			<Text className="text-sm/8">{text}</Text>
 		</Link>
 	</WithShow>
 );
@@ -83,11 +83,11 @@ export const Page: React.FC<Props> = ({ children, elements }) => {
 			<PageWrapper wrapper={Wrapper}>{children}</PageWrapper>
 			{bot ? null : (
 				<View
-					className="fixed bottom-0 left-0 z-20 w-full flex-row bg-content1 p-2 shadow-lg"
+					className="fixed bottom-0 left-0 z-20 w-full flex-row bg-surface p-2 shadow-lg"
 					testID="sticky-menu"
 				>
 					<View
-						className="absolute inset-x-0 top-0 h-px bg-default-200"
+						className="absolute inset-x-0 top-0 h-px bg-border"
 						testID="navigation-divider"
 					/>
 					<View className="mx-auto max-w-screen-sm flex-1 flex-row">

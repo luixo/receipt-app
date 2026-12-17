@@ -13,7 +13,6 @@ const linkFocus =
 
 const RawLink = ({
 	testID,
-	color = "primary",
 	className,
 	disabled,
 	href,
@@ -29,20 +28,18 @@ const RawLink = ({
 		aria-disabled={disabled || undefined}
 		data-testid={testID}
 		className={cn(
-			"relative inline-flex items-center text-medium no-underline outline-transparent transition-opacity outline-solid tap-highlight-transparent hover:opacity-hover active:opacity-disabled",
+			"text-blue-500 decoration-blue-500 outline-transparent outline-solid hover:opacity-80",
 			linkFocus,
-			color === "primary" ? "text-primary" : "text-foreground",
-			disabled && "pointer-events-none cursor-default opacity-disabled",
+			disabled && "pointer-events-none cursor-default opacity-50",
 			className,
 		)}
 	>
 		{children}
 	</a>
 );
-export type Props = Omit<LinkProps, "children" | "color"> & {
+export type Props = Omit<LinkProps, "children"> & {
 	children?: React.ReactNode;
 	className?: string;
-	color?: "foreground" | "primary";
 	testID?: string;
 };
 export const Link: React.FC<Props> = createLink(RawLink);
