@@ -49,8 +49,26 @@ test("Open multi-select", async ({
 	await expect(page.getByRole("option", { selected: true })).toHaveText(
 		"Apple",
 	);
-	await expectScreenshotWithSchemes("open", {
+	await expectScreenshotWithSchemes("multi-select", {
 		locator: await page.getByRole("option").all(),
 		pixelsPreset: "surface",
+	});
+});
+
+test("Open modal", async ({
+	page,
+	openShowcaseTab,
+	modal,
+	expectScreenshotWithSchemes,
+}) => {
+	await openShowcaseTab("dialog");
+	await page.getByRole("button", { name: "Open modal" }).click();
+	const dialog = modal("Example modal");
+	await expect(dialog).toBeVisible();
+	await expectScreenshotWithSchemes("open-modal", {
+		locator: dialog,
+		pixelsPreset: "surface",
+		shift: 1,
+		hideStickyMenu: true,
 	});
 });
