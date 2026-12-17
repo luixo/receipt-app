@@ -181,30 +181,19 @@ const handleCall = async <K extends TRPCKey>(
 			},
 		};
 	} catch (error) {
-		const trpcError =
-			error instanceof TRPCError
-				? error
-				: new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: `Internal server error: ${String(error)}`,
-						cause: error,
-					});
-		if (!(error instanceof TRPCError) && error !== CLEANUP_MARK) {
-			throw error;
-		}
-		if (error instanceof NoHandlerError) {
+		if (!(error instanceof TRPCError)) {
 			throw error;
 		}
 		return {
 			error: transformer.serialize({
-				code: TRPC_ERROR_CODES_BY_KEY[trpcError.code],
+				code: TRPC_ERROR_CODES_BY_KEY[error.code],
 				data: {
-					code: trpcError.code,
-					httpStatus: getHTTPStatusCodeFromError(trpcError),
+					code: error.code,
+					httpStatus: getHTTPStatusCodeFromError(error),
 					path: name,
-					stack: error instanceof Error ? error.stack : trpcError.stack,
+					stack: error.stack,
 				},
-				message: trpcError.message,
+				message: error.message,
 			}) as unknown as TRPCErrorShape,
 		};
 	} finally {
@@ -567,8 +556,10 @@ export const apiFixtures = test.extend<ApiFixtures, ApiWorkerFixture>({
 				context,
 			);
 			await use({ ...api, mockUtils: getMockUtils({ api, faker, context }) });
-			await context.close();
 			await cleanup();
+			// WebKit can send paused requests to the server when interception ends.
+			await context.unrouteAll({ behavior: "wait" });
+			await context.close();
 		},
 		{ auto: true },
 	],
