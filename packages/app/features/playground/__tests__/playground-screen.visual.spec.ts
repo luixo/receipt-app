@@ -1,24 +1,34 @@
 import { capitalize, keys } from "remeda";
 
+import type { ShowcaseType } from "~app/features/playground/showcases";
 import { showcases } from "~app/features/playground/showcases";
-import { test } from "~tests/frontend/fixtures";
+import { expect, test as originalTest } from "~tests/frontend/fixtures";
 
 export const tabs = keys(showcases);
 
+const test = originalTest.extend<{
+	openShowcaseTab: (tab: ShowcaseType) => Promise<void>;
+}>({
+	openShowcaseTab: ({ api, page }, use) =>
+		use(async (tab: ShowcaseType) => {
+			await api.mockUtils.authPage();
+			await page.navigate({ to: "/playground" });
+			const tabElement = page.getByRole("tab", {
+				name: capitalize(tab),
+				exact: true,
+			});
+			await tabElement.scrollIntoViewIfNeeded();
+			await tabElement.click();
+		}),
+});
+
 for (const tab of tabs) {
 	test(`Playground: ${tab}`, async ({
+		openShowcaseTab,
 		page,
-		api,
 		expectScreenshotWithSchemes,
 	}) => {
-		await api.mockUtils.authPage();
-		await page.navigate({ to: "/playground" });
-		const tabElement = page.getByRole("tab", {
-			name: capitalize(tab),
-			exact: true,
-		});
-		await tabElement.scrollIntoViewIfNeeded();
-		await tabElement.click();
+		await openShowcaseTab(tab);
 		await expectScreenshotWithSchemes(tab.toLowerCase(), {
 			fullPage: true,
 			locator: page.getByRole("tabpanel"),
@@ -27,3 +37,20 @@ for (const tab of tabs) {
 		});
 	});
 }
+
+test("Open multi-select", async ({
+	page,
+	openShowcaseTab,
+	expectScreenshotWithSchemes,
+}) => {
+	await openShowcaseTab("dialog");
+	await page.getByText("Choose fruit").click();
+	await page.getByRole("option", { name: "Apple" }).click();
+	await expect(page.getByRole("option", { selected: true })).toHaveText(
+		"Apple",
+	);
+	await expectScreenshotWithSchemes("open", {
+		locator: await page.getByRole("option").all(),
+		pixelsPreset: "surface",
+	});
+});
