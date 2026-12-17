@@ -59,9 +59,11 @@ test.describe(`"receiptItems.update" mutation`, () => {
 		verifyToastTexts,
 		faker,
 	}) => {
+		const requestReceived = api.createPause();
 		const pause = api.createPause();
 		const mockErrorMessage = `Mock "receiptItems.update" error`;
 		api.mockFirst("receiptItems.update", async () => {
+			requestReceived.resolve();
 			await pause.promise;
 			throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 		});
@@ -77,6 +79,7 @@ test.describe(`"receiptItems.update" mutation`, () => {
 				await itemQuantity.fill(String(nextQuantity));
 				await itemQuantity.press("Tab");
 				await awaitCacheKey("receiptItems.update", { input, pending: 1 });
+				await requestReceived.promise;
 			},
 			{ name: "pending" },
 		);

@@ -1,6 +1,8 @@
 import { TRPCError } from "@trpc/server";
+import assert from "node:assert";
 import { isNonNullish } from "remeda";
 
+import type { Debt } from "~app/trpc-types";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import { expect } from "~tests/frontend/fixtures";
 import {
@@ -138,7 +140,6 @@ test.describe("Propagate debts button", () => {
 test.describe("Mutations", () => {
 	test("'debts.add' and 'debts.update'", async ({
 		api,
-		faker,
 		updateDebtsButton,
 		mockReceipt,
 		awaitCacheKey,
@@ -147,7 +148,7 @@ test.describe("Mutations", () => {
 		fromSubunitToUnit,
 		fromUnitToSubunit,
 	}) => {
-		let originalDebtsAmount = 0;
+		let originalDebts: Debt[] = [];
 		const {
 			receipt,
 			receiptDebts,
@@ -156,8 +157,7 @@ test.describe("Mutations", () => {
 			receiptPayers,
 		} = await mockReceipt({
 			generateDebts: (opts) => {
-				const originalDebts = defaultGenerateDebtsFromReceipt(opts);
-				originalDebtsAmount = originalDebts.length;
+				originalDebts = defaultGenerateDebtsFromReceipt(opts);
 				return remapDebts([ourNonExistent, ourDesynced])(originalDebts);
 			},
 			generateReceiptItemsWithConsumers: (opts) =>
@@ -167,18 +167,22 @@ test.describe("Mutations", () => {
 					participants: opts.participants.slice(1),
 				}),
 		});
-		api.mockFirst("debts.add", ({ input: addedDebt }) => ({
-			id:
-				receiptDebts.find((debt) => debt.peerId === addedDebt.peerId)?.id ||
-				faker.string.uuid(),
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
-			reverseAccepted:
-				addedDebt.peerId
-					.split("")
-					.reduce((acc, c) => acc + (c.codePointAt(0) || 0), 0) %
-					2 ===
-				0,
-		}));
+		api.mockFirst("debts.add", ({ input: addedDebt }) => {
+			const debt = originalDebts.find(
+				({ peerId }) => peerId === addedDebt.peerId,
+			);
+			assert.ok(debt);
+			return {
+				id: debt.id,
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseAccepted:
+					addedDebt.peerId
+						.split("")
+						.reduce((acc, c) => acc + (c.codePointAt(0) || 0), 0) %
+						2 ===
+					0,
+			};
+		});
 		api.mockFirst("debts.update", ({ input: updatedDebt }) => ({
 			updatedAt: Temporal.Now.zonedDateTimeISO(),
 			reverseUpdated:
@@ -192,8 +196,8 @@ test.describe("Mutations", () => {
 		await openReceiptWithDebts(receipt);
 		const { nextQueryCache } = await snapshotQueries(async () => {
 			await updateDebtsButton.click();
-			await awaitCacheKey("debts.add", Math.ceil(originalDebtsAmount / 2));
-			await awaitCacheKey("debts.update", Math.floor(originalDebtsAmount / 2));
+			await awaitCacheKey("debts.add", Math.ceil(originalDebts.length / 2));
+			await awaitCacheKey("debts.update", Math.floor(originalDebts.length / 2));
 		});
 		const addMutationsVariables = getMutationsByKey(
 			nextQueryCache,

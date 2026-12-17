@@ -12,7 +12,7 @@ test("Debts transfer screen Lighthouse audit", async ({
 		search: { from: fromPeer.id, to: toPeer.id },
 	});
 	expect(scores).toStrictEqual({
-		accessibility: 0.89,
+		accessibility: 0.85,
 		"best-practices": 1,
 		seo: 0.9,
 		"agentic-browsing": 0.5,

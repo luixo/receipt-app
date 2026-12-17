@@ -531,8 +531,10 @@ test.describe("Mutations", () => {
 				),
 		});
 		const mockErrorMessage = `Mock "receiptParticipants.update" error`;
+		const requestReceived = api.createPause();
 		const pause = api.createPause();
 		api.mockFirst("receiptItemConsumers.update", async () => {
+			requestReceived.resolve();
 			await pause.promise;
 			throw new TRPCError({
 				code: "FORBIDDEN",
@@ -549,6 +551,7 @@ test.describe("Mutations", () => {
 				await part.fill("3");
 				await part.press("Tab");
 				await awaitCacheKey("receiptItemConsumers.update", { pending: 1 });
+				await requestReceived.promise;
 				await expect(owner.getByLabel("Loading")).toBeVisible();
 			},
 			{ name: "update-payer-pending" },
