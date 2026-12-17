@@ -11,6 +11,8 @@ import { Group, Section } from "./showcase-section";
 const CheckboxShowcase = () => {
 	const [selected, setSelected] = React.useState<Record<string, boolean>>({
 		primary: true,
+		secondary: true,
+		custom: true,
 	});
 	return (
 		<Section title="Checkbox">
@@ -27,8 +29,12 @@ const CheckboxShowcase = () => {
 						{variant}
 					</Checkbox>
 				))}
+				<Checkbox>Unchecked</Checkbox>
 				<Checkbox isIndeterminate>Indeterminate</Checkbox>
 				<Checkbox isDisabled>Disabled</Checkbox>
+				<Checkbox isSelected isDisabled>
+					Disabled selected
+				</Checkbox>
 				<Checkbox
 					isSelected={Boolean(selected.custom)}
 					onValueChange={(custom) =>
