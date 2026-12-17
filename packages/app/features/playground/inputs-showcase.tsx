@@ -104,6 +104,31 @@ const InputShowcase = () => {
 				/>
 			))}
 			<Input label="Disabled" isDisabled />
+			<Input
+				label="Receipt name"
+				defaultValue="Friday dinner"
+				isRequired
+				isClearable
+			/>
+			<Input label="Reference" defaultValue="RCPT-0042" isReadOnly />
+			<Input label="Search" hideLabel placeholder="Hidden label" />
+			<Input
+				label="Email"
+				defaultValue="ada@"
+				isInvalid
+				errorMessage="Enter a valid email address"
+			/>
+			<Input
+				label="Nickname"
+				variant="secondary"
+				defaultValue="Ada"
+				fieldError={{ message: "This name is already in use" }}
+			/>
+			<Input
+				label="Notes"
+				multiline
+				defaultValue={"Dinner for four\nSplit the tip equally."}
+			/>
 			<Input label="With description" description="Example description" />
 			<Input label="Password type" type="password" />
 			<Input
