@@ -15,16 +15,10 @@ export type InputHandler = {
 
 export type Props = {
 	value?: string;
+	variant?: "primary" | "secondary";
 	onValueChange?: (value: string) => void;
 	className?: string;
 	placeholder?: string;
-	color?:
-		| "default"
-		| "primary"
-		| "secondary"
-		| "success"
-		| "warning"
-		| "danger";
 	isDisabled?: boolean;
 	isReadOnly?: boolean;
 	isRequired?: boolean;
@@ -32,7 +26,6 @@ export type Props = {
 	defaultValue?: string;
 	isClearable?: boolean;
 	name?: string;
-	size?: "sm" | "md" | "lg";
 	autoFocus?: boolean;
 	"aria-label"?: string;
 	autoCapitalize?: "none" | "sentences" | "words" | "characters";
@@ -43,6 +36,7 @@ export type Props = {
 	errorMessage?: string;
 	ref?: React.RefObject<InputHandler>;
 	label?: string;
+	hideLabel?: boolean;
 	description?: string;
 	startContent?: ViewReactNode;
 	endContent?: ViewReactNode;
@@ -52,28 +46,9 @@ export type Props = {
 	type?: React.ComponentProps<"input">["type"];
 	autoComplete?: "email" | "name" | "new-password" | "username";
 	continuousMutations?: boolean;
-	labelPosition?: "above" | "inside" | "inline";
-	variant?: "primary" | "secondary";
 	inputClassName?: string;
 	testID?: string;
 };
-
-const labelPlacements = {
-	above: "outside",
-	inside: "inside",
-	inline: "outside-left",
-} as const;
-
-const fieldVariants = { primary: "flat", secondary: "bordered" } as const;
-
-export const getFieldAppearance = (
-	labelPosition: Props["labelPosition"],
-	variant: Props["variant"],
-) => ({
-	labelPlacement:
-		labelPosition === undefined ? undefined : labelPlacements[labelPosition],
-	variant: variant === undefined ? undefined : fieldVariants[variant],
-});
 
 export const usePasswordVisibility = ({
 	type,
@@ -100,7 +75,6 @@ export const usePasswordVisibility = ({
 
 export const useMutationErrors = ({
 	isDisabled,
-	color,
 	mutation,
 	fieldError,
 	description,
@@ -108,7 +82,6 @@ export const useMutationErrors = ({
 }: Pick<
 	Props,
 	| "isDisabled"
-	| "color"
 	| "mutation"
 	| "fieldError"
 	| "description"
@@ -121,8 +94,12 @@ export const useMutationErrors = ({
 	});
 	return {
 		isDisabled: continuousMutations ? false : isMutationLoading || isDisabled,
-		color: isWarning ? "warning" : isError ? "danger" : color,
 		description: errors.join("\n") || description,
+		color: isWarning
+			? ("warning" as const)
+			: isError
+				? ("danger" as const)
+				: undefined,
 	};
 };
 

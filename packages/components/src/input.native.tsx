@@ -11,11 +11,11 @@ import { tv } from "tailwind-variants";
 
 import { Icon } from "~components/icons";
 import {
-	getFieldAppearance,
 	useMutationErrors,
 	usePasswordVisibility,
 } from "~components/input.base";
 import { Text } from "~components/text";
+import { cn } from "~components/utils";
 import { View } from "~components/view";
 
 import type { Props } from "./input";
@@ -24,9 +24,10 @@ const input = tv({
 	slots: {
 		outer: "min-w-[320px]",
 		base: "",
-		input: "flex-1 border-transparent bg-transparent p-0 shadow-none",
+		input:
+			"flex-1 border-transparent bg-transparent p-0 text-base leading-[20px] shadow-none",
 		wrapper:
-			"justify-center rounded-2xl border-2 border-content1 bg-content1 px-3",
+			"h-12 justify-center rounded-2xl border-2 border-transparent px-3 py-2",
 		innerWrapper: "flex-row items-center justify-center",
 		sideContent: "max-h-6 flex-row items-center justify-center gap-2",
 		label: "text-base",
@@ -34,20 +35,11 @@ const input = tv({
 	},
 	variants: {
 		variant: {
-			bordered: {
-				wrapper: "border-default-200",
+			primary: {
+				wrapper: "bg-default",
 			},
-			flat: {
-				wrapper: "shadow-content1",
-			},
-		},
-		labelPlacement: {
-			outside: {},
-			"outside-left": {
-				base: "flex-row",
-			},
-			inside: {
-				label: "text-sm text-content2",
+			secondary: {
+				wrapper: "bg-content2",
 			},
 		},
 		isInvalid: {
@@ -55,63 +47,6 @@ const input = tv({
 				wrapper: "border-danger",
 			},
 			false: {},
-		},
-		size: {
-			sm: {
-				wrapper: "h-10 py-1.5",
-				input: "text-sm leading-[18px]",
-			},
-			md: {
-				wrapper: "h-12 py-2",
-				input: "text-base leading-[20px]",
-			},
-			lg: {
-				wrapper: "h-15 py-2.5",
-				label: "text-lg",
-				input: "text-xl leading-[24px]",
-			},
-		},
-		color: {
-			default: {
-				input: "group-data-[has-value=true]:text-default-foreground",
-			},
-			primary: {
-				wrapper:
-					"border-primary-100 bg-primary-100 focus:bg-primary-50 active:bg-primary-50",
-				input: "text-primary placeholder:text-primary",
-				label: "text-primary",
-				description: "text-primary",
-			},
-			secondary: {
-				wrapper:
-					"border-secondary-100 bg-secondary-100 focus:bg-secondary-50 active:bg-secondary-50",
-				input: "text-secondary placeholder:text-secondary",
-				label: "text-secondary",
-				description: "text-secondary",
-			},
-			success: {
-				wrapper: "border-success-100 bg-success-100",
-				input:
-					"text-success-600 placeholder:text-success-600 dark:text-success dark:placeholder:text-success",
-				label: "text-success-600 dark:text-success",
-				description: "text-success-600 dark:text-success",
-			},
-			warning: {
-				wrapper:
-					"border-warning-100 bg-warning-100 focus:bg-warning-50 active:bg-warning-50",
-				input:
-					"text-warning-600 placeholder:text-warning-600 dark:text-warning dark:placeholder:text-warning",
-				label: "text-warning-600 dark:text-warning",
-				description: "text-warning-600 dark:text-warning",
-			},
-			danger: {
-				wrapper:
-					"border-danger-100 bg-danger-100 focus:bg-danger-50 active:bg-danger-50",
-				input:
-					"text-danger placeholder:text-danger dark:text-danger-500 dark:placeholder:text-danger-500",
-				label: "text-danger dark:text-danger-500",
-				description: "text-danger dark:text-danger-500",
-			},
 		},
 		multiline: {
 			true: {
@@ -121,55 +56,10 @@ const input = tv({
 		},
 	},
 	defaultVariants: {
-		size: "md",
-		color: "default",
+		variant: "primary",
 		multiline: false,
-		labelPlacement: "inside",
-		variant: "flat",
 	},
-	compoundVariants: [
-		{
-			size: "sm",
-			labelPlacement: "inside",
-			class: {
-				wrapper: "h-8",
-			},
-		},
-		{
-			size: "md",
-			labelPlacement: "inside",
-			class: {
-				wrapper: "h-10",
-			},
-		},
-		{
-			size: "lg",
-			labelPlacement: "inside",
-			class: {
-				wrapper: "h-12",
-			},
-		},
-	],
 });
-
-const focusedWrapper = {
-	bordered: {
-		default: "border-default-400",
-		primary: "border-primary-400",
-		secondary: "border-secondary-400",
-		success: "border-success-400",
-		warning: "border-warning-400",
-		danger: "border-danger-400",
-	},
-	flat: {
-		default: "border-default-200 bg-default-200",
-		primary: "border-primary-200 bg-primary-200",
-		secondary: "border-secondary-200 bg-secondary-200",
-		success: "border-success-200 bg-success-200",
-		warning: "border-warning-200 bg-warning-200",
-		danger: "border-danger-200 bg-danger-200",
-	},
-};
 
 const keyboardTypeMapping: Partial<
 	Record<
@@ -225,10 +115,10 @@ const InnerInput = ({
 	onValueChange,
 	className,
 	placeholder,
-	color,
 	isDisabled,
 	isReadOnly,
 	label,
+	hideLabel,
 	startContent,
 	endContent,
 	multiline,
@@ -240,10 +130,8 @@ const InnerInput = ({
 	type,
 	isClearable,
 	autoComplete,
-	labelPlacement = "inside",
 	onBlur,
 	onFocus,
-	size,
 	autoFocus,
 	autoCapitalize,
 	onPress,
@@ -251,27 +139,14 @@ const InnerInput = ({
 	"aria-label": ariaLabel,
 	variant,
 	inputClassName,
-}: Omit<
-	Props,
-	"ref" | "mutation" | "fieldError" | "labelPosition" | "variant"
-> &
-	ReturnType<typeof getFieldAppearance> & {
-		ref?: React.RefObject<TextInput | null>;
-	}) => {
-	const [focus, setFocus] = React.useState(autoFocus ?? false);
+}: Omit<Props, "ref" | "mutation" | "fieldError"> & {
+	ref?: React.RefObject<TextInput | null>;
+}) => {
 	const slots = input({
-		color,
-		labelPlacement,
-		size,
 		isInvalid,
 		multiline,
 		variant,
 	});
-	const labelElement = label ? (
-		<Label>
-			<Text className={slots.label()}>{label}</Text>
-		</Label>
-	) : null;
 	const shouldRenderClearable = isClearable && Platform.OS !== "ios";
 	return (
 		<View onPress={onPress} className={slots.outer({ className })}>
@@ -281,16 +156,13 @@ const InnerInput = ({
 				isInvalid={isInvalid}
 				className={slots.base()}
 			>
-				{labelPlacement === "inside" ? null : labelElement}
+				{label && !hideLabel ? (
+					<Label>
+						<Text className={slots.label()}>{label}</Text>
+					</Label>
+				) : null}
 				<View className="flex-1 shrink-0">
-					<View
-						className={slots.wrapper({
-							class: focus
-								? focusedWrapper[variant ?? "flat"][color ?? "default"]
-								: undefined,
-						})}
-					>
-						{labelPlacement === "inside" ? labelElement : null}
+					<View className={slots.wrapper()}>
 						<View className={slots.innerWrapper()}>
 							{startContent ? (
 								<View className={slots.sideContent({ className: "pr-1.5" })}>
@@ -299,7 +171,7 @@ const InnerInput = ({
 							) : null}
 							<InputRaw
 								ref={ref}
-								aria-label={ariaLabel}
+								aria-label={ariaLabel ?? (hideLabel ? label : undefined)}
 								placeholder={placeholder}
 								multiline={multiline}
 								numberOfLines={4}
@@ -309,19 +181,14 @@ const InnerInput = ({
 								defaultValue={defaultValue}
 								className={slots.input({ className: inputClassName })}
 								clearButtonMode={isClearable ? "while-editing" : undefined}
-								onBlur={() => {
-									onBlur?.();
-									setFocus(false);
-								}}
-								onFocus={() => {
-									onFocus?.();
-									setFocus(true);
-								}}
+								onBlur={onBlur}
+								onFocus={onFocus}
 								onPressIn={() => onPress?.()}
 								onKeyPress={(e) => onKeyPress?.(e.nativeEvent.key)}
 								autoComplete={autoComplete}
 								autoFocus={autoFocus}
 								autoCapitalize={autoCapitalize}
+								variant={variant}
 								{...(type === undefined ? {} : keyboardTypeMapping[type])}
 							/>
 							{endContent || shouldRenderClearable ? (
@@ -361,8 +228,6 @@ export const Input: React.FC<Props> = ({
 	endContent,
 	type,
 	continuousMutations,
-	labelPosition,
-	variant,
 	...props
 }) => {
 	const innerRef = React.useRef<TextInput>(null);
@@ -378,9 +243,8 @@ export const Input: React.FC<Props> = ({
 		type,
 		endContent,
 	});
-	const mutationErrorProps = useMutationErrors({
+	const { color, ...mutationErrorProps } = useMutationErrors({
 		isDisabled: props.isDisabled,
-		color: props.color,
 		description: props.description,
 		mutation,
 		fieldError,
@@ -390,9 +254,16 @@ export const Input: React.FC<Props> = ({
 		<InnerInput
 			ref={innerRef}
 			{...props}
-			{...getFieldAppearance(labelPosition, variant)}
 			{...passwordVisibilityProps}
 			{...mutationErrorProps}
+			className={cn(
+				color === "warning"
+					? "bg-warning"
+					: color === "danger"
+						? "bg-danger"
+						: undefined,
+				props.className,
+			)}
 		/>
 	);
 };

@@ -26,7 +26,6 @@ export const SkeletonInboundConnectionIntention = () => {
 			<View className="flex flex-row justify-between">
 				<SkeletonInput
 					className="max-w-xs"
-					size="sm"
 					label={t("intentions.form.email.label")}
 					skeletonClassName="w-48"
 				/>
@@ -101,7 +100,6 @@ export const InboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 				<Input
 					isReadOnly
 					className="max-w-xs"
-					size="sm"
 					defaultValue={intention.user.email}
 					label={t("intentions.form.email.label")}
 					type="email"

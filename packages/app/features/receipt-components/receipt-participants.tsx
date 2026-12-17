@@ -210,6 +210,7 @@ export const ReceiptParticipants: React.FC<{
 						isDisabled={receiptDisabled}
 						options={suggestOptions}
 						label={t("participants.picker.addLabel")}
+						variant="secondary"
 					/>
 				) : participants.length === 0 ? (
 					<EmptyCard title={t("participants.empty")} />

@@ -4,7 +4,11 @@ import {
 	AutocompleteSection,
 } from "@heroui/autocomplete";
 import { useInfiniteScroll } from "@heroui/use-infinite-scroll";
+import { useTranslation } from "react-i18next";
 
+import { Button } from "~components/button";
+import { Icon } from "~components/icons";
+import { fieldVariants } from "~components/input.web";
 import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view.web";
 
@@ -27,7 +31,8 @@ export type Props = Pick<
 	selectedKey: string | null;
 	onSelectionChange: (nextKey: string | null) => void;
 	emptyContent: string;
-	onClear?: () => void;
+	isClearable?: boolean;
+	variant?: keyof typeof fieldVariants;
 	scroll?: {
 		loadMore: () => void;
 		hasMore: boolean;
@@ -37,11 +42,13 @@ export type Props = Pick<
 export const Autocomplete: React.FC<Props> = ({
 	children,
 	emptyContent,
-	onClear,
+	variant = "secondary",
+	endContent,
 	onSelectionChange,
 	scroll,
 	...rest
 }) => {
+	const { t } = useTranslation("default");
 	const [, scrollRef] = useInfiniteScroll(
 		scroll
 			? {
@@ -55,18 +62,11 @@ export const Autocomplete: React.FC<Props> = ({
 	return (
 		<AutocompleteRaw
 			labelPlacement="outside"
-			variant="bordered"
+			variant={fieldVariants[variant]}
 			listboxProps={{
 				classNames: { list: "m-0" },
 				emptyContent,
 			}}
-			clearButtonProps={
-				onClear
-					? {
-							onPress: onClear,
-						}
-					: undefined
-			}
 			items={[]}
 			onSelectionChange={(nextSelection) =>
 				onSelectionChange(
@@ -75,6 +75,28 @@ export const Autocomplete: React.FC<Props> = ({
 			}
 			scrollRef={scrollRef}
 			{...rest}
+			endContent={
+				endContent && rest.isClearable && rest.inputValue ? (
+					<>
+						{endContent}
+						<Button
+							isIconOnly
+							size="sm"
+							variant="ghost"
+							aria-label={t("components.clearInput")}
+							isDisabled={rest.isDisabled}
+							onPress={() => {
+								onSelectionChange(null);
+								rest.onInputChange?.("");
+							}}
+						>
+							<Icon name="close" className="size-4" />
+						</Button>
+					</>
+				) : (
+					endContent
+				)
+			}
 		>
 			{children.map(({ items, key, ...section }) => (
 				<AutocompleteSection key={key} {...section}>

@@ -349,7 +349,6 @@ export const ReceiptParticipant: React.FC<Props> = ({
 																	updatePayerMutationState,
 																]}
 																continuousMutations
-																labelPosition="inline"
 																fractionDigits={partSchemaDecimal}
 																endContent={
 																	<View className="flex flex-row items-center gap-1">

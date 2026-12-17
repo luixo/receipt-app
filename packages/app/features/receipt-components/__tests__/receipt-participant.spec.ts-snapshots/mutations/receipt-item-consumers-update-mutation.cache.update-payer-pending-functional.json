@@ -1,18 +1,4 @@
 {
-	"queries": {
-		"receipts.get:[{\"id\":\"19ed8611-da26-4245-ad63-09791a532239\"}]": {
-			"state": {
-				"data": {
-					"payers": {
-						"0": {
-							"part": 3
-						}
-					}
-				},
-				"dataUpdateCount": 1
-			}
-		}
-	},
 	"mutations": {
 		"receiptItemConsumers.update": [
 			{

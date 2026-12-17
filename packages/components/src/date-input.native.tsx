@@ -36,6 +36,7 @@ export const DateInput: React.FC<Props> = ({
 				}}
 				isReadOnly={import.meta.env.MODE !== "test"}
 				label={label || t("components.dateInput.label")}
+				hideLabel
 				mutation={mutation}
 				type="text"
 				onPress={isDisabled ? undefined : setOpen}

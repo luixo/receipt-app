@@ -24,6 +24,7 @@ export const Select = <T extends object, K extends string>({
 	getKey,
 	getTextValue: getTextValueRaw,
 	disallowEmptySelection,
+	variant,
 }: Props<T, K>) => {
 	const selectedMatches = items.filter((item) =>
 		selectedKeys.includes(getKey(item)),
@@ -67,6 +68,7 @@ export const Select = <T extends object, K extends string>({
 		>
 			<SelectRaw.Trigger variant="unstyled" asChild>
 				<Button
+					variant={variant}
 					className="w-full max-w-40 justify-between"
 					isDisabled={isDisabled}
 				>

@@ -29,6 +29,20 @@ test("Shows recently used peers and the add-peer entry before searching", async 
 	await expect(suggestOption("Add peer")).toBeVisible();
 });
 
+test("Clears the search when the add-peer button is visible", async ({
+	page,
+	mockBase,
+	suggestInput,
+	peersSuggest,
+}) => {
+	await mockBase();
+	await page.navigate({ to: "/debts/add" });
+	const input = suggestInput("Select a peer");
+	await input.fill("LookupUnique");
+	await peersSuggest.getByLabel("Clear input").click();
+	await expect(input).toHaveValue("");
+});
+
 test("Filters recent peers, shows lookup peers without duplicates and selects one", async ({
 	page,
 	api,

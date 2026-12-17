@@ -3,6 +3,7 @@ import type React from "react";
 import { SelectItem, Select as SelectRaw } from "@heroui/select";
 import { isNonNullish } from "remeda";
 
+import { fieldVariants } from "./input.web";
 import type { MaybeText } from "./text.web";
 import type { ViewReactNode } from "./view.web";
 
@@ -22,6 +23,7 @@ export type Props<T extends object, K extends string> = {
 	getTextValue?: (item: T) => string;
 	disallowEmptySelection?: boolean;
 	testID?: string;
+	variant?: keyof typeof fieldVariants;
 };
 
 // Generic component has to be a function
@@ -34,11 +36,13 @@ export function Select<T extends object, K extends string>({
 	onSelectionChange,
 	label,
 	testID,
+	variant,
 	...props
 }: Props<T, K>) {
 	return (
 		<SelectRaw<T>
 			{...props}
+			variant={variant && fieldVariants[variant]}
 			data-testid={testID}
 			aria-label={label}
 			renderValue={(values) =>

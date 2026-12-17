@@ -62,6 +62,7 @@
 		"register": "Регистрация"
 	},
 	"components": {
+		"clearInput": "Очистить поле",
 		"confirmModal": {
 			"yes": "Да",
 			"no": "Нет",

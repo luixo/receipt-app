@@ -22,7 +22,8 @@ export const Autocomplete: React.FC<Props> = ({
 	endContent,
 	isDisabled,
 	emptyContent,
-	onClear,
+	isClearable,
+	variant,
 	children,
 	scroll,
 }) => {
@@ -55,10 +56,10 @@ export const Autocomplete: React.FC<Props> = ({
 						popoverRef.current?.open();
 					}}
 					label={label}
-					labelPosition="above"
 					placeholder={placeholder}
 					endContent={endContent}
-					isClearable={Boolean(onClear)}
+					isClearable={isClearable}
+					variant={variant}
 					onPress={() => popoverRef.current?.open()}
 					onFocus={() => popoverRef.current?.open()}
 					onBlur={() => popoverRef.current?.close()}
@@ -72,13 +73,13 @@ export const Autocomplete: React.FC<Props> = ({
 						className="w-full gap-1 p-2"
 						width="trigger"
 					>
-						<ScrollView className="max-h-[200px]" onScroll={onScroll}>
+						<ScrollView className="max-h-50" onScroll={onScroll}>
 							{children.length === 0
 								? emptyContent
 								: children.map(({ key, title, items }) => (
 										<View key={key} className="flex-1 flex-col gap-1">
 											{title ? (
-												<Text className="text-tiny text-foreground-500">
+												<Text className="text-xs text-foreground-500">
 													{title}
 												</Text>
 											) : null}

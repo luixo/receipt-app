@@ -5,13 +5,14 @@ import { Input as InputRaw, Textarea } from "@heroui/input";
 import { cn } from "~components/utils";
 
 import type { Props } from "./input.base";
-import {
-	getFieldAppearance,
-	useMutationErrors,
-	usePasswordVisibility,
-} from "./input.base";
+import { useMutationErrors, usePasswordVisibility } from "./input.base";
 
 export type { Props, InputHandler } from "./input.base";
+
+export const fieldVariants = {
+	primary: "flat",
+	secondary: "bordered",
+} as const;
 
 export const InputWrapper: React.FC<React.ComponentProps<"div">> = (props) => (
 	<div {...props} data-testid="input-wrapper" />
@@ -27,7 +28,8 @@ export const Input: React.FC<Props> = ({
 	continuousMutations,
 	inputClassName,
 	testID,
-	labelPosition,
+	hideLabel,
+	label,
 	variant,
 	...props
 }) => {
@@ -46,7 +48,7 @@ export const Input: React.FC<Props> = ({
 	});
 	const { isDisabled, color, description } = useMutationErrors({
 		isDisabled: props.isDisabled,
-		color: props.color,
+		description: props.description,
 		mutation,
 		fieldError,
 		continuousMutations,
@@ -57,7 +59,9 @@ export const Input: React.FC<Props> = ({
 			as={InputWrapper}
 			ref={innerRef as React.RefObject<HTMLInputElement | null>}
 			{...props}
-			{...getFieldAppearance(labelPosition, variant)}
+			variant={variant && fieldVariants[variant]}
+			label={hideLabel ? undefined : label}
+			aria-label={props["aria-label"] ?? (hideLabel ? label : undefined)}
 			onClick={onPress}
 			onKeyDown={(e) => onKeyPress?.(e.key)}
 			isDisabled={isDisabled}

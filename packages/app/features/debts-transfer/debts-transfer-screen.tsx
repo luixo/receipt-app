@@ -252,15 +252,15 @@ const DebtsListForm = suspendedFallback<{
 																	? field.state.meta.errors
 																	: undefined
 															}
-															className="flex-6"
-															aria-label={currencySymbol}
-															color={
+															className={cn(
+																"flex-6 rounded-xl border-2",
 																field.state.value
 																	? field.state.value > 0
-																		? "success"
-																		: "danger"
-																	: "default"
-															}
+																		? "border-credit"
+																		: "border-debit"
+																	: "border-transparent",
+															)}
+															aria-label={currencySymbol}
 															startContent={
 																<View
 																	testID="debts-transfer-sign"
@@ -276,8 +276,8 @@ const DebtsListForm = suspendedFallback<{
 																		"size-4 rounded-sm",
 																		field.state.value
 																			? field.state.value > 0
-																				? "bg-success"
-																				: "bg-danger"
+																				? "bg-credit"
+																				: "bg-debit"
 																			: "bg-default",
 																	)}
 																/>

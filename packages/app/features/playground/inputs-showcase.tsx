@@ -30,10 +30,7 @@ const AutocompleteShowcase = () => {
 				onInputChange={setInputValue}
 				selectedKey={selectedKey}
 				onSelectionChange={setSelectedKey}
-				onClear={() => {
-					setInputValue("");
-					setSelectedKey(null);
-				}}
+				isClearable
 			>
 				{[
 					{
@@ -87,7 +84,8 @@ const DateInputShowcase = () => {
 	const [date, setDate] = React.useState<Temporal.PlainDate | undefined>();
 	return (
 		<Section title="DateInput">
-			<DateInput value={date} onValueChange={setDate} />
+			<DateInput value={date} onValueChange={setDate} variant="primary" />
+			<DateInput value={date} onValueChange={setDate} variant="secondary" />
 			<Text>Selected: {date?.toString() ?? "none"}</Text>
 		</Section>
 	);
@@ -125,47 +123,27 @@ const InputShowcase = () => {
 	const [values, setValues] = React.useState<Record<string, string>>({});
 	return (
 		<Section title="Input">
-			{(
-				[
-					["bordered", "secondary"],
-					["flat", "primary"],
-				] as const
-			).map(([appearance, variant]) =>
-				(
-					[
-						"default",
-						"primary",
-						"secondary",
-						"success",
-						"warning",
-						"danger",
-					] as const
-				).map((color) => {
-					const key = `${variant}-${color}`;
-					return (
-						<Input
-							key={key}
-							label={`${color} / ${appearance}`}
-							variant={variant}
-							color={color}
-							placeholder="Type here"
-							value={values[key] ?? ""}
-							isClearable
-							onValueChange={(value) =>
-								setValues((previous) => ({ ...previous, [key]: value }))
-							}
-						/>
-					);
-				}),
-			)}
+			{(["primary", "secondary"] as const).map((variant) => (
+				<Input
+					key={variant}
+					label={variant}
+					variant={variant}
+					placeholder="Type here"
+					value={values[variant] ?? ""}
+					isClearable
+					onValueChange={(value) =>
+						setValues((previous) => ({ ...previous, [variant]: value }))
+					}
+				/>
+			))}
+			<Input label="Disabled" isDisabled />
+			<Input label="With description" description="Example description" />
 			<Input label="Password type" type="password" />
 			<Input
 				label="With start and end content"
 				startContent={<Icon name="admin" className="size-6" />}
 				endContent={<Icon name="login" className="size-6" />}
 			/>
-			<Input label="Disabled" isDisabled />
-			<Input label="With description" description="Example description" />
 		</Section>
 	);
 };
