@@ -9,6 +9,7 @@ import {
 	remapDebts,
 	theirDesynced,
 } from "~tests/frontend/generators/debts";
+import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 
 test("Owner sends a missing debt to a peer with receipt metadata", async ({
 	api,
@@ -188,31 +189,27 @@ test(`"debts.get" suspense`, async ({
 	mockReceipt,
 	openReceipt,
 	openParticipantsPicker,
-	participantRow,
+	participantRows,
+	icon,
 	consoleManager,
 }) => {
-	const { receipt, peers, receiptDebts } = await mockReceipt({
+	const { receipt } = await mockReceipt({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
 		generateDebts: (opts) =>
 			remapDebts(ourDesynced)(defaultGenerateDebtsFromReceipt(opts)),
 	});
-	const [peer] = peers;
-	assert.ok(peer);
-	const debt = receiptDebts.find(({ peerId }) => peerId === peer.id);
-	assert.ok(debt);
 	const pause = api.createPause();
 	const mockErrorMessage = `Mock "debts.get" error`;
 	consoleManager.ignore(mockErrorMessage);
-	api.mockFirst("debts.get", async ({ input, next }) => {
-		if (input.id !== debt.id) {
-			return next();
-		}
+	api.mockFirst("debts.get", async () => {
 		await pause.promise;
 		throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 	});
 	await openReceipt(receipt);
 	await openParticipantsPicker();
-	const row = participantRow(peer.name);
+	const row = participantRows.last();
 	await row.getByTestId("user-avatar").click();
+	await expect(row.locator(icon("sync"))).toBeVisible();
 	const updateDebtButton = row.getByRole("button", {
 		name: "Update debt for a peer",
 	});
