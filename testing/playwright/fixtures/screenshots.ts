@@ -6,7 +6,7 @@ import type {
 	PageScreenshotOptions,
 	TestInfo,
 } from "@playwright/test";
-import { expect } from "@playwright/test";
+import { expect, mergeTests } from "@playwright/test";
 import { Image } from "bun";
 import { Jimp, JimpMime } from "jimp";
 import assert from "node:assert";
@@ -16,7 +16,8 @@ import { invert, isNonNullish, mapValues } from "remeda";
 
 import type { ColorMode } from "~app/utils/store/color-modes";
 
-import { toastsFixtures as test } from "./toasts";
+import { selectorsFixtures as selectorsTest } from "./selectors";
+import { toastsFixtures as toastsTest } from "./toasts";
 
 const FRAME_LENGTH = 33;
 const DELAY_FRAME_COUNT = 5;
@@ -331,6 +332,8 @@ type ScreenshotsFixtures = {
 	) => Promise<void>;
 };
 
+const test = mergeTests(selectorsTest, toastsTest);
+
 type ScreenshotsWorkerFixtures = {
 	screenshotsDir: string;
 };
@@ -345,7 +348,7 @@ export const screenshotsFixtures = test.extend<
 		{ auto: true, scope: "worker" },
 	],
 	expectScreenshotWithSchemes: async (
-		{ page, toast, screenshotsDir },
+		{ page, toast, stickyMenu, screenshotsDir },
 		use,
 		testInfo,
 	) => {
@@ -393,7 +396,6 @@ export const screenshotsFixtures = test.extend<
 					);
 				}
 				try {
-					const stickyMenu = page.getByTestId("sticky-menu");
 					const stickyMenuBoundingBox =
 						noStickyMenuMask || hideStickyMenu
 							? null

@@ -17,6 +17,7 @@ type SelectorsFixtures = {
 	suspendedOverlay: Locator;
 	paginationBlock: Locator;
 	divider: Locator;
+	stickyMenu: Locator;
 };
 
 export const selectorsFixtures = test.extend<SelectorsFixtures>({
@@ -64,4 +65,5 @@ export const selectorsFixtures = test.extend<SelectorsFixtures>({
 	paginationBlock: ({ page }, use) =>
 		use(page.getByTestId("pagination-block").visible()),
 	divider: ({ page }, use) => use(page.getByTestId("divider").visible()),
+	stickyMenu: ({ page }, use) => use(page.getByTestId("sticky-menu")),
 });
