@@ -7,6 +7,7 @@ export type ShowcaseType =
 	| "skeleton"
 	| "toggles"
 	| "text"
+	| "colors"
 	| "misc";
 
 export const showcases: Record<ShowcaseType, true> = {
@@ -18,5 +19,6 @@ export const showcases: Record<ShowcaseType, true> = {
 	skeleton: true,
 	toggles: true,
 	text: true,
+	colors: true,
 	misc: true,
 };

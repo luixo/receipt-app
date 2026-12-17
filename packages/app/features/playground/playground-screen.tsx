@@ -1,7 +1,7 @@
 import React from "react";
 
 import { useTranslation } from "react-i18next";
-import { capitalize } from "remeda";
+import { capitalize, keys } from "remeda";
 
 import { ColorModeSwitch } from "~app/components/color-mode-switch";
 import { Tabs } from "~components/tabs";
@@ -9,6 +9,7 @@ import { Text } from "~components/text";
 import { View } from "~components/view";
 
 import { ButtonShowcase } from "./button-showcase";
+import { ColorsShowcase } from "./colors-showcase";
 import { DialogShowcase } from "./dialog-showcase";
 import { InputsShowcase } from "./inputs-showcase";
 import { LinksShowcase } from "./links-showcase";
@@ -28,6 +29,7 @@ const showcases: Record<ShowcaseType, React.ComponentType> = {
 	skeleton: SkeletonShowcase,
 	toggles: TogglesShowcase,
 	text: TextShowcase,
+	colors: ColorsShowcase,
 	misc: MiscShowcase,
 } as const;
 
@@ -40,20 +42,7 @@ export const PlaygroundScreen = () => {
 			</View>
 			<View className="gap-4 p-4">
 				<Text variant="h1">{t("titles.index")}</Text>
-				<Tabs
-					tabs={[
-						"buttons",
-						"user",
-						"links",
-						"inputs",
-						"dialog",
-						"skeleton",
-						"toggles",
-						"text",
-						"misc",
-					]}
-					getTitle={capitalize}
-				>
+				<Tabs tabs={keys(showcases)} getTitle={capitalize}>
 					{(tab) => {
 						const Showcase = showcases[tab];
 						return <Showcase />;
