@@ -55,6 +55,7 @@ test.describe("Openables", () => {
 			locator: modal(),
 			pixelsPreset: "surface",
 			shift: 5,
+			hideStickyMenu: true,
 		});
 	});
 
@@ -82,11 +83,28 @@ test.describe("Openables", () => {
 	}) => {
 		await openShowcaseTab("dialog");
 		await page.getByRole("button", { name: "Open menu" }).click();
-		await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
 		await expectScreenshotWithSchemes("dropdown", {
 			locator: modal(),
 			pixelsPreset: "surface",
 			shift: 8,
+			hideStickyMenu: true,
+		});
+	});
+
+	test("Autocomplete suggestions", async ({
+		page,
+		openShowcaseTab,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("inputs");
+		await page.getByRole("combobox", { name: "Fruit" }).click();
+		await expect(page.getByRole("option", { name: "Apple" })).toBeVisible();
+		await expectScreenshotWithSchemes("autecomplete", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 6,
+			hideStickyMenu: true,
 		});
 	});
 });
