@@ -7,12 +7,8 @@ import {
 	PRETEND_USER_STORE_NAME,
 	pretendUserSchema,
 } from "~app/utils/store/pretend-user";
-import type { UserId } from "~db/ids";
+import type { SessionId, UserId } from "~db/ids";
 import { transformer } from "~utils/transformer";
-import {
-	SESSION_REFRESH_DURATION,
-	getExpirationDate,
-} from "~web/handlers/auth/utils";
 import { queueCallFactory } from "~web/handlers/batch";
 import type {
 	HandlerMeta,
@@ -20,6 +16,10 @@ import type {
 	UnauthorizedContext,
 } from "~web/handlers/context";
 import { formatErrorMessage } from "~web/handlers/errors";
+import {
+	SESSION_REFRESH_DURATION,
+	getExpirationDate,
+} from "~web/handlers/session/expiration";
 import { botIdentitySchema, sessionIdSchema } from "~web/handlers/validation";
 import { env } from "~web/utils/env";
 import {
@@ -147,6 +147,9 @@ const getPretendUserEmail = (ctx: NetContext): string | undefined => {
 	return peer.email;
 };
 
+const sessionKey = (token: SessionId, keepRealAuth: boolean) =>
+	keepRealAuth ? `${token}/real` : token;
+
 const queueSession = queueCallFactory<
 	UnauthorizedContext,
 	{ authToken: string },
@@ -185,6 +188,7 @@ const queueSession = queueCallFactory<
 						Temporal.Now.zonedDateTimeISO(),
 					),
 				)
+				.forKeyShare("sessions")
 				.execute(),
 			pretendUserEmail
 				? ctx.database
@@ -273,16 +277,19 @@ const queueSession = queueCallFactory<
 	},
 	{
 		getKey: (ctx) =>
-			[
-				// If we've got here, auth token surely exists
+			sessionKey(
+				// The token was validated in getRequestAuth.
 				// oxlint-disable-next-line typescript/no-non-null-assertion
 				getAuthToken(ctx)!,
-				ctx.reqHeaders.get("x-keep-real-auth") ?? "",
-			]
-				.filter(Boolean)
-				.join("/"),
+				Boolean(ctx.reqHeaders.get("x-keep-real-auth")),
+			),
 	},
 );
+
+export const clearSessionCache = (sessionId: SessionId) => {
+	queueSession.clear(sessionKey(sessionId, false));
+	queueSession.clear(sessionKey(sessionId, true));
+};
 
 const getBotAuth = async (ctx: UnauthorizedContext) => {
 	assertBotAuth(ctx);

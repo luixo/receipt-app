@@ -9,18 +9,10 @@ import type { PasswordData } from "~utils/server/crypto";
 import { verifyTelegramInitData } from "~utils/server/crypto";
 import { generateConfirmEmailEmail } from "~web/email/utils";
 import type { UnauthorizedContext } from "~web/handlers/context";
+import { getExpirationDate } from "~web/handlers/session/expiration";
+import { clearSessionCache } from "~web/handlers/trpc";
 import { getEmailClient } from "~web/providers/server/email";
 import { env } from "~web/utils/env";
-
-// How long a session should last
-const SESSION_EXPIRATION_DURATION = { days: 30 };
-// How long until session expiration left before we auto-refresh it
-export const SESSION_REFRESH_DURATION = Temporal.Duration.from(
-	SESSION_EXPIRATION_DURATION,
-).subtract({ days: 2 });
-
-export const getExpirationDate = () =>
-	Temporal.Now.zonedDateTimeISO().add(SESSION_EXPIRATION_DURATION);
 
 export const createAuthorizationSession = async (
 	ctx: UnauthorizedContext,
@@ -58,11 +50,15 @@ export const updatePasswordAndRevokeAccess = async (
 		.deleteFrom("resetPasswordIntentions")
 		.where("userId", "=", userId)
 		.execute();
-	let sessions = tx.deleteFrom("sessions").where("userId", "=", userId);
-	if (currentSession) {
-		sessions = sessions.where("sessionId", "!=", currentSession);
+	const revoked = await tx
+		.deleteFrom("sessions")
+		.where("userId", "=", userId)
+		.where("sessionId", "is distinct from", currentSession ?? null)
+		.returning("sessionId")
+		.execute();
+	for (const { sessionId } of revoked) {
+		clearSessionCache(sessionId);
 	}
-	await sessions.execute();
 };
 
 export const botAuthSchema = z.discriminatedUnion("type", [

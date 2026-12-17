@@ -1,4 +1,4 @@
-import { describe } from "vitest";
+import { describe, expect } from "vitest";
 
 import { createContext } from "~tests/backend/utils/context";
 import {
@@ -6,8 +6,13 @@ import {
 	insertUser,
 	insertUserWithSession,
 } from "~tests/backend/utils/data";
-import { expectDatabaseDiffSnapshot } from "~tests/backend/utils/expect";
+import {
+	expectDatabaseDiffSnapshot,
+	expectTRPCError,
+} from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { freezeTemporal } from "~tests/utils/temporal-freeze";
+import { getSessionCheck } from "~web/handlers/session/utils.test";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./cleanup";
@@ -25,7 +30,7 @@ describe("sessions.cleanup", () => {
 				// non-expired session
 				expirationTimestamp: now.add({ minutes: 1 }),
 			});
-			await insertSession(ctx, userId, {
+			const expired = await insertSession(ctx, userId, {
 				// just expired session
 				expirationTimestamp: now.subtract({ minutes: 1 }),
 			});
@@ -33,8 +38,20 @@ describe("sessions.cleanup", () => {
 				// long expired session
 				expirationTimestamp: now.subtract({ years: 1 }),
 			});
+			const checkSession = getSessionCheck(ctx, expired.id);
+			freezeTemporal(now.subtract({ months: 2 }).toPlainDateTime());
+			await checkSession();
+			freezeTemporal(now.toPlainDateTime());
 			const caller = createCaller(createContext(ctx));
-			await expectDatabaseDiffSnapshot(ctx, () => caller.procedure());
+			const result = await expectDatabaseDiffSnapshot(ctx, () =>
+				caller.procedure(),
+			);
+			expect(result).toStrictEqual({ count: 2 });
+			await expectTRPCError(
+				checkSession,
+				"UNAUTHORIZED",
+				"Session id mismatch",
+			);
 		});
 	});
 });

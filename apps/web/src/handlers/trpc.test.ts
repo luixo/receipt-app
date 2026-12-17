@@ -9,6 +9,7 @@ import {
 	createContext,
 } from "~tests/backend/utils/context";
 import {
+	assertDatabase,
 	insertBotLink,
 	insertUser,
 	insertUserWithSession,
@@ -18,9 +19,15 @@ import {
 	expectTRPCError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { SESSION_REFRESH_DURATION } from "~web/handlers/auth/utils";
 import { defineHandlerVersions } from "~web/handlers/context";
-import { authProcedure, t, unauthProcedure } from "~web/handlers/trpc";
+import { SESSION_REFRESH_DURATION } from "~web/handlers/session/expiration";
+import { getSessionCheck } from "~web/handlers/session/utils.test";
+import {
+	authProcedure,
+	clearSessionCache,
+	t,
+	unauthProcedure,
+} from "~web/handlers/trpc";
 import { withTestServer } from "~web/handlers/utils.test";
 import { env } from "~web/utils/env";
 import { getBotLinkHeaders } from "~web/utils/server/bot";
@@ -91,6 +98,36 @@ describe("procedures", () => {
 	});
 
 	describe("auth procedure", () => {
+		test("a concurrent lookup cannot cache a session being revoked", async ({
+			ctx,
+		}) => {
+			const { userId, sessionId } = await insertUserWithSession(ctx);
+			const other = await insertUserWithSession(ctx);
+			const check = getSessionCheck(ctx, sessionId);
+			await check();
+
+			const { pending } = await assertDatabase(ctx)
+				.transaction()
+				.execute(async (tx) => {
+					await tx
+						.deleteFrom("sessions")
+						.where("userId", "=", userId)
+						.execute();
+					clearSessionCache(sessionId);
+					const lookup = expectTRPCError(
+						check,
+						"UNAUTHORIZED",
+						"Session id mismatch",
+					);
+					// Keep the delete uncommitted while another session's lookup completes.
+					await getSessionCheck(ctx, other.sessionId)();
+					return { pending: lookup };
+				});
+
+			await pending;
+			await expectTRPCError(check, "UNAUTHORIZED", "Session id mismatch");
+		});
+
 		test("bot calls require the service credential and the current link owner", async ({
 			ctx,
 		}) => {

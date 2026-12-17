@@ -72,7 +72,7 @@ export const queueCallFactory = <
 	}: Options<I, O, string> & {
 		getKey?: (ctx: C) => string;
 	} = {},
-): ProcedureResolverShort<C, I, O> => {
+): ProcedureResolverShort<C, I, O> & { clear: (key: string) => void } => {
 	const dataloaderStorage: Record<
 		string,
 		{
@@ -80,7 +80,11 @@ export const queueCallFactory = <
 			removeTimeoutId: ReturnType<typeof setTimeout>;
 		}
 	> = {};
-	return async (opts) => {
+	const clear = (key: string) => {
+		clearTimeout(dataloaderStorage[key]?.removeTimeoutId);
+		delete dataloaderStorage[key];
+	};
+	const queue: ProcedureResolverShort<C, I, O> = async (opts) => {
 		const context = opts.ctx as C;
 		const key = (getKey || defaultGetKey)(context);
 		const dataloaderObject = dataloaderStorage[key] || {
@@ -107,4 +111,5 @@ export const queueCallFactory = <
 		}, CLEAR_CACHE_DELAY);
 		return dataloaderObject.dataloader.load(opts.input as I);
 	};
+	return Object.assign(queue, { clear });
 };

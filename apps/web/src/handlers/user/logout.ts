@@ -1,5 +1,5 @@
 import { AUTH_COOKIE } from "~app/utils/auth";
-import { authProcedure } from "~web/handlers/trpc";
+import { authProcedure, clearSessionCache } from "~web/handlers/trpc";
 import { setCookie } from "~web/utils/server/cookies";
 
 export const procedure = authProcedure
@@ -16,6 +16,7 @@ export const procedure = authProcedure
 			.deleteFrom("sessions")
 			.where("sessionId", "=", ctx.authToken)
 			.executeTakeFirst();
+		clearSessionCache(ctx.authToken);
 		setCookie(ctx, AUTH_COOKIE, "", {
 			expires: Temporal.Now.zonedDateTimeISO(),
 		});

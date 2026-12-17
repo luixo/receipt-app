@@ -1,4 +1,4 @@
-import { unauthProcedure } from "~web/handlers/trpc";
+import { clearSessionCache, unauthProcedure } from "~web/handlers/trpc";
 
 export const procedure = unauthProcedure
 	.meta({
@@ -6,10 +6,13 @@ export const procedure = unauthProcedure
 		description: "Deletes all expired sessions.",
 	})
 	.mutation(async ({ ctx }) => {
-		const { database } = ctx;
-		const result = await database
+		const revoked = await ctx.database
 			.deleteFrom("sessions")
 			.where("expirationTimestamp", "<", Temporal.Now.zonedDateTimeISO())
-			.executeTakeFirstOrThrow();
-		return { count: Number(result.numDeletedRows) };
+			.returning("sessionId")
+			.execute();
+		for (const { sessionId } of revoked) {
+			clearSessionCache(sessionId);
+		}
+		return { count: revoked.length };
 	});

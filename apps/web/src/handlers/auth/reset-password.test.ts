@@ -18,7 +18,8 @@ import {
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import { getHash } from "~utils/server/crypto";
-import { authProcedure, t } from "~web/handlers/trpc";
+import { getSessionCheck } from "~web/handlers/session/utils.test";
+import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./reset-password";
 
@@ -109,16 +110,7 @@ describe("auth.resetPassword", () => {
 		}) => {
 			const { userId, sessionId } = await insertUserWithSession(ctx);
 			const { token } = await insertResetPasswordIntention(ctx, userId);
-			const checkSession = () =>
-				t
-					.createCallerFactory(
-						t.router({ check: authProcedure.query(() => true) }),
-					)(
-						createContext(ctx, {
-							reqHeaders: { cookie: `authToken=${sessionId}` },
-						}),
-					)
-					.check();
+			const checkSession = getSessionCheck(ctx, sessionId);
 			await expect(checkSession()).resolves.toBe(true);
 			const reset = () =>
 				createCaller(createContext(ctx)).procedure({

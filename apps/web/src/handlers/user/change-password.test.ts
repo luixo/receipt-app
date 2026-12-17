@@ -18,6 +18,7 @@ import {
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { getSessionCheck } from "~web/handlers/session/utils.test";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./change-password";
@@ -98,7 +99,9 @@ describe("user.changePassword", () => {
 			const { sessionId, userId } = await insertUserWithSession(ctx, {
 				user: { password: currentPassword },
 			});
-			await insertSession(ctx, userId);
+			const otherSession = await insertSession(ctx, userId);
+			const checkOtherSession = getSessionCheck(ctx, otherSession.id);
+			await checkOtherSession();
 			await insertResetPasswordIntention(ctx, userId);
 			await insertBotLink(ctx, {
 				userId,
@@ -118,6 +121,12 @@ describe("user.changePassword", () => {
 					prevPassword: currentPassword,
 				}),
 			);
+			await expectTRPCError(
+				checkOtherSession,
+				"UNAUTHORIZED",
+				"Session id mismatch",
+			);
+			await getSessionCheck(ctx, sessionId)();
 		});
 	});
 });

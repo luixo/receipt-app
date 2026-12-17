@@ -18,6 +18,7 @@ import {
 	expectTRPCError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { getSessionCheck } from "~web/handlers/session/utils.test";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./void-user";
@@ -56,6 +57,7 @@ describe("auth.voidUser", () => {
 	describe("functionality", () => {
 		test("user voided", async ({ ctx }) => {
 			const {
+				sessionId,
 				user: { confirmationToken, email },
 			} = await insertUserWithSession(ctx, {
 				user: { confirmation: {} },
@@ -67,6 +69,8 @@ describe("auth.voidUser", () => {
 			});
 			const context = createContext(ctx);
 			const caller = createCaller(context);
+			const checkSession = getSessionCheck(ctx, sessionId);
+			await checkSession();
 			assert.ok(
 				confirmationToken,
 				"Confirmation token should exist on creation of test user",
@@ -75,6 +79,11 @@ describe("auth.voidUser", () => {
 				caller.procedure({ token: confirmationToken }),
 			);
 			expect(result).toStrictEqual<typeof result>({ email });
+			await expectTRPCError(
+				checkSession,
+				"UNAUTHORIZED",
+				"Session id mismatch",
+			);
 		});
 
 		test("user details are removed", async ({ ctx }) => {

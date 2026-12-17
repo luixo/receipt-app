@@ -23,42 +23,37 @@ export const procedure = unauthProcedure
 	)
 	.mutation(async ({ input, ctx }) => {
 		const { database } = ctx;
-		const resetPasswordIntention = await database
-			.transaction()
-			.execute(async (tx) => {
-				// Serialize even different reset links for the same user before consuming one.
-				await tx
-					.selectFrom("users")
-					.select("id")
-					.where(
-						"id",
-						"in",
-						tx
-							.selectFrom("resetPasswordIntentions")
-							.select("userId")
-							.where("token", "=", input.token),
-					)
-					.forUpdate()
-					.execute();
-				const intention = await tx
-					.deleteFrom("resetPasswordIntentions")
-					.where("token", "=", input.token)
-					.where("expiresTimestamp", ">", Temporal.Now.zonedDateTimeISO())
-					.returning("userId")
-					.executeTakeFirst();
-				if (intention) {
-					await updatePasswordAndRevokeAccess(
-						tx,
-						intention.userId,
-						await generatePasswordData(ctx, input.password),
-					);
-				}
-				return intention;
-			});
-		if (!resetPasswordIntention) {
-			throw new TRPCError({
-				code: "NOT_FOUND",
-				message: "Reset password intention does not exist or expired.",
-			});
-		}
+		await database.transaction().execute(async (tx) => {
+			// Serialize even different reset links for the same user before consuming one.
+			await tx
+				.selectFrom("users")
+				.select("id")
+				.where(
+					"id",
+					"in",
+					tx
+						.selectFrom("resetPasswordIntentions")
+						.select("userId")
+						.where("token", "=", input.token),
+				)
+				.forUpdate()
+				.execute();
+			const intention = await tx
+				.deleteFrom("resetPasswordIntentions")
+				.where("token", "=", input.token)
+				.where("expiresTimestamp", ">", Temporal.Now.zonedDateTimeISO())
+				.returning("userId")
+				.executeTakeFirst();
+			if (!intention) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Reset password intention does not exist or expired.",
+				});
+			}
+			await updatePasswordAndRevokeAccess(
+				tx,
+				intention.userId,
+				await generatePasswordData(ctx, input.password),
+			);
+		});
 	});

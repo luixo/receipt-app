@@ -4,9 +4,11 @@ import { createAuthContext } from "~tests/backend/utils/context";
 import { insertUserWithSession } from "~tests/backend/utils/data";
 import {
 	expectDatabaseDiffSnapshot,
+	expectTRPCError,
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { getSessionCheck } from "~web/handlers/session/utils.test";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./logout";
@@ -23,6 +25,11 @@ describe("user.logout", () => {
 			// Verifying other users are not affected
 			await insertUserWithSession(ctx);
 			const { sessionId } = await insertUserWithSession(ctx);
+			const checks = [
+				getSessionCheck(ctx, sessionId),
+				getSessionCheck(ctx, sessionId, { "x-keep-real-auth": "true" }),
+			];
+			await Promise.all(checks.map((check) => check()));
 			const context = createAuthContext(ctx, sessionId);
 			const caller = createCaller(context);
 			await expectDatabaseDiffSnapshot(ctx, () => caller.procedure());
@@ -33,6 +40,9 @@ describe("user.logout", () => {
 					"authToken=; Path=/; Expires=Wed, 01 Jan 2020 00:00:00 GMT; HttpOnly; Secure; SameSite=Strict",
 				],
 			]);
+			for (const check of checks) {
+				await expectTRPCError(check, "UNAUTHORIZED", "Session id mismatch");
+			}
 		});
 	});
 });
