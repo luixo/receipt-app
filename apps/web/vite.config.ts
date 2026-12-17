@@ -11,7 +11,6 @@ import { promisify } from "node:util";
 import { uniwind } from "uniwind/vite";
 import { defineConfig } from "vite";
 import { analyzer } from "vite-bundle-analyzer";
-import { cjsInterop } from "vite-plugin-cjs-interop";
 import commonjs from "vite-plugin-commonjs";
 import vitePluginInspect from "vite-plugin-inspect";
 import vitePluginReactNativeWeb from "vite-plugin-react-native-web";
@@ -38,13 +37,28 @@ const optimizedDeps = [
 const rootDir = path.resolve(import.meta.dirname, "../..");
 
 const webDir = path.join(rootDir, "apps/web");
+
+// RNW 0.22 uses explicit .js imports. Route its stylesheet through
+// Uniwind's CSS layer and resolve Uniwind's import of the original.
+const rnwStyleSheet =
+	"react-native-web/dist/exports/StyleSheet/dom/createOrderedCSSStyleSheet";
+const styleSheetAliases = {
+	"./createOrderedCSSStyleSheet.js":
+		"uniwind/components/createOrderedCSSStyleSheet",
+	[rnwStyleSheet]: `${rnwStyleSheet}.js`,
+};
+
 const config = defineConfig(({ mode }) => ({
 	root: rootDir,
 	publicDir: path.join(webDir, "public"),
 	build: {
 		sourcemap: mode === "test",
 	},
+	optimizeDeps: {
+		rolldownOptions: { resolve: { alias: styleSheetAliases } },
+	},
 	resolve: {
+		alias: styleSheetAliases,
 		extensions: [
 			// Prioritizing .ts(x) over .js(x) to keep proper imports
 			".web.tsx",
@@ -73,10 +87,15 @@ const config = defineConfig(({ mode }) => ({
 		vitePluginInspect(),
 		vitePluginReactNativeWeb(),
 		tailwindcss(),
-		uniwind({
-			cssEntryFile: path.join(rootDir, "apps/web/src/app.css"),
-			dtsFile: path.join(rootDir, "packages/app/uniwind-types.d.ts"),
-		}),
+		{
+			...uniwind({
+				cssEntryFile: path.join(webDir, "src/app.css"),
+				dtsFile: path.join(rootDir, "packages/app/uniwind-types.d.ts"),
+			}),
+			// The JS transform only registers extra themes and drops source maps.
+			// We use the built-in light and dark themes.
+			transform: undefined,
+		},
 		tanstackStart({
 			srcDirectory: "./apps/web/src/",
 			client: { entry: "./entry/client.tsx" },
@@ -115,22 +134,6 @@ const config = defineConfig(({ mode }) => ({
 			configEnvironment: (name) =>
 				name === "client" ? undefined : { define: { global: "globalThis" } },
 		},
-		cjsInterop({
-			dependencies: [
-				// This is needed on SSR when we import CJS modules from ESM `react-native-web`
-				// Whenever you get `<...>.default() is not a function, add an imported CJS module in here
-				"inline-style-prefixer/lib/plugins/backgroundClip",
-				"inline-style-prefixer/lib/plugins/crossFade",
-				"inline-style-prefixer/lib/plugins/cursor",
-				"inline-style-prefixer/lib/plugins/filter",
-				"inline-style-prefixer/lib/plugins/imageSet",
-				"inline-style-prefixer/lib/plugins/logical",
-				"inline-style-prefixer/lib/plugins/position",
-				"inline-style-prefixer/lib/plugins/sizing",
-				"inline-style-prefixer/lib/plugins/transition",
-				"inline-style-prefixer/lib/createPrefixer",
-			],
-		}),
 		// `pg` lazily requires `pg-cloudflare`, which imports a Cloudflare
 		// Workers-only builtin that has no counterpart on node
 		{

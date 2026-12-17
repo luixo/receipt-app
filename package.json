@@ -106,7 +106,7 @@
 		"@faker-js/faker": "^10.6.0",
 		"timekeeper": "^2.3.1",
 		"deep-object-diff": "^1.1.9",
-		"uniwind": "^1.12.0",
+		"uniwind": "^1.14.1",
 		"uuid": "14.0.3",
 		"vite": "^8.4.2",
 		"zod": "4.6.7"
@@ -117,8 +117,7 @@
 		"@tanstack/ai-openrouter@1.2.0": "patches/@tanstack-ai-openrouter-npm-1.2.0.patch",
 		"@tanstack/start-server-core@1.169.39": "patches/@tanstack-start-server-core-npm-1.169.39.patch",
 		"@tanstack/router-core@1.171.34": "patches/@tanstack-router-core-npm-1.171.34.patch",
-		"react-native-color-matrix-image-filters@8.0.2": "patches/react-native-color-matrix-image-filters-npm-8.0.2.patch",
-		"react-native-web@0.21.2": "patches/react-native-web-npm-0.21.2.patch"
+		"react-native-color-matrix-image-filters@8.0.2": "patches/react-native-color-matrix-image-filters-npm-8.0.2.patch"
 	},
 	"trustedDependencies": [
 		"esbuild",

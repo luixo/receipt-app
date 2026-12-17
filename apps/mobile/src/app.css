@@ -1,3 +1,5 @@
+@import "tailwindcss";
+@import "uniwind";
 @import "../../../packages/app/global.css";
 @import "heroui-native/styles";
 @import "./variables.css";
