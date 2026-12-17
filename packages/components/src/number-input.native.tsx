@@ -1,9 +1,7 @@
 import React from "react";
 
 import { useLocale } from "~app/hooks/use-locale";
-import { Icon } from "~components/icons";
 import { Input } from "~components/input";
-import { View } from "~components/view";
 
 import type { Props } from "./number-input";
 
@@ -15,7 +13,6 @@ export const NumberInput: React.FC<Props> = ({
 	onValueChange,
 	minValue,
 	maxValue,
-	hideStepper,
 	onKeyPress,
 	endContent,
 	isDisabled,
@@ -74,15 +71,6 @@ export const NumberInput: React.FC<Props> = ({
 		},
 		[formatNumber, onValueChange, value],
 	);
-	const step = 10 ** -fractionDigits;
-	const increment = React.useCallback(
-		() => commit(validateNumber(getNumberValue(rawInput || "0") + step)),
-		[commit, validateNumber, getNumberValue, rawInput, step],
-	);
-	const decrement = React.useCallback(
-		() => commit(validateNumber(getNumberValue(rawInput || "0") - step)),
-		[commit, validateNumber, getNumberValue, rawInput, step],
-	);
 	return (
 		<Input
 			{...props}
@@ -97,27 +85,7 @@ export const NumberInput: React.FC<Props> = ({
 			}}
 			isDisabled={isDisabled}
 			isReadOnly={isReadOnly}
-			endContent={
-				endContent || !hideStepper || isDisabled || isReadOnly ? (
-					<>
-						{endContent}
-						<View className="flex gap-2">
-							<View className="rotate-180">
-								<Icon
-									name="chevron-down"
-									onClick={increment}
-									className="size-3"
-								/>
-							</View>
-							<Icon
-								name="chevron-down"
-								onClick={decrement}
-								className="size-3"
-							/>
-						</View>
-					</>
-				) : null
-			}
+			endContent={endContent}
 		/>
 	);
 };

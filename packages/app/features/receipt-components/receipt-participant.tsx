@@ -351,7 +351,6 @@ export const ReceiptParticipant: React.FC<Props> = ({
 																continuousMutations
 																labelPosition="inline"
 																fractionDigits={partSchemaDecimal}
-																hideStepper
 																endContent={
 																	<View className="flex flex-row items-center gap-1">
 																		<Text className="shrink-0 self-center">

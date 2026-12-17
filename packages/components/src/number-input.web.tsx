@@ -17,7 +17,6 @@ export type Props = {
 	minValue?: number;
 	maxValue?: number;
 	isInvalid?: boolean;
-	hideStepper?: boolean;
 	onKeyPress?: (key: string) => void;
 } & Pick<
 	InputProps,
@@ -88,6 +87,7 @@ export const NumberInput: React.FC<Props> = ({
 				),
 			}}
 			step={10 ** -fractionDigits}
+			hideStepper
 			formatOptions={
 				isSSR
 					? // iPhone make some format options mismatch on hydration
