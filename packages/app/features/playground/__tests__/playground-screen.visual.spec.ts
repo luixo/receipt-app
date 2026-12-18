@@ -107,4 +107,26 @@ test.describe("Openables", () => {
 			hideStickyMenu: true,
 		});
 	});
+
+	test("Hover tooltip", async ({
+		page,
+		openShowcaseTab,
+		expectTooltip,
+		expectScreenshotWithSchemes,
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
+		await openShowcaseTab("dialog");
+		await expectTooltip(
+			page.getByText("Hover or press for tooltip"),
+			"Tooltip content",
+		);
+		await expect(page.getByRole("tooltip")).toBeVisible();
+		await expectScreenshotWithSchemes("hover", {
+			locator: page.getByRole("tooltip"),
+			pixelsPreset: "surface",
+			shift: 6,
+			hideStickyMenu: true,
+		});
+	});
 });

@@ -11,6 +11,6 @@ export const tooltipFixtures = test.extend<TooltipFixtures>({
 			// see https://github.com/adobe/react-spectrum/issues/5701
 			await page.mouse.click(0, 0);
 			await locator.hover();
-			await expect(page.locator("[role='tooltip']")).toHaveText(expectedText);
+			await expect(page.getByRole("tooltip")).toHaveText(expectedText);
 		}),
 });

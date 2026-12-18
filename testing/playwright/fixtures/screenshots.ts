@@ -449,8 +449,12 @@ export const screenshotsFixtures = test.extend<
 						threshold,
 					});
 				} finally {
-					for (const styleHandle of styleHandles) {
-						await styleHandle.evaluate((style) => style.remove());
+					try {
+						for (const styleHandle of styleHandles) {
+							await styleHandle.evaluate((style) => style.remove());
+						}
+					} catch {
+						/* empty */
 					}
 				}
 			},
