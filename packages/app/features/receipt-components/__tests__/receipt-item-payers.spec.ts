@@ -21,12 +21,61 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		const removals = actions.filter(
 			([, key]) => key === "receiptItemPayers.remove",
 		);
-		test.fail(
-			true,
-			"The single-select payer picker removes a second payer on mount",
-		);
 		expect(removals).toEqual([]);
 		await expect(itemPayers.getByTestId("user-avatar")).toHaveCount(2);
+	});
+
+	test("Deselecting one of two payers keeps the other payment", async ({
+		api,
+		mockItem,
+		openReceipt,
+		itemPayers,
+		modal,
+		awaitCacheKey,
+		snapshotQueries,
+	}) => {
+		api.mockFirst("receiptItemPayers.remove", undefined);
+		const { receipt, item, peers } = await mockItem({ payers: 2 });
+		const [removed, remaining] = peers;
+		assert.ok(removed && remaining);
+		await openReceipt(receipt);
+		await itemPayers.click();
+		await snapshotQueries(async () => {
+			await modal()
+				.getByRole("option", { name: `avatar ${removed.name}` })
+				.click();
+			await awaitCacheKey("receiptItemPayers.remove", {
+				input: { itemId: item.id, peerId: removed.id },
+				success: 1,
+			});
+		});
+		await expect(itemPayers).toContainText(remaining.name);
+		await expect(itemPayers).not.toContainText(removed.name);
+	});
+
+	test("Choosing the owner clears both explicit payers", async ({
+		api,
+		mockItem,
+		openReceipt,
+		itemPayers,
+		modal,
+		awaitCacheKey,
+	}) => {
+		api.mockFirst("receiptItemPayers.remove", undefined);
+		const { receipt, item } = await mockItem({ payers: 2 });
+		await openReceipt(receipt);
+		await itemPayers.click();
+		const owner = modal().getByRole("option", { name: /@/ });
+		const ownerName = await owner.textContent();
+		assert.ok(ownerName);
+		await owner.click();
+		for (const { peerId } of item.payers) {
+			await awaitCacheKey("receiptItemPayers.remove", {
+				input: { itemId: item.id, peerId },
+				success: 1,
+			});
+		}
+		await expect(itemPayers).toContainText(ownerName);
 	});
 
 	test("Replacing the payer removes the previous payment", async ({

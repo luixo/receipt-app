@@ -57,18 +57,19 @@ export const ReceiptItemPayers: React.FC<Props> = ({ item, className }) => {
 			className={className}
 			label={t("item.payer.label")}
 			placeholder={t("item.payer.placeholder")}
-			selectedKeys={
-				defaultOwnerOnly
-					? ownerPeerIds
-					: item.payers.map(({ peerId }) => peerId)
-			}
+			// Single selection drops extra keys on mount. Keep one-click replacement for a sole payer.
+			selectionMode={addedParticipantsIds.length > 1 ? "multiple" : "single"}
+			selectedKeys={defaultOwnerOnly ? ownerPeerIds : addedParticipantsIds}
 			disabledKeys={
 				addConsumerMutationStates.some(({ status }) => status === "pending") ||
 				removeConsumerMutationStates.some(({ status }) => status === "pending")
 					? possibleParticipantIds
 					: undefined
 			}
-			onSelectionChange={(nextSelected) => {
+			onSelectionChange={(keys) => {
+				const nextSelected = keys.some((id) => ownerPeerIds.includes(id))
+					? []
+					: keys;
 				for (const id of addedParticipantsIds.filter(
 					(candidateId) => !nextSelected.includes(candidateId),
 				)) {
