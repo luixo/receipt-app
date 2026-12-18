@@ -2,6 +2,7 @@ import React from "react";
 
 import { AppVersion } from "~app/components/app-version";
 import { EmptyCard } from "~app/components/empty-card";
+import { ErrorMessage } from "~app/components/error-message";
 import { Accordion, AccordionItem } from "~components/accordion";
 import { Avatar } from "~components/avatar";
 import { Badge } from "~components/badge";
@@ -196,6 +197,25 @@ const EmptyCardShowcase = () => {
 	);
 };
 
+const ErrorMessageShowcase = () => {
+	const [failed, setFailed] = React.useState(true);
+	return (
+		<Section title="ErrorMessage">
+			{failed ? (
+				<ErrorMessage
+					title="Could not save receipt"
+					message="Check your connection and try again."
+					button={{ text: "Retry", onPress: () => setFailed(false) }}
+				/>
+			) : (
+				<Button variant="outline" onPress={() => setFailed(true)}>
+					Show error again
+				</Button>
+			)}
+		</Section>
+	);
+};
+
 export const MiscShowcase = () => (
 	<Group title="Misc">
 		<AccordionShowcase />
@@ -209,6 +229,7 @@ export const MiscShowcase = () => (
 		<SpinnerShowcase />
 		<ViewShowcase />
 		<EmptyCardShowcase />
+		<ErrorMessageShowcase />
 		<AppVersion />
 	</Group>
 );
