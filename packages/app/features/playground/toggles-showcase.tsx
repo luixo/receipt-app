@@ -1,5 +1,7 @@
 import React from "react";
 
+import type { Direction } from "~app/components/app/sign-button-group";
+import { SignButtonGroup } from "~app/components/app/sign-button-group";
 import { Checkbox } from "~components/checkbox";
 import { Icon } from "~components/icons";
 import { Switch } from "~components/switch";
@@ -96,9 +98,34 @@ const SwitchShowcase = () => {
 	);
 };
 
+const SignButtonGroupShowcase = () => {
+	const [direction, setDirection] = React.useState<Direction>("positive");
+	return (
+		<Section title="SignButtonGroup">
+			<SignButtonGroup
+				direction={direction}
+				isLoading={false}
+				onUpdate={setDirection}
+			/>
+			<SignButtonGroup
+				direction="negative"
+				isLoading={false}
+				disabled
+				onUpdate={setDirection}
+			/>
+			<SignButtonGroup
+				direction={direction}
+				isLoading
+				onUpdate={setDirection}
+			/>
+		</Section>
+	);
+};
+
 export const TogglesShowcase = () => (
 	<Group title="Toggles">
 		<CheckboxShowcase />
 		<SwitchShowcase />
+		<SignButtonGroupShowcase />
 	</Group>
 );
