@@ -1,6 +1,7 @@
 import React from "react";
 
 import { PartButtons } from "~app/components/app/part-buttons";
+import { RemoveButton } from "~app/components/remove-button";
 import { Button, ButtonGroup } from "~components/button";
 import { Icon } from "~components/icons";
 import { SaveButton } from "~components/save-button";
@@ -126,11 +127,40 @@ const PartButtonsShowcase = () => {
 	);
 };
 
+const RemoveButtonShowcase = () => {
+	const [removed, setRemoved] = React.useState(0);
+	const onRemove = () => setRemoved((count) => count + 1);
+	return (
+		<Section title="RemoveButton">
+			<View className="flex-row flex-wrap gap-2">
+				<RemoveButton
+					mutation={{ isPending: false }}
+					onRemove={onRemove}
+					subtitle="Lunch receipt"
+				>
+					Remove
+				</RemoveButton>
+				<RemoveButton
+					mutation={{ isPending: false }}
+					onRemove={onRemove}
+					noConfirm
+					aria-label="Remove immediately"
+				/>
+				<RemoveButton mutation={{ isPending: true }} onRemove={onRemove}>
+					Removing
+				</RemoveButton>
+			</View>
+			<Text>Removed: {removed}</Text>
+		</Section>
+	);
+};
+
 export const ButtonShowcase = () => (
 	<Group title="Buttons">
 		<ButtonExample />
 		<ButtonGroupShowcase />
 		<SaveButtonShowcase />
 		<PartButtonsShowcase />
+		<RemoveButtonShowcase />
 	</Group>
 );
