@@ -1,6 +1,10 @@
+import React from "react";
+
+import { Peer, SkeletonPeer } from "~app/components/app/peer";
 import { Avatar, AvatarGroup } from "~components/avatar";
 import { Text } from "~components/text";
 import { User } from "~components/user";
+import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 
 import { Group, Section } from "./showcase-section";
@@ -9,23 +13,35 @@ import { Group, Section } from "./showcase-section";
 const landscape =
 	"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAABDUlEQVR42u3P0QnCQBCE4ZRiC/ZiEWIrvip2aQM+aOAgoLlc9mZnV0IG9nnn/4bX9bzpGwQQQAABBBBAAAEEEGA3gPfzVo4GOD7u5XK650cDxDEa9X7DL4DOWK13GuoAFsNY7zG0AE5JVz1sMAEwRhLgcLqMF8FIBdAZQD1m+AIQGdGAqaEC6DIsSSIA1ek6gMJg1bdHWwAnwwkwzq0DAENhAABgyASAGeMFdSMAOsPTjQNgQ2FQor0AJ4N4YwYO+C9jCvACkhnzaQ4gwbC0SwPEMdqLZACXYdkKATgNXUNRAIwBTMQC7Az4eQagbXB+TgJUGZSfqYCIE0AAAQQQQAABBBBAAAEEEECAvQI+b1JEqHw2A60AAAAASUVORK5CYII=";
 
+const WithDescription: React.FC<{
+	title: string;
+	children: ViewReactNode;
+}> = ({ children, title }) => (
+	<View className="flex flex-row justify-center gap-1">
+		{children}
+		<Text>{title}</Text>
+	</View>
+);
+
 const AvatarShowcase = () => (
-	<Section title="Avatar">
-		<View className="flex flex-row flex-wrap items-center gap-3">
-			{(["sm", "md", "lg"] as const).map((size) => (
-				<Avatar key={size} hashId={size} size={size} />
-			))}
+	<Section title="Avatar" className="items-start">
+		{(["sm", "md", "lg"] as const).map((size) => (
+			<WithDescription title={size} key={size}>
+				<Avatar hashId={size} size={size} />
+			</WithDescription>
+		))}
+		<WithDescription title="Dimmed">
 			<Avatar hashId="dimmed" dimmed />
-		</View>
-		<View className="flex-row items-center gap-3">
+		</WithDescription>
+		<WithDescription title="Image">
 			<Avatar image={{ url: landscape, alt: "Sunset" }} />
-			<Text>Image</Text>
+		</WithDescription>
+		<WithDescription title="Fallback">
 			<Avatar
 				image={{ url: "data:image/png;base64,AAAA", alt: "Broken image" }}
 				hashId="unavailable"
 			/>
-			<Text>Fallback</Text>
-		</View>
+		</WithDescription>
 	</Section>
 );
 
@@ -45,7 +61,7 @@ const AvatarGroupShowcase = () => (
 );
 
 const UserExample = () => (
-	<Section title="User" className="flex-row flex-wrap">
+	<Section title="User" className="items-start">
 		<User
 			name="Ada"
 			description="With generated avatar"
@@ -60,10 +76,36 @@ const UserExample = () => (
 	</Section>
 );
 
+const PeerShowcase = () => (
+	<Section title="Peer" className="items-start">
+		<Peer id="local" name="Local peer" />
+		<Peer
+			id="linked"
+			name="Ada Chen"
+			connectedUser={{
+				id: "ada",
+				email: "ada@example.com",
+				avatarUrl: undefined,
+			}}
+		/>
+		<Peer
+			id="pictured"
+			name="Lin Rivera"
+			connectedUser={{
+				id: "lin",
+				email: "lin@example.com",
+				avatarUrl: landscape,
+			}}
+		/>
+		<SkeletonPeer />
+	</Section>
+);
+
 export const UserShowcase = () => (
 	<Group title="User">
 		<AvatarShowcase />
 		<AvatarGroupShowcase />
 		<UserExample />
+		<PeerShowcase />
 	</Group>
 );
