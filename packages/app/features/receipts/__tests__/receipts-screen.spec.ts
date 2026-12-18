@@ -219,6 +219,28 @@ test.describe("Sorting and filters", () => {
 		}
 	});
 
+	test("Clearing search preserves the ownership filter", async ({
+		page,
+		mockReceipts,
+		searchReceiptsInput,
+		receiptPreview,
+	}) => {
+		const { receipts } = await mockReceipts();
+		const [first] = receipts;
+		assert.ok(first);
+		await page.navigate({
+			to: "/receipts",
+			search: { filters: { ownedByMe: true, query: first.name } },
+		});
+		await expect(receiptPreview).toHaveCount(1);
+		await searchReceiptsInput.clear();
+		await page.expectUrl({
+			to: "/receipts",
+			search: { filters: { ownedByMe: true } },
+		});
+		await expect(receiptPreview).toHaveCount(receipts.length);
+	});
+
 	test("Search filters receipts by name", async ({
 		mockReceipts,
 		openReceiptsScreen,

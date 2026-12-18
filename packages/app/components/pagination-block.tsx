@@ -48,11 +48,15 @@ function PaginationBlockShape<T>({
 		: undefined;
 
 	const [searchInput, setSearchInput] = React.useState(search?.value ?? "");
-	React.useEffect(() => {
-		search?.onValueChange(searchInput);
-	}, [searchInput, search]);
 	const searchBar = search ? (
-		<SearchBar {...search} value={searchInput} onValueChange={setSearchInput} />
+		<SearchBar
+			{...search}
+			value={searchInput}
+			onValueChange={(value) => {
+				setSearchInput(value);
+				search.onValueChange(value);
+			}}
+		/>
 	) : null;
 
 	return (

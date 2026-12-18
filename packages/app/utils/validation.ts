@@ -208,7 +208,7 @@ export const limitSchema = z.int().gt(0).max(MAX_LIMIT);
 export const directionSchema = z.enum(["forward", "backward"]);
 
 export const queryNoMinSchema = z.string().max(MAX_QUERY_LENGTH);
-const querySchema = queryNoMinSchema.min(MIN_QUERY_LENGTH);
+export const querySchema = queryNoMinSchema.min(MIN_QUERY_LENGTH);
 
 export const receiptsFiltersSchema = z.strictObject({
 	ownedByMe: z.boolean().optional(),

@@ -15,7 +15,7 @@ import {
 	limitSchema,
 	offsetSchema,
 	peerIdSchema,
-	receiptsFiltersSchema,
+	querySchema,
 	receiptsOrderBySchema,
 	resetPasswordTokenSchema,
 	voidUserTokenSchema,
@@ -130,7 +130,13 @@ export const searchParamsMapping = {
 	}),
 	"/_protected/receipts/": z.object({
 		sort: receiptsOrderBySchema.default("date-desc").catch("date-desc"),
-		filters: receiptsFiltersSchema.default({}).catch({}),
+		filters: z
+			.strictObject({
+				ownedByMe: z.boolean().optional().catch(undefined),
+				query: querySchema.optional().catch(undefined),
+			})
+			.default({})
+			.catch({}),
 		limit: limitSchema.optional().catch(undefined),
 		offset: offsetSchema.default(0).catch(0),
 	}),
