@@ -1,0 +1,30 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"1bd2bb84-090f-4a6c-9073-057086a843c2\"}]": {
+			"state": {
+				"data": {
+					"issued": "2019-12-29"
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receipts.update": [
+			{
+				"state": {
+					"error": null,
+					"isPaused": false,
+					"status": "pending",
+					"variables": {
+						"id": "1bd2bb84-090f-4a6c-9073-057086a843c2",
+						"update": {
+							"type": "issued",
+							"issued": "2019-12-29"
+						}
+					}
+				}
+			}
+		]
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"7375aaf0-359f-4f8d-a01f-5bf8f63a6678\"}]": {
+			"state": {
+				"data": {
+					"currencyCode": "EUR"
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receipts.update": [
+			{
+				"state": {
+					"error": null,
+					"isPaused": false,
+					"status": "pending",
+					"variables": {
+						"id": "7375aaf0-359f-4f8d-a01f-5bf8f63a6678",
+						"update": {
+							"type": "currencyCode",
+							"currencyCode": "EUR"
+						}
+					}
+				}
+			}
+		]
+	}
+}

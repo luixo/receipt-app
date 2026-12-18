@@ -1,0 +1,26 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"1bd2bb84-090f-4a6c-9073-057086a843c2\"}]": {
+			"state": {
+				"data": {
+					"issued": "2020-01-01"
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receipts.update": {
+			"0": {
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Mock \"receipts.update\" error"
+					},
+					"failureCount": 1,
+					"status": "error"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,23 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"48eeba3b-5987-4930-a1e3-55f29dc145cf\"}]": {
+			"state": {
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receipts.remove": {
+			"0": {
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Mock \"receipts.remove\" error"
+					},
+					"failureCount": 1,
+					"status": "error"
+				}
+			}
+		}
+	}
+}

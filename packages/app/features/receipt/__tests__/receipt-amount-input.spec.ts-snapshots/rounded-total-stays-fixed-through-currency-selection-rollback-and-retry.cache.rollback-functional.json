@@ -1,0 +1,26 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"7375aaf0-359f-4f8d-a01f-5bf8f63a6678\"}]": {
+			"state": {
+				"data": {
+					"currencyCode": "USD"
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receipts.update": {
+			"0": {
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Mock \"receipts.update\" error"
+					},
+					"failureCount": 1,
+					"status": "error"
+				}
+			}
+		}
+	}
+}

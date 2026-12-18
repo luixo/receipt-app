@@ -1,0 +1,17 @@
+{
+	"queries": {
+		"currency.top:[{\"options\":{\"type\":\"receipts\"}}]": {
+			"state": {
+				"data": {
+					"items": []
+				},
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		}
+	}
+}

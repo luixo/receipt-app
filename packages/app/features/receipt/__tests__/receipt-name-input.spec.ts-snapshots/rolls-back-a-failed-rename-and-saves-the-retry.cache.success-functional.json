@@ -1,0 +1,30 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"af6c2999-c7ce-4107-a81c-0b491a07c631\"}]": {
+			"state": {
+				"data": {
+					"name": "Dinner"
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receipts.update": {
+			"1": {
+				"state": {
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"id": "af6c2999-c7ce-4107-a81c-0b491a07c631",
+						"update": {
+							"type": "name",
+							"name": "Dinner"
+						}
+					}
+				}
+			}
+		}
+	}
+}

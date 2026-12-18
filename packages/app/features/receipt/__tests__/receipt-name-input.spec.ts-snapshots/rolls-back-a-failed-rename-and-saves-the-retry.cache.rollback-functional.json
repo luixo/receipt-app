@@ -1,0 +1,26 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"af6c2999-c7ce-4107-a81c-0b491a07c631\"}]": {
+			"state": {
+				"data": {
+					"name": "suggero vereor thorax"
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receipts.update": {
+			"0": {
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Mock \"receipts.update\" error"
+					},
+					"failureCount": 1,
+					"status": "error"
+				}
+			}
+		}
+	}
+}

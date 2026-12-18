@@ -45,17 +45,17 @@ export const ReceiptRemoveButton: React.FC<Props> = ({
 	);
 
 	return (
-		<Dropdown
-			items={[
-				{
-					key: "remove",
-					children: (
-						<RemoveComponent
-							onRemove={removeReceipt}
-							mutation={removeReceiptMutation}
-							subtitle={t("receipt.removeButton.confirmSubtitle")}
-						>
-							{({ openModal }) => (
+		<RemoveComponent
+			onRemove={removeReceipt}
+			mutation={removeReceiptMutation}
+			subtitle={t("receipt.removeButton.confirmSubtitle")}
+		>
+			{({ openModal }) => (
+				<Dropdown
+					items={[
+						{
+							key: "remove",
+							children: (
 								<View
 									className="flex-row items-center gap-1 text-danger"
 									onPress={
@@ -65,15 +65,19 @@ export const ReceiptRemoveButton: React.FC<Props> = ({
 									<Icon name="trash" className="m-1 size-4" />
 									<Text>{t("receipt.removeButton.text")}</Text>
 								</View>
-							)}
-						</RemoveComponent>
-					),
-				},
-			]}
-		>
-			<Button variant="outline" isIconOnly>
-				<Icon name="ellipsis" className="size-4" />
-			</Button>
-		</Dropdown>
+							),
+						},
+					]}
+				>
+					<Button
+						variant="outline"
+						isIconOnly
+						isDisabled={removeReceiptMutation.isPending}
+					>
+						<Icon name="ellipsis" className="size-4" />
+					</Button>
+				</Dropdown>
+			)}
+		</RemoveComponent>
 	);
 };

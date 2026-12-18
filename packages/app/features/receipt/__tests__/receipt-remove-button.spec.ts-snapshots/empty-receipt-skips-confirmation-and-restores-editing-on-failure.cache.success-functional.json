@@ -1,0 +1,38 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"48eeba3b-5987-4930-a1e3-55f29dc145cf\"}]": {
+			"state": {
+				"dataUpdateCount": 1
+			}
+		},
+		"receipts.getPaged:[{\"cursor\":0,\"filters\":{},\"limit\":10,\"orderBy\":\"date-desc\"}]": {
+			"state": {
+				"data": {
+					"count": 0,
+					"cursor": 0,
+					"items": []
+				},
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		}
+	},
+	"mutations": {
+		"receipts.remove": {
+			"1": {
+				"state": {
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"id": "48eeba3b-5987-4930-a1e3-55f29dc145cf"
+					}
+				}
+			}
+		}
+	}
+}
