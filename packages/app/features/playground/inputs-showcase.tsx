@@ -152,6 +152,25 @@ const NumberInputShowcase = () => {
 				minValue={0}
 			/>
 			<Text>Value: {value}</Text>
+			<NumberInput
+				label="Quantity"
+				defaultValue={123_456_789.125}
+				fractionDigits={3}
+			/>
+			<NumberInput
+				label="Refund"
+				defaultValue={-42.5}
+				fractionDigits={2}
+				formatOptions={{ style: "currency", currency: "USD" }}
+				isReadOnly
+			/>
+			<NumberInput
+				label="Share"
+				defaultValue={-1}
+				fractionDigits={2}
+				isInvalid
+				errorMessage="Enter a positive amount"
+			/>
 		</Section>
 	);
 };
