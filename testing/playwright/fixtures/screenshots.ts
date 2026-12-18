@@ -22,6 +22,9 @@ import { toastsFixtures as toastsTest } from "./toasts";
 const FRAME_LENGTH = 33;
 const DELAY_FRAME_COUNT = 5;
 
+const PROBE_LENGTH = 20;
+const MINIMUM_PROBE_RUN = 3;
+
 type JimpImage = Awaited<ReturnType<typeof Jimp.fromBuffer>>;
 
 const rootDir = path.join(import.meta.dirname, "../../..");
@@ -63,16 +66,25 @@ const mergeClip = async (
 	return mergeClip(rest, mergeBoundingBoxes(boundingBox, acc));
 };
 
-const getPixelColor = (
-	image: JimpImage,
-	boundingBox: BoundingBox,
-	[x, y]: [number, number],
-) => {
+const getPixelColor = ({
+	image,
+	boundingBox,
+	location: [x, y],
+	expandPixels = 0,
+}: {
+	image: JimpImage;
+	boundingBox: BoundingBox;
+	location: [number, number];
+	expandPixels?: number;
+}) => {
 	const { width, height } = boundingBox;
 	if (x < 0 || y < 0 || x >= width || y >= height) {
 		return;
 	}
-	const color = image.getPixelColor(Math.floor(x), Math.floor(y));
+	const color = image.getPixelColor(
+		Math.floor(x + expandPixels),
+		Math.floor(y + expandPixels),
+	);
 	// We currently ignore transparency component
 	return `#${color.toString(16).padStart(8, "0").slice(0, 6)}` as const;
 };
@@ -116,7 +128,7 @@ const getExpectedPixel = (
 	};
 };
 
-const findStablePixel = (pixels: string[], minimumRun = 3) => {
+const findStablePixel = (pixels: string[], minimumRun = MINIMUM_PROBE_RUN) => {
 	for (let start = 0; start < pixels.length; start += 1) {
 		let end = start + 1;
 		while (end < pixels.length && pixels[end] === pixels[start]) {
@@ -134,7 +146,7 @@ const findStablePixel = (pixels: string[], minimumRun = 3) => {
 const getPixelProbeHint = (pixels: string[], colorMode: ColorMode) => {
 	const stable = findStablePixel(pixels);
 	if (!stable) {
-		return "No stable pixel found in the first 20 diagonal probes.";
+		return `No stable pixel found in the first ${PROBE_LENGTH} diagonal probes.`;
 	}
 	const color = stable.color.slice(0, 7);
 	const preset = (
@@ -143,19 +155,31 @@ const getPixelProbeHint = (pixels: string[], colorMode: ColorMode) => {
 			PixelsPreset
 		>
 	)[color];
-	return `Found stable pixel at [${stable.location.join(",")}]. ${preset ? `Do you want to use preset ${preset}?` : `It's a novel color ${color}.`}`;
+	return `[${colorMode}] Found stable pixel at [${stable.location.join(",")}]. ${preset ? `Do you want to use preset ${preset}?` : `It's a novel color ${color}.`}`;
 };
 
-const getPixelMatchErrors = (
-	image: JimpImage,
-	boundingBox: BoundingBox,
-	getExpectedPixels: GetExpectedPixels,
-	colorMode: ColorMode,
-) => {
+const getPixelMatchErrors = ({
+	image,
+	boundingBox,
+	getExpectedPixels,
+	colorMode,
+	expandPixels,
+}: {
+	image: JimpImage;
+	boundingBox: BoundingBox;
+	getExpectedPixels: GetExpectedPixels;
+	colorMode: ColorMode;
+	expandPixels?: number;
+}) => {
 	const pixelMatches = getExpectedPixels({ boundingBox }).map(
-		({ rgb: expectedColor, location: [x, y] }) => {
-			const actualColor = getPixelColor(image, boundingBox, [x, y]);
-			return { actualColor, expectedColor, location: [x, y] };
+		({ rgb: expectedColor, location }) => {
+			const actualColor = getPixelColor({
+				image,
+				boundingBox,
+				location,
+				expandPixels,
+			});
+			return { actualColor, expectedColor, location };
 		},
 	);
 	return pixelMatches
@@ -189,17 +213,26 @@ const joinImagesHorizontally = async (buffers: Buffer[], color: number) => {
 	return canvas;
 };
 
+const withExpansion = (boundingBox: BoundingBox, expansion = 0) => ({
+	x: Math.max(boundingBox.x - expansion, 0),
+	y: Math.max(boundingBox.y - expansion, 0),
+	width: Math.min(boundingBox.width + 2 * expansion, Infinity),
+	height: Math.min(boundingBox.height + 2 * expansion, Infinity),
+});
+
 const stableScreenshot = async (
 	{
 		page,
 		delayBetweenShots = FRAME_LENGTH * DELAY_FRAME_COUNT,
 		locator,
+		expandPixels,
 		getExpectedPixels,
 		...options
 	}: PageScreenshotOptions & {
 		page: Page;
 		delayBetweenShots?: number;
 		locator?: Locator | Locator[];
+		expandPixels?: number;
 		getExpectedPixels: GetExpectedPixels;
 	},
 	colorMode: ColorMode,
@@ -232,7 +265,10 @@ const stableScreenshot = async (
 	});
 	while (checks.length !== 0) {
 		const clipBoundingBox = locator
-			? await mergeClip(Array.isArray(locator) ? locator : [locator])
+			? withExpansion(
+					await mergeClip(Array.isArray(locator) ? locator : [locator]),
+					expandPixels,
+				)
 			: undefined;
 		// see https://github.com/microsoft/TypeScript/issues/9998
 		// "bad behavior on locals" section
@@ -248,14 +284,14 @@ const stableScreenshot = async (
 							kind: "screenshot",
 						}),
 					),
-				) as "failed-screenshot.png";
+				);
 				await fs.mkdir(path.dirname(failedScreenshotPath), { recursive: true });
 				await image.write(failedScreenshotPath);
 				errors.push(
 					`Use \`open ${path.relative(rootDir, failedScreenshotPath)}\` to see the failed screenshot`,
 				);
 				const pixels = Array.from(
-					{ length: Math.min(20, image.width, image.height) },
+					{ length: Math.min(PROBE_LENGTH, image.width, image.height) },
 					(_, coordinate) =>
 						`#${image.getPixelColor(coordinate, coordinate).toString(16).padStart(8, "0")}`,
 				);
@@ -271,12 +307,13 @@ const stableScreenshot = async (
 				prevScreenshot = await makeScreenshot(clipBoundingBox);
 				const image = await Jimp.fromBuffer(prevScreenshot.buffer);
 				const boundingBox = clipBoundingBox || getImageBoundingBox(image);
-				errors = getPixelMatchErrors(
+				errors = getPixelMatchErrors({
 					image,
 					boundingBox,
 					getExpectedPixels,
 					colorMode,
-				);
+					expandPixels,
+				});
 				if (errors.length === 0) {
 					checks.shift();
 				}
@@ -326,6 +363,7 @@ type ScreenshotsFixtures = {
 			Parameters<ReturnType<Expect>["toMatchSnapshot"]>[0] & {
 				pixelsPreset?: PixelsPreset;
 				shift?: PixelShift;
+				expandPixels?: number;
 				noStickyMenuMask?: boolean;
 				hideStickyMenu?: boolean;
 			},
@@ -367,6 +405,7 @@ export const screenshotsFixtures = test.extend<
 					shift,
 					noStickyMenuMask,
 					hideStickyMenu,
+					expandPixels,
 					...restScreenshotOptions
 				} = {},
 			) => {
@@ -422,6 +461,7 @@ export const screenshotsFixtures = test.extend<
 										: [...mask, stickyMenu],
 								animations,
 								timeout,
+								expandPixels,
 								...restScreenshotOptions,
 								getExpectedPixels: ({ boundingBox }) => [
 									getExpectedPixel(boundingBox, colorMode, pixelsPreset, shift),
