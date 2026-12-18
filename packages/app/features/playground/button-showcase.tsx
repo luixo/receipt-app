@@ -1,5 +1,6 @@
 import React from "react";
 
+import { PartButtons } from "~app/components/app/part-buttons";
 import { Button, ButtonGroup } from "~components/button";
 import { Icon } from "~components/icons";
 import { SaveButton } from "~components/save-button";
@@ -115,10 +116,26 @@ const SaveButtonShowcase = () => {
 	);
 };
 
+const PartButtonsShowcase = () => {
+	const [parts, setParts] = React.useState(1);
+	return (
+		<Section title="PartButtons">
+			<PartButtons
+				updatePart={setParts}
+				downDisabled={parts <= 1}
+				upDisabled={parts >= 4}
+			>
+				<Text>{parts} / 4</Text>
+			</PartButtons>
+		</Section>
+	);
+};
+
 export const ButtonShowcase = () => (
 	<Group title="Buttons">
 		<ButtonExample />
 		<ButtonGroupShowcase />
 		<SaveButtonShowcase />
+		<PartButtonsShowcase />
 	</Group>
 );
