@@ -66,7 +66,7 @@ const ButtonExample = () => {
 };
 
 const ButtonGroupShowcase = () => (
-	<Section title="ButtonGroup" className="items-center">
+	<Section title="ButtonGroup" wrapperClassName="items-center">
 		<Text>Primary</Text>
 		<ButtonGroup variant="primary">
 			<Button>First</Button>

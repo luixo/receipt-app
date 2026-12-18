@@ -57,6 +57,7 @@ export const useAvatarProps = ({
 	return {
 		...props,
 		ref,
+		showFallback: true,
 		// oxlint-disable-next-line typescript/strict-boolean-expressions
 		fallback: fallback || (
 			<BeamAvatar

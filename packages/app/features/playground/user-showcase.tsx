@@ -5,6 +5,10 @@ import { View } from "~components/view";
 
 import { Group, Section } from "./showcase-section";
 
+// Hardcoded base64 image
+const landscape =
+	"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAABDUlEQVR42u3P0QnCQBCE4ZRiC/ZiEWIrvip2aQM+aOAgoLlc9mZnV0IG9nnn/4bX9bzpGwQQQAABBBBAAAEEEGA3gPfzVo4GOD7u5XK650cDxDEa9X7DL4DOWK13GuoAFsNY7zG0AE5JVz1sMAEwRhLgcLqMF8FIBdAZQD1m+AIQGdGAqaEC6DIsSSIA1ek6gMJg1bdHWwAnwwkwzq0DAENhAABgyASAGeMFdSMAOsPTjQNgQ2FQor0AJ4N4YwYO+C9jCvACkhnzaQ4gwbC0SwPEMdqLZACXYdkKATgNXUNRAIwBTMQC7Az4eQagbXB+TgJUGZSfqYCIE0AAAQQQQAABBBBAAAEEEECAvQI+b1JEqHw2A60AAAAASUVORK5CYII=";
+
 const AvatarShowcase = () => (
 	<Section title="Avatar">
 		<View className="flex flex-row flex-wrap items-center gap-3">
@@ -12,6 +16,15 @@ const AvatarShowcase = () => (
 				<Avatar key={size} hashId={size} size={size} />
 			))}
 			<Avatar hashId="dimmed" dimmed />
+		</View>
+		<View className="flex-row items-center gap-3">
+			<Avatar image={{ url: landscape, alt: "Sunset" }} />
+			<Text>Image</Text>
+			<Avatar
+				image={{ url: "data:image/png;base64,AAAA", alt: "Broken image" }}
+				hashId="unavailable"
+			/>
+			<Text>Fallback</Text>
 		</View>
 	</Section>
 );
@@ -26,15 +39,8 @@ const AvatarGroupShowcase = () => (
 	</Section>
 );
 
-const BeamAvatarShowcase = () => (
-	<Section title="BeamAvatar">
-		<Avatar hashId="generated-beam" />
-		<Text>Generated fallback avatar</Text>
-	</Section>
-);
-
 const UserExample = () => (
-	<Section title="User">
+	<Section title="User" className="flex-row">
 		<User
 			name="Ada"
 			description="With generated avatar"
@@ -48,7 +54,6 @@ export const UserShowcase = () => (
 	<Group title="User">
 		<AvatarShowcase />
 		<AvatarGroupShowcase />
-		<BeamAvatarShowcase />
 		<UserExample />
 	</Group>
 );
