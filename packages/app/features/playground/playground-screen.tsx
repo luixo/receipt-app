@@ -10,17 +10,17 @@ import { View } from "~components/view";
 
 import { ButtonShowcase } from "./button-showcase";
 import { ColorsShowcase } from "./colors-showcase";
+import type { ShowcaseTab } from "./consts";
 import { DialogShowcase } from "./dialog-showcase";
 import { InputsShowcase } from "./inputs-showcase";
 import { LinksShowcase } from "./links-showcase";
 import { MiscShowcase } from "./misc-showcase";
-import type { ShowcaseType } from "./showcases";
 import { SkeletonShowcase } from "./skeleton-showcase";
 import { TextShowcase } from "./text-showcase";
 import { TogglesShowcase } from "./toggles-showcase";
 import { UserShowcase } from "./user-showcase";
 
-const showcases: Record<ShowcaseType, React.ComponentType> = {
+const showcases: Record<ShowcaseTab, React.ComponentType> = {
 	buttons: ButtonShowcase,
 	user: UserShowcase,
 	links: LinksShowcase,
@@ -31,7 +31,7 @@ const showcases: Record<ShowcaseType, React.ComponentType> = {
 	text: TextShowcase,
 	colors: ColorsShowcase,
 	misc: MiscShowcase,
-} as const;
+};
 
 export const PlaygroundScreen = () => {
 	const { t } = useTranslation();

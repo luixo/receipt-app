@@ -1,16 +1,14 @@
-import { capitalize, keys } from "remeda";
+import { capitalize } from "remeda";
 
-import type { ShowcaseType } from "~app/features/playground/showcases";
-import { showcases } from "~app/features/playground/showcases";
+import type { ShowcaseTab } from "~app/features/playground/consts";
+import { showcaseTabs } from "~app/features/playground/consts";
 import { expect, test as originalTest } from "~tests/frontend/fixtures";
 
-export const tabs = keys(showcases);
-
 const test = originalTest.extend<{
-	openShowcaseTab: (tab: ShowcaseType) => Promise<void>;
+	openShowcaseTab: (tab: ShowcaseTab) => Promise<void>;
 }>({
 	openShowcaseTab: ({ api, page }, use) =>
-		use(async (tab: ShowcaseType) => {
+		use(async (tab: ShowcaseTab) => {
 			await api.mockUtils.authPage();
 			await page.navigate({ to: "/playground" });
 			const tabElement = page.getByRole("tab", {
@@ -22,14 +20,14 @@ const test = originalTest.extend<{
 		}),
 });
 
-for (const tab of tabs) {
-	test(`Playground: ${tab}`, async ({
+for (const showcaseTab of showcaseTabs) {
+	test(`Playground: ${showcaseTab}`, async ({
 		openShowcaseTab,
 		page,
 		expectScreenshotWithSchemes,
 	}) => {
-		await openShowcaseTab(tab);
-		await expectScreenshotWithSchemes(tab.toLowerCase(), {
+		await openShowcaseTab(showcaseTab);
+		await expectScreenshotWithSchemes(showcaseTab.toLowerCase(), {
 			fullPage: true,
 			locator: page.getByRole("tabpanel"),
 			hideStickyMenu: true,

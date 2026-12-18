@@ -6,17 +6,8 @@ import { SaveButton } from "~components/save-button";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 
+import { buttonVariants } from "./consts";
 import { Group, Section } from "./showcase-section";
-
-const variants = [
-	"primary",
-	"secondary",
-	"tertiary",
-	"outline",
-	"ghost",
-	"danger",
-	"danger-soft",
-] as const;
 
 const ButtonExample = () => {
 	const [presses, setPresses] = React.useState(0);
@@ -24,7 +15,7 @@ const ButtonExample = () => {
 	return (
 		<Section title="Button">
 			<View className="flex flex-row flex-wrap gap-2">
-				{variants.map((variant) => (
+				{buttonVariants.map((variant) => (
 					<Button key={variant} variant={variant} onPress={countPress}>
 						{variant}
 					</Button>

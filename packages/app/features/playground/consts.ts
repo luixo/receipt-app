@@ -1,0 +1,23 @@
+export const showcaseTabs = [
+	"buttons",
+	"user",
+	"links",
+	"inputs",
+	"dialog",
+	"skeleton",
+	"toggles",
+	"text",
+	"colors",
+	"misc",
+] as const;
+export type ShowcaseTab = (typeof showcaseTabs)[number];
+
+export const buttonVariants = [
+	"primary",
+	"secondary",
+	"tertiary",
+	"outline",
+	"ghost",
+	"danger",
+	"danger-soft",
+] as const;
