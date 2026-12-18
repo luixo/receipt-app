@@ -152,6 +152,23 @@ test.describe("Openables", () => {
 			hideStickyMenu: true,
 		});
 	});
+
+	test("Active loading overlay", async ({
+		openShowcaseTab,
+		showcaseSection,
+		loader,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("dialog");
+		const overlay = showcaseSection("Overlay");
+		await overlay.getByRole("switch").press("Space");
+		await expect(overlay.locator(loader)).toBeVisible();
+		await expectScreenshotWithSchemes("overlay-loading", {
+			locator: overlay,
+			expandPixels: 12,
+			hideStickyMenu: true,
+		});
+	});
 });
 
 test.describe("Focus", () => {
