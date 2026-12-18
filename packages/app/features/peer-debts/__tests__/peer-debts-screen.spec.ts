@@ -48,9 +48,13 @@ test("On load", async ({
 	);
 });
 
-test("Transfer link preserves the peer", async ({ page, api, mockDebts }) => {
+test("Transfer link preserves the peer", async ({
+	page,
+	api,
+	mockDebts,
+	awaitCacheKey,
+}) => {
 	const { debtPeer } = await mockDebts();
-	api.mockFirst("peers.suggestTop", { items: [] });
 	api.mockFirst("peers.suggest", { cursor: 0, count: 0, items: [] });
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
 	await page.getByRole("button", { name: "Transfer debts" }).click();
@@ -58,15 +62,29 @@ test("Transfer link preserves the peer", async ({ page, api, mockDebts }) => {
 		to: "/debts/transfer",
 		search: { from: debtPeer.id },
 	});
+	await awaitCacheKey("peers.suggestTop", 2);
+	await expect(
+		page.getByTestId("peers-suggest").filter({ hasText: debtPeer.name }),
+	).toBeVisible();
 });
 
-test("Add link preserves the peer", async ({ page, api, mockDebts }) => {
+test("Add link preserves the peer", async ({
+	page,
+	mockDebts,
+	awaitCacheKey,
+}) => {
 	const { debtPeer } = await mockDebts();
-	api.mockFirst("currency.top", { items: [] });
-	api.mockFirst("peers.suggestTop", { items: [] });
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
 	await page.getByRole("button", { name: "Add debt" }).click();
 	await page.expectUrl({ to: "/debts/add", search: { peerId: debtPeer.id } });
+	await awaitCacheKey("currency.top");
+	await awaitCacheKey("peers.suggestTop", {
+		input: { filterIds: [debtPeer.id], limit: 5 },
+		success: 1,
+	});
+	await expect(
+		page.getByTestId("peer").filter({ hasText: debtPeer.name }),
+	).toBeVisible();
 });
 
 test("Connected peers show debt sync status", async ({
