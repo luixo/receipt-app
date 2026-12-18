@@ -8,6 +8,7 @@ export const showcaseTabs = [
 	"toggles",
 	"text",
 	"colors",
+	"icons",
 	"misc",
 ] as const;
 export type ShowcaseTab = (typeof showcaseTabs)[number];

@@ -12,6 +12,7 @@ import { ButtonShowcase } from "./button-showcase";
 import { ColorsShowcase } from "./colors-showcase";
 import type { ShowcaseTab } from "./consts";
 import { DialogShowcase } from "./dialog-showcase";
+import { IconsShowcase } from "./icons-showcase";
 import { InputsShowcase } from "./inputs-showcase";
 import { LinksShowcase } from "./links-showcase";
 import { MiscShowcase } from "./misc-showcase";
@@ -30,6 +31,7 @@ const showcases: Record<ShowcaseTab, React.ComponentType> = {
 	toggles: TogglesShowcase,
 	text: TextShowcase,
 	colors: ColorsShowcase,
+	icons: IconsShowcase,
 	misc: MiscShowcase,
 };
 

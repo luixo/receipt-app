@@ -75,25 +75,6 @@ const DividerShowcase = () => (
 	</Section>
 );
 
-const IconShowcase = () => {
-	const [selected, setSelected] = React.useState("none");
-	return (
-		<Section title="Icon">
-			<View className="flex flex-row gap-2">
-				{(["eye", "plus", "login"] as const).map((name) => (
-					<Icon
-						key={name}
-						name={name}
-						className="size-8"
-						onClick={() => setSelected(name)}
-					/>
-				))}
-			</View>
-			<Text>Selected icon: {selected}</Text>
-		</Section>
-	);
-};
-
 const ImageCropperShowcase = () => {
 	const clickRef = React.useRef<() => void>(() => undefined);
 	const [image, setImage] = React.useState("");
@@ -222,7 +203,6 @@ export const MiscShowcase = () => (
 		<BadgeShowcase />
 		<CardShowcase />
 		<DividerShowcase />
-		<IconShowcase />
 		<ImageCropperShowcase />
 		<PaginationShowcase />
 		<ScrollViewShowcase />

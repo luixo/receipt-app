@@ -3,6 +3,7 @@ import { TouchableOpacity } from "react-native";
 
 import type { LucideIconName } from "@react-native-vector-icons/lucide";
 import { Lucide as LucideRaw } from "@react-native-vector-icons/lucide";
+import { keys } from "remeda";
 import type { SFSymbol } from "sf-symbols-typescript";
 import { withUniwind } from "uniwind";
 
@@ -65,6 +66,8 @@ export const glyphMapping = {
 	"eye-off": "eye-off",
 	ellipsis: "ellipsis",
 } satisfies Record<IconName, LucideIconName>;
+
+export const iconNames = keys(glyphMapping);
 
 export const sfMapping: Partial<
 	Record<IconName, SFSymbol | { default: SFSymbol; selected: SFSymbol }>

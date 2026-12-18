@@ -46,6 +46,7 @@ import {
 	UsersRound,
 	X,
 } from "lucide-react";
+import { keys } from "remeda";
 
 import { cn } from "~components/utils";
 
@@ -100,6 +101,7 @@ const mapping = {
 } satisfies Record<string, typeof ArrowLeft>;
 
 export type IconName = keyof typeof mapping;
+export const iconNames = keys(mapping);
 
 export type Props = Pick<
 	React.ComponentProps<(typeof mapping)["eye"]>,
