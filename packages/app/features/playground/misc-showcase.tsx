@@ -90,7 +90,7 @@ const ImageCropperShowcase = () => {
 	const [zoom, setZoom] = React.useState(1);
 	const [area, setArea] = React.useState("");
 	return (
-		<Section title="ImageCropper">
+		<Section title="Image Cropper">
 			<FileInput onClickRef={clickRef} onFileUpdate={setImage} />
 			<Button onPress={() => clickRef.current()}>Choose image to crop</Button>
 			{image ? (

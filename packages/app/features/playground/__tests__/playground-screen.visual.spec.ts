@@ -1,3 +1,4 @@
+import path from "node:path";
 import { capitalize } from "remeda";
 
 import { buttonVariants, showcaseTabs } from "~app/features/playground/consts";
@@ -262,5 +263,29 @@ test.describe("Focus", () => {
 			expandPixels: 4,
 			hideStickyMenu: true,
 		});
+	});
+});
+
+test("Image cropper with a loaded image", async ({
+	page,
+	openShowcaseTab,
+	showcaseSection,
+	expectScreenshotWithSchemes,
+}) => {
+	await openShowcaseTab("misc");
+	const cropper = showcaseSection("Image Cropper");
+	const chooser = page.waitForEvent("filechooser");
+	await cropper.getByRole("button", { name: "Choose image to crop" }).click();
+	const fileChooser = await chooser;
+	await fileChooser.setFiles(
+		path.resolve(
+			import.meta.dirname,
+			"../../../../../apps/mobile/assets/app-icon.png",
+		),
+	);
+	await cropper.scrollIntoViewIfNeeded();
+	await expectScreenshotWithSchemes("image-cropper", {
+		locator: cropper,
+		hideStickyMenu: true,
 	});
 });
