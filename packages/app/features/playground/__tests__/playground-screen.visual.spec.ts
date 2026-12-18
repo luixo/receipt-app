@@ -1,7 +1,7 @@
 import { capitalize } from "remeda";
 
 import type { ShowcaseTab } from "~app/features/playground/consts";
-import { showcaseTabs } from "~app/features/playground/consts";
+import { buttonVariants, showcaseTabs } from "~app/features/playground/consts";
 import { expect, test as originalTest } from "~tests/frontend/fixtures";
 
 const test = originalTest.extend<{
@@ -127,4 +127,30 @@ test.describe("Openables", () => {
 			hideStickyMenu: true,
 		});
 	});
+});
+
+test.describe("Focus", () => {
+	for (const buttonVariant of buttonVariants) {
+		test(`Button focus ring: ${capitalize(buttonVariant)}`, async ({
+			page,
+			openShowcaseTab,
+			expectScreenshotWithSchemes,
+			skip,
+		}, testInfo) => {
+			skip(testInfo, "only-biggest");
+			await openShowcaseTab("buttons");
+			const firstButton = page
+				.getByRole("button", { name: buttonVariant })
+				.first();
+			await firstButton.focus();
+			await expect(firstButton).toBeFocused();
+			await expectScreenshotWithSchemes(`button-focus/${buttonVariant}`, {
+				locator: firstButton,
+				pixelsPreset: "surface",
+				shift: [-2, 20],
+				expandPixels: 5,
+				hideStickyMenu: true,
+			});
+		});
+	}
 });
