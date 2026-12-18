@@ -19,6 +19,9 @@ const ITEMS = ["Apple", "Banana", "Cherry"];
 const AutocompleteShowcase = () => {
 	const [inputValue, setInputValue] = React.useState("");
 	const [selectedKey, setSelectedKey] = React.useState<string | null>(null);
+	const matches = ITEMS.filter((item) =>
+		item.toLowerCase().includes(inputValue.toLowerCase()),
+	);
 	return (
 		<Section title="Autocomplete">
 			<Autocomplete
@@ -31,17 +34,19 @@ const AutocompleteShowcase = () => {
 				onSelectionChange={setSelectedKey}
 				isClearable
 			>
-				{[
-					{
-						key: "fruit",
-						title: "Fruit",
-						items: ITEMS.map((item) => ({
-							key: item,
-							textValue: item,
-							children: <Text>{item}</Text>,
-						})),
-					},
-				]}
+				{matches.length === 0
+					? []
+					: [
+							{
+								key: "fruit",
+								title: "Fruit",
+								items: matches.map((item) => ({
+									key: item,
+									textValue: item,
+									children: <Text>{item}</Text>,
+								})),
+							},
+						]}
 			</Autocomplete>
 			<Text>Selected: {selectedKey ?? "none"}</Text>
 		</Section>

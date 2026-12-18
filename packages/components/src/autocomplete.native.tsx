@@ -45,6 +45,7 @@ export const Autocomplete: React.FC<Props> = ({
 		}
 	};
 	const textContext = React.use(TextClassContext);
+	const emptyMessage = <Text>{emptyContent}</Text>;
 	return (
 		<Popover>
 			<Popover.Trigger ref={popoverRef}>
@@ -75,7 +76,7 @@ export const Autocomplete: React.FC<Props> = ({
 					>
 						<ScrollView className="max-h-50" onScroll={onScroll}>
 							{children.length === 0
-								? emptyContent
+								? emptyMessage
 								: children.map(({ key, title, items }) => (
 										<View key={key} className="flex-1 flex-col gap-1">
 											{title ? (

@@ -169,6 +169,22 @@ test.describe("Openables", () => {
 			hideStickyMenu: true,
 		});
 	});
+
+	test("Autocomplete with no matches", async ({
+		openShowcaseTab,
+		page,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("inputs");
+		await page.getByRole("combobox", { name: "Fruit" }).fill("Mango");
+		await expectScreenshotWithSchemes("empty", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 6,
+			hideStickyMenu: true,
+		});
+	});
 });
 
 test.describe("Focus", () => {
