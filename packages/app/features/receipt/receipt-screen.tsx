@@ -122,10 +122,6 @@ export const ReceiptScreen = suspendedFallback(
 									<LoadablePeerAvatar id={receipt.ownerPeerId} />
 									{isOwner ? (
 										<ReceiptSyncButton
-											key={
-												// This is required for stability of the hooks in the component
-												receipt.participants.length
-											}
 											receipt={receipt}
 											isLoading={deleteLoading}
 										/>

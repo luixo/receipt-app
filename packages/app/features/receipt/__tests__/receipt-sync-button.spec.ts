@@ -141,6 +141,8 @@ test.describe("Mutations", () => {
 	test("'debts.add' and 'debts.update'", async ({
 		api,
 		updateDebtsButton,
+		propagateDebtsButton,
+		syncedDebtsButton,
 		mockReceipt,
 		awaitCacheKey,
 		openReceiptWithDebts,
@@ -167,7 +169,9 @@ test.describe("Mutations", () => {
 					participants: opts.participants.slice(1),
 				}),
 		});
-		api.mockFirst("debts.add", ({ input: addedDebt }) => {
+		const pause = api.createPause();
+		api.mockFirst("debts.add", async ({ input: addedDebt }) => {
+			await pause.promise;
 			const debt = originalDebts.find(
 				({ peerId }) => peerId === addedDebt.peerId,
 			);
@@ -196,8 +200,13 @@ test.describe("Mutations", () => {
 		await openReceiptWithDebts(receipt);
 		const { nextQueryCache } = await snapshotQueries(async () => {
 			await updateDebtsButton.click();
-			await awaitCacheKey("debts.add", Math.ceil(originalDebts.length / 2));
-			await awaitCacheKey("debts.update", Math.floor(originalDebts.length / 2));
+			const additions = originalDebts.length - receiptDebts.length;
+			await awaitCacheKey("debts.add", { pending: additions });
+			await awaitCacheKey("debts.update", receiptDebts.length);
+			await expect(propagateDebtsButton).toBeDisabled();
+			pause.resolve();
+			await awaitCacheKey("debts.add", additions);
+			await expect(syncedDebtsButton).toBeVisible();
 		});
 		const addMutationsVariables = getMutationsByKey(
 			nextQueryCache,

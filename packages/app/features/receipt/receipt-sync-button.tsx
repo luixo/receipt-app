@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useParticipantsWithDebts } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type { Receipt } from "~app/trpc-types";
 import { isDebtInSyncWithReceipt } from "~app/utils/debts";
 import { getReceiptDebtName } from "~app/utils/receipt";
@@ -25,8 +26,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 	({ receipt, isLoading }) => {
 		const { t } = useTranslation(["receipts", "debts"]);
 		const trpc = useTRPC();
-		const { participantsWithDebts, syncableParticipants } =
-			useParticipantsWithDebts(receipt);
+		const { syncableParticipants } = useParticipantsWithDebts(receipt);
 		const ourDebtsParticipants = React.useMemo(
 			() =>
 				syncableParticipants.map(({ balance, currentDebt, peerId }) => {
@@ -76,74 +76,69 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 			[createdParticipants, receipt],
 		);
 
-		const addMutations = participantsWithDebts.map(() =>
-			useMutation(
-				trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
+		const { mutate: addDebt } = useMutation(
+			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
+		);
+		const { mutate: updateDebt } = useMutation(
+			trpc.debts.update.mutationOptions(
+				useTrpcMutationOptions(debtsUpdateOptions, {
+					context: ({ id }) => {
+						const participant = desyncedParticipants.find(
+							({ debt }) => debt.id === id,
+						);
+						return participant
+							? {
+									currDebt: { ...participant.debt, peerId: participant.peerId },
+								}
+							: skipToken;
+					},
+				}),
 			),
 		);
-		const updateMutations = participantsWithDebts.map(({ peerId }) => {
-			const matchedDesyncedParticipant = desyncedParticipants.find(
-				(participant) => participant.peerId === peerId,
-			);
-			return useMutation(
-				trpc.debts.update.mutationOptions(
-					useTrpcMutationOptions(debtsUpdateOptions, {
-						context: matchedDesyncedParticipant?.debt
-							? { currDebt: { ...matchedDesyncedParticipant.debt, peerId } }
-							: skipToken,
-					}),
-				),
-			);
-		});
+		const adding = useTrpcMutationStates<"debts.add">(
+			trpc.debts.add.mutationKey(),
+			({ receiptId }, mutation) =>
+				receiptId === receipt.id && mutation.state.status === "pending",
+		);
+		const updating = useTrpcMutationStates<"debts.update">(
+			trpc.debts.update.mutationKey(),
+			({ update }, mutation) =>
+				update.receiptId === receipt.id && mutation.state.status === "pending",
+		);
+		const isPropagating = adding.length !== 0 || updating.length !== 0;
 
 		const propagateDebts = React.useCallback(() => {
 			for (const participant of nonCreatedParticipants) {
-				const participantIndex = participantsWithDebts.findIndex(
-					({ peerId }) => peerId === participant.peerId,
-				);
-				const matchedMutation = addMutations[participantIndex];
-				if (matchedMutation) {
-					matchedMutation.mutate({
-						note: getReceiptDebtName(receipt.name),
-						currencyCode: receipt.currencyCode,
-						peerId: participant.peerId,
-						amount: participant.sum,
-						timestamp: receipt.issued,
-						receiptId: receipt.id,
-					});
-				}
+				addDebt({
+					note: getReceiptDebtName(receipt.name),
+					currencyCode: receipt.currencyCode,
+					peerId: participant.peerId,
+					amount: participant.sum,
+					timestamp: receipt.issued,
+					receiptId: receipt.id,
+				});
 			}
 			for (const participant of desyncedParticipants) {
-				const participantIndex = participantsWithDebts.findIndex(
-					({ peerId }) => peerId === participant.peerId,
-				);
-				const matchedMutation = updateMutations[participantIndex];
-				if (matchedMutation) {
-					matchedMutation.mutate({
-						id: participant.debt.id,
-						update: {
-							amount: participant.sum,
-							currencyCode: receipt.currencyCode,
-							timestamp: receipt.issued,
-							receiptId: receipt.id,
-						},
-					});
-				}
+				updateDebt({
+					id: participant.debt.id,
+					update: {
+						amount: participant.sum,
+						currencyCode: receipt.currencyCode,
+						timestamp: receipt.issued,
+						receiptId: receipt.id,
+					},
+				});
 			}
 		}, [
 			nonCreatedParticipants,
 			desyncedParticipants,
-			participantsWithDebts,
-			addMutations,
+			addDebt,
 			receipt.name,
 			receipt.currencyCode,
 			receipt.issued,
 			receipt.id,
-			updateMutations,
+			updateDebt,
 		]);
-		const isPropagating =
-			addMutations.some((mutation) => mutation.isPending) ||
-			updateMutations.some((mutation) => mutation.isPending);
 
 		const emptyItemsAmount = receipt.items.filter(
 			(item) => item.consumers.length === 0,
