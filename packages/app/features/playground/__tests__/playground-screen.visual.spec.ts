@@ -205,6 +205,20 @@ test.describe("Openables", () => {
 			});
 		});
 	}
+
+	test("Expanded accordion", async ({
+		openShowcaseTab,
+		showcaseSection,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("misc");
+		const accordion = showcaseSection("Accordion");
+		await accordion.getByRole("button", { name: "First" }).click();
+		await expectScreenshotWithSchemes("accordion-expanded", {
+			locator: accordion,
+			hideStickyMenu: true,
+		});
+	});
 });
 
 test.describe("Focus", () => {
