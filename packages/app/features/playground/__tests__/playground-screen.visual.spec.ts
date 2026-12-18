@@ -127,6 +127,27 @@ test.describe("Openables", () => {
 			hideStickyMenu: true,
 		});
 	});
+
+	test("Open date picker", async ({
+		page,
+		openShowcaseTab,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("inputs");
+		await page
+			.getByRole("textbox", { name: "Date", exact: true })
+			.first()
+			.click();
+		const calendar = modal();
+		await expect(calendar.getByRole("grid")).toBeVisible();
+		await expectScreenshotWithSchemes("calendar", {
+			locator: calendar,
+			hideStickyMenu: true,
+			pixelsPreset: "surface",
+			shift: 12,
+		});
+	});
 });
 
 test.describe("Focus", () => {
