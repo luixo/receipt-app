@@ -142,7 +142,7 @@ const PaginationShowcase = () => {
 	const [page, setPage] = React.useState(1);
 	return (
 		<Section title="Pagination">
-			<Pagination total={20} page={page} onChange={setPage} />
+			<Pagination total={20} siblings={0} page={page} onChange={setPage} />
 			<Text>Page: {page}</Text>
 		</Section>
 	);
