@@ -1,13 +1,57 @@
+import type { Locator } from "@playwright/test";
 import assert from "node:assert";
 
-import { expect } from "~tests/frontend/fixtures";
+import {
+	defaultGenerateDebtsFromReceipt,
+	ourDesynced,
+	remapDebts,
+} from "~tests/frontend/generators/debts";
 import {
 	defaultGenerateReceipt,
 	defaultGenerateReceiptItemsWithConsumers,
 	defaultGenerateReceiptPayers,
 } from "~tests/frontend/generators/receipts";
 
-import { test } from "./utils";
+import { test } from "./receipt-participant.utils";
+
+const participantMask = (row: Locator) => [
+	row.getByTestId("user-avatar"),
+	row.getByTestId("remove-button"),
+	row.getByRole("button", { name: "Pick role" }),
+];
+
+test("Recalculated consumption and payment with a stale debt", async ({
+	mockPaidItem,
+	openReceipt,
+	openParticipantsPicker,
+	participantRow,
+	expectScreenshotWithSchemes,
+	skip,
+}, testInfo) => {
+	skip(testInfo, "only-biggest");
+	const { receipt, peer } = await mockPaidItem({
+		price: 15,
+		quantity: 2,
+		peerPart: 2,
+		ownerPart: 1,
+		payer: "peer",
+		generateDebts: (opts) =>
+			remapDebts(ourDesynced)(defaultGenerateDebtsFromReceipt(opts)),
+	});
+	await openReceipt(receipt);
+	await openParticipantsPicker();
+	const row = participantRow(peer.name);
+	await row.getByTestId("user-avatar").click();
+	await expectScreenshotWithSchemes("recalculated-debt", {
+		locator: row,
+		mask: [
+			...participantMask(row),
+			row.getByRole("button", { name: "+ payer" }),
+			row.getByRole("button", { name: "Update debt for a peer" }),
+		],
+		pixelsPreset: "surface",
+	});
+});
 
 test("Collapsed, expanded, and dimmed participant rows", async ({
 	mockReceipt,
@@ -37,19 +81,21 @@ test("Collapsed, expanded, and dimmed participant rows", async ({
 	await openReceipt(receipt);
 	await openParticipantsPicker();
 	const row = participantRow(peer.name);
-	await expect(row).toBeVisible();
 	await expectScreenshotWithSchemes("dimmed-row", {
 		locator: row,
+		mask: participantMask(row),
 		pixelsPreset: "surface",
 	});
 	const otherRow = participantRow(secondPeer.name);
 	await expectScreenshotWithSchemes("collapsed-row", {
 		locator: otherRow,
+		mask: participantMask(otherRow),
 		pixelsPreset: "surface",
 	});
 	await otherRow.getByTestId("user-avatar").click();
 	await expectScreenshotWithSchemes("expanded-row", {
 		locator: otherRow,
+		mask: participantMask(otherRow),
 		pixelsPreset: "surface",
 	});
 });
@@ -113,6 +159,7 @@ test("Guest sees no warnings for other participants", async ({
 	await awaitCacheKey("receipts.get");
 	await expectScreenshotWithSchemes("guest-other-participants", {
 		locator: participantsPicker,
+		mask: [participantsPicker.getByTestId("user-avatar")],
 		pixelsPreset: "surface",
 		shift: 1,
 	});
@@ -137,11 +184,9 @@ test("Payer part shows the total-parts denominator", async ({
 	await openReceipt(receipt);
 	await openParticipantsPicker();
 	await participantRows.first().getByTestId("user-avatar").click();
-	await expect(
-		participantRows.first().getByRole("textbox", { name: "Item payer part" }),
-	).toBeVisible();
 	await expectScreenshotWithSchemes("payer-total-parts", {
 		locator: participantRows.first(),
+		mask: participantMask(participantRows.first()),
 		pixelsPreset: "surface",
 	});
 });

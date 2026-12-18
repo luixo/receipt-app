@@ -1,7 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { formatCurrency } from "~app/utils/currency";
 import { getParticipantSums } from "~app/utils/receipt-item";
+import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateDebtsFromReceipt,
@@ -17,7 +19,152 @@ import {
 	defaultGenerateReceiptPayers,
 } from "~tests/frontend/generators/receipts";
 
-import { test } from "./utils";
+import { test } from "./receipt-participant.utils";
+
+test.describe("Participant balance", () => {
+	const payment = {
+		price: 12,
+		quantity: 2,
+		peerPart: 2,
+		ownerPart: 1,
+		payer: "peer",
+	} as const;
+
+	test("Receipt payer shares reduce the peer debt to zero", async ({
+		api,
+		page,
+		mockPaidItem,
+		openReceipt,
+		openParticipantsPicker,
+		participantRow,
+		participantPayerPart,
+		awaitCacheKey,
+		snapshotQueries,
+		icon,
+	}) => {
+		const { receipt, peer, debt } = await mockPaidItem({
+			...payment,
+			payer: "receiptOwner",
+		});
+		const total = payment.price * payment.quantity;
+		const consumed =
+			(total * payment.peerPart) / (payment.peerPart + payment.ownerPart);
+		const money = (value: number) =>
+			formatCurrency(localSettings.locale, receipt.currencyCode, value);
+		expect(debt.amount).toBe(consumed);
+		api.mockFirst("receiptItemConsumers.add", {
+			createdAt: Temporal.Now.zonedDateTimeISO(),
+		});
+		api.mockFirst("receiptItemConsumers.update", undefined);
+		await openReceipt(receipt);
+		await openParticipantsPicker();
+		const row = participantRow(peer.name);
+		await row.getByTestId("user-avatar").click();
+		await snapshotQueries(async () => {
+			await row.getByRole("button", { name: "+ payer" }).click();
+			await awaitCacheKey("receiptItemConsumers.add", 1);
+		});
+		await expect(
+			row.getByText(`Payed ${money(total / 2)} in total`),
+		).toBeVisible();
+		const warning = row.getByTestId("participant-debt-warning");
+		await warning.hover();
+		await expect(
+			page.getByText(
+				`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
+			),
+		).toBeVisible();
+		const part = participantPayerPart(peer.name);
+		await snapshotQueries(
+			async () => {
+				await part.fill(String(payment.peerPart));
+				await part.press("Tab");
+				await awaitCacheKey("receiptItemConsumers.update", 1);
+			},
+			{ name: "balanced" },
+		);
+		await expect(
+			row.getByText(`Payed ${money(consumed)} in total`),
+		).toBeVisible();
+		await expect(warning).not.toBeAttached();
+		await expect(row.filter({ has: icon("zero") })).toBeVisible();
+		await expect(
+			row.getByRole("button", { name: "Update debt for a peer" }),
+		).not.toBeAttached();
+	});
+
+	test("Updates the peer debt after last payer removal", async ({
+		api,
+		checkBalanceChange,
+		itemPayers,
+		modal,
+		awaitCacheKey,
+	}) => {
+		api.mockFirst("receiptItemPayers.remove", undefined);
+		await checkBalanceChange(
+			payment,
+			{ payer: "receiptOwner" },
+			async ({ peer, item }) => {
+				await itemPayers.click();
+				await modal()
+					.getByRole("option")
+					.filter({ hasNotText: peer.name })
+					.click();
+				await awaitCacheKey("receiptItemPayers.remove", {
+					success: 1,
+					input: { itemId: item.id, peerId: peer.id },
+				});
+				await expect(itemPayers).not.toContainText(peer.name);
+			},
+		);
+	});
+
+	test("Updates the peer debt after consumer part", async ({
+		api,
+		checkBalanceChange,
+		itemPart,
+		card,
+		awaitCacheKey,
+	}) => {
+		const peerPart = 3;
+		api.mockFirst("receiptItemConsumers.update", undefined);
+		await checkBalanceChange(payment, { peerPart }, async () => {
+			await itemPart(
+				payment.peerPart,
+				payment.peerPart + payment.ownerPart,
+			).click();
+			const part = card.getByRole("textbox", { name: "Item consumer part" });
+			await part.fill(String(peerPart));
+			await part.press("Tab");
+			await awaitCacheKey("receiptItemConsumers.update", 1);
+			await expect(
+				itemPart(peerPart, peerPart + payment.ownerPart),
+			).toBeVisible();
+		});
+	});
+
+	for (const [field, value] of [
+		["price", 15],
+		["quantity", 3],
+	] as const) {
+		test(`Updates the peer debt after item ${field}`, async ({
+			api,
+			checkBalanceChange,
+			itemPrice,
+			itemQuantity,
+			awaitCacheKey,
+		}) => {
+			api.mockFirst("receiptItems.update", undefined);
+			const input = { price: itemPrice, quantity: itemQuantity }[field];
+			await checkBalanceChange(payment, { [field]: value }, async () => {
+				await input.fill(String(value));
+				await input.press("Tab");
+				await awaitCacheKey("receiptItems.update", 1);
+				await expect(input).toHaveValue(String(value));
+			});
+		});
+	}
+});
 
 test.describe("Owner", () => {
 	test("Collapsed and expanded participant shows consumption, payment and receipt-level payer", async ({

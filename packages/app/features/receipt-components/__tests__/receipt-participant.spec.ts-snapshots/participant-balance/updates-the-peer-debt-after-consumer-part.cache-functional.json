@@ -1,0 +1,39 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"e7b85020-eff1-4ee8-880a-327d2867a298\"}]": {
+			"state": {
+				"data": {
+					"items": {
+						"0": {
+							"consumers": {
+								"0": {
+									"part": 3
+								}
+							}
+						}
+					}
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receiptItemConsumers.update": [
+			{
+				"state": {
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"itemId": "347e6b8b-1c67-411c-809c-53f5a7698db1",
+						"peerId": "ef316ce0-5be7-46f5-bf5d-bd2a50808fbe",
+						"update": {
+							"type": "part",
+							"part": 3
+						}
+					}
+				}
+			}
+		]
+	}
+}

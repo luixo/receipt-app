@@ -1,0 +1,34 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"9a85f847-1048-4059-b8bb-dee3e39cf9db\"}]": {
+			"state": {
+				"data": {
+					"items": {
+						"0": {
+							"quantity": 3
+						}
+					}
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receiptItems.update": [
+			{
+				"state": {
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"id": "740d1447-eeea-43dc-b4be-a95178c5ba81",
+						"update": {
+							"type": "quantity",
+							"quantity": 3
+						}
+					}
+				}
+			}
+		]
+	}
+}

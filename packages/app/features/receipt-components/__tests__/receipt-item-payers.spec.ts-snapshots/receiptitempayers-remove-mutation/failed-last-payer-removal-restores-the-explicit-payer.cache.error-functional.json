@@ -1,0 +1,36 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"8a215c7f-6c8b-468e-ae5d-94e7390ff6e2\"}]": {
+			"state": {
+				"data": {
+					"items": {
+						"0": {
+							"payers": {
+								"0": {
+									"peerId": "c5a6af81-8fa3-4dbb-93c8-443ac23291fd",
+									"part": 1,
+									"createdAt": "2020-01-01T00:00:00+00:00[UTC]"
+								}
+							}
+						}
+					}
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"receiptItemPayers.remove": {
+			"0": {
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Mock \"receiptItemPayers.remove\" error"
+					},
+					"failureCount": 1,
+					"status": "error"
+				}
+			}
+		}
+	}
+}

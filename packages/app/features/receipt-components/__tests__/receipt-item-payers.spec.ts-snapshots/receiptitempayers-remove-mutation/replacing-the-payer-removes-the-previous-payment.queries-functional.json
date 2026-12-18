@@ -1,0 +1,8 @@
+{
+	"receiptItemPayers.add": {
+		"clientCalls": 1
+	},
+	"receiptItemPayers.remove": {
+		"clientCalls": 1
+	}
+}

@@ -1,0 +1,167 @@
+import { mergeTests } from "@playwright/test";
+import assert from "node:assert";
+
+import type { Debt, Peer, Receipt, ReceiptItem } from "~app/trpc-types";
+import { formatCurrency } from "~app/utils/currency";
+import { localSettings } from "~tests/frontend/consts";
+import { expect } from "~tests/frontend/fixtures";
+import type { GenerateDebtsFromReceipt } from "~tests/frontend/generators/debts";
+import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
+import {
+	defaultGenerateReceiptBase,
+	defaultGenerateReceiptItems,
+	defaultGenerateReceiptPayers,
+} from "~tests/frontend/generators/receipts";
+
+import { test as itemTest } from "./receipt-item.utils";
+import { test as participantTest } from "./utils";
+
+type Payment = {
+	price: number;
+	quantity: number;
+	peerPart: number;
+	ownerPart: number;
+	payer: "peer" | "receiptOwner";
+};
+
+type PaidItem = {
+	receipt: Receipt;
+	item: ReceiptItem;
+	peer: Pick<Peer, "id" | "name">;
+	debt: Debt;
+};
+
+type Fixtures = {
+	mockPaidItem: (
+		payment: Payment & { generateDebts?: GenerateDebtsFromReceipt },
+	) => Promise<PaidItem>;
+	checkBalanceChange: (
+		before: Payment,
+		change: Partial<Payment>,
+		edit: (data: PaidItem) => Promise<void>,
+	) => Promise<void>;
+};
+
+export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
+	mockPaidItem: ({ mockReceipt }, use) =>
+		use(
+			async ({
+				payer,
+				price,
+				quantity,
+				peerPart,
+				ownerPart,
+				generateDebts,
+			}) => {
+				const { receipt, peers, receiptDebts } = await mockReceipt({
+					generateDebts,
+					generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+					generateReceiptBase: (opts) => ({
+						...defaultGenerateReceiptBase(opts),
+						currencyCode: "USD",
+					}),
+					generateReceiptItems: (opts) =>
+						defaultGenerateReceiptItems(opts)
+							.slice(0, 1)
+							.map((item) => ({
+								...item,
+								price,
+								quantity,
+							})),
+					generateReceiptPayers: (opts) =>
+						defaultGenerateReceiptPayers({
+							...opts,
+							addSelf: payer === "receiptOwner",
+						}),
+					generateReceiptItemsWithConsumers: ({
+						receiptItems,
+						participants,
+					}) => {
+						const [consumer, owner] = participants;
+						assert.ok(consumer && owner);
+						const share = (
+							{ peerId, createdAt }: typeof consumer,
+							part: number,
+						) => ({ peerId, createdAt, part });
+						return receiptItems.map((item) => ({
+							...item,
+							consumers: [share(consumer, peerPart), share(owner, ownerPart)],
+							payers: payer === "peer" ? [share(consumer, 1)] : [],
+						}));
+					},
+				});
+				const [peer] = peers;
+				const [item] = receipt.items;
+				const [debt] = receiptDebts;
+				assert.ok(peer && item && debt);
+				return { receipt, item, peer, debt };
+			},
+		),
+	checkBalanceChange: (
+		{
+			api,
+			page,
+			mockPaidItem,
+			openReceipt,
+			itemPayers,
+			openParticipantsPicker,
+			participantRow,
+			participantRows,
+			awaitCacheKey,
+			snapshotQueries,
+		},
+		use,
+	) =>
+		use(async (before, change, edit) => {
+			const data = await mockPaidItem(before);
+			const { receipt, peer, item, debt } = data;
+			const { price, quantity, peerPart, ownerPart, payer } = {
+				...before,
+				...change,
+			};
+			const total = price * quantity;
+			const consumed = (total * peerPart) / (peerPart + ownerPart);
+			const paid = payer === "peer" ? total : 0;
+			const balance = consumed - paid;
+			const money = (value: number) =>
+				formatCurrency(localSettings.locale, receipt.currencyCode, value);
+			api.mockFirst("debts.update", {
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseUpdated: false,
+			});
+			await openReceipt(receipt);
+			await awaitCacheKey("debts.get", { input: { id: debt.id } });
+			await snapshotQueries(() => edit(data));
+			await expect(itemPayers).toContainText(paid ? peer.name : /@/);
+			await openParticipantsPicker();
+			const row = participantRow(peer.name);
+			const warning = row.getByTestId("participant-debt-warning");
+			await expect(warning).toHaveText(money(consumed));
+			await expect(row.getByText(/^Payed/)).toHaveText(
+				paid ? [`Payed ${money(paid)}`] : [],
+			);
+			await expect(participantRows.first().getByText(/^Payed/)).toHaveText(
+				paid ? [] : [`Payed ${money(total)}`],
+			);
+			await warning.hover();
+			await expect(
+				page.getByText(
+					`Our debt is currently "${debt.amount}", but it should be "${balance}" according to the receipt.`,
+				),
+			).toBeVisible();
+			await row.getByTestId("user-avatar").click();
+			await expect(
+				row.getByText(`${item.name} - ${money(consumed)}`),
+			).toBeVisible();
+			await snapshotQueries(
+				async () => {
+					await row
+						.getByRole("button", { name: "Update debt for a peer" })
+						.click();
+					await awaitCacheKey("debts.update", 1);
+				},
+				{ name: "debt" },
+			);
+			await expect(warning).not.toBeAttached();
+		}),
+});

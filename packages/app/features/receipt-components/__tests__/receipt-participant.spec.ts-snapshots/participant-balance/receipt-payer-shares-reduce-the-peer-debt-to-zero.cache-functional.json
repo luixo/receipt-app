@@ -1,0 +1,41 @@
+{
+	"queries": {
+		"receipts.get:[{\"id\":\"8a78e989-1452-43be-88c1-fcc06dcf901f\"}]": {
+			"state": {
+				"data": {
+					"payers": {
+						"0": {
+							"peerId": "bf3406c0-958e-4de8-84e1-3c161df0566d",
+							"createdAt": "2020-01-01T00:00:00+00:00[UTC]"
+						},
+						"1": {
+							"peerId": "08ce786a-77ac-4aa4-a974-5a1bf50af0f6",
+							"part": 1,
+							"createdAt": "2019-12-28T04:14:30.844+00:00[UTC]"
+						}
+					}
+				},
+				"dataUpdateCount": 2
+			}
+		}
+	},
+	"mutations": {
+		"receiptItemConsumers.add": [
+			{
+				"state": {
+					"data": {
+						"createdAt": "2020-01-01T00:00:00+00:00[UTC]"
+					},
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"itemId": "8a78e989-1452-43be-88c1-fcc06dcf901f",
+						"peerId": "bf3406c0-958e-4de8-84e1-3c161df0566d",
+						"part": 1
+					}
+				}
+			}
+		]
+	}
+}

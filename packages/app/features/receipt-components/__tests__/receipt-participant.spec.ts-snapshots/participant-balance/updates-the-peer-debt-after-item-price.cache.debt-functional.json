@@ -1,0 +1,41 @@
+{
+	"queries": {
+		"debts.get:[{\"id\":\"04d8bfea-d751-4391-a137-6e88928ee76c\"}]": {
+			"state": {
+				"data": {
+					"amount": -10
+				},
+				"dataUpdateCount": 2
+			}
+		},
+		"receipts.get:[{\"id\":\"d7093020-9171-4250-8228-d716f5143b3c\"}]": {
+			"state": {
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"debts.update": [
+			{
+				"state": {
+					"data": {
+						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+						"reverseUpdated": false
+					},
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"id": "04d8bfea-d751-4391-a137-6e88928ee76c",
+						"update": {
+							"amount": -10,
+							"currencyCode": "USD",
+							"timestamp": "2020-01-01",
+							"receiptId": "d7093020-9171-4250-8228-d716f5143b3c"
+						}
+					}
+				}
+			}
+		]
+	}
+}
