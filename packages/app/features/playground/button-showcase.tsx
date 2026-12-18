@@ -73,35 +73,30 @@ const ButtonGroupShowcase = () => (
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>
-			<Button>Fourth</Button>
 		</ButtonGroup>
 		<Text>Outline</Text>
 		<ButtonGroup variant="outline">
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>
-			<Button>Fourth</Button>
 		</ButtonGroup>
 		<Text>Secondary</Text>
 		<ButtonGroup variant="secondary">
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>
-			<Button>Fourth</Button>
 		</ButtonGroup>
 		<Text>Ghost</Text>
 		<ButtonGroup variant="ghost">
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>
-			<Button>Fourth</Button>
 		</ButtonGroup>
 		<Text>Danger / disabled</Text>
 		<ButtonGroup variant="danger" isDisabled>
 			<Button>First</Button>
 			<Button>Second</Button>
 			<Button>Third</Button>
-			<Button>Fourth</Button>
 		</ButtonGroup>
 	</Section>
 );
