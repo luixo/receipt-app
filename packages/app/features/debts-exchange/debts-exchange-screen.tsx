@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import { LoadablePeer } from "~app/components/app/loadable-peer";
 import { PageHeader } from "~app/components/page-header";
 import { PeerDebtsGroup } from "~app/components/peer-debts-group";
-import { getPathHooks } from "~app/utils/navigation";
+import { getPathHooks } from "~app/hooks/navigation";
 import { BackLink } from "~components/back-link";
 import { ButtonLink } from "~components/link";
 
+const { useParams } = getPathHooks("/_protected/debts/peer/$id/exchange/");
+
 export const DebtsExchangeScreen = () => {
-	const { useParams } = getPathHooks("/_protected/debts/peer/$id/exchange/");
 	const { id: peerId } = useParams();
 	const { t } = useTranslation("debts");
 	return (

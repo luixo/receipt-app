@@ -13,8 +13,11 @@ import {
 } from "expo-router";
 import { fromEntries, mapValues } from "remeda";
 
-import type { NavigationContextType } from "~app/contexts/navigation-context";
-import type { OutputRouteSearchParams, RouteId } from "~app/utils/navigation";
+import type {
+	OutputRouteSearchParams,
+	RouteId,
+	RouterHooks,
+} from "~app/utils/navigation";
 import { searchParamsMapping } from "~app/utils/navigation";
 import { updateSetStateAction } from "~utils/react";
 
@@ -54,7 +57,7 @@ const deserializeSearchParams = (
 const serializeSearchParams = (params: Record<string, unknown>) =>
 	defaultStringifySearch(params);
 
-export const navigationContext: NavigationContextType = {
+export const routerHooks: RouterHooks = {
 	useNavigate: () => {
 		const router = useRouter();
 		return (options) => {
@@ -79,10 +82,6 @@ export const navigationContext: NavigationContextType = {
 	},
 	usePush: () => (url) => {
 		void openURL(url);
-	},
-	useBack: () => {
-		const router = useRouter();
-		return () => router.back();
 	},
 	usePathname: () => {
 		const pathname = usePathname();

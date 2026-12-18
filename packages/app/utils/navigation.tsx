@@ -1,5 +1,3 @@
-import React from "react";
-
 import type { RegisteredRouter, RouteById } from "@tanstack/react-router";
 import type {
 	LinkOptions as RawLinkOptions,
@@ -8,7 +6,6 @@ import type {
 } from "@tanstack/router-core";
 import { z } from "zod";
 
-import { NavigationContext } from "~app/contexts/navigation-context";
 import {
 	confirmEmailTokenSchema,
 	currencyCodeSchema,
@@ -32,7 +29,7 @@ declare module "@react-types/shared" {
 
 export type RouteId = keyof FileRoutesById;
 export type RouteTo = keyof FileRoutesByTo;
-export type PathParams<K extends RouteId> = RouteById<
+type PathParams<K extends RouteId> = RouteById<
 	RegisteredRouter["routeTree"],
 	K
 >["types"]["allParams"];
@@ -75,38 +72,19 @@ export type LinkOptions<K extends RouteTo> = Omit<
 	"from" | "href"
 >;
 
-export const getPathHooks = <K extends RouteId>(key: K) => {
-	const useQueryState = <P extends keyof OutputRouteSearchParams<K>>(
+export type RouterHooks = {
+	useNavigate: () => <K extends RouteTo>(
+		options: Omit<RawNavigationOptions<TreeRouter, "/", K>, "from" | "href">,
+	) => void;
+	useParams: <K extends RouteId>(routeKey: K) => PathParams<K>;
+	usePush: () => (url: string) => void;
+	usePathname: () => string;
+	useSearchParams: <K extends RouteId>(key: K) => OutputRouteSearchParams<K>;
+	useUpdateSearchParam: <K extends RouteId>(
+		key: K,
+	) => <P extends keyof OutputRouteSearchParams<K>>(
 		param: P,
-	) => {
-		const { useSearchParams, useUpdateSearchParam } =
-			React.use(NavigationContext);
-		const searchParams = useSearchParams(key);
-		const getUpdateSearchParam = useUpdateSearchParam(key);
-		const setValue = getUpdateSearchParam(param);
-		return React.useMemo(
-			() => [searchParams[param], setValue] as SearchParamStateByRoute<K, P>,
-			[param, searchParams, setValue],
-		);
-	};
-	const useDefaultedQueryState = <
-		P extends keyof OutputRouteSearchParams<K>,
-		V extends OutputRouteSearchParams<K>[P],
-	>(
-		param: P,
-		defaultValue: V,
-	) => {
-		const [value, setValue] = useQueryState(param);
-		return [value === undefined ? defaultValue : value, setValue] as [
-			V,
-			SearchParamStateByRoute<K, P>[1],
-		];
-	};
-	const useParams = () => {
-		const { useParams: useParamsRaw } = React.use(NavigationContext);
-		return useParamsRaw<K>(key);
-	};
-	return { useQueryState, useDefaultedQueryState, useParams };
+	) => SearchParamStateByRoute<K, P>[1];
 };
 
 export const searchParamsMapping = {

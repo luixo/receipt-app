@@ -1,10 +1,10 @@
-import React from "react";
+import type React from "react";
 import { TouchableOpacity } from "react-native";
 
 import type { RightJoinProps } from "@heroui/react";
 import { keys, omit, pick } from "remeda";
 
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { useNavigate } from "~app/hooks/navigation";
 import type { LinkOptions, RouteTo } from "~app/utils/navigation";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
@@ -59,7 +59,6 @@ export const Link: React.FC<Props> = ({
 	className,
 	testID,
 }) => {
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 	return (
 		<TouchableOpacity

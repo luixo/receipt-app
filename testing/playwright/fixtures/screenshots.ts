@@ -74,7 +74,7 @@ const getPixelColor = ({
 }: {
 	image: JimpImage;
 	boundingBox: BoundingBox;
-	location: [number, number];
+	location: readonly [number, number];
 	expandPixels?: number;
 }) => {
 	const { width, height } = boundingBox;
@@ -90,7 +90,7 @@ const getPixelColor = ({
 };
 
 type BoundingBox = NonNullable<PageScreenshotOptions["clip"]>;
-type ExpectedPixel = { rgb: `#${string}`; location: [number, number] };
+type ExpectedPixel = { rgb: `#${string}`; location: readonly [number, number] };
 
 type PixelsPreset = keyof typeof pixelsPresetColors;
 
@@ -104,7 +104,7 @@ const pixelsPresetColors = {
 
 type PixelShift =
 	| number
-	| [number, number]
+	| readonly [number, number]
 	| ((boundingBox: BoundingBox) => [number, number]);
 
 const getExpectedPixel = (
@@ -452,7 +452,7 @@ export const screenshotsFixtures = test.extend<
 										rgb: "#ff00ff",
 										location: stickyMenuBoundingBox
 											? [stickyMenuBoundingBox.x, stickyMenuBoundingBox.y]
-											: [0, 0],
+											: ([0, 0] as const),
 									},
 						].filter(isNonNullish) as ExpectedPixel[];
 						return stableScreenshot(

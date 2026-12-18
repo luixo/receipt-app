@@ -1,21 +1,10 @@
-import React from "react";
-
 import type { SearchMiddleware } from "@tanstack/react-router";
-import {
-	stripSearchParams,
-	useParams,
-	useNavigate as useRawNavigate,
-	useRouter,
-	useRouterState,
-} from "@tanstack/react-router";
+import { stripSearchParams } from "@tanstack/react-router";
 import type { ValidateNavigateOptions } from "@tanstack/router-core";
 import { mapValues, omitBy } from "remeda";
 import { z } from "zod";
 
-import type { NavigationContextType } from "~app/contexts/navigation-context";
-import type { OutputRouteSearchParams, RouteId } from "~app/utils/navigation";
 import { searchParamsMapping } from "~app/utils/navigation";
-import { updateSetStateAction } from "~utils/react";
 
 declare module "@react-types/shared" {
 	// oxlint-disable-next-line typescript/consistent-type-definitions
@@ -23,49 +12,6 @@ declare module "@react-types/shared" {
 		routerOptions: ValidateNavigateOptions;
 	}
 }
-
-export const navigationContext: NavigationContextType = {
-	useNavigate: () => {
-		const navigate = useRawNavigate();
-		return (options) => {
-			void navigate(options);
-		};
-	},
-	usePush: () => {
-		const router = useRouter();
-		return (url) => router.history.push(url);
-	},
-	useBack: () => {
-		const router = useRouter();
-		return () => router.history.back();
-	},
-	useParams: (key) => useParams({ from: key }),
-	usePathname: () => useRouterState().location.pathname,
-	useSearchParams: <K extends RouteId>(key: K) => {
-		const router = useRouter();
-		return router.routesById[key].useSearch();
-	},
-	useUpdateSearchParam: <K extends RouteId>() => {
-		const navigate = useRawNavigate();
-		return React.useCallback(
-			(param) =>
-				(setStateAction, options = {}) => {
-					void navigate({
-						search: (prev) => ({
-							...prev,
-							[param]: updateSetStateAction(
-								setStateAction,
-								(prev as OutputRouteSearchParams<K>)[param],
-							),
-						}),
-						to: ".",
-						...options,
-					});
-				},
-			[navigate],
-		);
-	},
-};
 
 export const searchParamsWithDefaults = <
 	K extends keyof typeof searchParamsMapping,

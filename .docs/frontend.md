@@ -31,7 +31,7 @@ Each split component in `packages/components/src` is four files:
 
 ## Navigation
 
-Components never import from `@tanstack/react-router` directly. All navigation (navigate, params, pathname, search params) goes through `NavigationContext` from `~app/contexts/navigation-context`. Use `getPathHooks(routeId)` to get `useParams`, `useQueryState`, and `useDefaultedQueryState` for a specific route - on a screen level (to keep screen call and page names tightly coupled).
+Import navigation hooks from `~app/hooks/navigation`. Call `getPathHooks(routeId)` at module scope in the screen file so `useParams`, `useQueryState`, and `useDefaultedQueryState` stay stable across renders. The platform-specific hooks live in `~app/hooks/router.ts` and `router.native.ts`.
 
 ## Page layout
 

@@ -3,7 +3,7 @@ import React from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { DebtIntention } from "~app/trpc-types";
 import { useTRPC } from "~app/utils/trpc";
@@ -20,7 +20,6 @@ export const AcceptAllIntentionsButton: React.FC<Props> = ({
 }) => {
 	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 
 	const acceptMutations = intentions.map((intention) =>

@@ -29,7 +29,6 @@ import { Stack } from "~mobile/components/stack";
 import { useBaseUrl } from "~mobile/hooks/use-base-url";
 import { DevToolsProvider } from "~mobile/providers/devtools";
 import { resources } from "~mobile/utils/i18n";
-import { navigationContext } from "~mobile/utils/navigation";
 import { captureSentryError } from "~mobile/utils/sentry";
 import { storage } from "~mobile/utils/storage";
 import { storeContext } from "~mobile/utils/store";
@@ -136,7 +135,6 @@ const ClientProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
 					storeContext={storeContext}
 					storage={storage}
 					linksContext={linksContext}
-					navigationContext={navigationContext}
 					DevToolsProvider={DevToolsProvider}
 					ToastProvider={ToastProvider}
 					applyColorMode={(colorMode) => Uniwind.setTheme(colorMode)}

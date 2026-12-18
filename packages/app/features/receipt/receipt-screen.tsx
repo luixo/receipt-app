@@ -18,8 +18,8 @@ import {
 	ReceiptParticipants,
 	ReceiptParticipantsPreviewSkeleton,
 } from "~app/features/receipt-components/receipt-participants";
+import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
-import { getPathHooks } from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import { BackLink } from "~components/back-link";
 import { Icon } from "~components/icons";
@@ -52,9 +52,10 @@ const Header: React.FC<HeaderProps> = ({ startContent, ...props }) => (
 	/>
 );
 
+const { useParams } = getPathHooks("/_protected/receipts/$id");
+
 export const ReceiptScreen = suspendedFallback(
 	() => {
-		const { useParams } = getPathHooks("/_protected/receipts/$id");
 		const { id } = useParams();
 		const trpc = useTRPC();
 		const { data: receipt } = useSuspenseQuery(

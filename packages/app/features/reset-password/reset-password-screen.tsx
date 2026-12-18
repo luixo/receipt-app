@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -8,10 +8,9 @@ import { EmptyCard } from "~app/components/empty-card";
 import { ErrorMessage } from "~app/components/error-message";
 import { PageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
-import { getPathHooks } from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import { passwordSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
@@ -49,7 +48,6 @@ type Props = {
 const ResetPassword: React.FC<Props> = ({ token }) => {
 	const { t } = useTranslation("reset-password");
 	const trpc = useTRPC();
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 
 	const changePasswordMutation = useMutation(
@@ -139,8 +137,9 @@ const ResetPassword: React.FC<Props> = ({ token }) => {
 	);
 };
 
+const { useQueryState } = getPathHooks("/_public/reset-password");
+
 export const ResetPasswordScreen = () => {
-	const { useQueryState } = getPathHooks("/_public/reset-password");
 	const [token] = useQueryState("token");
 	const { t } = useTranslation("reset-password");
 	return (

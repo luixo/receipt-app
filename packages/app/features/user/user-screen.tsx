@@ -10,9 +10,9 @@ import { z } from "zod";
 
 import { PageHeader, SkeletonPageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { NavigationContext } from "~app/contexts/navigation-context";
 import { EmailVerificationCard } from "~app/features/email-verification/email-verification-card";
 import { ChangePasswordScreen } from "~app/features/user/change-password";
+import { useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
 import { noBatchContext, useTRPC } from "~app/utils/trpc";
@@ -103,7 +103,6 @@ const UserHeader: React.FC = suspendedFallback(
 export const UserScreen = () => {
 	const { t } = useTranslation("user");
 	const trpc = useTRPC();
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 

@@ -16,6 +16,7 @@ import { PeersSuggest } from "~app/components/app/peers-suggest";
 import { PageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { ShowResolvedDebtsOption } from "~app/features/settings/show-resolved-debts-option";
+import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
@@ -24,7 +25,6 @@ import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
-import { getPathHooks } from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
@@ -379,8 +379,9 @@ const DebtsListForm = suspendedFallback<{
 	},
 );
 
+const { useQueryState } = getPathHooks("/_protected/debts/transfer");
+
 export const DebtsTransferScreen = () => {
-	const { useQueryState } = getPathHooks("/_protected/debts/transfer");
 	const [fromId, setFromId] = useQueryState("from");
 	const [toId, setToId] = useQueryState("to");
 	const { t } = useTranslation("debts");

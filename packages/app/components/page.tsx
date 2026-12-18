@@ -1,9 +1,9 @@
-import React from "react";
+import type React from "react";
 
 import { AmountBadge } from "~app/components/amount-badge";
 import { PageWrapper } from "~app/components/page-wrapper";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { usePathname, useSearchParams } from "~app/hooks/navigation";
 import { Icon } from "~components/icons";
 import type { IconName } from "~components/icons";
 import { Link } from "~components/link";
@@ -72,7 +72,6 @@ type Props = {
 };
 
 export const Page: React.FC<Props> = ({ children, elements }) => {
-	const { usePathname, useSearchParams } = React.use(NavigationContext);
 	const pathname = usePathname();
 	const Wrapper = elements.find(
 		(element) => element.pathname === pathname,

@@ -9,11 +9,10 @@ import { PeersSuggest } from "~app/components/app/peers-suggest";
 import { SignButtonGroup } from "~app/components/app/sign-button-group";
 import type { Direction } from "~app/components/app/sign-button-group";
 import { PageHeader } from "~app/components/page-header";
-import { NavigationContext } from "~app/contexts/navigation-context";
 import { EmailVerificationCard } from "~app/features/email-verification/email-verification-card";
+import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
-import { getPathHooks } from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
@@ -39,12 +38,12 @@ const formSchema = z.object({
 
 type Form = z.infer<typeof formSchema>;
 
+const { useQueryState } = getPathHooks("/_protected/debts/add");
+
 export const AddDebtScreen = () => {
-	const { useQueryState } = getPathHooks("/_protected/debts/add");
 	const [peerId, setPeerId] = useQueryState("peerId");
 	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 
 	const addMutation = useMutation(

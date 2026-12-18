@@ -1,6 +1,6 @@
 import React from "react";
 
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { useSearchParams } from "~app/hooks/navigation";
 import { getTelegramApp, subscribeTelegramApp } from "~app/utils/telegram";
 import type { BotAuth } from "~web/handlers/auth/utils";
 
@@ -10,7 +10,6 @@ export type BotData = {
 	app: (typeof window)["Telegram"]["WebApp"];
 };
 export const useBotData = (): BotData | undefined => {
-	const { useSearchParams } = React.use(NavigationContext);
 	const { bot } = useSearchParams("__root__");
 	const app = React.useSyncExternalStore(
 		subscribeTelegramApp,

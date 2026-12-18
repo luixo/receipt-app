@@ -3,8 +3,6 @@ import type React from "react";
 import { AppVersionContext } from "~app/contexts/app-version-context";
 import { LinksContext } from "~app/contexts/links-context";
 import type { LinksContextType } from "~app/contexts/links-context";
-import type { NavigationContextType } from "~app/contexts/navigation-context";
-import { NavigationContext } from "~app/contexts/navigation-context";
 import type { StoreAdapter } from "~app/utils/store-data";
 import { StoredDataProvider } from "~app/utils/store-data";
 
@@ -18,7 +16,6 @@ type Props = {
 	storeContext: StoreAdapter;
 	storage: PersisterProps["storage"];
 	linksContext: LinksContextType;
-	navigationContext: NavigationContextType;
 	applyColorMode: React.ComponentProps<typeof ThemeProvider>["applyColorMode"];
 	DevToolsProvider: React.ComponentType<React.PropsWithChildren>;
 	ToastProvider: React.ComponentType<React.PropsWithChildren>;
@@ -30,29 +27,26 @@ export const InnerProvider: React.FC<React.PropsWithChildren<Props>> = ({
 	storeContext,
 	storage,
 	linksContext,
-	navigationContext,
 	DevToolsProvider,
 	ToastProvider,
 	applyColorMode,
 	appVersion,
 }) => (
 	<AppVersionContext value={appVersion}>
-		<NavigationContext value={navigationContext}>
-			<LinksContext value={linksContext}>
-				<StoredDataProvider storage={storeContext}>
-					<ThemeProvider applyColorMode={applyColorMode}>
-						<QueryProviderWithPretend>
-							<ShimsProvider>
-								<PersisterProvider storage={storage}>
-									<DevToolsProvider>
-										<ToastProvider>{children}</ToastProvider>
-									</DevToolsProvider>
-								</PersisterProvider>
-							</ShimsProvider>
-						</QueryProviderWithPretend>
-					</ThemeProvider>
-				</StoredDataProvider>
-			</LinksContext>
-		</NavigationContext>
+		<LinksContext value={linksContext}>
+			<StoredDataProvider storage={storeContext}>
+				<ThemeProvider applyColorMode={applyColorMode}>
+					<QueryProviderWithPretend>
+						<ShimsProvider>
+							<PersisterProvider storage={storage}>
+								<DevToolsProvider>
+									<ToastProvider>{children}</ToastProvider>
+								</DevToolsProvider>
+							</PersisterProvider>
+						</ShimsProvider>
+					</QueryProviderWithPretend>
+				</ThemeProvider>
+			</StoredDataProvider>
+		</LinksContext>
 	</AppVersionContext>
 );

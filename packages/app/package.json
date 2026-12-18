@@ -23,6 +23,7 @@
 		"array.prototype.tosorted": "^1.1.2",
 		"cookie": "catalog:",
 		"dataloader": "catalog:",
+		"expo-linking": "~57.0.10",
 		"expo-router": "catalog:",
 		"i18next": "catalog:",
 		"react-i18next": "catalog:",

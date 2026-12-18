@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { RemoveComponent } from "~app/components/remove-button";
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
 import { useTRPC } from "~app/utils/trpc";
@@ -26,7 +26,6 @@ export const ReceiptRemoveButton: React.FC<Props> = ({
 }) => {
 	const { t } = useTranslation("receipts");
 	const trpc = useTRPC();
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 	const removeReceiptMutation = useMutation(
 		trpc.receipts.remove.mutationOptions(

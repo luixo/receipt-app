@@ -1,13 +1,12 @@
 import React from "react";
 
-import { NavigationContext } from "~app/contexts/navigation-context";
-import { getPathHooks } from "~app/utils/navigation";
+import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 
 import { Peer } from "./peer";
 
+const { useParams } = getPathHooks("/_protected/peers/$id");
+
 export const PeerScreen = () => {
-	const { useNavigate } = React.use(NavigationContext);
-	const { useParams } = getPathHooks("/_protected/peers/$id");
 	const { id } = useParams();
 	const navigate = useNavigate();
 

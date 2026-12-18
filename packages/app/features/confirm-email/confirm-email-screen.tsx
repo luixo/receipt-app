@@ -6,9 +6,9 @@ import { useTranslation } from "react-i18next";
 import { EmptyCard } from "~app/components/empty-card";
 import { ErrorMessage } from "~app/components/error-message";
 import { PageHeader } from "~app/components/page-header";
+import { getPathHooks } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { TRPCMutationResult } from "~app/trpc";
-import { getPathHooks } from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import { ButtonLink } from "~components/link";
 import { Spinner } from "~components/spinner";
@@ -46,8 +46,9 @@ const ConfirmEmail: React.FC<{
 	}
 };
 
+const { useQueryState } = getPathHooks("/_public/confirm-email");
+
 export const ConfirmEmailScreen = () => {
-	const { useQueryState } = getPathHooks("/_public/confirm-email");
 	const [token] = useQueryState("token");
 	const { t } = useTranslation("register");
 	const trpc = useTRPC();

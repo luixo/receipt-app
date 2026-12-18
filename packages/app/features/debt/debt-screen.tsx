@@ -19,14 +19,13 @@ import {
 	RemoveButtonSkeleton,
 } from "~app/components/remove-button";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
-import { getPathHooks } from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	debtAmountSchema,
@@ -337,7 +336,6 @@ const DebtRemoveButton: React.FC<RemoveButtonProps> = suspendedFallback(
 		const { data: debt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: debtId }),
 		);
-		const { useNavigate } = React.use(NavigationContext);
 		const navigate = useNavigate();
 		const removeMutation = useMutation(
 			trpc.debts.remove.mutationOptions(
@@ -482,8 +480,9 @@ const DebtPeer = suspendedFallback<{ debtId: DebtId }>(
 	<SkeletonPeer className="self-start" />,
 );
 
+const { useParams } = getPathHooks("/_protected/debts/$id");
+
 export const DebtScreen = () => {
-	const { useParams } = getPathHooks("/_protected/debts/$id");
 	const { id } = useParams();
 	const [removing, setRemoving] = React.useState(false);
 

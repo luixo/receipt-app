@@ -6,20 +6,20 @@ import { CurrenciesPicker } from "~app/components/app/currencies-picker";
 import { LoadablePeer } from "~app/components/app/loadable-peer";
 import { PageHeader } from "~app/components/page-header";
 import { PeerDebtsGroup } from "~app/components/peer-debts-group";
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import type { CurrencyCode } from "~app/utils/currency";
-import { getPathHooks } from "~app/utils/navigation";
 import { BackLink } from "~components/back-link";
 import { Divider } from "~components/divider";
 
 import { CurrenciesGroup } from "./currencies-group";
 import { PlannedDebts } from "./planned-debts";
 
+const { useParams, useQueryState } = getPathHooks(
+	"/_protected/debts/peer/$id/exchange/all",
+);
+
 export const DebtsExchangeAllScreen = () => {
-	const { useParams, useQueryState } = getPathHooks(
-		"/_protected/debts/peer/$id/exchange/all",
-	);
 	const { id: peerId } = useParams();
 	const fromState = useQueryState("from");
 	const [selectedCurrencyCode, setSelectedCurrencyCode] = fromState;
@@ -34,7 +34,6 @@ export const DebtsExchangeAllScreen = () => {
 		},
 		[closeModal, setSelectedCurrencyCode],
 	);
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 	const back = React.useCallback(() => {
 		navigate({

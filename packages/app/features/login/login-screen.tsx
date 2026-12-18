@@ -1,11 +1,9 @@
-import React from "react";
-
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
 import { PageHeader } from "~app/components/page-header";
-import { NavigationContext } from "~app/contexts/navigation-context";
+import { useNavigate, usePush, useSearchParams } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
@@ -23,8 +21,6 @@ const formSchema = z.object({ email: emailSchema, password: passwordSchema });
 type Form = z.infer<typeof formSchema>;
 
 export const LoginScreen = () => {
-	const { useNavigate, useSearchParams, usePush } =
-		React.use(NavigationContext);
 	const { bot, redirect: redirectUrl } = useSearchParams("__root__");
 	const { t } = useTranslation("login");
 	const trpc = useTRPC();

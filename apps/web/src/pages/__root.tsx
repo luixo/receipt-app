@@ -31,10 +31,7 @@ import { useToastHelper } from "~web/hooks/use-toast-helper";
 import { DevToolsProvider } from "~web/providers/devtools";
 import { NavigationProvider } from "~web/providers/navigation";
 import { getTitle } from "~web/utils/i18n";
-import {
-	navigationContext,
-	searchParamsWithDefaults,
-} from "~web/utils/navigation";
+import { searchParamsWithDefaults } from "~web/utils/navigation";
 import { captureSentryError } from "~web/utils/sentry";
 import { storage } from "~web/utils/storage";
 import { getStoreContext } from "~web/utils/store";
@@ -132,7 +129,6 @@ const RootComponent = () => {
 			linksContext={linksContext}
 			storeContext={storeContext}
 			storage={storage}
-			navigationContext={navigationContext}
 			DevToolsProvider={DevToolsProvider}
 			ToastProvider={ToastProvider}
 			applyColorMode={(colorMode) => {

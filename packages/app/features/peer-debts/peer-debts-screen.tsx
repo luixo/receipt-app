@@ -8,12 +8,11 @@ import { LoadablePeer } from "~app/components/app/loadable-peer";
 import { PageHeader } from "~app/components/page-header";
 import { PeerDebtsGroup } from "~app/components/peer-debts-group";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { NavigationContext } from "~app/contexts/navigation-context";
 import { Peer } from "~app/features/peer/peer";
 import { ShowResolvedDebtsOption } from "~app/features/settings/show-resolved-debts-option";
+import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useDefaultLimit } from "~app/hooks/use-default-limit";
-import { getPathHooks } from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
@@ -32,7 +31,6 @@ type HeaderProps = {
 
 const Header: React.FC<HeaderProps> = ({ peerId }) => {
 	const { t } = useTranslation("debts");
-	const { useNavigate } = React.use(NavigationContext);
 	const navigate = useNavigate();
 	const [editModalOpen, { setTrue: openEditModal, setFalse: closeEditModal }] =
 		useBooleanState();
@@ -122,10 +120,11 @@ const PeerDebtsGroupWithButtons = suspendedFallback<{
 	</View>,
 );
 
+const { useParams, useQueryState, useDefaultedQueryState } = getPathHooks(
+	"/_protected/debts/peer/$id/",
+);
+
 export const PeerDebtsScreen = () => {
-	const { useParams, useQueryState, useDefaultedQueryState } = getPathHooks(
-		"/_protected/debts/peer/$id/",
-	);
 	const { id: peerId } = useParams();
 	const limitState = useDefaultedQueryState("limit", useDefaultLimit());
 	const offsetState = useQueryState("offset");
