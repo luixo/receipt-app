@@ -169,10 +169,14 @@ const config = defineConfig(({ mode }) => ({
 					? `export const connect = () => { throw new Error("'cloudflare:sockets' is not available outside Cloudflare Workers"); };`
 					: undefined,
 		},
-		analyzer({
-			analyzerMode: "json",
-			enabled: Boolean(process.env.ANALYZE_BUNDLE),
-		}),
+		{
+			...analyzer({
+				analyzerMode: "json",
+				enabled: Boolean(process.env.ANALYZE_BUNDLE),
+			}),
+			// CI only consumes the client report. Analyzing SSR and Nitro writes two extra HTML reports.
+			applyToEnvironment: ({ name }) => name === "client",
+		},
 	],
 	ssr: {
 		noExternal: optimizedDeps,
