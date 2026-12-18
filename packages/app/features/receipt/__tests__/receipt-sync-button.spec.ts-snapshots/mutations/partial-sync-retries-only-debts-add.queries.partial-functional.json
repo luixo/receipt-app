@@ -1,0 +1,8 @@
+{
+	"debts.add": {
+		"clientCalls": 1
+	},
+	"debts.update": {
+		"clientCalls": 1
+	}
+}

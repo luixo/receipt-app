@@ -11,7 +11,8 @@ import {
 } from "~tests/frontend/generators/utils";
 import { round } from "~utils/math";
 
-import { getPlannedDebtsAmount, test } from "./utils";
+import { exchangeError, test } from "./planned-debts.utils";
+import { getPlannedDebtsAmount } from "./utils";
 
 test.describe("Form", () => {
 	test("Prefills rates and computes amounts and notes", async ({
@@ -256,6 +257,59 @@ test.describe("Form", () => {
 });
 
 test.describe("Mutations", () => {
+	test("Partial exchange retries only the failed currency before navigating", async ({
+		api,
+		page,
+		openExchangeForRetry,
+		sendButton,
+		rateInput,
+		awaitCacheKey,
+		verifyToastTexts,
+		snapshotQueries,
+	}) => {
+		const id = await openExchangeForRetry();
+		await snapshotQueries(
+			async () => {
+				await sendButton.click();
+				await awaitCacheKey("debts.add", { success: 2, error: 1 });
+				await verifyToastTexts(["2 debts added", exchangeError]);
+				await expect(sendButton).toHaveText(exchangeError);
+				await expect(sendButton).toBeEnabled();
+				await expect(rateInput("EUR")).not.toBeAttached();
+				await expect(rateInput("GBP")).toHaveValue("3");
+				await page.expectUrl({
+					to: "/debts/peer/$id/exchange/all",
+					params: { id },
+					search: { from: "USD" },
+				});
+			},
+			{ name: "partial" },
+		);
+
+		api.clearActions();
+		await sendButton.click();
+		await verifyToastTexts("added");
+		const actions = await api.getActions();
+		const writes = actions
+			.filter(([, key]) => key === "debts.add")
+			.map((action) => action[2]);
+		expect(writes).toContainEqual(
+			expect.objectContaining({
+				peerId: id,
+				currencyCode: "GBP",
+				amount: -12,
+			}),
+		);
+		// Keep soft snapshot mismatches outside the expected failure.
+		expect(test.info().errors).toHaveLength(0);
+		test.fail(
+			true,
+			"Retry credits USD again and the previous error blocks navigation",
+		);
+		expect.soft(writes).toHaveLength(1);
+		await page.expectUrl({ to: "/debts/peer/$id", params: { id } });
+	});
+
 	test("Shows loading state and sends each debt", async ({
 		api,
 		page,

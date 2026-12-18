@@ -1,0 +1,66 @@
+{
+	"queries": {
+		"debts.get:[{\"id\":\"transfer-debt-1\"}]": {
+			"state": {
+				"data": {
+					"id": "transfer-debt-1",
+					"amount": 10,
+					"currencyCode": "EUR",
+					"peerId": "92a81a94-c631-4287-b106-852a47036434",
+					"timestamp": "2019-12-31",
+					"note": "Transferred from Bryant Waelchi",
+					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+					"their": "<undefined>",
+					"receiptId": "<undefined>"
+				},
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		}
+	},
+	"mutations": {
+		"debts.add": [
+			{
+				"state": {
+					"error": {
+						"type": "TRPCClientError",
+						"message": "Could not debit source peer"
+					},
+					"failureCount": 1,
+					"isPaused": false,
+					"status": "error",
+					"variables": {
+						"note": "Transferred to Mrs. Moriah Auer",
+						"currencyCode": "EUR",
+						"peerId": "3606ccf0-948d-4964-ad37-ed280130877a",
+						"amount": -10,
+						"timestamp": "2019-12-31"
+					}
+				}
+			},
+			{
+				"state": {
+					"data": {
+						"id": "transfer-debt-1",
+						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+						"reverseAccepted": false
+					},
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"note": "Transferred from Bryant Waelchi",
+						"currencyCode": "EUR",
+						"peerId": "92a81a94-c631-4287-b106-852a47036434",
+						"amount": 10,
+						"timestamp": "2019-12-31"
+					}
+				}
+			}
+		]
+	}
+}

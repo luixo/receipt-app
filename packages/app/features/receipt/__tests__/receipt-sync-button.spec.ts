@@ -14,6 +14,7 @@ import {
 	theirDesynced,
 	theirSynced,
 } from "~tests/frontend/generators/debts";
+import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import { defaultGenerateReceiptItemsWithConsumers } from "~tests/frontend/generators/receipts";
 import { getMutationsByKey } from "~tests/frontend/utils/queries";
 
@@ -138,6 +139,83 @@ test.describe("Propagate debts button", () => {
 });
 
 test.describe("Mutations", () => {
+	for (const failed of ["debts.add", "debts.update"] as const) {
+		test(`Partial sync retries only ${failed}`, async ({
+			api,
+			page,
+			mockReceipt,
+			openReceiptWithDebts,
+			updateDebtsButton,
+			propagateDebtsButton,
+			syncedDebtsButton,
+			awaitCacheKey,
+			snapshotQueries,
+			verifyToastTexts,
+		}) => {
+			const { receipt } = await mockReceipt({
+				generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 2 }),
+				generateDebts: (opts) =>
+					remapDebts([ourNonExistent, ourDesynced])(
+						defaultGenerateDebtsFromReceipt(opts),
+					),
+			});
+			api.mockFirst("debts.add", () => ({
+				id: "added-receipt-debt",
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseAccepted: false,
+			}));
+			api.mockFirst("debts.update", () => ({
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseUpdated: false,
+			}));
+			const message = `Mock "${failed}" error`;
+			const unmockError = api.mockFirst(failed, () => {
+				throw new TRPCError({ code: "FORBIDDEN", message });
+			});
+			const adding = failed === "debts.add";
+			const retryButton = {
+				"debts.add": propagateDebtsButton,
+				"debts.update": updateDebtsButton,
+			}[failed];
+			await openReceiptWithDebts(receipt);
+			await snapshotQueries(
+				async () => {
+					await updateDebtsButton.click();
+					await awaitCacheKey(failed, { error: 1 });
+					await awaitCacheKey(adding ? "debts.update" : "debts.add");
+					await verifyToastTexts([
+						message,
+						adding ? "Debt updated successfully" : "Debt added",
+					]);
+					await expect(retryButton).toBeEnabled();
+					await expect(syncedDebtsButton).not.toBeAttached();
+					await page.expectUrl({
+						to: "/receipts/$id",
+						params: { id: receipt.id },
+					});
+				},
+				{ name: "partial" },
+			);
+
+			unmockError();
+			await snapshotQueries(
+				async () => {
+					await retryButton.click();
+					await awaitCacheKey(failed);
+					await verifyToastTexts(
+						adding ? "Debt added" : "Debt updated successfully",
+					);
+					await expect(syncedDebtsButton).toBeDisabled();
+					await page.expectUrl({
+						to: "/receipts/$id",
+						params: { id: receipt.id },
+					});
+				},
+				{ name: "retry" },
+			);
+		});
+	}
+
 	test("'debts.add' and 'debts.update'", async ({
 		api,
 		updateDebtsButton,

@@ -1,0 +1,36 @@
+{
+	"queries": {
+		"debts.get:[{\"id\":\"c9be5bcb-8af9-48a9-a91b-1b70c7409837\"}]": {
+			"state": {
+				"data": {
+					"amount": 22506.33
+				},
+				"dataUpdateCount": 2
+			}
+		}
+	},
+	"mutations": {
+		"debts.update": {
+			"1": {
+				"state": {
+					"data": {
+						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+						"reverseUpdated": false
+					},
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"id": "c9be5bcb-8af9-48a9-a91b-1b70c7409837",
+						"update": {
+							"amount": 22506.33,
+							"currencyCode": "PTE",
+							"timestamp": "2020-01-01",
+							"receiptId": "a9f73625-5588-4932-9aa4-243d5bc11a13"
+						}
+					}
+				}
+			}
+		}
+	}
+}

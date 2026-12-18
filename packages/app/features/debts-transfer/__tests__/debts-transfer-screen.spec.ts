@@ -6,7 +6,10 @@ import { test as currenciesPickerTest } from "~app/components/app/__tests__/curr
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
-import { test as originalTest } from "./utils";
+import {
+	test as originalTest,
+	transferError,
+} from "./debts-transfer-screen.utils";
 
 const test = mergeTests(originalTest, currenciesPickerTest);
 
@@ -424,6 +427,58 @@ test.describe("Show resolved debts option", () => {
 });
 
 test.describe("'debts.add' mutation", () => {
+	test("Partial transfer retries only the failed source debt", async ({
+		api,
+		page,
+		openTransferForRetry,
+		submitButton,
+		retryButton,
+		amountInput,
+		awaitCacheKey,
+		snapshotQueries,
+		verifyToastTexts,
+	}) => {
+		const search = await openTransferForRetry();
+		await snapshotQueries(
+			async () => {
+				await submitButton.click();
+				await awaitCacheKey("debts.add", { success: 1, error: 1 });
+				await verifyToastTexts([
+					"Debt added",
+					`Error adding debt: ${transferError}`,
+				]);
+				await expect(retryButton).toBeEnabled();
+				await expect(amountInput("EUR")).toHaveValue("+10");
+				await page.expectUrl({ to: "/debts/transfer", search });
+			},
+			{ name: "partial", blacklistKeys: ["peers.suggest"] },
+		);
+
+		api.clearActions();
+		await retryButton.click();
+		await verifyToastTexts("added");
+		const actions = await api.getActions();
+		const writes = actions
+			.filter(([, key]) => key === "debts.add")
+			.map((action) => action[2]);
+		await page.expectUrl({ to: "/debts/transfer", search });
+		expect(writes).toContainEqual(
+			expect.objectContaining({
+				peerId: search.from,
+				currencyCode: "EUR",
+				amount: -10,
+			}),
+		);
+		// Keep soft snapshot mismatches outside the expected failure.
+		expect(test.info().errors).toHaveLength(0);
+		test.fail(
+			true,
+			"Retry credits the destination twice and retains the first error",
+		);
+		expect.soft(writes).toHaveLength(1);
+		await expect(submitButton).toBeVisible();
+	});
+
 	test("error", async ({
 		api,
 		mockDebtsTransfer,

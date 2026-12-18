@@ -1,0 +1,64 @@
+{
+	"queries": {
+		"debts.get:[{\"id\":\"added-receipt-debt\"}]": {
+			"state": {
+				"data": {
+					"id": "added-receipt-debt",
+					"amount": 51564.74,
+					"currencyCode": "SRD",
+					"peerId": "b4610612-3201-4bb9-91da-d468095fc0d6",
+					"timestamp": "2020-01-01",
+					"note": "Receipt \"acies versus spoliatio\"",
+					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+					"their": "<undefined>",
+					"receiptId": "19ec9fea-d43c-492a-9650-fc21efcf10f4"
+				},
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		},
+		"receipts.get:[{\"id\":\"19ec9fea-d43c-492a-9650-fc21efcf10f4\"}]": {
+			"state": {
+				"data": {
+					"debts": {
+						"debts": {
+							"1": {
+								"id": "added-receipt-debt",
+								"peerId": "b4610612-3201-4bb9-91da-d468095fc0d6"
+							}
+						}
+					}
+				},
+				"dataUpdateCount": 1
+			}
+		}
+	},
+	"mutations": {
+		"debts.add": {
+			"1": {
+				"state": {
+					"data": {
+						"id": "added-receipt-debt",
+						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+						"reverseAccepted": false
+					},
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"note": "Receipt \"acies versus spoliatio\"",
+						"currencyCode": "SRD",
+						"peerId": "b4610612-3201-4bb9-91da-d468095fc0d6",
+						"amount": 51564.74,
+						"timestamp": "2020-01-01",
+						"receiptId": "19ec9fea-d43c-492a-9650-fc21efcf10f4"
+					}
+				}
+			}
+		}
+	}
+}

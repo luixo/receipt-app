@@ -3,7 +3,8 @@ import assert from "node:assert";
 
 import { expect } from "~tests/frontend/fixtures";
 
-import { getPlannedDebtsAmount, test } from "./utils";
+import { exchangeError, test } from "./planned-debts.utils";
+import { getPlannedDebtsAmount } from "./utils";
 
 test.describe("Form", () => {
 	test("Form", async ({
@@ -86,6 +87,24 @@ test.describe("Form", () => {
 });
 
 test.describe("Mutation", () => {
+	test("Partial exchange failure", async ({
+		openExchangeForRetry,
+		sendButton,
+		verifyToastTexts,
+		expectScreenshotWithSchemes,
+		plannedDebtsForm,
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
+		await openExchangeForRetry();
+		await sendButton.click();
+		await verifyToastTexts(["2 debts added", exchangeError]);
+		await expect(sendButton).toHaveText(exchangeError);
+		await expectScreenshotWithSchemes("partial-exchange", {
+			locator: plannedDebtsForm,
+		});
+	});
+
 	test("Loading", async ({
 		api,
 		page,
