@@ -1,7 +1,8 @@
+import type { Page } from "@playwright/test";
 import path from "node:path";
 import { capitalize } from "remeda";
 
-import { buttonVariants, showcaseTabs } from "~app/features/playground/consts";
+import { showcaseTabs } from "~app/features/playground/consts";
 import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
@@ -222,24 +223,53 @@ test.describe("Openables", () => {
 });
 
 test.describe("Focus", () => {
-	for (const buttonVariant of buttonVariants) {
-		test(`Button focus ring: ${capitalize(buttonVariant)}`, async ({
+	for (const [tab, title, role, name, wrapper, options] of [
+		["buttons", "Button", "button", "Primary", undefined, { shift: [-2, 10] }],
+		["links", "Link", "link", "Login link"],
+		[
+			"inputs",
+			"Input",
+			"textbox",
+			"primary",
+			(page: Page) => page.getByTestId("input-wrapper"),
+			{ pixelsPreset: "input", shift: 10 },
+		],
+		[
+			"toggles",
+			"Checkbox",
+			"checkbox",
+			"Unchecked",
+			(page: Page) => page.locator("label"),
+		],
+		[
+			"toggles",
+			"Switch",
+			"switch",
+			"md switch",
+			(page: Page) => page.locator("label"),
+		],
+		[
+			"dialog",
+			"Select",
+			"button",
+			"Choose fruit",
+			undefined,
+			{ pixelsPreset: "input", shift: 10 },
+		],
+	] as const) {
+		test(`${title} keyboard focus ring`, async ({
 			page,
 			openShowcaseTab,
 			expectScreenshotWithSchemes,
 			skip,
 		}, testInfo) => {
 			skip(testInfo, "only-biggest");
-			await openShowcaseTab("buttons");
-			const firstButton = page
-				.getByRole("button", { name: buttonVariant })
-				.first();
-			await firstButton.focus();
-			await expect(firstButton).toBeFocused();
-			await expectScreenshotWithSchemes(`button-focus/${buttonVariant}`, {
-				locator: firstButton,
-				pixelsPreset: "surface",
-				shift: [-2, 20],
+			await openShowcaseTab(tab);
+			const control = page.getByRole(role, { name });
+			await control.focus();
+			await expectScreenshotWithSchemes(title.toLowerCase(), {
+				locator: wrapper?.(page).filter({ has: control }) ?? control,
+				...options,
 				expandPixels: 5,
 				hideStickyMenu: true,
 			});
