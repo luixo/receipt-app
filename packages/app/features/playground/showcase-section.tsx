@@ -17,7 +17,10 @@ export const Group: React.FC<Props> = ({
 	wrapperClassName,
 	className,
 }) => (
-	<View className={cn("flex gap-2", wrapperClassName)}>
+	<View
+		testID={`showcase-group-${title}`}
+		className={cn("flex gap-2", wrapperClassName)}
+	>
 		<Text variant="h2">{title}</Text>
 		<View className={cn("flex gap-3", className)}>{children}</View>
 	</View>
@@ -29,7 +32,10 @@ export const Section: React.FC<Props> = ({
 	wrapperClassName,
 	className,
 }) => (
-	<View className={cn("flex gap-1", wrapperClassName)}>
+	<View
+		testID={`showcase-section-${title}`}
+		className={cn("flex gap-1", wrapperClassName)}
+	>
 		<Text variant="h3">{title}</Text>
 		<View className={cn("flex gap-2", className)}>{children}</View>
 	</View>
