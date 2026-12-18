@@ -16,7 +16,6 @@ const SignButton: React.FC<
 	}
 > = ({
 	isLoading,
-	isDisabled,
 	isSelected = false,
 	direction,
 	className,
@@ -41,7 +40,6 @@ const SignButton: React.FC<
 					: "border-(--sign-color)",
 				className,
 			)}
-			isDisabled={isDisabled || isLoading}
 			{...props}
 		>
 			{isLoading ? (
@@ -79,7 +77,7 @@ export const SignButtonGroup: React.FC<Props> = ({
 		<ButtonGroup
 			className="flex-row"
 			testID="sign-button-group"
-			isDisabled={disabled}
+			isDisabled={disabled || isLoading}
 		>
 			<SignButton
 				direction="positive"
