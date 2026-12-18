@@ -45,13 +45,18 @@ const AvatarGroupShowcase = () => (
 );
 
 const UserExample = () => (
-	<Section title="User" className="flex-row">
+	<Section title="User" className="flex-row flex-wrap">
 		<User
 			name="Ada"
 			description="With generated avatar"
 			avatarProps={{ hashId: "Ada" }}
 		/>
 		<User name="Lin" description="Without avatar" />
+		<User
+			name="Alexandra María Fernández de la Cruz"
+			description="Organizes the monthly team dinner and splits the receipts"
+			avatarProps={{ hashId: "Alexandra" }}
+		/>
 	</Section>
 );
 
