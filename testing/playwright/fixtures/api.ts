@@ -557,6 +557,8 @@ export const apiFixtures = test.extend<ApiFixtures, ApiWorkerFixture>({
 			);
 			await use({ ...api, mockUtils: getMockUtils({ api, faker, context }) });
 			await cleanup();
+			// Block late requests between removing the mocks and closing the context.
+			await context.setOffline(true);
 			// WebKit can send paused requests to the server when interception ends.
 			await context.unrouteAll({ behavior: "wait" });
 			await context.close();
