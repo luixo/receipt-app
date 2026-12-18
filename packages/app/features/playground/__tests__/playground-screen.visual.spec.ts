@@ -14,7 +14,10 @@ for (const showcaseTab of showcaseTabs) {
 		await openShowcaseTab(showcaseTab);
 		await expectScreenshotWithSchemes(showcaseTab.toLowerCase(), {
 			fullPage: true,
-			locator: page.getByRole("tabpanel"),
+			locator: page.getByRole("tabpanel", {
+				name: capitalize(showcaseTab),
+				exact: true,
+			}),
 			hideStickyMenu: true,
 			mask: [page.getByTestId("playground-tabs")],
 		});
@@ -175,4 +178,22 @@ test.describe("Focus", () => {
 			});
 		});
 	}
+
+	test("Keyboard focus on an overflowing tab", async ({
+		openShowcaseTab,
+		page,
+		expectScreenshotWithSchemes,
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
+		await openShowcaseTab("links");
+		const panel = page.getByRole("tabpanel", { name: "Links" });
+		const tab = panel.getByRole("tab", { name: "Recent" });
+		await tab.focus();
+		await expectScreenshotWithSchemes("last-tab", {
+			locator: panel.getByRole("tablist"),
+			expandPixels: 4,
+			hideStickyMenu: true,
+		});
+	});
 });
