@@ -116,6 +116,30 @@ const config = defineConfig(({ mode }) => ({
 			output: { dir: path.join(webDir, ".output") },
 			publicAssets: [{ dir: path.join(webDir, "public"), maxAge: 0 }],
 		}),
+		{
+			name: "nitro-dependencies",
+			applyToEnvironment: ({ name }) => name === "nitro",
+			onLog(level, log) {
+				// The SSR bundle doesn't use React Server Component boundaries.
+				if (
+					level === "warn" &&
+					log.code === "MODULE_LEVEL_DIRECTIVE" &&
+					log.id?.includes("/node_modules/") &&
+					log.message.includes('"use client"')
+				) {
+					return false;
+				}
+			},
+			outputOptions({ codeSplitting }) {
+				// Nitro groups dependencies by package using a function.
+				if (typeof codeSplitting === "object") {
+					const group = codeSplitting.groups?.[0];
+					if (typeof group?.name === "function") {
+						group.debugName ??= "dependencies";
+					}
+				}
+			},
+		},
 		viteReact({
 			compiler: true,
 		}),
