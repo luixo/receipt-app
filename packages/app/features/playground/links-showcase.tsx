@@ -25,6 +25,12 @@ const BackLinkShowcase = () => (
 const ButtonLinkShowcase = () => (
 	<Section title="ButtonLink">
 		<ButtonLink to="/register">Register</ButtonLink>
+		<ButtonLink to="/register" isDisabled>
+			Disabled
+		</ButtonLink>
+		<ButtonLink to="/register" isLoading>
+			Registering
+		</ButtonLink>
 	</Section>
 );
 
