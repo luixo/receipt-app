@@ -36,6 +36,11 @@ const AvatarGroupShowcase = () => (
 				<Avatar key={name} hashId={name} />
 			))}
 		</AvatarGroup>
+		<AvatarGroup max={3}>
+			{["Ada", "Lin", "Sam", "Ravi", "Jo"].map((name) => (
+				<Avatar key={name} hashId={name} />
+			))}
+		</AvatarGroup>
 	</Section>
 );
 
