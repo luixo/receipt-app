@@ -1,5 +1,6 @@
 import React from "react";
 
+import { AmountBadge } from "~app/components/amount-badge";
 import { AppVersion } from "~app/components/app-version";
 import { EmptyCard } from "~app/components/empty-card";
 import { ErrorMessage } from "~app/components/error-message";
@@ -52,6 +53,13 @@ const BadgeShowcase = () => (
 					</Badge>
 				),
 			)}
+		</View>
+		<View className="flex-row flex-wrap gap-8 pt-3">
+			{[0, 1, 42, 123].map((amount) => (
+				<AmountBadge key={amount} useAmount={() => amount}>
+					<Icon name="inbox" className="size-8" />
+				</AmountBadge>
+			))}
 		</View>
 	</Section>
 );
