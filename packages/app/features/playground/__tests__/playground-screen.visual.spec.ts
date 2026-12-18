@@ -124,14 +124,13 @@ test.describe("Openables", () => {
 		expectScreenshotWithSchemes,
 	}) => {
 		await openShowcaseTab("inputs");
-		await page
+		const date = page
 			.getByRole("textbox", { name: "Date", exact: true })
-			.first()
-			.click();
-		const calendar = modal();
-		await expect(calendar.getByRole("grid")).toBeVisible();
+			.first();
+		await date.fill("2024-02-29");
+		await date.click();
 		await expectScreenshotWithSchemes("calendar", {
-			locator: calendar,
+			locator: modal(),
 			hideStickyMenu: true,
 			pixelsPreset: "surface",
 			shift: 12,
