@@ -1,5 +1,6 @@
 import React from "react";
 
+import { SearchBar } from "~app/components/search-bar";
 import { Autocomplete } from "~components/autocomplete";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
@@ -172,6 +173,19 @@ const SliderShowcase = () => {
 	);
 };
 
+const SearchBarShowcase = () => {
+	const [query, setQuery] = React.useState("Dinner");
+	return (
+		<Section title="SearchBar">
+			<SearchBar
+				aria-label="Search receipts"
+				value={query}
+				onValueChange={setQuery}
+			/>
+		</Section>
+	);
+};
+
 export const InputsShowcase = () => (
 	<Group title="Inputs">
 		<AutocompleteShowcase />
@@ -181,5 +195,6 @@ export const InputsShowcase = () => (
 		<InputShowcase />
 		<NumberInputShowcase />
 		<SliderShowcase />
+		<SearchBarShowcase />
 	</Group>
 );
