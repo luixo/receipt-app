@@ -1,5 +1,6 @@
 import React from "react";
 
+import { ConfirmModal } from "~app/components/confirm-modal";
 import { Avatar } from "~components/avatar";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
@@ -137,6 +138,30 @@ const TooltipShowcase = () => {
 	);
 };
 
+const ConfirmModalShowcase = () => {
+	const [result, setResult] = React.useState("No decision yet");
+	return (
+		<Section title="ConfirmModal">
+			<ConfirmModal
+				title="Discard changes"
+				confirmText="Discard unsaved changes?"
+				subtitle="Your edits to this receipt will be lost."
+				yesText="Discard"
+				noText="Keep editing"
+				onConfirm={() => setResult("Changes discarded")}
+				onCancel={() => setResult("Editing resumed")}
+			>
+				{({ openModal }) => (
+					<Button variant="danger-soft" onPress={openModal}>
+						Discard changes
+					</Button>
+				)}
+			</ConfirmModal>
+			<Text>{result}</Text>
+		</Section>
+	);
+};
+
 export const DialogShowcase = () => (
 	<Group title="Dialog">
 		<DropdownShowcase />
@@ -145,5 +170,6 @@ export const DialogShowcase = () => (
 		<OverlayShowcase />
 		<ToastShowcase />
 		<TooltipShowcase />
+		<ConfirmModalShowcase />
 	</Group>
 );

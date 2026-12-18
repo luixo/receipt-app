@@ -17,3 +17,14 @@ test("Only the enabled sign selector can change direction", async ({
 	await negative.click();
 	await expect(negative).toHaveAttribute("aria-pressed", "true");
 });
+
+test("Confirm discarding unsaved changes", async ({
+	openShowcaseTab,
+	page,
+	modal,
+}) => {
+	await openShowcaseTab("dialog");
+	await page.getByRole("button", { name: "Discard changes" }).click();
+	await modal().getByRole("button", { name: "Discard", exact: true }).click();
+	await expect(page.getByText("Changes discarded")).toBeVisible();
+});

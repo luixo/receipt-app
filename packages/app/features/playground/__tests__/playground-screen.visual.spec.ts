@@ -133,6 +133,22 @@ test.describe("Openables", () => {
 			shift: 12,
 		});
 	});
+
+	test("Confirm dialog", async ({
+		page,
+		openShowcaseTab,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("dialog");
+		await page.getByRole("button", { name: "Discard changes" }).click();
+		await expectScreenshotWithSchemes("confirm", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 12,
+			hideStickyMenu: true,
+		});
+	});
 });
 
 test.describe("Focus", () => {
