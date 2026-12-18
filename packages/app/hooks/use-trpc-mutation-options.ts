@@ -2,8 +2,9 @@ import React from "react";
 
 import { skipToken, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { isFunction } from "remeda";
 
-import type { TRPCMutationKey } from "~app/trpc";
+import type { TRPCMutationInput, TRPCMutationKey } from "~app/trpc";
 import { getMutationToaster } from "~app/utils/toasts";
 import { useTRPC } from "~app/utils/trpc";
 import type {
@@ -50,7 +51,12 @@ export const useTrpcMutationOptions = <
 		[UseContextedMutationOptions<Path, OuterContext, LifecycleContext>],
 		Exact<OuterContext, undefined> extends never
 			? TRPCMutationOptions<Path, LifecycleContext> & {
-					context: OuterContext | typeof skipToken;
+					context:
+						| ((
+								input: TRPCMutationInput<Path>,
+						  ) => OuterContext | typeof skipToken)
+						| OuterContext
+						| typeof skipToken;
 				}
 			: | (TRPCMutationOptions<Path, LifecycleContext> & {
 						context?: OuterContext | typeof skipToken;
@@ -62,7 +68,7 @@ export const useTrpcMutationOptions = <
 	InternalContext<OuterContext, LifecycleContext>
 > => {
 	const {
-		context: pinnedOuterContext,
+		context: outerContextOrFn,
 		onError,
 		onMutate,
 		onSettled,
@@ -86,11 +92,12 @@ export const useTrpcMutationOptions = <
 	return React.useMemo(
 		() => ({
 			onMutate: async (...args) => {
-				if (pinnedOuterContext === skipToken) {
+				const outerContext = isFunction(outerContextOrFn)
+					? outerContextOrFn(args[0])
+					: outerContextOrFn;
+				if (outerContext === skipToken) {
 					throw new Error(
-						`Expected to have context in "${JSON.stringify(
-							mutationKey,
-						)}" mutation, got skipToken`,
+						`Expected to have context in "${mutationKey}" mutation, got skipToken`,
 					);
 				}
 				const partialInternalContext: Pick<
@@ -100,7 +107,7 @@ export const useTrpcMutationOptions = <
 					controllerContext: { queryClient, trpc },
 					// We're sure outerContext exists here (if needed)
 					// oxlint-disable-next-line typescript/no-non-null-assertion
-					outerContext: pinnedOuterContext!,
+					outerContext: outerContext!,
 				};
 				const toastObject = await mutationToaster.mutateToast({
 					toastArgs: getToastArgs(partialInternalContext),
@@ -117,22 +124,22 @@ export const useTrpcMutationOptions = <
 				};
 			},
 			onError: (error, vars, internalContext, mutationContext) => {
-				// We're sure `internalContext` exists here
-				// oxlint-disable-next-line typescript/no-non-null-assertion
-				const sureInternalContext = internalContext!;
+				if (!internalContext) {
+					return onError?.(error, vars, undefined, mutationContext);
+				}
 				const {
 					toastObject,
 					context: lifecycleContext,
 					revertFn,
-				} = sureInternalContext;
+				} = internalContext;
 				void mutationToaster.errorToast({
-					toastArgs: getToastArgs(sureInternalContext),
+					toastArgs: getToastArgs(internalContext),
 					errorArgs: [error, vars, lifecycleContext, mutationContext],
 					toastObject,
 				});
 				onError?.(error, vars, lifecycleContext, mutationContext);
 				revertFn?.();
-				return onErrorTrpc?.(...getTrpcArgs(sureInternalContext))(
+				return onErrorTrpc?.(...getTrpcArgs(internalContext))(
 					error,
 					vars,
 					lifecycleContext,
@@ -164,12 +171,12 @@ export const useTrpcMutationOptions = <
 				return trpcResult;
 			},
 			onSettled: (result, error, vars, internalContext, mutationContext) => {
-				// We're sure `internalContext` exists here
-				// oxlint-disable-next-line typescript/no-non-null-assertion
-				const sureInternalContext = internalContext!;
-				const { context: lifecycleContext } = sureInternalContext;
+				const lifecycleContext = internalContext?.context;
 				onSettled?.(result, error, vars, lifecycleContext, mutationContext);
-				return onSettledTrpc?.(...getTrpcArgs(sureInternalContext))(
+				if (!internalContext) {
+					return;
+				}
+				return onSettledTrpc?.(...getTrpcArgs(internalContext))(
 					result,
 					error,
 					vars,
@@ -182,7 +189,7 @@ export const useTrpcMutationOptions = <
 		[
 			trpc,
 			queryClient,
-			pinnedOuterContext,
+			outerContextOrFn,
 			onMutate,
 			onError,
 			onSettled,
