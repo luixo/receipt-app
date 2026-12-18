@@ -1,6 +1,7 @@
 import React from "react";
 
 import { AppVersion } from "~app/components/app-version";
+import { EmptyCard } from "~app/components/empty-card";
 import { Accordion, AccordionItem } from "~components/accordion";
 import { Avatar } from "~components/avatar";
 import { Badge } from "~components/badge";
@@ -174,6 +175,27 @@ const ViewShowcase = () => (
 	</Section>
 );
 
+const EmptyCardShowcase = () => {
+	const [filtered, setFiltered] = React.useState(true);
+	return (
+		<Section title="EmptyCard">
+			<EmptyCard
+				title={filtered ? "No matching receipts" : "No receipts yet"}
+				startContent={<Icon name="inbox" className="size-10 self-center" />}
+				endContent={
+					<Button
+						variant="outline"
+						className="self-center"
+						onPress={() => setFiltered(!filtered)}
+					>
+						{filtered ? "Clear filters" : "Apply filters"}
+					</Button>
+				}
+			/>
+		</Section>
+	);
+};
+
 export const MiscShowcase = () => (
 	<Group title="Misc">
 		<AccordionShowcase />
@@ -186,6 +208,7 @@ export const MiscShowcase = () => (
 		<ScrollViewShowcase />
 		<SpinnerShowcase />
 		<ViewShowcase />
+		<EmptyCardShowcase />
 		<AppVersion />
 	</Group>
 );
