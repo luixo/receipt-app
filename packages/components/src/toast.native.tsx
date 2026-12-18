@@ -54,6 +54,7 @@ export const getToastsAmount = () => {
 const icons: Record<NonNullable<AddProps["color"]>, IconName> = {
 	default: "info",
 	success: "check",
+	warning: "warning",
 	danger: "warning",
 };
 
@@ -77,6 +78,12 @@ const toast = tv({
 				icon: "text-success-600",
 				title: "text-success-600",
 				description: "text-success-500",
+			},
+			warning: {
+				wrapper: "border-warning-50 bg-warning-50",
+				icon: "text-warning-600",
+				title: "text-warning-600",
+				description: "text-warning-500",
 			},
 			danger: {
 				wrapper: "border-danger-50 bg-danger-50",

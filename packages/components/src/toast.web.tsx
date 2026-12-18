@@ -34,7 +34,7 @@ export type AddProps = {
 	title: string;
 	description?: string;
 	timeout?: number;
-	color?: "default" | "success" | "danger";
+	color?: "default" | "success" | "warning" | "danger";
 };
 
 export const addToast = ({

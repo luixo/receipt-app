@@ -92,14 +92,15 @@ const getPixelColor = ({
 type BoundingBox = NonNullable<PageScreenshotOptions["clip"]>;
 type ExpectedPixel = { rgb: `#${string}`; location: [number, number] };
 
-type PixelsPreset = "surface" | "input" | "email";
+type PixelsPreset = keyof typeof pixelsPresetColors;
 
 const pixelsPresetColors = {
 	// HeroUI names this pair content1.
 	surface: { light: "#ffffff", dark: "#18181b" },
 	input: { light: "#f4f4f5", dark: "#27272a" },
 	email: { light: "#eaebed", dark: "#eaebed" },
-} satisfies Record<PixelsPreset, Record<ColorMode, `#${string}`>>;
+	overlay: { light: "#fefefe", dark: "#000000" },
+} satisfies Record<string, Record<ColorMode, `#${string}`>>;
 
 type PixelShift =
 	| number
@@ -411,7 +412,10 @@ export const screenshotsFixtures = test.extend<
 			) => {
 				await page.evaluate(() => document.fonts.ready);
 				const toastTextContents = await toast.allTextContents();
-				if (toastTextContents.length !== 0) {
+				if (
+					toastTextContents.length !== 0 &&
+					restScreenshotOptions.locator !== toast
+				) {
 					throw new Error(
 						`There are visible toasts, please clear toasts before making a screenshot!\n${toastTextContents.map((text) => `Toast "${text}"`).join("\n")}`,
 					);

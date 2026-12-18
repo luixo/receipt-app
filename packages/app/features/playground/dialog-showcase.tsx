@@ -93,13 +93,33 @@ const OverlayShowcase = () => {
 	);
 };
 
+const toasts = [
+	{
+		title: "Success",
+		description: "Receipt saved",
+		color: "success",
+		buttonVariant: "outline",
+	},
+	{
+		title: "Warning",
+		description: "This receipt has unsaved changes",
+		color: "warning",
+		buttonVariant: "danger-soft",
+	},
+	{
+		title: "Error",
+		description: "Could not save receipt",
+		color: "danger",
+		buttonVariant: "danger",
+	},
+] as const;
+
 const ToastShowcase = () => {
 	const [ids, setIds] = React.useState<string[]>([]);
-	const show = () => {
+	const show = (toast: (typeof toasts)[number]) => {
 		const id = addToast({
-			title: "Playground toast",
-			description: "Try closing this toast",
-			color: "success",
+			...toast,
+			timeout: import.meta.env.MODE === "test" ? 0 : undefined,
 		});
 		if (id) {
 			setIds((previous) => [...previous, id]);
@@ -114,8 +134,16 @@ const ToastShowcase = () => {
 	};
 	return (
 		<Section title="Toast">
-			<View className="flex flex-row gap-2">
-				<Button onPress={show}>Show toast</Button>
+			<View className="flex-row flex-wrap gap-2">
+				{toasts.map((toast) => (
+					<Button
+						key={toast.color}
+						variant={toast.buttonVariant}
+						onPress={() => show(toast)}
+					>
+						{toast.title}
+					</Button>
+				))}
 				<Button onPress={closeLast} isDisabled={ids.length === 0}>
 					Close last
 				</Button>

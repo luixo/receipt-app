@@ -185,6 +185,26 @@ test.describe("Openables", () => {
 			hideStickyMenu: true,
 		});
 	});
+
+	for (const title of ["Success", "Warning", "Error"] as const) {
+		test(`${title} toast`, async ({
+			openShowcaseTab,
+			page,
+			toast,
+			expectScreenshotWithSchemes,
+			skip,
+		}, testInfo) => {
+			skip(testInfo, "only-biggest");
+			await openShowcaseTab("dialog");
+			await page.getByRole("button", { name: title, exact: true }).click();
+			await expectScreenshotWithSchemes(`toast/${title.toLowerCase()}`, {
+				locator: toast,
+				pixelsPreset: "overlay",
+				hideStickyMenu: true,
+				shift: -2,
+			});
+		});
+	}
 });
 
 test.describe("Focus", () => {
