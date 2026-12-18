@@ -1,5 +1,6 @@
 import React from "react";
 
+import { DebtSyncStatus } from "~app/components/app/debt-sync-status";
 import { Peer, SkeletonPeer } from "~app/components/app/peer";
 import { Avatar, AvatarGroup } from "~components/avatar";
 import { Text } from "~components/text";
@@ -101,11 +102,44 @@ const PeerShowcase = () => (
 	</Section>
 );
 
+const DebtSyncStatusShowcase = () => {
+	const debt = {
+		amount: 42,
+		currencyCode: "USD",
+		timestamp: Temporal.PlainDate.from("2025-01-01"),
+		updatedAt: Temporal.ZonedDateTime.from("2025-01-01T12:00[UTC]"),
+	} as const;
+	const incoming = {
+		...debt,
+		amount: 50,
+		updatedAt: debt.updatedAt.add({ hours: 1 }),
+	};
+	return (
+		<Section title="DebtSyncStatus">
+			{(
+				[
+					["Synced", debt, debt],
+					["Incoming", debt, incoming],
+					["Outgoing", incoming, debt],
+					["Not shared yet", debt, undefined],
+				] as const
+			).map(([label, ours, theirs]) => (
+				<View key={label} className="flex-row items-center gap-8">
+					<DebtSyncStatus debt={ours} theirDebt={theirs} />
+					<DebtSyncStatus debt={ours} theirDebt={theirs} size="lg" />
+					<Text>{label}</Text>
+				</View>
+			))}
+		</Section>
+	);
+};
+
 export const UserShowcase = () => (
 	<Group title="User">
 		<AvatarShowcase />
 		<AvatarGroupShowcase />
 		<UserExample />
 		<PeerShowcase />
+		<DebtSyncStatusShowcase />
 	</Group>
 );
