@@ -1,9 +1,17 @@
 import type React from "react";
 
-import { AmountBadge } from "~app/components/amount-badge";
+import { useSuspenseQuery } from "@tanstack/react-query";
+
+import {
+	AmountBadge,
+	ConnectionIntentionsBadge,
+	DebtIntentionsBadge,
+} from "~app/components/amount-badge";
+import { AdminWrapper } from "~app/components/app/admin-wrapper";
 import { PageWrapper } from "~app/components/page-wrapper";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { usePathname, useSearchParams } from "~app/hooks/navigation";
+import { useTRPC } from "~app/utils/trpc";
 import { Icon } from "~components/icons";
 import type { IconName } from "~components/icons";
 import { Link } from "~components/link";
@@ -13,54 +21,53 @@ import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { FileRouteTypes } from "~web/entry/routeTree.gen";
 
-type ShowProps = {
-	useShow?: () => boolean;
-};
-
 type MenuElement = {
 	iconName: IconName;
 	text: string;
 	pathname: FileRouteTypes["to"];
-	useBadgeAmount?: () => number;
-} & ShowProps;
+	Badge?: typeof AmountBadge;
+};
 
-const useZero = () => 0;
-const useTrue = () => true;
+const AdminOnly = suspendedFallback<React.PropsWithChildren>(({ children }) => {
+	const trpc = useTRPC();
+	const { data } = useSuspenseQuery(trpc.user.get.queryOptions());
+	return data.user.role === "admin" ? children : null;
+}, null);
 
-const WithShow = suspendedFallback<React.PropsWithChildren<ShowProps>>(
-	({ useShow = useTrue, children }) => {
-		const show = useShow();
-		if (!show) {
-			return null;
-		}
-		return <>{children}</>;
-	},
-	() => null,
+const AdminItem: React.FC<React.PropsWithChildren> = ({ children }) => (
+	<AdminWrapper>
+		<AdminOnly>{children}</AdminOnly>
+	</AdminWrapper>
 );
+
+const protectedMenu = {
+	debts: { Badge: DebtIntentionsBadge },
+	peers: { Badge: ConnectionIntentionsBadge },
+	admin: { PageWrapper: AdminWrapper, ItemWrapper: AdminItem },
+};
+
+export const useProtectedMenu = () => protectedMenu;
 
 const MenuItemComponent: React.FC<MenuElement & { selected: boolean }> = ({
 	iconName,
 	pathname,
 	text,
-	useBadgeAmount = useZero,
-	useShow,
+	Badge = AmountBadge,
 	selected,
 }) => (
-	<WithShow useShow={useShow}>
-		<Link
-			key={pathname}
-			to={pathname}
-			className={cn(
-				"flex flex-1 flex-col items-center justify-center",
-				selected ? "text-blue-500" : "text-foreground",
-			)}
-		>
-			<AmountBadge useAmount={useBadgeAmount}>
-				<Icon name={iconName} className="size-6" />
-			</AmountBadge>
-			<Text className="text-sm/8">{text}</Text>
-		</Link>
-	</WithShow>
+	<Link
+		key={pathname}
+		to={pathname}
+		className={cn(
+			"flex flex-1 flex-col items-center justify-center",
+			selected ? "text-blue-500" : "text-foreground",
+		)}
+	>
+		<Badge>
+			<Icon name={iconName} className="size-6" />
+		</Badge>
+		<Text className="text-sm/8">{text}</Text>
+	</Link>
 );
 
 type Props = {

@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useMutation } from "@tanstack/react-query";
+import { skipToken, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useNavigate } from "~app/hooks/navigation";
@@ -22,31 +22,27 @@ export const AcceptAllIntentionsButton: React.FC<Props> = ({
 	const trpc = useTRPC();
 	const navigate = useNavigate();
 
-	const acceptMutations = intentions.map((intention) =>
-		// Intentions are stable due to `key` based on intention id in the upper component
-		// oxlint-disable-next-line react-hooks/rules-of-hooks
-		useMutation(
-			trpc.debtIntentions.accept.mutationOptions(
-				// oxlint-disable-next-line react-hooks/rules-of-hooks
-				useTrpcMutationOptions(acceptDebtIntentionOptions, {
-					context: { intention },
-				}),
-			),
+	const byId = new Map(
+		intentions.map((intention) => [intention.id, intention]),
+	);
+	const { mutateAsync } = useMutation(
+		trpc.debtIntentions.accept.mutationOptions(
+			useTrpcMutationOptions(acceptDebtIntentionOptions, {
+				context: ({ id }) => {
+					const intention = byId.get(id);
+					return intention ? { intention } : skipToken;
+				},
+			}),
 		),
 	);
 	const acceptAllIntentions = React.useCallback(async () => {
 		try {
-			await Promise.all(
-				acceptMutations.map((mutation, index) =>
-					// oxlint-disable-next-line typescript/no-non-null-assertion
-					mutation.mutateAsync({ id: intentions[index]!.id }),
-				),
-			);
+			await Promise.all(intentions.map(({ id }) => mutateAsync({ id })));
 			navigate({ to: "/debts" });
 		} catch {
 			/* empty */
 		}
-	}, [acceptMutations, intentions, navigate]);
+	}, [mutateAsync, intentions, navigate]);
 
 	return (
 		<Button

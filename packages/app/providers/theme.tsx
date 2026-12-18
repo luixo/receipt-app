@@ -15,9 +15,8 @@ export const ThemeProvider: React.FC<
 		system: [systemColorMode, setSystemColorMode],
 	} = useColorModes();
 	const colorMode = selectedColorMode || systemColorMode;
-	// Should be `useEffectEvent` in next React
-	// oxlint-disable-next-line react-hooks/exhaustive-deps
-	React.useEffect(() => applyColorMode(colorMode), [colorMode]);
+	const onColorModeChange = React.useEffectEvent(applyColorMode);
+	React.useEffect(() => onColorModeChange(colorMode), [colorMode]);
 	React.useEffect(() => {
 		if (colorScheme === "unspecified") {
 			return;

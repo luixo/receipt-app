@@ -151,6 +151,7 @@ test.describe("Header aside", () => {
 			mockBase,
 			connectionsBadge,
 			awaitCacheKey,
+			stickyMenu,
 		}) => {
 			await mockBase();
 			const inboundAmount = faker.number.int({ min: 3, max: 6 });
@@ -167,6 +168,9 @@ test.describe("Header aside", () => {
 
 			await awaitCacheKey("userConnectionIntentions.getAll");
 			await expect(connectionsBadge).toHaveText(String(inboundAmount));
+			await expect(
+				stickyMenu.getByRole("link", { name: "Peers" }).getByTestId("badge"),
+			).toHaveText(String(inboundAmount));
 		});
 
 		test("Hidden when no intentions", async ({

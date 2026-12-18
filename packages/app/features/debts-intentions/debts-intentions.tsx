@@ -79,10 +79,7 @@ export const DebtIntentions: React.FC = suspendedFallback(
 		return (
 			<View className="flex gap-8">
 				{intentions.items.length === 1 ? null : (
-					<AcceptAllIntentionsButton
-						key={intentions.items.map(({ id }) => id).length}
-						intentions={intentions.items}
-					/>
+					<AcceptAllIntentionsButton intentions={intentions.items} />
 				)}
 				{aggregatedIntentions.map(([peerId, peerIntentions]) => (
 					<View className="gap-4" key={peerId}>

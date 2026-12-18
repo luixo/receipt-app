@@ -216,6 +216,7 @@ test.describe("Header aside", () => {
 			faker,
 			awaitCacheKey,
 			debtIntentionsButton,
+			stickyMenu,
 		}) => {
 			const {
 				peers: [firstPeer],
@@ -231,6 +232,9 @@ test.describe("Header aside", () => {
 			await page.navigate({ to: "/debts" });
 
 			await awaitCacheKey("debtIntentions.getAll");
+			await expect(
+				stickyMenu.getByRole("link", { name: "Debts" }).getByTestId("badge"),
+			).toHaveText("6");
 			await debtIntentionsButton.click();
 			await page.expectUrl({ to: "/debts/intentions" });
 		});

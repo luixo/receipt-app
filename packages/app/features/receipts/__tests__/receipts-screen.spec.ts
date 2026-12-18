@@ -563,6 +563,45 @@ test.describe("Selection and removal", () => {
 		);
 		await expect(receiptPreviewNamed(firstReceipt.name)).toBeHidden();
 		await expect(receiptPreviewNamed(secondReceipt.name)).toBeHidden();
+		await expect(removeReceiptsButton).toBeDisabled();
+	});
+
+	test("Removal waits for the first request when the last one finishes early", async ({
+		api,
+		mockReceipts,
+		openReceiptsScreen,
+		receiptCheckbox,
+		removeReceiptsButton,
+		modal,
+		awaitCacheKey,
+		verifyToastTexts,
+	}) => {
+		const { receipts } = await mockReceipts();
+		const [first] = receipts;
+		assert.ok(first);
+		await openReceiptsScreen({ awaitReceipts: receipts.length });
+		const pause = api.createPause();
+		api.mockFirst("receipts.remove", async ({ input }) => {
+			if (input.id === first.id) {
+				await pause.promise;
+				throw new TRPCError({ code: "FORBIDDEN", message: "Cannot remove" });
+			}
+			receipts.splice(1, 1);
+		});
+
+		await receiptCheckbox.nth(0).click();
+		await receiptCheckbox.nth(1).click();
+		await removeReceiptsButton.click();
+		await modal().getByRole("button", { name: "Yes" }).click();
+		await awaitCacheKey("receipts.remove", { pending: 1, success: 1 });
+		await verifyToastTexts(["Removing 2 receipts..", "Receipt removed"]);
+		await expect(removeReceiptsButton).toBeDisabled();
+
+		pause.resolve();
+		await awaitCacheKey("receipts.remove", { error: 1 });
+		await verifyToastTexts("Cannot remove");
+		await expect(receiptCheckbox.first()).toBeChecked();
+		await expect(removeReceiptsButton).toBeEnabled();
 	});
 
 	test("'receipts.remove' error shows error toast", async ({

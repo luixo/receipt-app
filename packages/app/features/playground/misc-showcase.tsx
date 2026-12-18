@@ -56,7 +56,7 @@ const BadgeShowcase = () => (
 		</View>
 		<View className="flex-row flex-wrap gap-8 pt-3">
 			{[0, 1, 42, 123].map((amount) => (
-				<AmountBadge key={amount} useAmount={() => amount}>
+				<AmountBadge key={amount} amount={amount}>
 					<Icon name="inbox" className="size-8" />
 				</AmountBadge>
 			))}

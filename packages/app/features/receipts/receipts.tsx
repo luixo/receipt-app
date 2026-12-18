@@ -15,6 +15,7 @@ import { RemoveButton } from "~app/components/remove-button";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useCursorPaging } from "~app/hooks/use-cursor-paging";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type {
 	SearchParamState,
 	SearchParamStateDefaulted,
@@ -60,38 +61,30 @@ const RemoveReceiptsButton: React.FC<{
 	setSelectedReceiptIds: React.Dispatch<React.SetStateAction<ReceiptId[]>>;
 }> = ({ selectedReceiptIds, setSelectedReceiptIds, receiptIds }) => {
 	const trpc = useTRPC();
-	const removeMutations = receiptIds.map((receiptId) => ({
-		receiptId,
-		// Mutations are stable due to `key` based on limit in the parent component
-		// oxlint-disable-next-line react-hooks/rules-of-hooks
-		mutation: useMutation(
-			trpc.receipts.remove.mutationOptions(
-				// oxlint-disable-next-line react-hooks/rules-of-hooks
-				useTrpcMutationOptions(receiptsRemoveOptions),
-			),
+	const { mutate } = useMutation(
+		trpc.receipts.remove.mutationOptions(
+			useTrpcMutationOptions(receiptsRemoveOptions, {
+				onSuccess: (_, { id }) =>
+					setSelectedReceiptIds((ids) => ids.filter((item) => item !== id)),
+			}),
 		),
-	}));
+	);
+	const pending = useTrpcMutationStates<"receipts.remove">(
+		trpc.receipts.remove.mutationKey(),
+		({ id }, mutation) =>
+			mutation.state.status === "pending" && receiptIds.includes(id),
+	);
 	const onRemoveSelected = React.useCallback(() => {
-		for (const { receiptId, mutation } of removeMutations) {
-			if (selectedReceiptIds.includes(receiptId)) {
-				mutation.mutate(
-					{ id: receiptId },
-					{
-						onSuccess: () =>
-							setSelectedReceiptIds((prevReceiptIds) =>
-								prevReceiptIds.filter((lookupId) => lookupId !== receiptId),
-							),
-					},
-				);
+		for (const id of receiptIds) {
+			if (selectedReceiptIds.includes(id)) {
+				mutate({ id });
 			}
 		}
-	}, [removeMutations, selectedReceiptIds, setSelectedReceiptIds]);
+	}, [mutate, receiptIds, selectedReceiptIds]);
 	return (
 		<RemoveButton
 			onRemove={onRemoveSelected}
-			mutation={{
-				isPending: removeMutations.some(({ mutation }) => mutation.isPending),
-			}}
+			mutation={{ isPending: pending.length !== 0 }}
 			isIconOnly
 			isDisabled={selectedReceiptIds.length === 0}
 			noConfirm={selectedReceiptIds.length < 2}
@@ -188,7 +181,6 @@ export const Receipts = suspendedFallback<Props>(
 					}}
 					endContent={
 						<RemoveReceiptsButton
-							key={data.items.length}
 							selectedReceiptIds={selectedReceiptIds}
 							setSelectedReceiptIds={setSelectedReceiptIds}
 							receiptIds={receiptIds}

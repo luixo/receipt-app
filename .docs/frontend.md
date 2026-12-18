@@ -36,7 +36,7 @@ Import navigation hooks from `~app/hooks/navigation`. Call `getPathHooks(routeId
 ## Page layout
 
 - Authenticated screens are children of `ProtectedPage`; unauthenticated screens use `PublicPage`. Both live in `~app/components/`.
-- Adding a new nav item means adding it to `ProtectedPage`'s `elements` array in `~app/components/page.tsx`.
+- Add nav items to `ProtectedPage`'s `elements` array in `~app/components/protected-page.tsx`. For badges or role checks, see `useProtectedMenu` in `page.tsx` and `page.native.tsx`.
 - `PageHeader` accepts `startContent`, `endContent`, and `aside`; the `aside` slot is for destructive or secondary actions.
 
 ## Suspension fallbacks

@@ -22,6 +22,7 @@ import { useCursorPaging } from "~app/hooks/use-cursor-paging";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
 import { useSubscribeToQueryUpdate } from "~app/hooks/use-subscribe-to-query";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type { TRPCQueryInput } from "~app/trpc";
 import type { Debt, DebtsByPeerPage } from "~app/trpc-types";
 import type { CurrencyCode } from "~app/utils/currency";
@@ -270,45 +271,36 @@ const RemoveDebtsButton: React.FC<{
 }> = ({ selectedDebtIds, setSelectedDebtIds, debtIds }) => {
 	const trpc = useTRPC();
 	const queryClient = useQueryClient();
-	const removeMutations = debtIds.map((debtId) => {
-		const cachedDebt = queryClient.getQueryData(
-			trpc.debts.get.queryOptions({ id: debtId }).queryKey,
-		);
-		return {
-			debtId,
-			// Mutations are stable due to `key` based on limit in the parent component
-			// oxlint-disable-next-line react-hooks/rules-of-hooks
-			mutation: useMutation(
-				trpc.debts.remove.mutationOptions(
-					// oxlint-disable-next-line react-hooks/rules-of-hooks
-					useTrpcMutationOptions(debtsRemoveOptions, {
-						context: cachedDebt ? { debt: cachedDebt } : skipToken,
-					}),
-				),
-			),
-		};
-	});
+	const { mutate } = useMutation(
+		trpc.debts.remove.mutationOptions(
+			useTrpcMutationOptions(debtsRemoveOptions, {
+				context: ({ id }) => {
+					const debt = queryClient.getQueryData(
+						trpc.debts.get.queryOptions({ id }).queryKey,
+					);
+					return debt ? { debt } : skipToken;
+				},
+				onSuccess: (_, { id }) =>
+					setSelectedDebtIds((ids) => ids.filter((item) => item !== id)),
+			}),
+		),
+	);
+	const pending = useTrpcMutationStates<"debts.remove">(
+		trpc.debts.remove.mutationKey(),
+		({ id }, mutation) =>
+			mutation.state.status === "pending" && debtIds.includes(id),
+	);
 	const onRemoveSelected = React.useCallback(() => {
-		for (const { debtId, mutation } of removeMutations) {
-			if (selectedDebtIds.includes(debtId)) {
-				mutation.mutate(
-					{ id: debtId },
-					{
-						onSuccess: () =>
-							setSelectedDebtIds((prevDebtIds) =>
-								prevDebtIds.filter((lookupId) => lookupId !== debtId),
-							),
-					},
-				);
+		for (const id of debtIds) {
+			if (selectedDebtIds.includes(id)) {
+				mutate({ id });
 			}
 		}
-	}, [removeMutations, selectedDebtIds, setSelectedDebtIds]);
+	}, [mutate, debtIds, selectedDebtIds]);
 	return (
 		<RemoveButton
 			onRemove={onRemoveSelected}
-			mutation={{
-				isPending: removeMutations.some(({ mutation }) => mutation.isPending),
-			}}
+			mutation={{ isPending: pending.length !== 0 }}
 			isIconOnly
 			noConfirm={selectedDebtIds.length < 2}
 			isDisabled={selectedDebtIds.length === 0}
@@ -366,7 +358,6 @@ export const PeerDebtsList = suspendedFallback<{
 					}}
 					endContent={
 						<RemoveDebtsButton
-							key={data.items.length}
 							selectedDebtIds={selectedDebtIds}
 							setSelectedDebtIds={setSelectedDebtIds}
 							debtIds={data.items}

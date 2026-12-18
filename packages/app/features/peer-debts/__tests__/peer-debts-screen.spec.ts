@@ -255,6 +255,59 @@ test("'debts.remove' mutation", async ({
 	await expect(removeDebtsButton).toBeDisabled();
 });
 
+test("Bulk removal restores only the failed debt and its balance", async ({
+	api,
+	mockDebts,
+	openPeerDebts,
+	debtCheckbox,
+	removeDebtsButton,
+	modal,
+	awaitCacheKey,
+	debtsGroupElement,
+	verifyToastTexts,
+}) => {
+	const { debts, debtPeer } = await mockDebts({
+		generateDebts: (opts) =>
+			defaultGenerateDebts({ ...opts, amount: 3 }).map((debt, index) => ({
+				...debt,
+				currencyCode: "USD",
+				amount: index + 1,
+			})),
+	});
+	const [first] = debts;
+	assert.ok(first);
+	await openPeerDebts(debtPeer.id, { awaitDebts: debts.length });
+	const pause = api.createPause();
+	api.mockFirst("debts.remove", async ({ input }) => {
+		if (input.id === first.id) {
+			await pause.promise;
+			throw new TRPCError({ code: "FORBIDDEN", message: "Cannot remove" });
+		}
+		debts.splice(1, 1);
+		return { reverseRemoved: false };
+	});
+	await debtCheckbox.nth(0).check();
+	await debtCheckbox.nth(1).check();
+	await removeDebtsButton.click();
+	await modal().getByRole("button", { name: "Yes" }).click();
+	await awaitCacheKey("debts.remove", { pending: 1, success: 1 });
+	await expect(removeDebtsButton).toBeDisabled();
+	await expect(debtsGroupElement).toHaveText(
+		formatCurrency(localSettings.locale, "USD", 3),
+	);
+	await verifyToastTexts(["Removing 2 debts..", "Debt removed"]);
+
+	pause.resolve();
+	await awaitCacheKey("debts.remove", { error: 1 });
+	await verifyToastTexts("Cannot remove");
+	await expect(debtsGroupElement).toHaveText(
+		formatCurrency(localSettings.locale, "USD", 4),
+	);
+	await expect(debtCheckbox).toHaveCount(2);
+	await expect(debtCheckbox.first()).toBeChecked();
+	await expect(removeDebtsButton).toBeEnabled();
+});
+
 test("Pagination loads the next page", async ({
 	page,
 	api,

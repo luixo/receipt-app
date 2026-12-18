@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 
-import { AmountBadge } from "~app/components/amount-badge";
+import { ConnectionIntentionsBadge } from "~app/components/amount-badge";
 import { PageHeader } from "~app/components/page-header";
 import { EmailVerificationCard } from "~app/features/email-verification/email-verification-card";
 import { getPathHooks } from "~app/hooks/navigation";
-import { useConnectionIntentions } from "~app/hooks/use-connection-intentions";
 import { useDefaultLimit } from "~app/hooks/use-default-limit";
 import { Icon } from "~components/icons";
 import { ButtonLink } from "~components/link";
@@ -32,7 +31,7 @@ export const PeersScreen = () => {
 						>
 							<Icon name="add" className="size-6" />
 						</ButtonLink>
-						<AmountBadge useAmount={useConnectionIntentions}>
+						<ConnectionIntentionsBadge>
 							<ButtonLink
 								key="connections"
 								to="/peers/connections"
@@ -42,7 +41,7 @@ export const PeersScreen = () => {
 							>
 								<Icon name="link" className="size-6" />
 							</ButtonLink>
-						</AmountBadge>
+						</ConnectionIntentionsBadge>
 					</>
 				}
 			>

@@ -12,7 +12,7 @@ Optional fields: `mutateToastOptions`, `successToastOptions`, `onMutate`, `onSuc
 ## Three context types
 
 - **`controllerContext`** — `{ queryClient, trpc }` — always the first argument of every lifecycle hook; injected automatically, never passed from the component.
-- **`outerContext`** — component-supplied data needed across hooks; typed as the second generic; passed via `{ context: … }` to `useTrpcMutationOptions`. Use `skipToken` to disable the mutation until context is ready.
+- **`outerContext`** — component-supplied data needed across hooks; typed as the second generic; passed via `{ context: … }` to `useTrpcMutationOptions`. For bulk actions, use one `useMutation` and supply `{ context: (input) => … }` to capture each item's context when its mutation starts. Use `skipToken` to disable the mutation until context is ready.
 - **`lifecycleContext`** — arbitrary data returned from `onMutate` and forwarded to `onSuccess`/`onError` (e.g. a temp ID to replace after success).
 
 ## Cache controller files

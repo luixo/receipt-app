@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import { AllDebtsGroup } from "~app/components/all-debts-group";
-import { AmountBadge } from "~app/components/amount-badge";
+import { DebtIntentionsBadge } from "~app/components/amount-badge";
 import { PageHeader } from "~app/components/page-header";
 import { EmailVerificationCard } from "~app/features/email-verification/email-verification-card";
 import { ShowResolvedDebtsOption } from "~app/features/settings/show-resolved-debts-option";
 import { getPathHooks } from "~app/hooks/navigation";
-import { useDebtsIntentions } from "~app/hooks/use-debts-intentions";
 import { useDefaultLimit } from "~app/hooks/use-default-limit";
 import { Icon } from "~components/icons";
 import { ButtonLink } from "~components/link";
@@ -43,7 +42,7 @@ export const DebtsScreen = () => {
 						>
 							<Icon name="add" className="size-6" />
 						</ButtonLink>
-						<AmountBadge useAmount={useDebtsIntentions}>
+						<DebtIntentionsBadge>
 							{({ amount }) => (
 								<ButtonLink
 									key="intentions"
@@ -56,7 +55,7 @@ export const DebtsScreen = () => {
 									<Icon name="inbox" className="size-6" />
 								</ButtonLink>
 							)}
-						</AmountBadge>
+						</DebtIntentionsBadge>
 					</>
 				}
 			>

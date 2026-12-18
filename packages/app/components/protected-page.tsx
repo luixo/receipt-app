@@ -1,19 +1,8 @@
 import React from "react";
 
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { AdminWrapper } from "~app/components/app/admin-wrapper";
-import { Page } from "~app/components/page";
-import { useConnectionIntentions } from "~app/hooks/use-connection-intentions";
-import { useDebtsIntentions } from "~app/hooks/use-debts-intentions";
-import { useTRPC } from "~app/utils/trpc";
-
-const useShowAdmin = () => {
-	const trpc = useTRPC();
-	const { data: user } = useSuspenseQuery(trpc.user.get.queryOptions());
-	return user.user.role === "admin";
-};
+import { Page, useProtectedMenu } from "~app/components/page";
 
 type Props = {
 	children: React.ReactNode;
@@ -21,6 +10,7 @@ type Props = {
 
 export const ProtectedPage: React.FC<Props> = ({ children, ...props }) => {
 	const { t } = useTranslation("default");
+	const menu = useProtectedMenu();
 	return (
 		<Page
 			elements={React.useMemo(
@@ -34,13 +24,13 @@ export const ProtectedPage: React.FC<Props> = ({ children, ...props }) => {
 						iconName: "debts",
 						text: t("navigation.debts"),
 						pathname: "/debts",
-						useBadgeAmount: useDebtsIntentions,
+						...menu.debts,
 					},
 					{
 						iconName: "users",
 						text: t("navigation.peers"),
 						pathname: "/peers",
-						useBadgeAmount: useConnectionIntentions,
+						...menu.peers,
 					},
 					{
 						iconName: "user",
@@ -56,12 +46,10 @@ export const ProtectedPage: React.FC<Props> = ({ children, ...props }) => {
 						iconName: "admin",
 						pathname: "/admin",
 						text: t("navigation.admin"),
-						useShow: useShowAdmin,
-						PageWrapper: AdminWrapper,
-						ItemWrapper: AdminWrapper,
+						...menu.admin,
 					},
 				],
-				[t],
+				[t, menu],
 			)}
 			{...props}
 		>
