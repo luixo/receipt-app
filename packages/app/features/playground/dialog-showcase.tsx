@@ -7,6 +7,7 @@ import { Card } from "~components/card";
 import { Dropdown } from "~components/dropdown";
 import { Modal } from "~components/modal";
 import { Overlay } from "~components/overlay";
+import { ScrollView } from "~components/scroll-view";
 import { Select } from "~components/select";
 import { Spinner } from "~components/spinner";
 import { Switch } from "~components/switch";
@@ -89,6 +90,7 @@ const SelectShowcase = () => (
 
 const ModalShowcase = () => {
 	const [open, setOpen] = React.useState(false);
+	const [reviewing, setReviewing] = React.useState(false);
 	return (
 		<Section title="Modal">
 			<Button onPress={() => setOpen(true)}>Open modal</Button>
@@ -100,6 +102,20 @@ const ModalShowcase = () => {
 				header={<Text variant="h3">Modal heading</Text>}
 			>
 				<Text>Modal body</Text>
+			</Modal>
+			<Button onPress={() => setReviewing(true)}>Review items</Button>
+			<Modal
+				label="Review items"
+				closeButton={false}
+				isOpen={reviewing}
+				onOpenChange={setReviewing}
+			>
+				<ScrollView className="h-48">
+					{Array.from({ length: 20 }, (_, index) => (
+						<Text key={index}>Item {index + 1}</Text>
+					))}
+				</ScrollView>
+				<Button onPress={() => setReviewing(false)}>Done</Button>
 			</Modal>
 		</Section>
 	);

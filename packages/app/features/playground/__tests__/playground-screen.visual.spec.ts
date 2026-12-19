@@ -80,6 +80,32 @@ test.describe("Openables", () => {
 		});
 	});
 
+	test("Scrollable modal without a header or close icon", async ({
+		page,
+		openShowcaseTab,
+		modal,
+		modalCross,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openShowcaseTab("dialog");
+		await page.getByRole("button", { name: "Review items" }).click();
+		const dialog = modal();
+		await expect(dialog.getByText("Item 1", { exact: true })).toBeInViewport();
+		await expect(modalCross).toHaveCount(0);
+		const last = dialog.getByText("Item 20");
+		await expect(last).not.toBeInViewport();
+		await last.scrollIntoViewIfNeeded();
+		await expect(last).toBeInViewport();
+		await expectScreenshotWithSchemes("long-modal", {
+			locator: dialog,
+			pixelsPreset: "surface",
+			shift: 12,
+			hideStickyMenu: true,
+		});
+		await dialog.getByRole("button", { name: "Done" }).click();
+		await expect(dialog).toBeHidden();
+	});
+
 	test("Autocomplete suggestions", async ({
 		page,
 		openShowcaseTab,
