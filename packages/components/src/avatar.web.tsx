@@ -34,7 +34,7 @@ export type Props = {
 	testID?: string;
 };
 
-export const useAvatarProps = ({
+const useAvatarProps = ({
 	className,
 	dimmed,
 	fallback,
