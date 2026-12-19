@@ -59,6 +59,24 @@ test("Only the enabled sign selector can change direction", async ({
 	await expect(negative).toHaveAttribute("aria-pressed", "true");
 });
 
+test("Swatches show both theme colors and update in dark mode", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("colors");
+	const swatches = page.getByRole("tabpanel").getByRole("img");
+	await expect(swatches).toHaveCount(16);
+	const background = page.getByRole("img", { name: "Default background" });
+	const foreground = page.getByRole("img", { name: "Default foreground" });
+	const light = await background.evaluate(
+		(el) => getComputedStyle(el).backgroundColor,
+	);
+	expect(light).not.toBe("rgba(0, 0, 0, 0)");
+	await expect(foreground).not.toHaveCSS("background-color", light);
+	await page.emulateMedia({ colorScheme: "dark" });
+	await expect(background).not.toHaveCSS("background-color", light);
+});
+
 test("Slider endpoints respond to the keyboard", async ({
 	openShowcaseTab,
 	page,
