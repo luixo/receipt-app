@@ -65,13 +65,18 @@ const getNativeCss = () => {
 };
 
 const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
+	const { isTest } = Route.useLoaderData();
 	const {
 		selected: [selectedColorMode],
 		system: [systemColorMode],
 	} = useColorModes();
 	const colorMode = selectedColorMode || systemColorMode;
 	return (
-		<html lang="en" className={colorMode}>
+		<html
+			lang="en"
+			className={colorMode}
+			data-reduce-motion={isTest || undefined}
+		>
 			<head>
 				{getNativeCss()}
 				<link rel="icon" href="/favicon.svg" />

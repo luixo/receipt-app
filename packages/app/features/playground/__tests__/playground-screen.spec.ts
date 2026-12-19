@@ -49,6 +49,30 @@ test("A required selection keeps its final item", async ({
 	);
 });
 
+test("Playwright renders loading indicators without motion", async ({
+	openShowcaseTab,
+	page,
+	html,
+	loader,
+	skeleton,
+}) => {
+	await openShowcaseTab("misc");
+	await expect(html).toHaveAttribute("data-reduce-motion", "true");
+	expect(
+		await page.evaluate(
+			() => matchMedia("(prefers-reduced-motion: reduce)").matches,
+		),
+	).toBe(true);
+	await expect(loader.first()).toHaveCSS("animation-name", "none");
+	await page.getByRole("tab", { name: "Skeleton" }).click();
+	await expect(skeleton.first()).toBeVisible();
+	await expect
+		.poll(() =>
+			html.evaluate((el) => el.getAnimations({ subtree: true }).length),
+		)
+		.toBe(0);
+});
+
 test("Pending edits respect continuous updates and explicitly disabled inputs", async ({
 	openShowcaseTab,
 	showcaseSection,

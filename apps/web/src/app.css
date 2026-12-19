@@ -53,6 +53,16 @@ body {
 	scrollbar-width: none;
 }
 
+/* HeroUI popovers, scroll shadows and shimmer can still animate in reduced motion. */
+html[data-reduce-motion="true"] {
+	*,
+	*::before,
+	*::after {
+		animation: none;
+		transition: none;
+	}
+}
+
 body {
 	display: flex;
 	background-color: #fff;
