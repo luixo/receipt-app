@@ -407,15 +407,13 @@ export const screenshotsFixtures = test.extend<
 					noStickyMenuMask,
 					hideStickyMenu,
 					expandPixels,
+					locator,
 					...restScreenshotOptions
 				} = {},
 			) => {
 				await page.evaluate(() => document.fonts.ready);
 				const toastTextContents = await toast.allTextContents();
-				if (
-					toastTextContents.length !== 0 &&
-					restScreenshotOptions.locator !== toast
-				) {
+				if (toastTextContents.length !== 0 && locator !== toast) {
 					throw new Error(
 						`There are visible toasts, please clear toasts before making a screenshot!\n${toastTextContents.map((text) => `Toast "${text}"`).join("\n")}`,
 					);
@@ -466,6 +464,10 @@ export const screenshotsFixtures = test.extend<
 								animations,
 								timeout,
 								expandPixels,
+								locator:
+									locator === toast && toastTextContents.length > 1
+										? await toast.all()
+										: locator,
 								...restScreenshotOptions,
 								getExpectedPixels: ({ boundingBox }) => [
 									getExpectedPixel(boundingBox, colorMode, pixelsPreset, shift),

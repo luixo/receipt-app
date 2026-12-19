@@ -187,6 +187,32 @@ test.describe("Openables", () => {
 		});
 	});
 
+	test("Stacked toasts with a long message", async ({
+		openShowcaseTab,
+		page,
+		toast,
+		expectScreenshotWithSchemes,
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
+		await openShowcaseTab("dialog");
+		await page.getByRole("button", { name: "Success" }).click();
+		await page.getByRole("button", { name: "Reminder" }).click();
+		await expect(toast).toHaveCount(2);
+		const options = {
+			locator: toast,
+			pixelsPreset: "overlay",
+			hideStickyMenu: true,
+			shift: -2,
+		} as const;
+		await expectScreenshotWithSchemes("toast-stack", options);
+		await toast.filter({ hasText: "Reminder" }).hover();
+		await expectScreenshotWithSchemes("toast-expanded", {
+			...options,
+			expandPixels: 6,
+		});
+	});
+
 	test("Active loading overlay", async ({
 		openShowcaseTab,
 		showcaseSection,

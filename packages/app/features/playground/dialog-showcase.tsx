@@ -154,6 +154,13 @@ const toasts = [
 		color: "danger",
 		buttonVariant: "danger",
 	},
+	{
+		title: "Reminder",
+		description:
+			"Two people still need to confirm their shares of Friday’s dinner before you can settle the receipt.",
+		color: "default",
+		buttonVariant: "secondary",
+	},
 ] as const;
 
 const ToastShowcase = () => {
