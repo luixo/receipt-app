@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/coverage")({
 	server: {
 		handlers: {
 			POST: async () => {
-				if (!env.PLAYWRIGHT) {
+				if (!env.FRONTEND_TESTING) {
 					return new Response(null, { status: 404 });
 				}
 				if (!env.NODE_V8_COVERAGE) {

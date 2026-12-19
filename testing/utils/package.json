@@ -4,6 +4,7 @@
 	"type": "module",
 	"sideEffects": false,
 	"devDependencies": {
-		"@faker-js/faker": "catalog:"
+		"@faker-js/faker": "catalog:",
+		"zod": "catalog:"
 	}
 }

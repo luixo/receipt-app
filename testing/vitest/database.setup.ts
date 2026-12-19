@@ -17,6 +17,9 @@ import { makeConnectionString } from "./databases/connection";
 import type { appRouter } from "./databases/router";
 import { getLogger } from "./utils/mocks/logger";
 
+// Vite overwrites the root Vitest environment's BASE_URL with its asset path ("/").
+process.env.BASE_URL = "https://receipt.test/";
+
 const { port } = inject("routerConfig");
 const client = createTRPCClient<typeof appRouter>({
 	links: [

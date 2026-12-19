@@ -3,7 +3,7 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
-		"test": "PLAYWRIGHT=true TZ=UTC bun --env-file=../../.env,../../.env.local cli.ts test"
+		"test": "TZ=UTC bun cli.ts test"
 	},
 	"devDependencies": {
 		"@faker-js/faker": "catalog:",

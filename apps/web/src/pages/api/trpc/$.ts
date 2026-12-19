@@ -26,7 +26,7 @@ const getTestRequestHandlerProps = ({
 	// @ts-expect-error This is a hack for tests
 	router: overrideRouter,
 }: Omit<Parameters<Callback>[0], "request">): object => {
-	if (!import.meta.env.VITEST) {
+	if (import.meta.env.MODE !== "test" || !env.BACKEND_TESTING) {
 		return {};
 	}
 	return { endpoint: "", router: overrideRouter as unknown };
@@ -75,7 +75,7 @@ const callback = async (
 	if (proxyPort) {
 		return redirectTestHandler(request, cookieHeader, proxyPort);
 	}
-	if (import.meta.env.MODE === "test" && env.PLAYWRIGHT) {
+	if (import.meta.env.MODE === "test" && env.FRONTEND_TESTING) {
 		return Response.json({
 			error: transformer.serialize({
 				code: 400,

@@ -28,7 +28,7 @@ if (sentryDsn) {
 
 /* oxlint-disable no-console */
 
-if (env.PLAYWRIGHT) {
+if (env.FRONTEND_TESTING) {
 	const consoleLogMethods = {
 		log: console.log,
 		info: console.info,

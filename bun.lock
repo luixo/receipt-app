@@ -345,6 +345,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@faker-js/faker": "catalog:",
+        "zod": "catalog:",
       },
     },
     "testing/vitest": {

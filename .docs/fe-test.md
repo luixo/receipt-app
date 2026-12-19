@@ -2,7 +2,7 @@
 
 Before working on tests, you need to pre-build the server (`bun run web:build --mode test`). If you're only editing test files, the existing build stays valid — re-run tests directly.
 
-No `.env` or `DATABASE_URL` is needed to build or run these tests. `bun run frontend:test` runs Playwright under Bun with `PLAYWRIGHT=true` so loading tests doesn't require app credentials. The test web server still runs under Node to collect server coverage.
+No `.env` or app credentials are needed. Playwright sets `FRONTEND_TESTING=true` and `BACKEND_TESTING=false` and provides dummy values from `testing/utils/src/env.ts`. Both the Bun test runner and the Node web server validate the web environment. Set `COVERAGE=true` to collect browser and server coverage.
 
 ## File conventions
 

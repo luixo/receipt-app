@@ -21,4 +21,5 @@ export const urlSettings = {
 
 export const serverName = `PW:Server`;
 
+export const coverageEnabled = Boolean(process.env.COVERAGE);
 export const coverageDir = path.join(import.meta.dirname, "coverage");

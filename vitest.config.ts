@@ -1,6 +1,8 @@
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 
+import { getTestEnv } from "~tests/utils/env";
+
 const vitestRoot = path.resolve(import.meta.dirname, "testing/vitest");
 
 export default defineConfig({
@@ -38,13 +40,8 @@ export default defineConfig({
 		projects: ["apps/*/vitest.config.ts", "packages/*/vitest.config.ts"],
 		pool: "vmThreads",
 		env: {
-			S3_ENDPOINT: "https://fake-endpoint.org",
-			S3_BUCKET: "test-bucket",
-			BOT_AUTH_TOKEN: "test-token",
-			BOT_SERVER_URL: "https://bot.test/events",
-			TELEGRAM_BOT_TOKEN: "test-token",
+			...getTestEnv("backend"),
 			INFERENCE_USAGE_LIMIT_USD: "1.23456",
-			// This regulates timezone with which expected dates are creates in tests
 			TZ: "UTC",
 		},
 		watch: false,

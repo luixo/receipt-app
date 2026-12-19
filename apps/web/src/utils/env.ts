@@ -6,9 +6,10 @@ export const env = createEnv({
 		DATABASE_URL: z.url(),
 		CACHE_DATABASE_URL: z.url(),
 		ERA_API_KEY: z.string(),
-		EMAIL_SERVICE_ACTIVE: z.coerce.boolean().catch(false),
-		PLAYWRIGHT: z.coerce.boolean().catch(false),
-		COVERAGE: z.coerce.boolean().catch(false),
+		EMAIL_SERVICE_ACTIVE: z.stringbool().default(false),
+		BACKEND_TESTING: z.stringbool().default(false),
+		FRONTEND_TESTING: z.stringbool().default(false),
+		COVERAGE: z.stringbool().default(false),
 		BASE_URL: z.url().optional(),
 		MAILER_SENDER: z.string().optional(),
 		MAILER_TOKEN: z.string().optional(),
@@ -28,11 +29,9 @@ export const env = createEnv({
 	},
 	clientPrefix: "VITE_",
 	client: {},
-	// This is the only place it can be used
 	/* oxlint-disable node/no-process-env */
 	runtimeEnv: process.env,
-	skipValidation:
-		process.env.IS_BOT_RUNTIME === "true" ||
-		Boolean(process.env.PLAYWRIGHT || process.env.TEST),
+	// The bot imports web handlers but validates its own environment.
+	skipValidation: Boolean(process.env.IS_BOT_RUNTIME),
 	/* oxlint-enable node/no-process-env */
 });

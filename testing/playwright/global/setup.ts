@@ -12,7 +12,11 @@ import {
 	generateCoverageReport,
 	mergeCoverageMaps,
 } from "~coverage/index";
-import { coverageDir, urlSettings } from "~tests/frontend/consts";
+import {
+	coverageDir,
+	coverageEnabled,
+	urlSettings,
+} from "~tests/frontend/consts";
 import { getIgnoredIndex } from "~tests/frontend/fixtures/console";
 import { promisifyServer } from "~utils/server/promise";
 import { baseLogger } from "~web/providers/server/logger";
@@ -71,7 +75,7 @@ const handleErrors = () => {
 
 const coverageDataDir = path.join(coverageDir, "data");
 const handleCoverage = async () => {
-	if (!process.env.COVERAGE) {
+	if (!coverageEnabled) {
 		return;
 	}
 	const serverCoverage = await getServerCoverage();
@@ -101,7 +105,7 @@ const handleCoverage = async () => {
 };
 
 const prepareCoverageEnv = async () => {
-	if (!process.env.COVERAGE) {
+	if (!coverageEnabled) {
 		return;
 	}
 	if (
@@ -120,7 +124,6 @@ const globalSetup = async () => {
 	const httpServer = promisifyServer(createHTTPServer({ router: appRouter }));
 	const url = await httpServer.listen(0);
 	process.env.MANAGER_PORT = url.port;
-	process.env.PLAYWRIGHT = "true";
 	process.env.PLAYWRIGHT_RUN_ID = randomUUID();
 	return async () => {
 		handleErrors();

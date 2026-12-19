@@ -5,11 +5,16 @@ import path from "node:path";
 
 import {
 	coverageDir,
+	coverageEnabled,
 	localSettings,
 	serverName,
 	serverSettings,
 	urlSettings,
 } from "~tests/frontend/consts";
+import { getTestEnv } from "~tests/utils/env";
+
+// Both the test workers and the Node web server inherit this environment.
+Object.assign(process.env, getTestEnv("frontend"));
 
 const visualProjectsMatch = /.*\.visual\.spec\.ts/;
 const visualProjects: Project[] = [
@@ -123,11 +128,8 @@ export default defineConfig({
 			// Timezone and locale on server
 			TZ: serverSettings.timezone,
 			LC_ALL: serverSettings.locale,
-			S3_BUCKET: "test-bucket",
-			S3_ENDPOINT: "https://fake-endpoint.org",
 			PORT: urlSettings.port.toString(),
-			PLAYWRIGHT: "true",
-			...(process.env.COVERAGE
+			...(coverageEnabled
 				? { NODE_V8_COVERAGE: path.join(coverageDir, "raw/server") }
 				: {}),
 		},

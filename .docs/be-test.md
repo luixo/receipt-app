@@ -2,6 +2,8 @@
 
 Tests are co-located with source files: `foo.ts` → `foo.test.ts`. Run with `bun run backend:test`; run one file with `bun run backend:test <path>`; `--update` rewrites snapshots.
 
+Vitest sets `BACKEND_TESTING=true` and `FRONTEND_TESTING=false`. It supplies dummy credentials from `testing/utils/src/env.ts` so tests validate the web environment without requiring a local `.env`. The database fixture supplies the actual test connection.
+
 ## Test fixture
 
 Always import `test` from `~tests/backend/utils/test`, not from `vitest`. This fixture provides `ctx` with a database connection, mock singletons, faker, and deterministic UUIDs/salts. Import `describe` and `expect` from `vitest` directly.

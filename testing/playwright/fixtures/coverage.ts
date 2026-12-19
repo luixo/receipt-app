@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { coverageEnabled } from "~tests/frontend/consts";
+
 import { serverFixtures as test } from "./server";
 
 const rootDir = path.join(import.meta.dirname, "../../../");
@@ -18,7 +20,7 @@ export const coverageFixtures = test.extend<CoverageFixtures>({
 			if (
 				testInfo.project.name !== "functional" ||
 				!javaScriptEnabled ||
-				!process.env.COVERAGE
+				!coverageEnabled
 			) {
 				return use();
 			}

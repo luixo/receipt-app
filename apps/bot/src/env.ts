@@ -25,9 +25,6 @@ export const env = createEnv({
 		// Transcription model
 		OPENROUTER_TRANSCRIPTION_MODEL: z.string(),
 	},
-	// This is the only place it can be used
-	/* oxlint-disable node/no-process-env */
+	// oxlint-disable-next-line node/no-process-env
 	runtimeEnv: process.env,
-	skipValidation: Boolean(process.env.TEST),
-	/* oxlint-enable node/no-process-env */
 });

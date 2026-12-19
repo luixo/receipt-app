@@ -6,7 +6,7 @@ import { TRPCError } from "@trpc/server";
 import { stringifyCookie } from "cookie";
 import { entries, fromEntries, pick } from "remeda";
 import type { SuperJSONResult } from "superjson";
-import { assert, beforeEach, describe, expect, vi } from "vitest";
+import { assert, describe, expect, vi } from "vitest";
 import { z } from "zod";
 
 import { test } from "~tests/backend/utils/test";
@@ -157,11 +157,6 @@ const runRoute = async <K extends keyof Procedures>({
 };
 
 describe("tRPC endpoint", () => {
-	beforeEach(() => {
-		vi.stubEnv("DATABASE_URL", "DATABASE_URL");
-		return () => vi.unstubAllEnvs();
-	});
-
 	describe("error handling", () => {
 		test("errors are logged", async () => {
 			const errorMessage = faker.lorem.words();
@@ -311,7 +306,6 @@ describe("tRPC endpoint", () => {
 		});
 
 		test("mutation with parameters", async () => {
-			vi.stubEnv("DATABASE_URL", "DATABASE_URL");
 			const name = faker.person.firstName();
 			const response = await runRoute({
 				method: "POST",
