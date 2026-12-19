@@ -144,7 +144,7 @@ export const AddReceiptItemForm: React.FC = () => {
 							<Button
 								isDisabled={!canSubmit || isDisabled}
 								className="w-full"
-								isLoading={isPending}
+								isPending={isPending}
 								type="submit"
 							>
 								{t("item.form.saveButton")}

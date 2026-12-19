@@ -1,9 +1,9 @@
 import React from "react";
 
-import { ConfirmModal } from "~app/components/confirm-modal";
 import { Avatar } from "~components/avatar";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
+import { ConfirmDialog } from "~components/confirm-dialog";
 import { Dropdown } from "~components/dropdown";
 import { Modal } from "~components/modal";
 import { Overlay } from "~components/overlay";
@@ -124,10 +124,10 @@ const ModalShowcase = () => {
 const OverlayShowcase = () => {
 	const [loading, setLoading] = React.useState(false);
 	return (
-		<Section title="Overlay">
+		<Section title="Overlay" className="gap-5">
 			<Overlay overlay={loading ? <Spinner size="lg" /> : null}>
-				<Card header={<Text>Overlay target</Text>}>
-					<Text>Toggle the loading layer</Text>
+				<Card>
+					<Text>Overlay target</Text>
 				</Card>
 			</Overlay>
 			<Switch isSelected={loading} onValueChange={setLoading} />
@@ -215,11 +215,11 @@ const TooltipShowcase = () => {
 	);
 };
 
-const ConfirmModalShowcase = () => {
+const ConfirmDialogShowcase = () => {
 	const [result, setResult] = React.useState("No decision yet");
 	return (
-		<Section title="ConfirmModal">
-			<ConfirmModal
+		<Section title="ConfirmDialog">
+			<ConfirmDialog
 				title="Discard changes"
 				confirmText="Discard unsaved changes?"
 				subtitle="Your edits to this receipt will be lost."
@@ -233,7 +233,7 @@ const ConfirmModalShowcase = () => {
 						Discard changes
 					</Button>
 				)}
-			</ConfirmModal>
+			</ConfirmDialog>
 			<Text>{result}</Text>
 		</Section>
 	);
@@ -247,6 +247,6 @@ export const DialogShowcase = () => (
 		<OverlayShowcase />
 		<ToastShowcase />
 		<TooltipShowcase />
-		<ConfirmModalShowcase />
+		<ConfirmDialogShowcase />
 	</Group>
 );

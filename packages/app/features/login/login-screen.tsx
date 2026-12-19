@@ -62,7 +62,7 @@ export const LoginScreen = () => {
 		<>
 			<PageHeader>{t("header")}</PageHeader>
 			{bot ? (
-				<Card className="bg-primary-50">
+				<Card className="bg-accent/10">
 					<Text>{t(`botAlert.${bot}`)}</Text>
 				</Card>
 			) : null}
@@ -103,7 +103,7 @@ export const LoginScreen = () => {
 								className="mt-4"
 								fullWidth
 								isDisabled={!canSubmit || loginMutation.isPending}
-								isLoading={loginMutation.isPending}
+								isPending={loginMutation.isPending}
 								type="submit"
 							>
 								{t("form.submit")}

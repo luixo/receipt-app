@@ -30,7 +30,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		mockItem,
 		openReceipt,
 		itemPayers,
-		modal,
+		page,
 		awaitCacheKey,
 		snapshotQueries,
 	}) => {
@@ -41,8 +41,8 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		await openReceipt(receipt);
 		await itemPayers.click();
 		await snapshotQueries(async () => {
-			await modal()
-				.getByRole("option", { name: `avatar ${removed.name}` })
+			await page
+				.getByRole("option", { name: removed.name, exact: true })
 				.click();
 			await awaitCacheKey("receiptItemPayers.remove", {
 				input: { itemId: item.id, peerId: removed.id },
@@ -58,14 +58,14 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		mockItem,
 		openReceipt,
 		itemPayers,
-		modal,
+		page,
 		awaitCacheKey,
 	}) => {
 		api.mockFirst("receiptItemPayers.remove", undefined);
 		const { receipt, item } = await mockItem({ payers: 2 });
 		await openReceipt(receipt);
 		await itemPayers.click();
-		const owner = modal().getByRole("option", { name: /@/ });
+		const owner = page.getByRole("option", { name: /@/ });
 		const ownerName = await owner.textContent();
 		assert.ok(ownerName);
 		await owner.click();
@@ -83,7 +83,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		mockItem,
 		openReceipt,
 		itemPayers,
-		modal,
+		page,
 		awaitCacheKey,
 		snapshotQueries,
 	}) => {
@@ -99,8 +99,8 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		await expect(itemPayers).toContainText(removed.name);
 		await itemPayers.click();
 		await snapshotQueries(async () => {
-			await modal()
-				.getByRole("option", { name: `avatar ${replacement.name}` })
+			await page
+				.getByRole("option", { name: replacement.name, exact: true })
 				.click();
 			await awaitCacheKey("receiptItemPayers.remove", { input, success: 1 });
 			await awaitCacheKey("receiptItemPayers.add", {
@@ -117,7 +117,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		mockItem,
 		openReceipt,
 		itemPayers,
-		modal,
+		page,
 		awaitCacheKey,
 		snapshotQueries,
 		verifyToastTexts,
@@ -137,7 +137,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		await openReceipt(receipt);
 		await expect(itemPayers).toContainText(payer.name);
 		await itemPayers.click();
-		const owner = modal().getByRole("option", { name: /@/ });
+		const owner = page.getByRole("option", { name: /@/ });
 		const ownerName = await owner.textContent();
 		assert.ok(ownerName);
 		await snapshotQueries(
@@ -169,7 +169,7 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 		itemPayers,
 		awaitCacheKey,
 		snapshotQueries,
-		modal,
+		page,
 	}) => {
 		api.mockFirst("receiptItemPayers.add", () => ({
 			createdAt: Temporal.Now.zonedDateTimeISO(),
@@ -180,9 +180,7 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 		await openReceipt(receipt);
 		await itemPayers.click();
 		await snapshotQueries(async () => {
-			await modal()
-				.getByRole("option", { name: `avatar ${payer.name}` })
-				.click();
+			await page.getByRole("option", { name: payer.name, exact: true }).click();
 			await awaitCacheKey("receiptItemPayers.add", {
 				success: 1,
 				input: { itemId: item.id, peerId: payer.id, part: 1 },
@@ -195,7 +193,7 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 		mockItem,
 		openReceipt,
 		itemPayers,
-		modal,
+		page,
 		awaitCacheKey,
 		snapshotQueries,
 		verifyToastTexts,
@@ -216,8 +214,8 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 		const input = { itemId: item.id, peerId: payer.id, part: 1 };
 		await snapshotQueries(
 			async () => {
-				await modal()
-					.getByRole("option", { name: `avatar ${payer.name}` })
+				await page
+					.getByRole("option", { name: payer.name, exact: true })
 					.click();
 				await awaitCacheKey("receiptItemPayers.add", { input, pending: 1 });
 				await requestReceived.promise;

@@ -1,13 +1,24 @@
 import type React from "react";
 
-import {
-	CardBody,
-	CardFooter,
-	CardHeader,
-	Card as CardRaw,
-} from "@heroui/card";
+import { Card as CardRaw } from "@heroui/react";
 
 import { Divider } from "~components/divider";
+import { InteractiveParentContext } from "~components/interactive-parent-context.web";
+import { cn } from "~components/utils";
+
+const renderButton = ({
+	className,
+	children,
+	...props
+}: React.ComponentProps<"button">) => (
+	<button
+		{...props}
+		type="button"
+		className={cn("cursor-pointer text-start", className)}
+	>
+		<InteractiveParentContext value>{children}</InteractiveParentContext>
+	</button>
+);
 
 export type Props = React.PropsWithChildren<{
 	className?: string;
@@ -20,41 +31,45 @@ export type Props = React.PropsWithChildren<{
 	onPress?: () => void;
 }>;
 
-export const Card: React.FC<
-	Props & { as?: React.ComponentProps<typeof CardRaw>["as"] }
-> = ({
-	className,
-	testID,
+export const CardContent: React.FC<Props> = ({
 	bodyClassName,
 	header,
 	headerClassName,
 	footer,
 	footerClassName,
 	children,
-	as,
-	...props
 }) => (
-	<CardRaw
-		data-testid={testID}
-		className={className}
-		as={as}
-		isPressable={Boolean(props.onPress)}
-		{...props}
-	>
+	<>
 		{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 		{header ? (
 			<>
-				<CardHeader className={headerClassName}>{header}</CardHeader>
+				<CardRaw.Header className={headerClassName}>{header}</CardRaw.Header>
 				<Divider />
 			</>
 		) : null}
-		<CardBody className={bodyClassName}>{children}</CardBody>
+		<CardRaw.Content className={bodyClassName}>{children}</CardRaw.Content>
 		{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 		{footer ? (
 			<>
 				<Divider />
-				<CardFooter className={footerClassName}>{footer}</CardFooter>
+				<CardRaw.Footer className={footerClassName}>{footer}</CardRaw.Footer>
 			</>
 		) : null}
+	</>
+);
+
+export const Card: React.FC<Props> = ({
+	className,
+	testID,
+	onPress,
+	...content
+}) => (
+	<CardRaw<"button">
+		data-testid={testID}
+		className={className}
+		render={onPress ? renderButton : undefined}
+		onClick={onPress}
+	>
+		<CardContent {...content} />
 	</CardRaw>
 );

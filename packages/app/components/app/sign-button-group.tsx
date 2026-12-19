@@ -3,19 +3,17 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, ButtonGroup } from "~components/button";
-import { Spinner } from "~components/spinner";
 import { cn } from "~components/utils";
 
 export type Direction = "positive" | "negative";
 
 const SignButton: React.FC<
 	React.ComponentProps<typeof Button> & {
-		isLoading?: boolean;
 		direction: Direction;
 		isSelected?: boolean;
 	}
 > = ({
-	isLoading,
+	isPending,
 	isSelected = false,
 	direction,
 	className,
@@ -30,6 +28,7 @@ const SignButton: React.FC<
 			testID={testID ?? `sign-button-${direction}`}
 			variant={variant ?? (isSelected ? undefined : "outline")}
 			aria-pressed={isSelected}
+			isPending={isPending}
 			className={cn(
 				"flex-1",
 				direction === "positive"
@@ -42,11 +41,9 @@ const SignButton: React.FC<
 			)}
 			{...props}
 		>
-			{isLoading ? (
-				<Spinner size="sm" />
-			) : (
-				(children ?? t(`components.signButtonGroup.${direction}`))
-			)}
+			{isPending
+				? null
+				: (children ?? t(`components.signButtonGroup.${direction}`))}
 		</Button>
 	);
 };
@@ -59,14 +56,14 @@ export const SkeletonSignButtonGroup = () => (
 );
 
 type Props = {
-	isLoading: boolean;
+	isPending: boolean;
 	disabled?: boolean;
 	direction: Direction;
 	onUpdate: (direction: Direction) => void;
 };
 
 export const SignButtonGroup: React.FC<Props> = ({
-	isLoading,
+	isPending,
 	disabled,
 	direction,
 	onUpdate,
@@ -77,19 +74,19 @@ export const SignButtonGroup: React.FC<Props> = ({
 		<ButtonGroup
 			className="flex-row"
 			testID="sign-button-group"
-			isDisabled={disabled || isLoading}
+			isDisabled={disabled || isPending}
 		>
 			<SignButton
 				direction="positive"
 				isSelected={direction === "positive"}
 				onPress={setPositive}
-				isLoading={isLoading}
+				isPending={isPending}
 			/>
 			<SignButton
 				direction="negative"
 				isSelected={direction === "negative"}
 				onPress={setNegative}
-				isLoading={isLoading}
+				isPending={isPending}
 			/>
 		</ButtonGroup>
 	);

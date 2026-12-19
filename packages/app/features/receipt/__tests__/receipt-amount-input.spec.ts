@@ -27,7 +27,9 @@ test("A guest cannot change currency, edit metadata or remove the receipt", asyn
 	await expect(
 		page.getByTestId("header-aside").getByRole("button"),
 	).toBeHidden();
-	await expect(page.getByRole("textbox", { name: "Date" })).toBeDisabled();
+	await expect(
+		page.getByRole("group", { name: "Date", exact: true }),
+	).toBeDisabled();
 	await page
 		.getByText(getCurrencySymbol(localSettings.locale, receipt.currencyCode), {
 			exact: true,

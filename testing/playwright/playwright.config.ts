@@ -113,6 +113,7 @@ export default defineConfig({
 
 		timezoneId: localSettings.timezone,
 		locale: localSettings.locale,
+		reducedMotion: "reduce",
 	},
 	projects: [...visualProjects, functionalProject, lighthouseProject],
 	snapshotPathTemplate:

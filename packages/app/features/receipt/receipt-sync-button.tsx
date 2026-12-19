@@ -19,11 +19,11 @@ import { options as debtsUpdateOptions } from "~mutations/debts/update";
 
 type Props = {
 	receipt: Receipt;
-	isLoading: boolean;
+	isPending: boolean;
 };
 
 export const ReceiptSyncButton = suspendedFallback<Props>(
-	({ receipt, isLoading }) => {
+	({ receipt, isPending }) => {
 		const { t } = useTranslation(["receipts", "debts"]);
 		const trpc = useTRPC();
 		const { syncableParticipants } = useParticipantsWithDebts(receipt);
@@ -154,8 +154,8 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 							? t("receipt.syncButton.update")
 							: t("receipt.syncButton.propagate")
 					}
-					isLoading={isPropagating}
-					isDisabled={isPropagating || emptyItemsAmount !== 0 || isLoading}
+					isPending={isPropagating}
+					isDisabled={isPropagating || emptyItemsAmount !== 0 || isPending}
 					onPress={propagateDebts}
 					isIconOnly
 				>
@@ -188,7 +188,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 				content={t("receipt.syncButton.emptyItemsWarning", {
 					count: emptyItemsAmount,
 				})}
-				placement="bottom-end"
+				placement="bottom end"
 				skipMobile
 			>
 				{button}

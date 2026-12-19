@@ -61,9 +61,34 @@ test("Empty state add button navigates to add peer screen", async ({
 	await page.navigate({ to: "/peers" });
 
 	await emptyCard("You have no peers")
-		.getByRole("button", { name: "Add peer" })
+		.getByRole("link", { name: "Add peer" })
 		.click();
 	await page.expectUrl({ to: "/peers/add" });
+});
+
+test("Pagination fits a narrow screen and labels both jumps", async ({
+	page,
+	mockBase,
+	paginationBlock,
+}) => {
+	await page.setViewportSize({ width: 320, height: 540 });
+	await mockBase({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 240 }),
+	});
+	await page.navigate({ to: "/peers", search: { offset: 90 } });
+	const pages = paginationBlock.getByRole("navigation");
+	await expect(
+		pages.getByRole("button", { name: "Go to page 5" }),
+	).toBeVisible();
+	await expect(
+		pages.getByRole("button", { name: "Go to page 15" }),
+	).toBeVisible();
+	await expect(
+		pages.getByRole("button", { name: /previous|next/i }),
+	).toHaveCount(0);
+	await pages.scrollIntoViewIfNeeded();
+	await expect(pages.getByRole("button").first()).toBeInViewport({ ratio: 1 });
+	await expect(pages.getByRole("button").last()).toBeInViewport({ ratio: 1 });
 });
 
 test("Pagination", async ({
@@ -91,7 +116,7 @@ test("Pagination", async ({
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
-				.getByRole("button", { name: "pagination item 2" })
+				.getByRole("button", { name: "2", exact: true })
 				.click();
 			await awaitCacheKey("peers.getPaged", {
 				input: secondPageInput,
@@ -185,8 +210,7 @@ test.describe("Header aside", () => {
 
 			await awaitCacheKey("userConnectionIntentions.getAll");
 			await expect(connectionsButton).toBeVisible();
-			await expect(connectionsBadge).toBeHidden();
-			await expect(connectionsBadge).toHaveAttribute("aria-hidden", "true");
+			await expect(connectionsBadge).toHaveCount(0);
 		});
 	});
 });

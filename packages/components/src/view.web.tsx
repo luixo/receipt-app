@@ -14,7 +14,7 @@ export type ViewReactNode =
 
 export type Props = Pick<
 	React.ComponentProps<typeof RawView>,
-	"role" | "pointerEvents"
+	"role" | "aria-label" | "pointerEvents"
 > & {
 	ref?: React.Ref<ViewHandle | null>;
 	className?: string;

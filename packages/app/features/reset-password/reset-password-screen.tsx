@@ -121,7 +121,7 @@ const ResetPassword: React.FC<Props> = ({ token }) => {
 							<Button
 								className="mt-4"
 								isDisabled={!canSubmit || changePasswordMutation.isPending}
-								isLoading={changePasswordMutation.isPending}
+								isPending={changePasswordMutation.isPending}
 								type="submit"
 							>
 								{t("form.submit")}

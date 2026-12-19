@@ -242,7 +242,7 @@ export const AddReceipt = () => {
 					<Button
 						className="mt-4"
 						isDisabled={!canSubmit || addReceiptMutation.isPending}
-						isLoading={addReceiptMutation.isPending}
+						isPending={addReceiptMutation.isPending}
 						type="submit"
 						form={formId}
 					>

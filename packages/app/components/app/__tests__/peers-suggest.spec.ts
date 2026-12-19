@@ -85,6 +85,38 @@ test("Filters recent peers, shows lookup peers without duplicates and selects on
 	).toBeVisible();
 });
 
+test("Scrolling peer matches loads and selects the next page", async ({
+	page,
+	api,
+	faker,
+	mockBase,
+	suggestInput,
+	suggestOption,
+	peersSuggest,
+}) => {
+	await mockBase();
+	const peers = defaultGeneratePeers({ faker, amount: 8 }).map(
+		(peer, index) => ({
+			...peer,
+			name: `Match ${index}`,
+		}),
+	);
+	api.mockUtils.mockPeers(...peers);
+	api.mockFirst("peers.suggestTop", { items: [] });
+	api.mockFirst("peers.suggest", ({ input: { cursor, limit } }) => ({
+		cursor,
+		count: peers.length,
+		items: peers.slice(cursor, cursor + limit).map(({ id }) => id),
+	}));
+	await page.navigate({ to: "/debts/add" });
+	await suggestInput("Select a peer").fill("Match");
+	await expect(suggestOption("Match 4")).toBeVisible();
+	await suggestOption("Match 1").hover();
+	await page.mouse.wheel(0, 320);
+	await suggestOption("Match 6").click();
+	await expect(peersSuggest.getByTestId("peer")).toContainText("Match 6");
+});
+
 test("Suggests adding the entered name and opens the pre-filled modal", async ({
 	page,
 	mockBase,

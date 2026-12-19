@@ -131,7 +131,7 @@ export const RegisterScreen = () => {
 							<Button
 								className="mt-4"
 								isDisabled={!canSubmit || registerMutation.isPending}
-								isLoading={registerMutation.isPending}
+								isPending={registerMutation.isPending}
 								fullWidth
 								type="submit"
 							>

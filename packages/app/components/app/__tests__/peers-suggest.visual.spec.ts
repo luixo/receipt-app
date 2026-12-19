@@ -12,7 +12,7 @@ test("Recently used peers dropdown", async ({
 	mockBase,
 	awaitCacheKey,
 	suggestInput,
-	suggestListbox,
+	suggestPopover,
 	expectScreenshotWithSchemes,
 	skip,
 }, testInfo) => {
@@ -23,8 +23,9 @@ test("Recently used peers dropdown", async ({
 	await suggestInput("Select a peer").click();
 	await expect(page.getByText("Recently used")).toBeVisible();
 	await expectScreenshotWithSchemes("recent", {
-		locator: suggestListbox,
+		locator: suggestPopover,
 		pixelsPreset: "surface",
+		shift: [200, 8],
 	});
 });
 
@@ -35,7 +36,7 @@ test("Add peer suggestion for a search", async ({
 	mockBase,
 	suggestInput,
 	suggestOption,
-	suggestListbox,
+	suggestPopover,
 	expectScreenshotWithSchemes,
 	skip,
 }, testInfo) => {
@@ -49,7 +50,8 @@ test("Add peer suggestion for a search", async ({
 	await input.fill(name);
 	await expect(suggestOption(`Add peer "${name}"`)).toBeVisible();
 	await expectScreenshotWithSchemes("search", {
-		locator: suggestListbox,
+		locator: suggestPopover,
 		pixelsPreset: "surface",
+		shift: [200, 8],
 	});
 });

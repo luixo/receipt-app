@@ -104,18 +104,18 @@ const SignButtonGroupShowcase = () => {
 		<Section title="SignButtonGroup">
 			<SignButtonGroup
 				direction={direction}
-				isLoading={false}
+				isPending={false}
 				onUpdate={setDirection}
 			/>
 			<SignButtonGroup
 				direction="negative"
-				isLoading={false}
+				isPending={false}
 				disabled
 				onUpdate={setDirection}
 			/>
 			<SignButtonGroup
 				direction={direction}
-				isLoading
+				isPending
 				onUpdate={setDirection}
 			/>
 		</Section>

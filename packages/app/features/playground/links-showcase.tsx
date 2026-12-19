@@ -29,7 +29,7 @@ const ButtonLinkShowcase = () => (
 		<ButtonLink to="/register" isDisabled>
 			Disabled
 		</ButtonLink>
-		<ButtonLink to="/register" isLoading>
+		<ButtonLink to="/register" isPending>
 			Registering
 		</ButtonLink>
 	</Section>

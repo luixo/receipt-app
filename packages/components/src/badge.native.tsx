@@ -8,7 +8,7 @@ const badge = tv({
 	slots: {
 		base: "relative self-start",
 		badge:
-			"absolute top-0 right-0 z-10 box-border min-h-6 min-w-6 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-background text-small font-medium",
+			"absolute top-0 right-0 z-10 box-border min-h-6 min-w-6 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-background text-sm font-medium",
 	},
 	variants: {
 		color: {
@@ -18,14 +18,14 @@ const badge = tv({
 			success: {
 				badge: "bg-success text-success-foreground",
 			},
-			primary: {
-				badge: "bg-primary text-primary-foreground",
-			},
 			danger: {
 				badge: "bg-danger text-danger-foreground",
 			},
 			warning: {
 				badge: "bg-warning text-warning-foreground",
+			},
+			accent: {
+				badge: "bg-accent text-accent-foreground",
 			},
 		},
 		chars: {

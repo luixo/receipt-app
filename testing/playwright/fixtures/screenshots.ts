@@ -69,7 +69,7 @@ const mergeClip = async (
 const getPixelColor = ({
 	image,
 	boundingBox,
-	location: [x, y],
+	location: [offsetX, offsetY],
 	expandPixels = 0,
 }: {
 	image: JimpImage;
@@ -78,13 +78,12 @@ const getPixelColor = ({
 	expandPixels?: number;
 }) => {
 	const { width, height } = boundingBox;
+	const x = Math.floor(offsetX + expandPixels);
+	const y = Math.floor(offsetY + expandPixels);
 	if (x < 0 || y < 0 || x >= width || y >= height) {
 		return;
 	}
-	const color = image.getPixelColor(
-		Math.floor(x + expandPixels),
-		Math.floor(y + expandPixels),
-	);
+	const color = image.getPixelColor(x, y);
 	// We currently ignore transparency component
 	return `#${color.toString(16).padStart(8, "0").slice(0, 6)}` as const;
 };
@@ -96,10 +95,10 @@ type PixelsPreset = keyof typeof pixelsPresetColors;
 
 const pixelsPresetColors = {
 	// HeroUI names this pair content1.
-	surface: { light: "#ffffff", dark: "#18181b" },
-	input: { light: "#f4f4f5", dark: "#27272a" },
+	surface: { light: "#ffffff", dark: "#181819" },
+	input: { light: "#e9e9e9", dark: "#232323" },
 	email: { light: "#eaebed", dark: "#eaebed" },
-	overlay: { light: "#fefefe", dark: "#000000" },
+	avatar: { light: "#f5f5f6", dark: "#060606" },
 } satisfies Record<string, Record<ColorMode, `#${string}`>>;
 
 type PixelShift =

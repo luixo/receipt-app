@@ -5,6 +5,7 @@ import { test as currenciesPickerTest } from "~app/components/app/__tests__/curr
 import { test as currencyInputTest } from "~app/components/app/__tests__/currency-input.utils";
 import { expect } from "~tests/frontend/fixtures";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
+import { fillDate } from "~tests/frontend/utils/date-input";
 
 import { test as localTest } from "./utils";
 
@@ -27,9 +28,7 @@ test("Form", async ({
 	);
 	await expectScreenshotWithSchemes("empty");
 	await nameInput.fill(faker.lorem.words());
-	await dateInput.fill(
-		Temporal.Now.plainDateISO().add({ months: 1 }).toString(),
-	);
+	await fillDate(dateInput, Temporal.Now.plainDateISO().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	await expectScreenshotWithSchemes("filled");
 });
@@ -49,7 +48,8 @@ test("Errors in form", async ({
 	await nameInput.fill(faker.string.alpha(1));
 	await expectScreenshotWithSchemes("fill-name-error", {
 		locator: nameInputWrapper,
-		shift: ({ height }) => [0, height - 1],
+		pixelsPreset: "surface",
+		shift: 30,
 	});
 });
 
@@ -76,9 +76,7 @@ test("'receipts.add' mutation", async ({
 
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(faker.lorem.words());
-	await dateInput.fill(
-		Temporal.Now.plainDateISO().add({ months: 1 }).toString(),
-	);
+	await fillDate(dateInput, Temporal.Now.plainDateISO().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	const createPause = api.createPause();
 	api.mockFirst("receipts.add", async () => {
@@ -130,7 +128,7 @@ test.describe("Draft form", () => {
 		await expectScreenshotWithSchemes("draft-item-builder", {
 			locator: addItemForm,
 			pixelsPreset: "surface",
-			shift: [8, 60],
+			shift: [200, 8],
 		});
 	});
 
@@ -171,6 +169,13 @@ test.describe("Draft form", () => {
 		for (const status of await icon("check").within(participantsPicker).all()) {
 			await expect(status).toHaveCSS("opacity", "0");
 		}
+		await participantsPicker.evaluate((dialog) => {
+			for (const element of [dialog, ...dialog.querySelectorAll("*")]) {
+				if (element.scrollHeight > element.clientHeight) {
+					element.scrollTo(0, 0);
+				}
+			}
+		});
 		await expectScreenshotWithSchemes("draft-participant-picker", {
 			locator: participantsPicker,
 			noStickyMenuMask: true,

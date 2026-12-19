@@ -109,7 +109,7 @@ const DebtCurrencyInput = suspendedFallback<{
 					variant="ghost"
 					onPress={openModal}
 					isDisabled={isLoading}
-					isLoading={updateReceiptMutation.isPending}
+					isPending={updateReceiptMutation.isPending}
 					isIconOnly
 					testID="currency-trigger-button"
 				>
@@ -185,7 +185,7 @@ const DebtAmountInput = suspendedFallback<{
 												onPress={() => {
 													void field.form.handleSubmit();
 												}}
-												isLoading={updateMutation.isPending}
+												isPending={updateMutation.isPending}
 												isDisabled={isLoading || !canSubmit}
 											/>
 										)}
@@ -306,7 +306,7 @@ const DebtNoteInput = suspendedFallback<{
 											onPress={() => {
 												void field.form.handleSubmit();
 											}}
-											isLoading={updateMutation.isPending}
+											isPending={updateMutation.isPending}
 											isDisabled={isLoading || !canSubmit}
 										/>
 									)}
@@ -415,7 +415,7 @@ const DebtSignButtonGroup = suspendedFallback<{
 		return (
 			<SignButtonGroup
 				disabled={disabled}
-				isLoading={updateMutation.isPending}
+				isPending={updateMutation.isPending}
 				onUpdate={setDirection}
 				direction={debt.amount >= 0 ? "positive" : "negative"}
 			/>

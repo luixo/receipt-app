@@ -30,11 +30,9 @@ test("On load", async ({
 		async () => {
 			await page.navigate({ to: "/debts/peer/$id", params: { id: peer.id } });
 			await expect(
-				page.getByRole("button", { name: "Transfer debts" }),
+				page.getByRole("link", { name: "Transfer debts" }),
 			).toBeVisible();
-			await expect(
-				page.getByRole("button", { name: "Add debt" }),
-			).toBeVisible();
+			await expect(page.getByRole("link", { name: "Add debt" })).toBeVisible();
 			await expect(debtPreview).toHaveCount(debts.length);
 			await expect(debtAmount.first()).toHaveText(
 				formatCurrency(
@@ -57,7 +55,7 @@ test("Transfer link preserves the peer", async ({
 	const { debtPeer } = await mockDebts();
 	api.mockFirst("peers.suggest", { cursor: 0, count: 0, items: [] });
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
-	await page.getByRole("button", { name: "Transfer debts" }).click();
+	await page.getByRole("link", { name: "Transfer debts" }).click();
 	await page.expectUrl({
 		to: "/debts/transfer",
 		search: { from: debtPeer.id },
@@ -75,7 +73,7 @@ test("Add link preserves the peer", async ({
 }) => {
 	const { debtPeer } = await mockDebts();
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
-	await page.getByRole("button", { name: "Add debt" }).click();
+	await page.getByRole("link", { name: "Add debt" }).click();
 	await page.expectUrl({ to: "/debts/add", search: { peerId: debtPeer.id } });
 	await awaitCacheKey("currency.top");
 	await awaitCacheKey("peers.suggestTop", {
@@ -201,7 +199,7 @@ test("'debts.remove' mutation", async ({
 	} = await mockDebts();
 	assert.ok(firstDebt);
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
-	await debtCheckbox.nth(0).check();
+	await debtCheckbox.nth(0).getByTestId("checkbox-content").click();
 	await expect(removeDebtsButton).toBeEnabled();
 	const mockErrorMessage = `Mock "debts.remove" error`;
 	const removePause = api.createPause();
@@ -286,8 +284,8 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 		debts.splice(1, 1);
 		return { reverseRemoved: false };
 	});
-	await debtCheckbox.nth(0).check();
-	await debtCheckbox.nth(1).check();
+	await debtCheckbox.nth(0).getByTestId("checkbox-content").click();
+	await debtCheckbox.nth(1).getByTestId("checkbox-content").click();
 	await removeDebtsButton.click();
 	await modal().getByRole("button", { name: "Yes" }).click();
 	await awaitCacheKey("debts.remove", { pending: 1, success: 1 });
@@ -304,7 +302,7 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 		formatCurrency(localSettings.locale, "USD", 4),
 	);
 	await expect(debtCheckbox).toHaveCount(2);
-	await expect(debtCheckbox.first()).toBeChecked();
+	await expect(debtCheckbox.first().getByRole("checkbox")).toBeChecked();
 	await expect(removeDebtsButton).toBeEnabled();
 });
 
@@ -341,7 +339,7 @@ test("Pagination loads the next page", async ({
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
-				.getByRole("button", { name: "pagination item 2" })
+				.getByRole("button", { name: "2", exact: true })
 				.click();
 			await awaitCacheKey("debts.getByPeerPaged", {
 				input: {

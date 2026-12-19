@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import assert from "node:assert";
 
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceipt } from "~tests/frontend/generators/receipts";
@@ -78,10 +79,10 @@ test("Owner picker adds self as an editor, filters selected peers and releases f
 	const input = participantSuggestion.getByRole("combobox");
 	await input.click();
 	await expect(participantsPicker).toBeVisible();
-	const self = page
-		.getByRole("option", { includeHidden: true })
-		.filter({ visible: true })
-		.first();
+	const options = page.getByRole("listbox").getByRole("option");
+	const selfText = await options.first().textContent();
+	assert.ok(selfText);
+	const self = options.filter({ hasText: selfText });
 	await snapshotQueries(
 		async () => {
 			await self.click();
@@ -159,10 +160,10 @@ test("Failed addition releases the temporary picker selection", async ({
 	await openReceipt(receipt);
 	await page.getByRole("button", { name: "Add participants" }).click();
 	await participantSuggestion.getByRole("combobox").click();
-	const self = page
-		.getByRole("option", { includeHidden: true })
-		.filter({ visible: true })
-		.first();
+	const options = page.getByRole("listbox").getByRole("option");
+	const selfText = await options.first().textContent();
+	assert.ok(selfText);
+	const self = options.filter({ hasText: selfText });
 	await snapshotQueries(
 		async () => {
 			await self.click();
@@ -184,9 +185,6 @@ test("Failed addition releases the temporary picker selection", async ({
 	);
 	await participantSuggestion.getByRole("combobox").click();
 	await expect(
-		page
-			.getByRole("option", { includeHidden: true })
-			.filter({ visible: true })
-			.first(),
+		page.getByRole("listbox").getByRole("option").first(),
 	).toBeVisible();
 });

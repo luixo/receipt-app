@@ -2,19 +2,28 @@ import { Accordion as AccordionRaw } from "heroui-native/accordion";
 import { PressableFeedback } from "heroui-native/pressable-feedback";
 
 import type { ItemProps, Props } from "~components/accordion";
+import { View } from "~components/view";
 
 export const Accordion = ({ children }: Props) => (
 	<AccordionRaw>{children}</AccordionRaw>
 );
 
-export const AccordionItem = ({ textValue, title, children }: ItemProps) => (
+export const AccordionItem = ({
+	textValue,
+	title,
+	children,
+	endContent,
+}: ItemProps) => (
 	<AccordionRaw.Item value={textValue}>
-		<AccordionRaw.Trigger asChild>
-			<PressableFeedback>
-				{title}
-				<AccordionRaw.Indicator />
-			</PressableFeedback>
-		</AccordionRaw.Trigger>
+		<View className="flex-row items-center">
+			<AccordionRaw.Trigger asChild>
+				<PressableFeedback className="flex-1">
+					{title}
+					<AccordionRaw.Indicator />
+				</PressableFeedback>
+			</AccordionRaw.Trigger>
+			{endContent}
+		</View>
 		<AccordionRaw.Content>{children}</AccordionRaw.Content>
 	</AccordionRaw.Item>
 );

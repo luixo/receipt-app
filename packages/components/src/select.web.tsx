@@ -1,9 +1,7 @@
 import type React from "react";
 
-import { SelectItem, Select as SelectRaw } from "@heroui/select";
-import { isNonNullish } from "remeda";
+import { ListBox, Select as SelectRaw } from "@heroui/react";
 
-import { fieldVariants } from "./input.web";
 import type { MaybeText } from "./text.web";
 import type { ViewReactNode } from "./view.web";
 
@@ -23,7 +21,7 @@ export type Props<T extends object, K extends string> = {
 	getTextValue?: (item: T) => string;
 	disallowEmptySelection?: boolean;
 	testID?: string;
-	variant?: keyof typeof fieldVariants;
+	variant?: React.ComponentProps<typeof SelectRaw>["variant"];
 };
 
 // Generic component has to be a function
@@ -36,32 +34,66 @@ export function Select<T extends object, K extends string>({
 	onSelectionChange,
 	label,
 	testID,
+	items,
+	selectedKeys,
+	disabledKeys,
+	selectionMode,
+	placeholder,
+	className,
+	isDisabled,
+	disallowEmptySelection,
 	variant,
-	...props
 }: Props<T, K>) {
 	return (
-		<SelectRaw<T>
-			{...props}
-			variant={variant && fieldVariants[variant]}
+		<SelectRaw
+			value={
+				selectionMode === "multiple"
+					? (selectedKeys ?? [])
+					: (selectedKeys?.[0] ?? null)
+			}
+			selectionMode={selectionMode ?? "single"}
+			disabledKeys={disabledKeys}
+			placeholder={placeholder}
+			className={className}
+			isDisabled={isDisabled}
 			data-testid={testID}
 			aria-label={label}
-			renderValue={(values) =>
-				renderValue(values.map((value) => value.data).filter(isNonNullish))
-			}
-			onSelectionChange={(keys) => {
-				onSelectionChange(
-					keys === "all" ? props.items.map(getKey) : (Array.from(keys) as K[]),
-				);
+			onChange={(keys) => {
+				const nextKeys = (
+					Array.isArray(keys) ? keys : keys === null ? [] : [keys]
+				) as K[];
+				if (disallowEmptySelection && nextKeys.length === 0) {
+					return;
+				}
+				onSelectionChange(nextKeys);
 			}}
+			variant={variant}
 		>
-			{(item) => (
-				<SelectItem
-					key={getKey(item)}
-					textValue={getTextValue ? getTextValue(item) : getKey(item)}
-				>
-					{children(item)}
-				</SelectItem>
-			)}
+			<SelectRaw.Trigger>
+				<SelectRaw.Value className="overflow-hidden">
+					{({ isPlaceholder, defaultChildren }) =>
+						isPlaceholder
+							? defaultChildren
+							: renderValue(
+									items.filter((item) => selectedKeys?.includes(getKey(item))),
+								)
+					}
+				</SelectRaw.Value>
+				<SelectRaw.Indicator />
+			</SelectRaw.Trigger>
+			<SelectRaw.Popover>
+				<ListBox items={items}>
+					{(item: T) => (
+						<ListBox.Item
+							id={getKey(item)}
+							textValue={getTextValue?.(item) ?? getKey(item)}
+						>
+							{children(item)}
+							<ListBox.ItemIndicator />
+						</ListBox.Item>
+					)}
+				</ListBox>
+			</SelectRaw.Popover>
 		</SelectRaw>
 	);
 }

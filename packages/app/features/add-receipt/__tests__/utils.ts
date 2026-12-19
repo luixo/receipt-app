@@ -73,18 +73,14 @@ export const test = originalTest.extend<Fixtures>({
 		}),
 
 	addButton: ({ page }, use) =>
-		use(
-			page.locator("button[type=submit]", {
-				hasText: "Add receipt",
-			}),
-		),
+		use(page.getByRole("button", { name: /Add receipt/ })),
 
 	nameInput: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Receipt name*" })),
 	nameInputWrapper: ({ page, nameInput }, use) =>
 		use(page.getByTestId("input-wrapper").filter({ has: nameInput })),
 	dateInput: ({ page }, use) =>
-		use(page.getByRole("textbox", { name: "Issued on" })),
+		use(page.getByRole("group", { name: "Issued on", exact: true })),
 	addItemButton: ({ page }, use) =>
 		use(page.getByRole("button", { name: "Item", exact: true })),
 	addItemForm: ({ page }, use) =>
@@ -118,12 +114,11 @@ export const test = originalTest.extend<Fixtures>({
 		}),
 	selectParticipant: ({ participantSuggestion, page }, use) =>
 		use(async (name) => {
-			await participantSuggestion
-				.getByRole("button", { name: "Show suggestions" })
-				.click();
+			await participantSuggestion.getByRole("combobox").press("ArrowDown");
 			await page
-				.getByRole("option", { includeHidden: true })
-				.filter({ hasText: name, visible: true })
+				.getByRole("listbox")
+				.getByRole("option")
+				.filter({ hasText: name })
 				.click();
 			await participantSuggestion.getByRole("combobox").press("Escape");
 		}),
