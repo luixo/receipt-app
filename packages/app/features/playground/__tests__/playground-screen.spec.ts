@@ -2,6 +2,20 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
+test("Autocomplete filters groups and selects a match", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("inputs");
+	const fruit = page.getByRole("combobox", { name: "Fruit", exact: true });
+	await fruit.fill("lem");
+	await expect(page.getByRole("option")).toHaveText("Lemon");
+	await page.getByRole("option", { name: "Lemon" }).click();
+	await expect(fruit).toHaveValue("Lemon");
+	await expect(page.getByText("Selected: Lemon")).toBeVisible();
+	await expect(page.getByRole("combobox", { name: "Locked" })).toBeDisabled();
+});
+
 test("A required selection keeps its final item", async ({
 	openShowcaseTab,
 	page,

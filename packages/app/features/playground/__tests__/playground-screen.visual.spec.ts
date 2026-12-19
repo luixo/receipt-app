@@ -111,11 +111,14 @@ test.describe("Openables", () => {
 		openShowcaseTab,
 		modal,
 		expectScreenshotWithSchemes,
-	}) => {
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
 		await openShowcaseTab("inputs");
 		await page.getByRole("combobox", { name: "Fruit" }).click();
 		await expect(page.getByRole("option", { name: "Apple" })).toBeVisible();
-		await expectScreenshotWithSchemes("autecomplete", {
+		await expect(modal().getByText("Citrus")).toBeVisible();
+		await expectScreenshotWithSchemes("autocomplete", {
 			locator: modal(),
 			pixelsPreset: "surface",
 			shift: 6,
@@ -150,13 +153,16 @@ test.describe("Openables", () => {
 		openShowcaseTab,
 		modal,
 		expectScreenshotWithSchemes,
-	}) => {
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
 		await openShowcaseTab("inputs");
 		const date = page
 			.getByRole("textbox", { name: "Date", exact: true })
 			.first();
 		await date.fill("2024-02-29");
 		await date.click();
+		await page.mouse.move(0, 0);
 		await expectScreenshotWithSchemes("calendar", {
 			locator: modal(),
 			hideStickyMenu: true,
@@ -203,10 +209,12 @@ test.describe("Openables", () => {
 		page,
 		modal,
 		expectScreenshotWithSchemes,
-	}) => {
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
 		await openShowcaseTab("inputs");
 		await page.getByRole("combobox", { name: "Fruit" }).fill("Mango");
-		await expectScreenshotWithSchemes("empty", {
+		await expectScreenshotWithSchemes("autocomplete-empty", {
 			locator: modal(),
 			pixelsPreset: "surface",
 			shift: 6,

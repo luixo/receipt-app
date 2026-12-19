@@ -12,14 +12,29 @@ import { Text } from "~components/text";
 
 import { Group, Section } from "./showcase-section";
 
-const ITEMS = ["Apple", "Banana", "Cherry"];
+const FRUIT = [
+	{ title: "Orchard", items: ["Apple", "Cherry", "Pear"] },
+	{ title: "Citrus", items: ["Lemon", "Orange"] },
+].map(({ title, items }) => ({
+	key: title,
+	title,
+	items: items.map((item) => ({
+		key: item,
+		textValue: item,
+		children: <Text>{item}</Text>,
+	})),
+}));
 
 const AutocompleteShowcase = () => {
 	const [inputValue, setInputValue] = React.useState("");
 	const [selectedKey, setSelectedKey] = React.useState<string | null>(null);
-	const matches = ITEMS.filter((item) =>
-		item.toLowerCase().includes(inputValue.toLowerCase()),
-	);
+	const query = inputValue.toLowerCase();
+	const matches = FRUIT.map((group) => ({
+		...group,
+		items: group.items.filter(({ textValue }) =>
+			textValue.toLowerCase().includes(query),
+		),
+	})).filter(({ items }) => items.length !== 0);
 	return (
 		<Section title="Autocomplete">
 			<Autocomplete
@@ -29,24 +44,27 @@ const AutocompleteShowcase = () => {
 				inputValue={inputValue}
 				onInputChange={setInputValue}
 				selectedKey={selectedKey}
-				onSelectionChange={setSelectedKey}
+				onSelectionChange={(key) => {
+					setSelectedKey(key);
+					if (key !== null) {
+						setInputValue(key);
+					}
+				}}
 				isClearable
 			>
-				{matches.length === 0
-					? []
-					: [
-							{
-								key: "fruit",
-								title: "Fruit",
-								items: matches.map((item) => ({
-									key: item,
-									textValue: item,
-									children: <Text>{item}</Text>,
-								})),
-							},
-						]}
+				{matches}
 			</Autocomplete>
 			<Text>Selected: {selectedKey ?? "none"}</Text>
+			<Autocomplete
+				label="Locked"
+				isDisabled
+				emptyContent="No fruit found"
+				inputValue="Orange"
+				selectedKey="Orange"
+				onSelectionChange={() => undefined}
+			>
+				{FRUIT}
+			</Autocomplete>
 		</Section>
 	);
 };
