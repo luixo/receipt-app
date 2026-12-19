@@ -250,6 +250,25 @@ test.describe("Openables", () => {
 });
 
 test.describe("Focus", () => {
+	test("Pressable card keyboard focus and activation", async ({
+		openShowcaseTab,
+		showcaseSection,
+		expectScreenshotWithSchemes,
+		skip,
+	}, testInfo) => {
+		skip(testInfo, "only-biggest");
+		await openShowcaseTab("misc");
+		const card = showcaseSection("Card").getByRole("button");
+		await card.focus();
+		await expectScreenshotWithSchemes("card", {
+			locator: card,
+			pixelsPreset: "surface",
+			shift: 12,
+			expandPixels: 5,
+			hideStickyMenu: true,
+		});
+	});
+
 	for (const [tab, title, role, name, wrapper, options] of [
 		["buttons", "Button", "button", "Primary", undefined, { shift: [-2, 10] }],
 		["links", "Link", "link", "Login link"],

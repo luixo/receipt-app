@@ -64,16 +64,25 @@ const BadgeShowcase = () => (
 	</Section>
 );
 
-const CardShowcase = () => (
-	<Section title="Card">
-		<Card
-			header={<Text variant="h3">Card header</Text>}
-			footer={<Text>Card footer</Text>}
-		>
-			<Text>Card body</Text>
-		</Card>
-	</Section>
-);
+const CardShowcase = () => {
+	const [expanded, setExpanded] = React.useState(false);
+	return (
+		<Section title="Card">
+			<Card
+				header={<Text variant="h3">Card header</Text>}
+				footer={<Text>Card footer</Text>}
+			>
+				<Text>Card body</Text>
+			</Card>
+			<Card>
+				<Text>Body only</Text>
+			</Card>
+			<Card onPress={() => setExpanded((previous) => !previous)}>
+				<Text>{expanded ? "Dinner for four" : "Press for details"}</Text>
+			</Card>
+		</Section>
+	);
+};
 
 const DividerShowcase = () => (
 	<Section title="Divider">
