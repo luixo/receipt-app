@@ -4,7 +4,10 @@ import { useTranslation } from "react-i18next";
 
 import { ConfirmModal } from "~app/components/confirm-modal";
 import { Button } from "~components/button";
+import { Dropdown } from "~components/dropdown";
 import { Icon } from "~components/icons";
+import { Text } from "~components/text";
+import { View } from "~components/view";
 
 export const SkeletonRemoveButton: React.FC<
 	Omit<
@@ -30,7 +33,7 @@ type ComponentProps = {
 	children: (controls: { openModal: () => void }) => React.ReactNode;
 };
 
-export const RemoveComponent: React.FC<ComponentProps> = ({
+const RemoveComponent: React.FC<ComponentProps> = ({
 	mutation,
 	onRemove,
 	children,
@@ -49,6 +52,43 @@ export const RemoveComponent: React.FC<ComponentProps> = ({
 		</ConfirmModal>
 	);
 };
+
+export const RemoveDropdown: React.FC<
+	Omit<ComponentProps, "children"> & {
+		label: string;
+		noConfirm: boolean;
+		testID?: string;
+	}
+> = ({ label, noConfirm, testID, ...props }) => (
+	<RemoveComponent {...props}>
+		{({ openModal }) => (
+			<Dropdown
+				items={[
+					{
+						key: "remove",
+						onPress: noConfirm ? props.onRemove : openModal,
+						children: (
+							<View className="flex-row items-center gap-1 text-danger">
+								<Icon name="trash" className="m-1 size-4" />
+								<Text>{label}</Text>
+							</View>
+						),
+					},
+				]}
+			>
+				<Button
+					variant="outline"
+					isIconOnly
+					aria-label={label}
+					isDisabled={props.mutation.isPending}
+					testID={testID}
+				>
+					<Icon name="ellipsis" className="size-4" />
+				</Button>
+			</Dropdown>
+		)}
+	</RemoveComponent>
+);
 
 type Props = {
 	mutation: { isPending: boolean };

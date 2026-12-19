@@ -81,9 +81,9 @@ test("Populated receipt can be cancelled, then confirmed to return to receipts",
 	verifyToastTexts,
 }) => {
 	await openPopulatedReceipt();
-	await removalTrigger.click();
+	await removalTrigger.press("Enter");
 	await snapshotQueries(async () => {
-		await removeAction.click();
+		await removeAction.press("Enter");
 		await expect(removeDialog).toContainText(
 			"This will remove receipt forever",
 		);

@@ -10,6 +10,7 @@ import {
 type ItemProps = React.PropsWithChildren<{
 	key: string;
 	className?: string;
+	onPress?: () => void;
 }>;
 
 export type Props = React.PropsWithChildren<{
@@ -20,8 +21,15 @@ export type Props = React.PropsWithChildren<{
 export const Dropdown: React.FC<Props> = ({ children, items, testID }) => (
 	<DropdownRaw data-testid={testID}>
 		<DropdownTrigger>{children}</DropdownTrigger>
-		<DropdownMenu items={items}>
-			{({ key, ...itemProps }) => <DropdownItem key={key} {...itemProps} />}
+		<DropdownMenu
+			items={items}
+			onAction={(key) => items.find((item) => item.key === key)?.onPress?.()}
+		>
+			{({ key, className, children: content }) => (
+				<DropdownItem key={key} className={className}>
+					{content}
+				</DropdownItem>
+			)}
 		</DropdownMenu>
 	</DropdownRaw>
 );
