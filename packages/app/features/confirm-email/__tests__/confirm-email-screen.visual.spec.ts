@@ -37,7 +37,14 @@ test.describe("States", () => {
 	test(
 		"Loading",
 		onlyOn.mobile,
-		async ({ page, api, faker, expectScreenshotWithSchemes, clearToasts }) => {
+		async ({
+			page,
+			api,
+			faker,
+			loader,
+			expectScreenshotWithSchemes,
+			clearToasts,
+		}) => {
 			api.mockUtils.noAuthPage();
 			const confirmPause = api.createPause();
 			api.mockFirst("auth.confirmEmail", async ({ next }) => {
@@ -47,6 +54,7 @@ test.describe("States", () => {
 			const token = faker.string.uuid();
 			await page.navigate({ to: "/confirm-email", search: { token } });
 			await clearToasts();
+			await expect(loader).toBeVisible();
 			await expectScreenshotWithSchemes("loading");
 		},
 	);

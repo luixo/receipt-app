@@ -28,12 +28,13 @@ test(
 test(
 	"Open dropdown",
 	onlyOn.middle,
-	async ({ page, modal, expectScreenshotWithSchemes }) => {
-		await page.getByRole("button", { name: "Open menu" }).click();
+	async ({ page, expectScreenshotWithSchemes }) => {
+		// A pointer press scales the trigger while the menu is being positioned.
+		await page.getByRole("button", { name: "Open menu" }).press("ArrowDown");
 		await expectScreenshotWithSchemes("dropdown", {
-			locator: modal(),
+			locator: page.getByRole("menu"),
 			pixelsPreset: "surface",
-			shift: 8,
+			shift: [80, 18],
 			hideStickyMenu: true,
 		});
 	},

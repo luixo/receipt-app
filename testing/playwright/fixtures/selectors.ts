@@ -30,7 +30,7 @@ export const selectorsFixtures = test.extend<SelectorsFixtures>({
 	modal: async ({ page }, use) => {
 		await use((title) =>
 			page.locator(
-				`:is([role="dialog"], [role="alertdialog"][aria-modal="true"])${title ? `[aria-label="${title}"]` : ""}`,
+				`section:is([role="dialog"], [role="alertdialog"]):not([data-testid="error-message"])${title ? `[aria-label="${title}"]` : ""}`,
 			),
 		);
 	},

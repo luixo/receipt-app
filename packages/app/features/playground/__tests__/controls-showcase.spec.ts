@@ -55,3 +55,53 @@ test("Number input clamps edits to its bounds", async ({ page }) => {
 	await discount.press("Home");
 	await expect(discount).toHaveValue("0");
 });
+
+for (const locale of ["en-US", "ru-RU"]) {
+	test.describe(`Number input in ${locale}`, () => {
+		test.use({ locale });
+
+		test("Accepts both decimal separators and formats on blur", async ({
+			page,
+		}) => {
+			const discount = page.getByRole("textbox", { name: "Discount (0–100)" });
+			for (const value of ["12,34", "56.78"]) {
+				await discount.selectText();
+				await discount.pressSequentially(value);
+				await discount.blur();
+				const amount = Number(value.replace(",", "."));
+				await expect(
+					page.getByText(`Value: ${amount}`, { exact: true }),
+				).toBeVisible();
+				await expect(discount).toHaveValue(
+					new Intl.NumberFormat(locale).format(amount),
+				);
+			}
+		});
+	});
+}
+
+test("Number input accepts pasted decimals and grouped amounts", async ({
+	page,
+}) => {
+	const quantity = page.getByRole("textbox", { name: "Quantity" });
+	for (const [text, expected] of [
+		["1,000", "1,000"],
+		["1,234", "1,234"],
+		["0,123", "0.123"],
+		["12,3456", "12.346"],
+		["1,234.5", "1,234.5"],
+	] as const) {
+		await quantity.selectText();
+		await quantity.evaluate((input, value) => {
+			const paste = new ClipboardEvent("paste", {
+				clipboardData: new DataTransfer(),
+				bubbles: true,
+				cancelable: true,
+			});
+			paste.clipboardData?.setData("text/plain", value);
+			input.dispatchEvent(paste);
+		}, text);
+		await quantity.blur();
+		await expect(quantity).toHaveValue(expected);
+	}
+});

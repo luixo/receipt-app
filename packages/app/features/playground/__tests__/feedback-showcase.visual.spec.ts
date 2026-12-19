@@ -17,9 +17,12 @@ test(
 	async ({ page, toast, expectScreenshotWithSchemes }) => {
 		await page.getByRole("button", { name: "Success" }).click();
 		await page.getByRole("button", { name: "Reminder" }).click();
+		await page.mouse.move(0, 0);
 		await expect(toast).toHaveCount(2);
 		const options = {
 			locator: toast,
+			pixelsPreset: "surface",
+			shift: [100, 12],
 			hideStickyMenu: true,
 		} as const;
 		await expectScreenshotWithSchemes("toast-stack", options);
@@ -27,7 +30,6 @@ test(
 		await expectScreenshotWithSchemes("toast-expanded", {
 			...options,
 			expandPixels: 6,
-			shift: -6,
 		});
 	},
 );
@@ -40,9 +42,9 @@ for (const title of ["Success", "Warning", "Error"] as const) {
 			await page.getByRole("button", { name: title, exact: true }).click();
 			await expectScreenshotWithSchemes(`toast/${title.toLowerCase()}`, {
 				locator: toast,
-				pixelsPreset: "overlay",
+				pixelsPreset: "surface",
 				hideStickyMenu: true,
-				shift: -2,
+				shift: 8,
 			});
 		},
 	);

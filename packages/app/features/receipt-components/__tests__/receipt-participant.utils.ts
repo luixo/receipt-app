@@ -155,11 +155,9 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 				paid ? [] : [`Payed ${money(total)}`],
 			);
 			await warning.hover();
-			await expect(
-				page.getByText(
-					`Our debt is currently "${debt.amount}", but it should be "${balance}" according to the receipt.`,
-				),
-			).toBeVisible();
+			await expect(page.getByRole("tooltip")).toHaveText(
+				`Our debt is currently "${debt.amount}", but it should be "${balance}" according to the receipt.`,
+			);
 			await row.getByTestId("user-avatar").click();
 			await expect(
 				row.getByText(`${item.name} - ${money(consumed)}`),

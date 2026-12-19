@@ -30,7 +30,12 @@ test("Pagination controls announce their direction and respect page limits", asy
 	await expect(next).toBeDisabled();
 	await pages.getByRole("button", { name: "Previous page" }).first().click();
 	await expect(next).toBeEnabled();
-	await expect(
-		pages.getByRole("button", { name: "Skip pages" }).first(),
-	).toBeVisible();
+	await pages
+		.getByRole("button", { name: "Go to page 6", exact: true })
+		.click();
+	await expect(pages.getByText("Page: 6", { exact: true })).toBeVisible();
+	await pages
+		.getByRole("button", { name: "Go to page 1", exact: true })
+		.click();
+	await expect(pages.getByText("Page: 1", { exact: true })).toBeVisible();
 });

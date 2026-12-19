@@ -78,6 +78,7 @@ test.describe("Guest item", () => {
 		await openReceipt(receipt);
 		const dateField = dateInput();
 		await expect(dateField).toBeDisabled();
+		await expect(dateField.getByRole("button")).toBeDisabled();
 		// Click where the disabled input passes pointer events to its wrapper.
 		await dateField.scrollIntoViewIfNeeded();
 		const bounds = await dateField.boundingBox();

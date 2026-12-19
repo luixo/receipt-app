@@ -19,13 +19,19 @@ test("Settings page", async ({ page, expectScreenshotWithSchemes }) => {
 test(
 	"Manual accept debts mutation loading state",
 	onlyOn.biggest,
-	async ({ api, manualAcceptDebtsSwitch, expectScreenshotWithSchemes }) => {
+	async ({
+		api,
+		loader,
+		manualAcceptDebtsSwitch,
+		expectScreenshotWithSchemes,
+	}) => {
 		const pause = api.createPause();
 		api.mockFirst("userSettings.update", async () => {
 			await pause.promise;
 		});
 		await manualAcceptDebtsSwitch.click();
 		await expect(manualAcceptDebtsSwitch).toBeDisabled();
+		await expect(manualAcceptDebtsSwitch.locator(loader)).toBeVisible();
 		await expectScreenshotWithSchemes("manual-accept-debts-loading", {
 			locator: manualAcceptDebtsSwitch,
 		});

@@ -14,7 +14,7 @@ for (const { name, details, group } of cases) {
 test(
 	"Open multi-select",
 	onlyOn.middle,
-	async ({ page, modal, showcaseSection, expectScreenshotWithSchemes }) => {
+	async ({ page, showcaseSection, expectScreenshotWithSchemes }) => {
 		await showcaseSection(
 			"Single and multiple selection",
 		).scrollIntoViewIfNeeded();
@@ -25,7 +25,7 @@ test(
 			"Apple",
 		);
 		await expectScreenshotWithSchemes("multi-select", {
-			locator: modal(),
+			locator: page.getByRole("listbox"),
 			pixelsPreset: "surface",
 			shift: 5,
 			hideStickyMenu: true,
@@ -45,6 +45,7 @@ for (const [role, name] of [
 			await control.focus();
 			await expectScreenshotWithSchemes(`${role}-focus`, {
 				locator: page.locator("label").filter({ has: control }),
+				shift: -5,
 				expandPixels: 5,
 				hideStickyMenu: true,
 			});
@@ -61,8 +62,7 @@ test(
 		await expect(select).toBeFocused();
 		await expectScreenshotWithSchemes("select-focus", {
 			locator: select,
-			pixelsPreset: "input",
-			shift: 10,
+			shift: -5,
 			expandPixels: 5,
 			hideStickyMenu: true,
 		});

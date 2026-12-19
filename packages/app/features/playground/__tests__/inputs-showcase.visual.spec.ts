@@ -16,13 +16,14 @@ for (const { name, details, group } of cases) {
 test(
 	"Autocomplete suggestions",
 	onlyOn.biggest,
-	async ({ page, modal, showcaseSection, expectScreenshotWithSchemes }) => {
+	async ({ page, showcaseSection, expectScreenshotWithSchemes }) => {
 		await showcaseSection("Autocomplete").scrollIntoViewIfNeeded();
-		await page.getByRole("combobox", { name: "Fruit" }).click();
+		await page.getByRole("button", { name: "Show suggestions Fruit" }).click();
 		await expect(page.getByRole("option", { name: "Apple" })).toBeVisible();
-		await expect(modal().getByText("Citrus")).toBeVisible();
+		const listbox = page.getByRole("listbox");
+		await expect(listbox.getByText("Citrus")).toBeVisible();
 		await expectScreenshotWithSchemes("autocomplete", {
-			locator: modal(),
+			locator: listbox,
 			pixelsPreset: "surface",
 			shift: 6,
 			hideStickyMenu: true,
@@ -37,18 +38,18 @@ test(
 		page,
 		dateInput,
 		fillDate,
-		modal,
 		showcaseSection,
 		expectScreenshotWithSchemes,
 	}) => {
 		await showcaseSection("Date inputs").scrollIntoViewIfNeeded();
 		const date = dateInput().first();
 		await fillDate(date, Temporal.PlainDate.from("2024-02-29"));
-		await date.click();
-		await expect(modal()).toBeVisible();
+		await date.getByRole("button").click();
 		await page.mouse.move(0, 0);
+		const calendar = page.getByRole("dialog", { name: "Date" });
+		await expect(calendar.getByRole("grid")).toBeVisible();
 		await expectScreenshotWithSchemes("calendar", {
-			locator: modal(),
+			locator: calendar,
 			hideStickyMenu: true,
 			pixelsPreset: "surface",
 			shift: 12,
@@ -59,14 +60,13 @@ test(
 test(
 	"Autocomplete with no matches",
 	onlyOn.biggest,
-	async ({ page, modal, showcaseSection, expectScreenshotWithSchemes }) => {
+	async ({ page, showcaseSection, expectScreenshotWithSchemes }) => {
 		await showcaseSection("Autocomplete").scrollIntoViewIfNeeded();
 		await page.getByRole("combobox", { name: "Fruit" }).fill("Mango");
-		await expect(modal().getByText("No fruit found")).toBeVisible();
+		await expect(page.getByText("No fruit found")).toBeVisible();
+		await expect(page.getByRole("listbox")).toBeHidden();
 		await expectScreenshotWithSchemes("autocomplete-empty", {
-			locator: modal(),
-			pixelsPreset: "surface",
-			shift: 6,
+			locator: showcaseSection("Autocomplete"),
 			hideStickyMenu: true,
 		});
 	},
@@ -106,8 +106,8 @@ test(
 		await page.mouse.move(0, 0);
 		await expectScreenshotWithSchemes("password-visible", {
 			locator: wrapper,
-			pixelsPreset: "input",
-			shift: 10,
+			pixelsPreset: "surface",
+			shift: [8, 36],
 			hideStickyMenu: true,
 		});
 		await wrapper.getByRole("button", { name: "Hide password" }).press("Space");
@@ -123,8 +123,7 @@ test(
 		await input.focus();
 		await expectScreenshotWithSchemes("input-focus", {
 			locator: page.getByTestId("input-wrapper").filter({ has: input }),
-			pixelsPreset: "input",
-			shift: 10,
+			shift: -5,
 			expandPixels: 5,
 			hideStickyMenu: true,
 		});

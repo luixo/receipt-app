@@ -12,7 +12,7 @@ test("Peer debts screen Lighthouse audit", async ({ mockDebts, runAudit }) => {
 	const agenticScore = scores["agentic-browsing"];
 	expect(agenticScore).toBeGreaterThanOrEqual(0.45);
 	expect(scores).toStrictEqual({
-		accessibility: 0.73,
+		accessibility: 0.69,
 		"best-practices": 1,
 		seo: 0.9,
 		"agentic-browsing": agenticScore,

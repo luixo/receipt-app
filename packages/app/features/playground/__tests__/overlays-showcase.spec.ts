@@ -46,6 +46,18 @@ test("Confirm discarding unsaved changes", async ({
 	await expect(page.getByText("Changes discarded")).toBeVisible();
 });
 
+test("Standalone tooltip opens on keyboard focus", async ({
+	showcaseSection,
+	page,
+}) => {
+	const toggle = showcaseSection("Tooltip").getByRole("switch");
+	await toggle.press("Shift+Tab");
+	await expect(page.getByRole("tooltip")).toHaveText("Tooltip content");
+	await page.keyboard.press("Tab");
+	await expect(toggle).toBeFocused();
+	await expect(page.getByRole("tooltip")).toBeHidden();
+});
+
 test("Dropdown typeahead focuses the matching action", async ({ page }) => {
 	await page.getByRole("button", { name: "Open menu" }).press("Enter");
 	const edit = page.getByRole("menuitem", { name: "Edit" });

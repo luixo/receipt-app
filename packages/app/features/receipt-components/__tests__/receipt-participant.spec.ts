@@ -69,11 +69,9 @@ test.describe("Participant balance", () => {
 		).toBeVisible();
 		const warning = row.getByTestId("participant-debt-warning");
 		await warning.hover();
-		await expect(
-			page.getByText(
-				`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
-			),
-		).toBeVisible();
+		await expect(page.getByRole("tooltip")).toHaveText(
+			`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
+		);
 		const part = participantPayerPart(peer.name);
 		await snapshotQueries(
 			async () => {
@@ -229,8 +227,9 @@ test.describe("Owner", () => {
 		await openParticipantsPicker();
 		const row = participantRow(peer.name);
 		await expect(row).toBeVisible();
+		await expect(row.getByRole("button").getByRole("button")).toHaveCount(0);
 		await snapshotQueries(async () => {
-			await row.locator(removeParticipantButton).click();
+			await row.locator(removeParticipantButton).press("Enter");
 			await awaitCacheKey("receiptParticipants.remove", 1);
 		});
 		await expect(row).not.toBeAttached();
@@ -274,15 +273,17 @@ test.describe("Owner", () => {
 		openReceipt,
 		openParticipantsPicker,
 		participantRow,
+		removeParticipantButton,
 	}) => {
 		const { receipt, peers } = await mockReceipt({ generateDebts: () => [] });
 		const [peer] = peers;
 		assert.ok(peer);
 		await openReceipt(receipt);
 		await openParticipantsPicker();
-		await expect(
-			participantRow(peer.name).getByTestId("participant-debt-warning"),
-		).toBeVisible();
+		const row = participantRow(peer.name);
+		await expect(row.getByTestId("participant-debt-warning")).toBeVisible();
+		await row.getByRole("button", { expanded: false }).press("Tab");
+		await expect(row.locator(removeParticipantButton)).toBeFocused();
 	});
 
 	for (const { name, map, warning, connected } of [

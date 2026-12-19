@@ -57,6 +57,7 @@ test(
 		await expect(saveAvatarButton).toBeDisabled();
 		await expectScreenshotWithSchemes("avatar-upload-loading", {
 			locator: avatarForm,
+			pixelsPreset: "avatar",
 		});
 		pause.resolve();
 	},
@@ -82,6 +83,8 @@ test(
 		await passwordRetypeField.blur();
 		await expectScreenshotWithSchemes("password-form-errors", {
 			locator: passwordForm,
+			pixelsPreset: "surface",
+			shift: [200, 40],
 		});
 	},
 );

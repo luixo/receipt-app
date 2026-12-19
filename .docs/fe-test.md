@@ -123,6 +123,8 @@ To verify current url use `await page.expectUrl(...)` with the same argument.
 
 Use `dateInput()` for the default `"Date"` field or pass its label, e.g. `dateInput("Issued on")`. Both `fillDate(field, date)` and `expectDate(field, date)` accept a `Temporal.PlainDate`.
 
+Keyboard edits commit on blur; calendar selections commit immediately.
+
 ## NumberInput (react-aria)
 
 Always query `NumberInput` by ARIA role and label (otherwise your query will result in two inputs):
