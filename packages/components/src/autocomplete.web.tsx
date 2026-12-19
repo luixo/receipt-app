@@ -2,7 +2,7 @@ import {
 	AutocompleteItem,
 	Autocomplete as AutocompleteRaw,
 	AutocompleteSection,
-} from "@heroui/autocomplete";
+} from "@heroui/react";
 import { useInfiniteScroll } from "@heroui/use-infinite-scroll";
 import { useTranslation } from "react-i18next";
 

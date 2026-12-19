@@ -5,7 +5,7 @@ import {
 	ModalContent,
 	ModalHeader,
 	Modal as ModalRaw,
-} from "@heroui/modal";
+} from "@heroui/react";
 
 import type { ViewReactNode } from "~components/view";
 

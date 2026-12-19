@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Switch as SwitchRaw } from "@heroui/switch";
+import { Switch as SwitchRaw } from "@heroui/react";
 
 export type Props = Pick<
 	React.ComponentProps<typeof SwitchRaw>,

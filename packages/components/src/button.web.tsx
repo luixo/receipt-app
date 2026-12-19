@@ -4,7 +4,7 @@ import {
 	ButtonGroup as ButtonGroupRaw,
 	Button as ButtonRaw,
 	useButtonGroupContext,
-} from "@heroui/button";
+} from "@heroui/react";
 
 import { cn } from "~components/utils";
 

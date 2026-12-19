@@ -5,7 +5,7 @@ import {
 	CardFooter,
 	CardHeader,
 	Card as CardRaw,
-} from "@heroui/card";
+} from "@heroui/react";
 
 import { Divider } from "~components/divider";
 

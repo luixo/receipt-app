@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Tooltip as TooltipRaw } from "@heroui/tooltip";
+import { Tooltip as TooltipRaw } from "@heroui/react";
 
 import type { ViewReactNode } from "~components/view.web";
 

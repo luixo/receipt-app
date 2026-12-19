@@ -1,6 +1,6 @@
 import React from "react";
 
-import { NumberInput as NumberInputRaw } from "@heroui/number-input";
+import { NumberInput as NumberInputRaw } from "@heroui/react";
 
 import type { InputHandler, Props as InputProps } from "~components/input";
 import { InputWrapper, fieldVariants } from "~components/input.web";

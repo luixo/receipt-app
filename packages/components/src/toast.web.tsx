@@ -3,7 +3,7 @@ import {
 	addToast as addToastRaw,
 	closeAll,
 	getToastQueue,
-} from "@heroui/toast";
+} from "@heroui/react";
 
 import { MAX_VISIBLE_TOASTS, TOAST_TIMEOUT } from "~utils/toast";
 

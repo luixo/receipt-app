@@ -5,7 +5,7 @@ import {
 	DropdownMenu,
 	Dropdown as DropdownRaw,
 	DropdownTrigger,
-} from "@heroui/dropdown";
+} from "@heroui/react";
 
 type ItemProps = React.PropsWithChildren<{
 	key: string;

@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Slider as SliderRaw } from "@heroui/slider";
+import { Slider as SliderRaw } from "@heroui/react";
 
 export type Props = Pick<
 	React.ComponentProps<typeof SliderRaw>,

@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Input as InputRaw, Textarea } from "@heroui/input";
+import { Input as InputRaw, Textarea } from "@heroui/react";
 
 import { cn } from "~components/utils";
 

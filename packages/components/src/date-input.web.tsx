@@ -1,7 +1,11 @@
 import type React from "react";
 
-import { Calendar } from "@heroui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@heroui/popover";
+import {
+	Calendar,
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@heroui/react";
 import { CalendarDate } from "@internationalized/date";
 import { useTranslation } from "react-i18next";
 

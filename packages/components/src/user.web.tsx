@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { User as UserRaw } from "@heroui/user";
+import { User as UserRaw } from "@heroui/react";
 
 import type { Props as AvatarProps } from "~components/avatar";
 import { useAvatarProps } from "~components/avatar.web";

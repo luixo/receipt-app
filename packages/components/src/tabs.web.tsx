@@ -1,4 +1,4 @@
-import { Tabs as NativeTabs, Tab } from "@heroui/tabs";
+import { Tabs as NativeTabs, Tab } from "@heroui/react";
 import { identity } from "remeda";
 
 import type { Props } from "./tabs.base";
