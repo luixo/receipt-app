@@ -1,5 +1,3 @@
-import type React from "react";
-
 import type { MaybeText } from "./text.web";
 import type { Props as ViewProps, ViewReactNode } from "./view";
 
@@ -23,7 +21,6 @@ export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 	title?: string;
 	"aria-label"?: string;
 	"aria-pressed"?: boolean;
-	as?: React.ElementType;
 	type?: "button" | "submit" | "reset";
 	form?: string;
 	children?: MaybeText | ViewReactNode;
@@ -31,13 +28,7 @@ export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 
 export type ButtonGroupProps = Pick<
 	ButtonProps,
-	| "className"
-	| "fullWidth"
-	| "size"
-	| "variant"
-	| "isDisabled"
-	| "isIconOnly"
-	| "testID"
+	"className" | "fullWidth" | "size" | "variant" | "isDisabled" | "testID"
 > & {
 	children?: React.ReactNode;
 };

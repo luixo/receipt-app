@@ -124,10 +124,10 @@ const ModalShowcase = () => {
 const OverlayShowcase = () => {
 	const [loading, setLoading] = React.useState(false);
 	return (
-		<Section title="Overlay">
+		<Section title="Overlay" className="gap-5">
 			<Overlay overlay={loading ? <Spinner size="lg" /> : null}>
-				<Card header={<Text>Overlay target</Text>}>
-					<Text>Toggle the loading layer</Text>
+				<Card>
+					<Text>Overlay target</Text>
 				</Card>
 			</Overlay>
 			<Switch isSelected={loading} onValueChange={setLoading} />

@@ -54,7 +54,7 @@ const AlertShowcase = () => {
 const BadgeShowcase = () => (
 	<Section title="Badge">
 		<View className="flex flex-row flex-wrap gap-6">
-			{(["primary", "default", "success", "warning", "danger"] as const).map(
+			{(["accent", "default", "success", "warning", "danger"] as const).map(
 				(color, index) => (
 					<Badge
 						key={color}
@@ -177,7 +177,7 @@ const ScrollViewShowcase = () => (
 const SpinnerShowcase = () => (
 	<Section title="Spinner">
 		<View className="flex flex-row items-center gap-3">
-			{(["xs", "sm", "md", "lg"] as const).map((size) => (
+			{(["sm", "md", "lg"] as const).map((size) => (
 				<Spinner key={size} size={size} />
 			))}
 		</View>

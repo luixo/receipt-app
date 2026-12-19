@@ -62,6 +62,7 @@ test.describe("Editable item", () => {
 
 test.describe("Guest item", () => {
 	test("Viewer view", async ({
+		dateInput,
 		mockItem,
 		openReceipt,
 		card,
@@ -73,6 +74,9 @@ test.describe("Guest item", () => {
 	}) => {
 		const { receipt, item } = await mockItem({ role: "viewer" });
 		await openReceipt(receipt);
+		const dateField = dateInput();
+		await expect(dateField).toBeDisabled();
+		await expect(dateField.getByRole("button")).toBeDisabled();
 		await expect(card.getByText(item.name)).toBeVisible();
 		await expect(itemName).toHaveCount(0);
 		await expect(itemPrice).toHaveCount(0);

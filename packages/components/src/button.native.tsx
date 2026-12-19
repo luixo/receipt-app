@@ -1,9 +1,8 @@
 import React from "react";
 
-import { Button as ButtonRaw } from "heroui-native/button";
+import { Button as ButtonRaw, buttonClassNames } from "heroui-native/button";
 
 import { Spinner } from "~components/spinner";
-import { Text } from "~components/text";
 import { TextWrapper } from "~components/text.native";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
@@ -13,7 +12,7 @@ import { FormContext, formHandlersById } from "./form.native";
 
 const ButtonGroupProvider = React.createContext<Pick<
 	ButtonProps,
-	"size" | "variant" | "isDisabled" | "isIconOnly" | "fullWidth"
+	"size" | "variant" | "isDisabled" | "fullWidth"
 > | null>(null);
 
 const ButtonGroupIndexContent = React.createContext<{
@@ -45,7 +44,6 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		isDisabled: isDisabledRaw,
 		isIconOnly,
 		className: rawClassName,
-		as,
 		isPending,
 		startContent,
 		endContent,
@@ -65,10 +63,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		}
 		onPressRaw?.();
 	}, [onPressRaw, formContext, type, form]);
-	if (as !== undefined) {
-		const Component = as;
-		return <Component {...props} />;
-	}
+	const buttonVariant = variant ?? sureGroupContext.variant;
 	const isDisabled =
 		isPending || (isDisabledRaw ?? sureGroupContext.isDisabled);
 	const className = getButtonClassName(
@@ -79,9 +74,9 @@ export const Button: React.FC<ButtonProps> = (props) => {
 	return (
 		<ButtonRaw
 			size={size ?? sureGroupContext.size}
-			variant={variant ?? sureGroupContext.variant}
+			variant={buttonVariant}
 			isDisabled={isDisabled}
-			isIconOnly={isIconOnly ?? sureGroupContext.isIconOnly}
+			isIconOnly={isIconOnly}
 			onPress={isDisabled ? undefined : onPress}
 			feedbackVariant="scale-ripple"
 			className={className}
@@ -89,7 +84,12 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		>
 			<TextWrapper className={className}>
 				{startContent}
-				{isPending ? <Spinner size="sm" /> : null}
+				{isPending ? (
+					<Spinner
+						size="sm"
+						className={buttonClassNames.label({ variant: buttonVariant })}
+					/>
+				) : null}
 				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 				{isIconOnly && (isPending || !children) ? null : typeof children ===
 						"string" ||
@@ -98,9 +98,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 				  React.Children.toArray(children).every(
 						(child) => typeof child === "string",
 				  ) ? (
-					<ButtonRaw.Label>
-						<Text>{children as string}</Text>
-					</ButtonRaw.Label>
+					<ButtonRaw.Label>{children}</ButtonRaw.Label>
 				) : (
 					children
 				)}
@@ -114,7 +112,6 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	size,
 	variant,
 	isDisabled,
-	isIconOnly,
 	fullWidth,
 	className,
 	children,
@@ -126,10 +123,9 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 			size,
 			variant,
 			isDisabled,
-			isIconOnly,
 			fullWidth,
 		}),
-		[size, variant, isDisabled, isIconOnly, fullWidth],
+		[size, variant, isDisabled, fullWidth],
 	);
 	return (
 		<View className={cn("flex-row", fullWidth && "w-full", className)}>

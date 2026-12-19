@@ -69,11 +69,9 @@ test.describe("Participant balance", () => {
 		).toBeVisible();
 		const warning = row.getByTestId("participant-debt-warning");
 		await warning.hover();
-		await expect(
-			page.getByText(
-				`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
-			),
-		).toBeVisible();
+		await expect(page.getByRole("tooltip")).toHaveText(
+			`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
+		);
 		const part = participantPayerPart(peer.name);
 		await snapshotQueries(
 			async () => {
@@ -97,7 +95,7 @@ test.describe("Participant balance", () => {
 		api,
 		checkBalanceChange,
 		itemPayers,
-		modal,
+		page,
 		awaitCacheKey,
 	}) => {
 		api.mockFirst("receiptItemPayers.remove", undefined);
@@ -106,7 +104,7 @@ test.describe("Participant balance", () => {
 			{ payer: "receiptOwner" },
 			async ({ peer, item }) => {
 				await itemPayers.click();
-				await modal()
+				await page
 					.getByRole("option")
 					.filter({ hasNotText: peer.name })
 					.click();
@@ -228,8 +226,11 @@ test.describe("Owner", () => {
 		await openParticipantsPicker();
 		const row = participantRow(peer.name);
 		await expect(row).toBeVisible();
+		await expect(row.getByRole("button").getByRole("button")).toHaveCount(0);
 		await snapshotQueries(async () => {
-			await row.getByTestId("remove-button").click();
+			await row
+				.getByRole("button", { name: "Remove participant" })
+				.press("Enter");
 			await awaitCacheKey("receiptParticipants.remove", 1);
 		});
 		await expect(row).not.toBeAttached();
@@ -277,9 +278,12 @@ test.describe("Owner", () => {
 		assert.ok(peer);
 		await openReceipt(receipt);
 		await openParticipantsPicker();
+		const row = participantRow(peer.name);
+		await expect(row.getByTestId("participant-debt-warning")).toBeVisible();
+		await row.getByRole("button", { expanded: false }).press("Tab");
 		await expect(
-			participantRow(peer.name).getByTestId("participant-debt-warning"),
-		).toBeVisible();
+			row.getByRole("button", { name: "Remove participant" }),
+		).toBeFocused();
 	});
 
 	for (const { name, map, warning, connected } of [

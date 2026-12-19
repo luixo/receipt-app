@@ -45,12 +45,16 @@ test.describe("Errors in form", onlyOn.biggest, () => {
 		await nameInput.press("Tab");
 		await expectScreenshotWithSchemes("name-error", {
 			locator: nameInputWrapper,
+			pixelsPreset: "surface",
+			shift: 30,
 		});
 
 		await emailInput.fill("not-an-email");
 		await emailInput.press("Tab");
 		await expectScreenshotWithSchemes("email-error", {
 			locator: emailInputWrapper,
+			pixelsPreset: "surface",
+			shift: 30,
 		});
 	});
 });

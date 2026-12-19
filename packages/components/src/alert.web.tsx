@@ -5,27 +5,29 @@ import { Alert as AlertRaw } from "@heroui/react";
 import type { Props } from "./alert.base";
 
 export const Alert: React.FC<Props> = ({
-	status,
 	title,
 	description,
 	children,
 	testID,
-	className,
+	...props
 }) => {
 	const descriptionId = React.useId();
 	return (
 		<AlertRaw
-			color={status === "accent" ? "primary" : status}
-			variant="bordered"
-			classNames={{ base: "bg-content1", mainWrapper: "min-w-0 wrap-anywhere" }}
-			title={title}
-			description={<span id={descriptionId}>{description}</span>}
+			{...props}
+			role="alert"
 			aria-label={title}
 			aria-describedby={descriptionId}
-			className={className}
 			data-testid={testID}
 		>
-			{children}
+			<AlertRaw.Indicator />
+			<AlertRaw.Content className="min-w-0 wrap-anywhere">
+				<AlertRaw.Title>{title}</AlertRaw.Title>
+				<AlertRaw.Description id={descriptionId}>
+					{description}
+				</AlertRaw.Description>
+				{children}
+			</AlertRaw.Content>
 		</AlertRaw>
 	);
 };

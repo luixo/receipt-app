@@ -91,7 +91,7 @@ test("Pagination", async ({
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
-				.getByRole("button", { name: "pagination item 2" })
+				.getByRole("button", { name: "2", exact: true })
 				.click();
 			await awaitCacheKey("peers.getPaged", {
 				input: secondPageInput,
@@ -185,8 +185,7 @@ test.describe("Header aside", () => {
 
 			await awaitCacheKey("userConnectionIntentions.getAll");
 			await expect(connectionsButton).toBeVisible();
-			await expect(connectionsBadge).toBeHidden();
-			await expect(connectionsBadge).toHaveAttribute("aria-hidden", "true");
+			await expect(connectionsBadge).toHaveCount(0);
 		});
 	});
 });

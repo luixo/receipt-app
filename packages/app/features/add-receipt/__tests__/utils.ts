@@ -111,12 +111,11 @@ export const test = originalTest.extend<Fixtures>({
 		}),
 	selectParticipant: ({ participantSuggestion, page }, use) =>
 		use(async (name) => {
-			await participantSuggestion
-				.getByRole("button", { name: "Show suggestions" })
-				.click();
+			await participantSuggestion.getByRole("combobox").press("ArrowDown");
 			await page
-				.getByRole("option", { includeHidden: true })
-				.filter({ hasText: name, visible: true })
+				.getByRole("listbox")
+				.getByRole("option")
+				.filter({ hasText: name })
 				.click();
 			await participantSuggestion.getByRole("combobox").press("Escape");
 		}),

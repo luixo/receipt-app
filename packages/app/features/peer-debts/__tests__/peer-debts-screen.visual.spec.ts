@@ -56,7 +56,7 @@ test(
 			return next();
 		});
 		await paginationBlock
-			.getByRole("button", { name: "pagination item 2" })
+			.getByRole("button", { name: "2", exact: true })
 			.click();
 		await awaitCacheKey("debts.getByPeerPaged", {
 			input: {

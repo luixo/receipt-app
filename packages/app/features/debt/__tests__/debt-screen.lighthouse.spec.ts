@@ -9,7 +9,7 @@ test("Debt screen Lighthouse audit", async ({ mockDebt, runAudit }) => {
 		params: { id: debt.id },
 	});
 	expect(scores).toStrictEqual({
-		accessibility: 0.79,
+		accessibility: 0.86,
 		"best-practices": 1,
 		seo: 0.9,
 		"agentic-browsing": 0.5,

@@ -199,7 +199,7 @@ test("'debts.remove' mutation", async ({
 	} = await mockDebts();
 	assert.ok(firstDebt);
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
-	await debtCheckbox.nth(0).check();
+	await debtCheckbox.nth(0).getByTestId("checkbox-content").click();
 	await expect(removeDebtsButton).toBeEnabled();
 	const mockErrorMessage = `Mock "debts.remove" error`;
 	const removePause = api.createPause();
@@ -284,8 +284,8 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 		debts.splice(1, 1);
 		return { reverseRemoved: false };
 	});
-	await debtCheckbox.nth(0).check();
-	await debtCheckbox.nth(1).check();
+	await debtCheckbox.nth(0).getByTestId("checkbox-content").click();
+	await debtCheckbox.nth(1).getByTestId("checkbox-content").click();
 	await removeDebtsButton.click();
 	await modal().getByRole("button", { name: "Yes" }).click();
 	await awaitCacheKey("debts.remove", { pending: 1, success: 1 });
@@ -302,7 +302,7 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 		formatCurrency(localSettings.locale, "USD", 4),
 	);
 	await expect(debtCheckbox).toHaveCount(2);
-	await expect(debtCheckbox.first()).toBeChecked();
+	await expect(debtCheckbox.first().getByRole("checkbox")).toBeChecked();
 	await expect(removeDebtsButton).toBeEnabled();
 });
 
@@ -339,7 +339,7 @@ test("Pagination loads the next page", async ({
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
-				.getByRole("button", { name: "pagination item 2" })
+				.getByRole("button", { name: "2", exact: true })
 				.click();
 			await awaitCacheKey("debts.getByPeerPaged", {
 				input: {

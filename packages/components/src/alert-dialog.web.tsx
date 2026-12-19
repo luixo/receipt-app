@@ -1,8 +1,9 @@
-import type React from "react";
+import React from "react";
 
-import { Modal, ModalBody, ModalContent, ModalFooter } from "@heroui/react";
-
-import { Text } from "~components/text";
+import {
+	AlertDialog as AlertDialogRaw,
+	alertDialogVariants,
+} from "@heroui/react";
 
 import type { Props } from "./alert-dialog.base";
 
@@ -14,16 +15,54 @@ export const AlertDialog: React.FC<Props> = ({
 	children,
 	footer,
 	testID,
-}) => (
-	<Modal isOpen={isOpen} onClose={onClose} scrollBehavior="inside">
-		<ModalContent role="alertdialog" aria-label={label} data-testid={testID}>
-			<Text variant="h3" className="px-6 pe-10 pt-4">
-				{heading}
-			</Text>
-			{children === undefined || children === null ? null : (
-				<ModalBody>{children}</ModalBody>
-			)}
-			<ModalFooter>{footer}</ModalFooter>
-		</ModalContent>
-	</Modal>
-);
+}) => {
+	const descriptionId = React.useId();
+	const dialogProps = {
+		"aria-label": label ?? heading,
+		"aria-describedby": descriptionId,
+		"data-testid": testID,
+	};
+	// Inline errors can appear in several rows at once. Avoid moving focus to each one.
+	const inline = isOpen === undefined ? alertDialogVariants() : undefined;
+	const content = (
+		<>
+			<AlertDialogRaw.Header className={inline?.header()}>
+				<AlertDialogRaw.Icon />
+				<AlertDialogRaw.Heading className={inline?.heading()}>
+					{heading}
+				</AlertDialogRaw.Heading>
+			</AlertDialogRaw.Header>
+			<AlertDialogRaw.Body id={descriptionId} className={inline?.body()}>
+				{children}
+			</AlertDialogRaw.Body>
+			{footer ? (
+				<AlertDialogRaw.Footer className={inline?.footer()}>
+					{footer}
+				</AlertDialogRaw.Footer>
+			) : null}
+		</>
+	);
+	if (inline) {
+		return (
+			<section role="alertdialog" {...dialogProps} className={inline.dialog()}>
+				{content}
+			</section>
+		);
+	}
+	return (
+		<AlertDialogRaw>
+			<AlertDialogRaw.Backdrop
+				isOpen={isOpen}
+				onOpenChange={onClose}
+				isKeyboardDismissDisabled={false}
+			>
+				<AlertDialogRaw.Container>
+					<AlertDialogRaw.Dialog {...dialogProps}>
+						<AlertDialogRaw.CloseTrigger />
+						{content}
+					</AlertDialogRaw.Dialog>
+				</AlertDialogRaw.Container>
+			</AlertDialogRaw.Backdrop>
+		</AlertDialogRaw>
+	);
+};

@@ -5,12 +5,12 @@ import { View } from "~components/view";
 import { Group, Section } from "./showcase-section";
 
 const colors = [
-	["Default", "--heroui-default"],
-	["Primary", "--heroui-primary"],
-	["Secondary", "--heroui-secondary"],
-	["Success", "--heroui-success"],
-	["Warning", "--heroui-warning"],
-	["Danger", "--heroui-danger"],
+	["Default", "--default"],
+	["Accent", "--accent"],
+	["Surface secondary", "--surface-secondary"],
+	["Success", "--success"],
+	["Warning", "--warning"],
+	["Danger", "--danger"],
 	["Credit", "--color-credit"],
 	["Debit", "--color-debit"],
 ] as const;

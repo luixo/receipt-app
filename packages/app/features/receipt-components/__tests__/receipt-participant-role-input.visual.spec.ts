@@ -15,8 +15,8 @@ test(
 		participantRow,
 		participantRows,
 		participantRole,
+		participantRoleOptions,
 		page,
-		modal,
 		expectScreenshotWithSchemes,
 	}) => {
 		const { receipt, peers: receiptPeers } = await mockReceipt();
@@ -33,10 +33,7 @@ test(
 		});
 		await role.click();
 		await expectScreenshotWithSchemes("role-open", {
-			locator: [
-				role,
-				modal().last().getByRole("listbox", { includeHidden: true }),
-			],
+			locator: [role, participantRoleOptions],
 			pixelsPreset: "surface",
 		});
 		await page.keyboard.press("Escape");

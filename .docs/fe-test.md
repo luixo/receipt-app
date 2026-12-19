@@ -119,7 +119,9 @@ To verify current url use `await page.expectUrl(...)` with the same argument.
 
 ## DateInput
 
-Use the `dateInput` locator fixture with `fillDate(field, date)` and `expectDate(field, date)`. Both accept a `Temporal.PlainDate`. Override `dateInputLabel` in the feature fixtures when the label differs from `"Date"`.
+Use `dateInput()` for the default `"Date"` field or pass its label, e.g. `dateInput("Issued on")`. Both `fillDate(field, date)` and `expectDate(field, date)` accept a `Temporal.PlainDate`.
+
+Keyboard edits commit on blur; calendar selections commit immediately.
 
 ## NumberInput (react-aria)
 

@@ -6,6 +6,29 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./receipt-item.utils";
 
+test("A pasted thousands separator preserves the saved price", async ({
+	api,
+	mockItem,
+	openReceipt,
+	itemPrice,
+	page,
+	awaitCacheKey,
+}) => {
+	const { receipt, item } = await mockItem();
+	api.mockFirst("receiptItems.update", undefined);
+	await openReceipt(receipt);
+	await page.context().grantPermissions(["clipboard-write", "clipboard-read"]);
+	await page.evaluate(() => navigator.clipboard.writeText("1,000"));
+	await itemPrice.selectText();
+	await itemPrice.press("ControlOrMeta+v");
+	await itemPrice.press("Tab");
+	await awaitCacheKey("receiptItems.update", {
+		success: 1,
+		input: { id: item.id, update: { type: "price", price: 1000 } },
+	});
+	await expect(itemPrice).toHaveValue("1,000");
+});
+
 test("Price input", async ({
 	api,
 	mockItem,

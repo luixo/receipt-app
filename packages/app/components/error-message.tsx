@@ -1,12 +1,10 @@
-import React from "react";
+import type React from "react";
 
 import { useTranslation } from "react-i18next";
 
+import { AlertDialog } from "~components/alert-dialog";
 import { Button } from "~components/button";
-import { Card } from "~components/card";
-import { Icon } from "~components/icons";
 import { Text } from "~components/text";
-import { View } from "~components/view";
 
 type Props = {
 	title?: string;
@@ -26,23 +24,17 @@ export const ErrorMessage: React.FC<Props> = ({
 }) => {
 	const { t } = useTranslation("default");
 	return (
-		<Card
+		<AlertDialog
 			testID="error-message"
-			header={
-				<View className="flex max-w-full flex-row gap-2 text-danger">
-					<Icon name="warning" className="size-8 shrink-0" />
-					<Text variant="h3" className="shrink text-danger">
-						{title || t("components.errorMessage.error")}
-					</Text>
-				</View>
-			}
-			footerClassName="flex flex-row justify-end"
+			heading={title || t("components.errorMessage.error")}
 			footer={
 				button ? <Button onPress={button.onPress}>{button.text}</Button> : null
 			}
 		>
 			<Text className="whitespace-pre-wrap">{message}</Text>
-			<Text className="text-sm whitespace-pre-wrap">{stack}</Text>
-		</Card>
+			{stack ? (
+				<Text className="text-sm whitespace-pre-wrap">{stack}</Text>
+			) : null}
+		</AlertDialog>
 	);
 };

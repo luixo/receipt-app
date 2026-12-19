@@ -14,7 +14,7 @@ export const useToastHelper = () => {
 	React.useEffect(() => {
 		window.removeToasts = () => {
 			const currentToastAmount = getToastsAmount();
-			closeAllToasts({ disableAnimation: true });
+			closeAllToasts();
 			return currentToastAmount;
 		};
 	}, []);

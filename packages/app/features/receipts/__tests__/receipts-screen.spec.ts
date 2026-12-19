@@ -185,7 +185,7 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "owned-by-me" },
 		);
-		await page.keyboard.press("Escape");
+		await modal().getByRole("button", { name: "Close" }).click();
 		await expect(modal()).toBeHidden();
 		assert.ok(ownReceipts.length !== 0);
 		for (const receipt of ownReceipts) {
@@ -211,7 +211,7 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "owned-not-by-me" },
 		);
-		await page.keyboard.press("Escape");
+		await modal().getByRole("button", { name: "Close" }).click();
 		await expect(modal()).toBeHidden();
 		await expect(receiptPreviewNamed(foreignReceipt.name)).toBeVisible();
 		for (const receipt of ownReceipts) {
@@ -364,7 +364,7 @@ test.describe("Pagination", () => {
 		await snapshotQueries(
 			async () => {
 				await paginationBlock
-					.getByRole("button", { name: "pagination item 2" })
+					.getByRole("button", { name: "2", exact: true })
 					.click();
 				await awaitCacheKey("receipts.getPaged", {
 					input: secondPageInput,
@@ -448,15 +448,19 @@ test.describe("Selection and removal", () => {
 		const { receipts } = await mockReceipts();
 		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
-		await paginationBlock.getByRole("checkbox").click();
+		await paginationBlock.getByTestId("checkbox-content").click();
 		for (const [index] of receipts.entries()) {
-			await expect(receiptCheckbox.nth(index)).toBeChecked();
+			await expect(
+				receiptCheckbox.nth(index).getByRole("checkbox"),
+			).toBeChecked();
 		}
 		await expect(removeReceiptsButton).toBeEnabled();
 
-		await paginationBlock.getByRole("checkbox").click();
+		await paginationBlock.getByTestId("checkbox-content").click();
 		for (const [index] of receipts.entries()) {
-			await expect(receiptCheckbox.nth(index)).not.toBeChecked();
+			await expect(
+				receiptCheckbox.nth(index).getByRole("checkbox"),
+			).not.toBeChecked();
 		}
 		await expect(removeReceiptsButton).toBeDisabled();
 	});
@@ -479,7 +483,7 @@ test.describe("Selection and removal", () => {
 		assert.ok(firstReceipt);
 		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
-		await receiptCheckbox.first().click();
+		await receiptCheckbox.first().getByTestId("checkbox-content").click();
 		await expect(removeReceiptsButton).toBeEnabled();
 
 		const pause = api.createPause();
@@ -497,7 +501,9 @@ test.describe("Selection and removal", () => {
 				await expect(toast).toBeVisible();
 				await expect(modal()).toBeHidden();
 				await awaitCacheKey("receipts.remove", { pending: 1 });
-				await expect(receiptCheckbox.first()).toBeDisabled();
+				await expect(
+					receiptCheckbox.first().getByRole("checkbox"),
+				).toBeDisabled();
 				await expect(removeReceiptsButton).toBeDisabled();
 				await verifyToastTexts("Removing receipt..");
 				pause.resolve();
@@ -530,8 +536,8 @@ test.describe("Selection and removal", () => {
 		assert.ok(secondReceipt);
 		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
-		await receiptCheckbox.nth(0).click();
-		await receiptCheckbox.nth(1).click();
+		await receiptCheckbox.nth(0).getByTestId("checkbox-content").click();
+		await receiptCheckbox.nth(1).getByTestId("checkbox-content").click();
 
 		await removeReceiptsButton.click();
 		await expect(modal()).toBeVisible();
@@ -591,8 +597,8 @@ test.describe("Selection and removal", () => {
 			receipts.splice(1, 1);
 		});
 
-		await receiptCheckbox.nth(0).click();
-		await receiptCheckbox.nth(1).click();
+		await receiptCheckbox.nth(0).getByTestId("checkbox-content").click();
+		await receiptCheckbox.nth(1).getByTestId("checkbox-content").click();
 		await removeReceiptsButton.click();
 		await modal().getByRole("button", { name: "Yes" }).click();
 		await awaitCacheKey("receipts.remove", { pending: 1, success: 1 });
@@ -602,7 +608,7 @@ test.describe("Selection and removal", () => {
 		pause.resolve();
 		await awaitCacheKey("receipts.remove", { error: 1 });
 		await verifyToastTexts("Cannot remove");
-		await expect(receiptCheckbox.first()).toBeChecked();
+		await expect(receiptCheckbox.first().getByRole("checkbox")).toBeChecked();
 		await expect(removeReceiptsButton).toBeEnabled();
 	});
 
@@ -622,7 +628,7 @@ test.describe("Selection and removal", () => {
 		assert.ok(firstReceipt);
 		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
-		await receiptCheckbox.first().click();
+		await receiptCheckbox.first().getByTestId("checkbox-content").click();
 
 		const mockErrorMessage = `Mock "receipts.remove" error`;
 		api.mockFirst("receipts.remove", () => {
@@ -700,6 +706,7 @@ test.describe("Receipt preview", () => {
 	});
 
 	test("Receipt with undistributed items shows empty items tooltip", async ({
+		page,
 		mockReceipts,
 		openReceiptsScreen,
 		emptyItemsBadge,
@@ -717,7 +724,13 @@ test.describe("Receipt preview", () => {
 		const [receipt] = receipts;
 		assert.ok(receipt);
 		await openReceiptsScreen({ awaitReceipts: 1 });
-		await expect(receiptPreviewNamed(receipt.name)).toBeVisible();
+		const link = page
+			.getByRole("link")
+			.filter({ has: receiptPreviewNamed(receipt.name) });
+		await expect(link).toHaveAccessibleName(/1 empty item\(s\)/);
+		await expect(link.getByRole("button")).toHaveCount(0);
+		await link.getByRole("checkbox").press("Tab");
+		await expect(link.locator(":focus")).toHaveCount(0);
 		await expect(emptyItemsBadge).toBeVisible();
 		await expectTooltip(emptyItemsBadge, "1 empty item(s)");
 	});

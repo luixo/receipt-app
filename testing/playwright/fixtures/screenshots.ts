@@ -97,10 +97,10 @@ type PixelsPreset = keyof typeof pixelsPresetColors;
 
 const pixelsPresetColors = {
 	// HeroUI names this pair content1.
-	surface: { light: "#ffffff", dark: "#18181b" },
-	input: { light: "#f4f4f5", dark: "#27272a" },
+	surface: { light: "#ffffff", dark: "#181819" },
+	input: { light: "#e9e9e9", dark: "#232323" },
 	email: { light: "#eaebed", dark: "#eaebed" },
-	overlay: { light: "#fefefe", dark: "#000000" },
+	avatar: { light: "#f5f5f6", dark: "#060606" },
 } satisfies Record<string, Record<ColorMode, `#${string}`>>;
 
 type PixelShift =
