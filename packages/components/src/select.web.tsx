@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { SelectItem, Select as SelectRaw } from "@heroui/select";
+import { SelectItem, Select as SelectRaw } from "@heroui/react";
 import { isNonNullish } from "remeda";
 
 import { fieldVariants } from "./input.web";

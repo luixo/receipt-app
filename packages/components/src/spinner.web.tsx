@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Spinner as SpinnerRaw } from "@heroui/spinner";
+import { Spinner as SpinnerRaw } from "@heroui/react";
 
 export type Props = {
 	size?: React.ComponentProps<typeof SpinnerRaw>["size"] | "xs";

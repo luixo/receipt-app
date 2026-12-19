@@ -4,7 +4,7 @@ import {
 	AvatarGroup as AvatarGroupRaw,
 	Avatar as AvatarRaw,
 	useAvatarGroupContext,
-} from "@heroui/avatar";
+} from "@heroui/react";
 
 import { BeamAvatar } from "~components/beam-avatar";
 import { cn } from "~components/utils";

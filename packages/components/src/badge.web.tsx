@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Badge as BadgeRaw } from "@heroui/badge";
+import { Badge as BadgeRaw } from "@heroui/react";
 
 import type { MaybeText } from "~components/text.web";
 import type { ViewReactNode } from "~components/view.web";

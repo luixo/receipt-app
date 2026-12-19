@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Pagination as PaginationRaw } from "@heroui/pagination";
+import { Pagination as PaginationRaw } from "@heroui/react";
 
 export type Props = Pick<
 	React.ComponentProps<typeof PaginationRaw>,

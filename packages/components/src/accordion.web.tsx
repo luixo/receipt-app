@@ -3,7 +3,7 @@ import type React from "react";
 import {
 	AccordionItem as AccordionItemRaw,
 	Accordion as AccordionRaw,
-} from "@heroui/accordion";
+} from "@heroui/react";
 
 export type Props = {
 	children: React.ComponentProps<typeof AccordionRaw>["children"];
