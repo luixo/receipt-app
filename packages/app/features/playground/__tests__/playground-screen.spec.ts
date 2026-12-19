@@ -84,6 +84,17 @@ test("Confirm discarding unsaved changes", async ({
 	await expect(page.getByText("Changes discarded")).toBeVisible();
 });
 
+test("Icon buttons can be activated with the keyboard", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("icons");
+	await page
+		.getByRole("button", { name: "pencil", exact: true })
+		.press("Space");
+	await expect(page.getByText("Selected icon: pencil")).toBeVisible();
+});
+
 test("Number input clamps edits to its bounds", async ({
 	openShowcaseTab,
 	page,

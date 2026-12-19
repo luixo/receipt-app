@@ -16,13 +16,15 @@ export const test = originalTest.extend<Fixtures>({
 		use(page.getByTestId("input-wrapper").filter({ has: nameInput })),
 	saveNameButton: ({ page }, use) =>
 		use(page.getByRole("button", { name: "Save receipt name" })),
-	openNameEditor: ({ mockReceipt, openReceipt, icon }, use) =>
+	openNameEditor: ({ mockReceipt, openReceipt, page }, use) =>
 		use(async () => {
 			const { receipt } = await mockReceipt({
 				generateReceiptItems: () => [],
 				generatePeers: () => [],
 			});
 			await openReceipt(receipt);
-			await icon("pencil").click();
+			await page
+				.getByRole("button", { name: "Edit receipt name" })
+				.press("Enter");
 		}),
 });

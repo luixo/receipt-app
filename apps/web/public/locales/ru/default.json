@@ -63,6 +63,8 @@
 	},
 	"components": {
 		"clearInput": "Очистить поле",
+		"showPassword": "Показать пароль",
+		"hidePassword": "Скрыть пароль",
 		"confirmModal": {
 			"yes": "Да",
 			"no": "Нет",

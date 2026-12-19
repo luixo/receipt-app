@@ -16,6 +16,7 @@ export const IconsShowcase = () => {
 					<View key={name} className="w-28 items-center gap-1">
 						<Icon
 							name={name}
+							aria-label={name}
 							className="size-8"
 							onClick={() => setSelected(name)}
 						/>
