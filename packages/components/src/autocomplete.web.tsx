@@ -1,15 +1,18 @@
-import {
-	AutocompleteItem,
-	Autocomplete as AutocompleteRaw,
-	AutocompleteSection,
-} from "@heroui/react";
-import { useInfiniteScroll } from "@heroui/use-infinite-scroll";
-import { useTranslation } from "react-i18next";
+import React from "react";
 
-import { Button } from "~components/button";
-import { Icon } from "~components/icons";
-import { fieldVariants } from "~components/input.web";
-import { cn } from "~components/utils";
+import {
+	ComboBox,
+	Description,
+	Header,
+	InputGroup,
+	Label,
+	ListBox,
+	ListBoxLoadMoreItem,
+} from "@heroui/react";
+import { ButtonContext } from "react-aria-components/Button";
+import { ComboBoxStateContext } from "react-aria-components/ComboBox";
+
+import { ClearInputButton } from "~components/input.web";
 import type { ViewReactNode } from "~components/view";
 
 export type Props = {
@@ -33,84 +36,96 @@ export type Props = {
 	onSelectionChange: (nextKey: string | null) => void;
 	emptyContent: string;
 	isClearable?: boolean;
-	variant?: keyof typeof fieldVariants;
 	scroll?: {
 		loadMore: () => void;
 		hasMore: boolean;
 		isDisabled?: boolean;
 	};
+	variant?: React.ComponentProps<typeof ComboBox>["variant"];
 };
+
+const ClearSelection = () => {
+	const state = React.use(ComboBoxStateContext);
+	return state?.inputValue ? (
+		<ClearInputButton onPress={() => state.setInputValue("")} />
+	) : null;
+};
+
 export const Autocomplete: React.FC<Props> = ({
 	children,
 	emptyContent,
-	variant = "secondary",
-	endContent,
+	isClearable,
 	onSelectionChange,
 	scroll,
-	...rest
-}) => {
-	const { t } = useTranslation("default");
-	const [, scrollRef] = useInfiniteScroll(
-		scroll
-			? {
-					hasMore: scroll.hasMore,
-					isEnabled: !scroll.isDisabled,
-					onLoadMore: scroll.loadMore,
-					shouldUseLoader: false,
-				}
-			: {},
-	);
-	return (
-		<AutocompleteRaw
-			labelPlacement="outside"
-			variant={fieldVariants[variant]}
-			listboxProps={{
-				classNames: { list: "m-0" },
-				emptyContent,
-			}}
-			items={[]}
-			onSelectionChange={(nextSelection) =>
-				onSelectionChange(
-					nextSelection === null ? null : nextSelection.toString(),
-				)
+	selectedKey,
+	inputValue,
+	onInputChange,
+	isDisabled,
+	label,
+	placeholder,
+	endContent,
+	variant,
+}) => (
+	<ComboBox
+		defaultFilter={() => true}
+		value={selectedKey}
+		onChange={(nextSelection) =>
+			onSelectionChange(
+				nextSelection === null ? null : nextSelection.toString(),
+			)
+		}
+		inputValue={inputValue}
+		onInputChange={(nextValue) => {
+			if (
+				nextValue === "" &&
+				selectedKey !== null &&
+				inputValue !== undefined
+			) {
+				onSelectionChange(null);
 			}
-			scrollRef={scrollRef}
-			{...rest}
-			endContent={
-				endContent && rest.isClearable && rest.inputValue ? (
-					<>
-						{endContent}
-						<Button
-							isIconOnly
-							size="sm"
-							variant="ghost"
-							aria-label={t("components.clearInput")}
-							isDisabled={rest.isDisabled}
-							onPress={() => {
-								onSelectionChange(null);
-								rest.onInputChange?.("");
-							}}
-						>
-							<Icon name="close" className="size-4" />
-						</Button>
-					</>
-				) : (
-					endContent
-				)
-			}
-		>
-			{children.map(({ items, key, ...section }) => (
-				<AutocompleteSection key={key} {...section}>
-					{items.map(({ key: itemKey, className, ...item }) => (
-						<AutocompleteItem
-							key={itemKey}
-							{...item}
-							classNames={{ title: "flex" }}
-							className={cn("p-1", className)}
-						/>
-					))}
-				</AutocompleteSection>
-			))}
-		</AutocompleteRaw>
-	);
-};
+			onInputChange?.(nextValue);
+		}}
+		isDisabled={isDisabled}
+		variant={variant}
+	>
+		{label ? <Label>{label}</Label> : null}
+		<InputGroup variant={variant}>
+			<InputGroup.Input placeholder={placeholder} />
+			<InputGroup.Suffix className="gap-2">
+				<ButtonContext value={null}>{endContent}</ButtonContext>
+				<ComboBox.Trigger className="static size-8 translate-0 p-0" />
+				{isClearable && !isDisabled ? <ClearSelection /> : null}
+			</InputGroup.Suffix>
+		</InputGroup>
+		<Description aria-live="polite" className="empty:hidden">
+			{inputValue && children.every(({ items }) => items.length === 0)
+				? emptyContent
+				: null}
+		</Description>
+		<ComboBox.Popover data-testid="autocomplete-popover">
+			<ListBox className="max-h-64">
+				{children.map(({ items, key, title }) => (
+					<ListBox.Section key={key} id={key}>
+						{title ? <Header>{title}</Header> : null}
+						{items.map(
+							({ key: itemKey, className, textValue, children: content }) => (
+								<ListBox.Item
+									key={itemKey}
+									id={itemKey}
+									textValue={textValue}
+									className={className}
+								>
+									{content ?? textValue}
+									<ListBox.ItemIndicator />
+								</ListBox.Item>
+							),
+						)}
+					</ListBox.Section>
+				))}
+				{scroll?.hasMore && !scroll.isDisabled ? (
+					<ListBoxLoadMoreItem onLoadMore={scroll.loadMore} scrollOffset={0} />
+				) : null}
+			</ListBox>
+		</ComboBox.Popover>
+	</ComboBox>
+);

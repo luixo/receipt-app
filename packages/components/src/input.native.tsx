@@ -16,7 +16,6 @@ import {
 	usePasswordVisibility,
 } from "~components/input.base";
 import { Text } from "~components/text";
-import { cn } from "~components/utils";
 import { View } from "~components/view";
 
 import type { Props } from "./input";
@@ -28,7 +27,7 @@ const input = tv({
 		input:
 			"flex-1 border-transparent bg-transparent p-0 text-base leading-[20px] shadow-none",
 		wrapper:
-			"h-12 justify-center rounded-2xl border-2 border-transparent px-3 py-2",
+			"h-12 justify-center rounded-2xl border-2 border-field-border bg-field px-3 py-2",
 		innerWrapper: "flex-row items-center justify-center",
 		sideContent: "max-h-6 flex-row items-center justify-center gap-2",
 		label: "text-base",
@@ -40,7 +39,7 @@ const input = tv({
 				wrapper: "bg-default",
 			},
 			secondary: {
-				wrapper: "bg-content2",
+				wrapper: "bg-surface-secondary",
 			},
 		},
 		isInvalid: {
@@ -127,6 +126,7 @@ const InnerInput = ({
 	errorMessage,
 	isInvalid = Boolean(errorMessage),
 	description,
+	messageClassName,
 	defaultValue,
 	type,
 	isClearable,
@@ -142,6 +142,7 @@ const InnerInput = ({
 	inputClassName,
 }: Omit<Props, "ref" | "mutation" | "fieldError"> & {
 	ref?: React.RefObject<TextInput | null>;
+	messageClassName?: string;
 }) => {
 	const slots = input({
 		isInvalid,
@@ -160,7 +161,9 @@ const InnerInput = ({
 			>
 				{label && !hideLabel ? (
 					<Label>
-						<Text className={slots.label()}>{label}</Text>
+						<Text className={slots.label({ className: messageClassName })}>
+							{label}
+						</Text>
 					</Label>
 				) : null}
 				<View className="flex-1 shrink-0">
@@ -210,7 +213,11 @@ const InnerInput = ({
 					</View>
 					{description ? (
 						<Description>
-							<Text className={slots.description()}>{description}</Text>
+							<Text
+								className={slots.description({ className: messageClassName })}
+							>
+								{description}
+							</Text>
 						</Description>
 					) : null}
 					{errorMessage ? (
@@ -246,7 +253,7 @@ export const Input: React.FC<Props> = ({
 		type,
 		endContent,
 	});
-	const { color, ...mutationErrorProps } = useMutationErrors({
+	const mutationErrorProps = useMutationErrors({
 		isDisabled: props.isDisabled,
 		description: props.description,
 		mutation,
@@ -259,14 +266,6 @@ export const Input: React.FC<Props> = ({
 			{...props}
 			{...passwordVisibilityProps}
 			{...mutationErrorProps}
-			className={cn(
-				color === "warning"
-					? "bg-warning"
-					: color === "danger"
-						? "bg-danger"
-						: undefined,
-				props.className,
-			)}
 		/>
 	);
 };

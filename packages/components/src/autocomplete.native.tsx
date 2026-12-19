@@ -80,9 +80,7 @@ export const Autocomplete: React.FC<Props> = ({
 								: children.map(({ key, title, items }) => (
 										<View key={key} className="flex-1 flex-col gap-1">
 											{title ? (
-												<Text className="text-xs text-foreground-500">
-													{title}
-												</Text>
+												<Text className="text-xs text-muted">{title}</Text>
 											) : null}
 											{items.map(
 												({

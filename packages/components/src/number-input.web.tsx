@@ -1,11 +1,54 @@
 import React from "react";
 
-import { NumberInput as NumberInputRaw } from "@heroui/react";
+import { FieldError as FieldErrorRaw, Label, NumberField } from "@heroui/react";
+import { ButtonContext } from "react-aria-components/Button";
 
 import type { InputHandler, Props as InputProps } from "~components/input";
 import { useMutationErrors } from "~components/input.base";
-import { InputWrapper, fieldVariants } from "~components/input.web";
 import { cn } from "~components/utils";
+import { View } from "~components/view";
+
+// React Aria validates beforeinput and commits full-field pastes directly.
+const normalizeDecimal = (event: InputEvent | ClipboardEvent) => {
+	const input = event.currentTarget;
+	if (
+		!(input instanceof HTMLInputElement) ||
+		input.disabled ||
+		input.readOnly
+	) {
+		return;
+	}
+	const text =
+		event instanceof InputEvent
+			? event.data
+			: event.clipboardData?.getData("text/plain").trim();
+	if (!text || !/^[+-]?\d*[.,]\d*$/.test(text)) {
+		return;
+	}
+	const formatter = new Intl.NumberFormat(navigator.language);
+	const decimal = formatter
+		.formatToParts(1.1)
+		.find((part) => part.type === "decimal")?.value;
+	if (!decimal || text.includes(decimal)) {
+		return;
+	}
+	// Prefer an exact locale grouping match on paste, e.g. "1,234" in en-US.
+	if (text.length > 1) {
+		const unsigned = text.replace(/^[+-]/, "");
+		if (formatter.format(Number(unsigned.replace(/[.,]/, ""))) === unsigned) {
+			return;
+		}
+	}
+	event.preventDefault();
+	event.stopPropagation();
+	input.setRangeText(
+		text.replace(/[.,]/, decimal),
+		input.selectionStart ?? 0,
+		input.selectionEnd ?? 0,
+		"end",
+	);
+	input.dispatchEvent(new Event("input", { bubbles: true }));
+};
 
 export type Props = {
 	ref?: React.RefObject<InputHandler>;
@@ -50,6 +93,15 @@ export const NumberInput: React.FC<Props> = ({
 	...props
 }) => {
 	const innerRef = React.useRef<HTMLInputElement>(null);
+	React.useEffect(() => {
+		const input = innerRef.current;
+		input?.addEventListener("beforeinput", normalizeDecimal, true);
+		input?.addEventListener("paste", normalizeDecimal, true);
+		return () => {
+			input?.removeEventListener("beforeinput", normalizeDecimal, true);
+			input?.removeEventListener("paste", normalizeDecimal, true);
+		};
+	}, []);
 	React.useImperativeHandle(
 		ref,
 		() => ({
@@ -58,35 +110,31 @@ export const NumberInput: React.FC<Props> = ({
 		}),
 		[],
 	);
-	const { isDisabled, color, description, hasErrors } = useMutationErrors({
-		isDisabled: props.isDisabled,
-		mutation,
-		fieldError,
-		continuousMutations,
-	});
+	const { isDisabled, messageClassName, description, hasErrors } =
+		useMutationErrors({
+			isDisabled: props.isDisabled,
+			mutation,
+			fieldError,
+			continuousMutations,
+		});
 	const isSSR = typeof window === "undefined";
 	return (
-		<NumberInputRaw
-			as={InputWrapper}
-			ref={innerRef}
-			{...props}
-			variant={variant && fieldVariants[variant]}
-			labelPlacement={
-				variant === "secondary" && !props.label ? "outside-left" : undefined
-			}
+		<NumberField
+			data-testid="input-wrapper"
+			value={props.value}
+			defaultValue={props.defaultValue}
+			onChange={props.onValueChange}
+			name={props.name}
+			minValue={props.minValue}
+			maxValue={props.maxValue}
+			isRequired={props.isRequired}
+			isReadOnly={props.isReadOnly}
+			aria-label={props["aria-label"]}
 			isDisabled={isDisabled}
-			color={color}
-			description={description}
-			isInvalid={hasErrors || props.isInvalid}
-			classNames={{
-				base: className,
-				description: cn(
-					"whitespace-pre",
-					color === "warning" ? "text-warning" : undefined,
-				),
-			}}
+			isInvalid={hasErrors || props.isInvalid || Boolean(props.errorMessage)}
+			className={cn("max-w-full min-w-0", className)}
 			step={10 ** -fractionDigits}
-			hideStepper
+			variant={variant}
 			formatOptions={
 				isSSR
 					? // iPhone make some format options mismatch on hydration
@@ -94,7 +142,34 @@ export const NumberInput: React.FC<Props> = ({
 						{ maximumFractionDigits: 0, ...formatOptions }
 					: { maximumFractionDigits: fractionDigits, ...formatOptions }
 			}
-			onKeyDown={(e) => onKeyPress?.(e.key)}
-		/>
+		>
+			{props.label ? <Label>{props.label}</Label> : null}
+			{/* Our field actions aren't increment/decrement buttons. */}
+			<ButtonContext value={null}>
+				<NumberField.Group className="flex flex-row">
+					{props.startContent ? (
+						<View className="flex-row items-center gap-2 px-2">
+							{props.startContent}
+						</View>
+					) : null}
+					<NumberField.Input
+						ref={innerRef}
+						className="flex-1"
+						onBlur={props.onBlur}
+						onKeyDown={(e) => onKeyPress?.(e.key)}
+					/>
+					{props.endContent ? (
+						<View className="flex-row items-center gap-2 px-2">
+							{props.endContent}
+						</View>
+					) : null}
+				</NumberField.Group>
+			</ButtonContext>
+			{!hasErrors && !props.errorMessage ? null : (
+				<FieldErrorRaw className={cn("whitespace-pre-wrap", messageClassName)}>
+					{description || props.errorMessage}
+				</FieldErrorRaw>
+			)}
+		</NumberField>
 	);
 };

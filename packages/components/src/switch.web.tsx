@@ -17,12 +17,21 @@ export type Props = React.PropsWithChildren<{
 
 export const Switch: React.FC<Props> = ({
 	thumbClassName,
+	thumbIcon,
+	onValueChange,
 	testID,
+	children,
 	...props
 }) => (
-	<SwitchRaw
-		{...props}
-		classNames={{ thumb: thumbClassName }}
-		data-testid={testID}
-	/>
+	<SwitchRaw {...props} onChange={onValueChange}>
+		<SwitchRaw.Content data-testid={testID}>
+			<SwitchRaw.Control>
+				<SwitchRaw.Thumb className={thumbClassName}>
+					{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
+					{thumbIcon ? <SwitchRaw.Icon>{thumbIcon}</SwitchRaw.Icon> : null}
+				</SwitchRaw.Thumb>
+			</SwitchRaw.Control>
+			{children}
+		</SwitchRaw.Content>
+	</SwitchRaw>
 );

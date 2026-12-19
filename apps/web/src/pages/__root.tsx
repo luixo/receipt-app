@@ -1,7 +1,6 @@
 import React from "react";
 import { AppRegistry } from "react-native";
 
-import { HeroUIProvider } from "@heroui/react";
 import type { I18nContext } from "@oxiul/i18n";
 import type { QueryClient } from "@tanstack/react-query";
 import { environmentManager } from "@tanstack/react-query";
@@ -144,15 +143,10 @@ const RootComponent = () => {
 			appVersion={import.meta.env.VITE_COMMIT_SHA ?? "unknown"}
 		>
 			<RootDocument>
-				<HeroUIProvider
-					validationBehavior="native"
-					disableAnimation={import.meta.env.MODE === "test"}
-					disableRipple={import.meta.env.MODE === "test"}
-					className="h-full"
-				>
+				<div className="h-full">
 					<Outlet />
 					<GlobalHooksComponent />
-				</HeroUIProvider>
+				</div>
 			</RootDocument>
 		</InnerProvider>
 	);

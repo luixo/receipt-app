@@ -158,7 +158,7 @@ export const ReceiptPreview = suspendedFallback<{
 					</Tooltip>
 					{isOwner ? <Icon name="key" className="size-3 text-accent" /> : null}
 				</View>
-				<Text className="text-xs text-default-400">
+				<Text className="text-xs text-muted">
 					{formatPlainDate(receipt.issued)}
 				</Text>
 			</>

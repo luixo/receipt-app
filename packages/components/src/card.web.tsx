@@ -1,8 +1,24 @@
 import type React from "react";
 
-import { Card as CardRaw, card } from "@heroui/react";
+import { Card as CardRaw } from "@heroui/react";
 
 import { Divider } from "~components/divider";
+import { InteractiveParentContext } from "~components/interactive-parent-context.web";
+import { cn } from "~components/utils";
+
+const renderButton = ({
+	className,
+	children,
+	...props
+}: React.ComponentProps<"button">) => (
+	<button
+		{...props}
+		type="button"
+		className={cn("cursor-pointer text-start", className)}
+	>
+		<InteractiveParentContext value>{children}</InteractiveParentContext>
+	</button>
+);
 
 export type Props = React.PropsWithChildren<{
 	className?: string;
@@ -14,8 +30,6 @@ export type Props = React.PropsWithChildren<{
 	footerClassName?: string;
 	onPress?: () => void;
 }>;
-
-const slots = card();
 
 export const CardContent: React.FC<Props> = ({
 	bodyClassName,
@@ -29,20 +43,16 @@ export const CardContent: React.FC<Props> = ({
 		{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 		{header ? (
 			<>
-				<div className={slots.header({ className: headerClassName })}>
-					{header}
-				</div>
+				<CardRaw.Header className={headerClassName}>{header}</CardRaw.Header>
 				<Divider />
 			</>
 		) : null}
-		<div className={slots.body({ className: bodyClassName })}>{children}</div>
+		<CardRaw.Content className={bodyClassName}>{children}</CardRaw.Content>
 		{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 		{footer ? (
 			<>
 				<Divider />
-				<div className={slots.footer({ className: footerClassName })}>
-					{footer}
-				</div>
+				<CardRaw.Footer className={footerClassName}>{footer}</CardRaw.Footer>
 			</>
 		) : null}
 	</>
@@ -54,11 +64,11 @@ export const Card: React.FC<Props> = ({
 	onPress,
 	...content
 }) => (
-	<CardRaw
+	<CardRaw<"button">
 		data-testid={testID}
 		className={className}
-		isPressable={Boolean(onPress)}
-		onPress={onPress}
+		render={onPress ? renderButton : undefined}
+		onClick={onPress}
 	>
 		<CardContent {...content} />
 	</CardRaw>

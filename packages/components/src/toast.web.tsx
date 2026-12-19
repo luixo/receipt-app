@@ -1,30 +1,20 @@
-import {
-	ToastProvider as ToastProviderRaw,
-	addToast as addToastRaw,
-	closeAll,
-	getToastQueue,
-} from "@heroui/react";
-
-import { MAX_VISIBLE_TOASTS, TOAST_TIMEOUT } from "~utils/toast";
+import { Toast, toast } from "@heroui/react";
 
 export type ToastProviderProps = React.PropsWithChildren;
 
 export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => (
 	<>
-		<ToastProviderRaw
-			maxVisibleToasts={MAX_VISIBLE_TOASTS}
-			toastProps={{
-				shouldShowTimeoutProgress: true,
-				disableAnimation: import.meta.env.MODE === "test",
-			}}
-		/>
+		<Toast.Provider data-testid="toast-region" />
 		{children}
 	</>
 );
 
-export const closeAllToasts = () => closeAll({ disableAnimation: true });
-export const closeToastById = (id: string) => getToastQueue().close(id);
-export const getToastsAmount = () => getToastQueue().visibleToasts.length;
+export const closeAllToasts = () => toast.clear();
+export const closeToastById = (id: string) => toast.close(id);
+export const getToastsAmount = () =>
+	document.querySelectorAll(
+		'[data-testid="toast-region"] [role="alertdialog"]:not([data-hidden="true"]):not([data-exiting="true"])',
+	).length;
 
 export type AddProps = {
 	title: string;
@@ -36,14 +26,13 @@ export type AddProps = {
 export const addToast = ({
 	title,
 	description,
-	timeout = TOAST_TIMEOUT,
+	timeout,
 	color = "default",
 }: AddProps) =>
-	addToastRaw({
-		title,
+	toast(title, {
 		description: description ? (
 			<span data-testid="toast-description">{description}</span>
 		) : undefined,
-		timeout,
-		color,
+		timeout: timeout === Infinity ? 0 : timeout,
+		variant: color,
 	});

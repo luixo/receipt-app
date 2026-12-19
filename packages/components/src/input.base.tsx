@@ -103,10 +103,10 @@ export const useMutationErrors = ({
 		isDisabled: isDisabled || (isMutationLoading && !continuousMutations),
 		hasErrors: errors.length !== 0,
 		description: errors.join("\n") || description,
-		color: isWarning
-			? ("warning" as const)
+		messageClassName: isWarning
+			? "text-amber-700 dark:text-warning"
 			: isError
-				? ("danger" as const)
+				? "text-danger"
 				: undefined,
 	};
 };

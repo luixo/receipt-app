@@ -240,21 +240,33 @@ export const ReceiptParticipant: React.FC<Props> = ({
 				<AccordionItem
 					key="parts"
 					textValue={t("participant.title", { peerId: participant.peerId })}
+					endContent={
+						isOwner ? (
+							<RemoveButton
+								aria-label={t("participants.remove.label")}
+								onRemove={removeReceiptParticipant}
+								mutation={{ isPending }}
+								subtitle={t("participants.remove.confirmSubtitle")}
+								noConfirm={participant.balance === 0}
+								isIconOnly
+							/>
+						) : null
+					}
 					title={
 						<View className="flex-1 flex-col items-start justify-between gap-2 sm:flex-row">
-							<View className="flex flex-row items-center gap-1">
+							<View className="flex max-w-full shrink flex-row items-center gap-1 wrap-anywhere">
 								{currentPart ? (
-									<Icon name="money" className="size-6 text-secondary" />
+									<Icon name="money" className="size-6 text-accent" />
 								) : null}
 								<LoadablePeer
 									className={
-										disabled && !currentPart ? "opacity-disabled" : undefined
+										disabled && !currentPart ? "opacity-50" : undefined
 									}
 									id={participant.peerId}
 									foreign={!isOwner}
 								/>
 							</View>
-							<View className="flex-row items-center justify-between gap-4 self-stretch">
+							<View className="flex-row items-center self-stretch">
 								<RenderParticipantError
 									participant={participant}
 									debtId={debtId}
@@ -289,18 +301,6 @@ export const ReceiptParticipant: React.FC<Props> = ({
 										</Tooltip>
 									)}
 								</RenderParticipantError>
-								<View className="flex-row items-center gap-2">
-									{isOwner ? (
-										<RemoveButton
-											aria-label={t("participants.remove.label")}
-											onRemove={removeReceiptParticipant}
-											mutation={{ isPending }}
-											subtitle={t("participants.remove.confirmSubtitle")}
-											noConfirm={participant.balance === 0}
-											isIconOnly
-										/>
-									) : null}
-								</View>
 							</View>
 						</View>
 					}
@@ -381,7 +381,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 						{currentPart && items.length !== 0 ? <Divider /> : null}
 						<View className="flex flex-col gap-3">
 							{currentPart && items.length !== 0 ? (
-								<Text className="text-secondary">
+								<Text className="text-accent">
 									{t("participant.payerPart", {
 										amount: formatCurrency(
 											locale,
@@ -393,7 +393,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 							) : null}
 							<View>
 								{currentPart && participant.debt.items.length > 1 ? (
-									<Text className="text-secondary">
+									<Text className="text-accent">
 										{t("participant.consumerPart", {
 											amount: formatCurrency(
 												locale,

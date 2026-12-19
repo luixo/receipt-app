@@ -22,7 +22,7 @@ export const AlertDialog: React.FC<Props> = ({
 			<View
 				role="alert"
 				testID={testID}
-				className="w-full rounded-3xl bg-content1 p-6 shadow-medium"
+				className="w-full rounded-3xl bg-surface p-6 shadow-md"
 			>
 				<View className="mb-3 size-10 items-center justify-center rounded-full bg-danger/10">
 					<Icon name="warning" className="size-5 text-danger" />
@@ -30,7 +30,7 @@ export const AlertDialog: React.FC<Props> = ({
 				<Text variant="h3" className="text-base font-medium">
 					{heading}
 				</Text>
-				<View className="mt-2 text-default-600">
+				<View className="mt-2 text-muted">
 					<>{children}</>
 				</View>
 				{footer ? (

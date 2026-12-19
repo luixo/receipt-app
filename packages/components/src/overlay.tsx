@@ -12,7 +12,7 @@ export const Overlay: React.FC<Props> = ({ children, overlay, ...props }) => (
 		{children}
 		{overlay ? (
 			<View
-				className="absolute z-10 items-center justify-center rounded-medium bg-content4 opacity-30"
+				className="absolute z-10 items-center justify-center rounded-md bg-surface-tertiary opacity-30"
 				style={{ inset: -10 }}
 			>
 				{overlay}

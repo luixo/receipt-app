@@ -40,7 +40,7 @@ const renderShowcase = <T extends ShowcaseTab>(tab: T) => {
 				testID={`showcase-section-${name}`}
 				className="min-w-0 shrink grow basis-64 gap-2"
 			>
-				<Text variant="h3" className="text-sm font-semibold text-default-600">
+				<Text variant="h3" className="text-sm font-semibold text-muted">
 					{name}
 				</Text>
 				<Example />
