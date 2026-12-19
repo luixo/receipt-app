@@ -45,10 +45,11 @@ test("Card is shown when  user is unverified", async ({
 	);
 
 	await expect(emailVerificationCard).toBeVisible();
-	await expect(emailVerificationCard).toContainText(
+	await expect(emailVerificationCard).toHaveRole("alert");
+	await expect(emailVerificationCard).toHaveAccessibleName(
 		"Your email is not verified!",
 	);
-	await expect(emailVerificationCard).toContainText(
+	await expect(emailVerificationCard).toHaveAccessibleDescription(
 		"Until you verify your email, you won't be able to use most of the app's features",
 	);
 	await expect(resendButton).toBeVisible();

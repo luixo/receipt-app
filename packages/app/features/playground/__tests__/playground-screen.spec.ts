@@ -16,6 +16,22 @@ test("Autocomplete filters groups and selects a match", async ({
 	await expect(page.getByRole("combobox", { name: "Locked" })).toBeDisabled();
 });
 
+test("Email verification alert previews a resend without sending email", async ({
+	openShowcaseTab,
+	showcaseSection,
+	api,
+}) => {
+	await openShowcaseTab("misc");
+	const alert = showcaseSection("Alert").getByRole("alert");
+	await expect(alert).toHaveAccessibleName("Your email is not verified!");
+	await alert.getByRole("button", { name: "Resend email" }).click();
+	await expect(alert).toHaveAccessibleName(
+		"Email successfully sent to alex@example.com!",
+	);
+	const actions = await api.getActions();
+	expect(actions.map(([, key]) => key)).not.toContain("user.resendEmail");
+});
+
 test("A required selection keeps its final item", async ({
 	openShowcaseTab,
 	page,
