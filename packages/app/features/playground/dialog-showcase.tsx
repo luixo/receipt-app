@@ -17,7 +17,13 @@ import { View } from "~components/view";
 
 import { Group, Section } from "./showcase-section";
 
-const ITEMS = ["Apple", "Banana", "Cherry"];
+const ITEMS = [
+	"Apple",
+	"Banana",
+	"Cherry",
+	"Passion fruit",
+	"Blood orange",
+].map((item) => ({ item }));
 
 const DropdownShowcase = () => (
 	<Section title="Dropdown">
@@ -32,22 +38,28 @@ const DropdownShowcase = () => (
 	</Section>
 );
 
-const SelectShowcase = () => {
-	const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
+type Props = {
+	label: string;
+	initial: string[];
+	multiple?: boolean;
+};
+
+const FruitSelect: React.FC<Props> = ({ label, initial, multiple }) => {
+	const [selectedKeys, setSelectedKeys] = React.useState(initial);
 	return (
-		<Section title="Select">
+		<View className="gap-1">
 			<Select
-				label="Fruit"
+				label={label}
 				placeholder="Choose fruit"
-				items={ITEMS.map((item) => ({ item }))}
+				items={ITEMS}
+				disabledKeys={["Banana"]}
+				disallowEmptySelection={initial.length !== 0}
 				selectedKeys={selectedKeys}
 				onSelectionChange={setSelectedKeys}
-				selectionMode="multiple"
+				selectionMode={multiple ? "multiple" : "single"}
 				getKey={({ item }) => item}
 				getTextValue={({ item }) => item}
-				renderValue={(items) => (
-					<Text>{items.map(({ item }) => item).join(", ")}</Text>
-				)}
+				renderValue={(items) => items.map(({ item }) => item).join(", ")}
 			>
 				{({ item }) => (
 					<View key={item} className="flex flex-row items-center gap-2">
@@ -56,10 +68,24 @@ const SelectShowcase = () => {
 					</View>
 				)}
 			</Select>
-			<Text>Selected: {selectedKeys.join(", ") || "none"}</Text>
-		</Section>
+			<Text>
+				{label}: {selectedKeys.join(", ") || "none"}
+			</Text>
+		</View>
 	);
 };
+
+const SelectShowcase = () => (
+	<Section title="Select">
+		<FruitSelect label="Fruit" initial={[]} multiple />
+		<FruitSelect label="Favorite" initial={["Apple"]} />
+		<FruitSelect
+			label="Basket"
+			initial={["Apple", "Cherry", "Passion fruit", "Blood orange"]}
+			multiple
+		/>
+	</Section>
+);
 
 const ModalShowcase = () => {
 	const [open, setOpen] = React.useState(false);

@@ -2,6 +2,20 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
+test("A required selection keeps its final item", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("dialog");
+	await page.getByRole("button", { name: /Basket/ }).click();
+	for (const name of ["Apple", "Cherry", "Passion fruit", "Blood orange"]) {
+		await page.getByRole("option", { name }).click();
+	}
+	await expect(page.getByRole("option", { selected: true })).toHaveText(
+		"Blood orange",
+	);
+});
+
 test("Continuous updates respect an explicitly disabled input", async ({
 	openShowcaseTab,
 	showcaseSection,

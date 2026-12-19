@@ -35,6 +35,7 @@ test.describe("Openables", () => {
 	}) => {
 		await openShowcaseTab("dialog");
 		await page.getByText("Choose fruit").click();
+		await expect(page.getByRole("option", { name: "Banana" })).toBeDisabled();
 		await page.getByRole("option", { name: "Apple" }).click();
 		await expect(page.getByRole("option", { selected: true })).toHaveText(
 			"Apple",
