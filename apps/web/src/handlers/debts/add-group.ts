@@ -53,9 +53,6 @@ export const procedure = authProcedure
 				}
 				return;
 			}
-			await insertDebts(
-				{ ...ctx, database: tx },
-				input.debts.map((debt) => ({ ...debt, generatedId: ctx.getUuid() })),
-			);
+			await insertDebts({ ...ctx, database: tx }, input.debts, "group");
 		}),
 	);

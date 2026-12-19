@@ -27,6 +27,34 @@ describe("debts.addGroup", () => {
 		expectUnauthorizedError((context) =>
 			createCaller(context).procedure({ operationId: "", debts: [] }),
 		);
+
+		test("an invalid peer rejects the whole transfer and releases its operation ID", async ({
+			ctx,
+		}) => {
+			const { userId, sessionId } = await insertUserWithSession(ctx);
+			const from = await insertPeer(ctx, userId);
+			const missing = ctx.getTestUuid();
+			const caller = createCaller(createAuthContext(ctx, sessionId));
+			await expectTRPCError(
+				() =>
+					caller.procedure({
+						operationId: ctx.getTestUuid(),
+						debts: [
+							{ ...getValidDebt(from.id), currencyCode: "USD", amount: -12 },
+							{ ...getValidDebt(missing), currencyCode: "USD", amount: 12 },
+						],
+					}),
+				"NOT_FOUND",
+				`Peer "${missing}" does not exist.`,
+			);
+			const db = assertDatabase(ctx);
+			await expect(
+				db.selectFrom("debts").select("id").execute(),
+			).resolves.toStrictEqual([]);
+			await expect(
+				db.selectFrom("debtOperations").select("id").execute(),
+			).resolves.toStrictEqual([]);
+		});
 	});
 	describe("functionality", () => {
 		test("concurrent retries create one transfer and cannot change its legs", async ({

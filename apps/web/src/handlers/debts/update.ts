@@ -16,8 +16,6 @@ import {
 	receiptIdSchema,
 } from "~web/handlers/validation";
 
-import { upsertAutoAcceptedDebts } from "./utils";
-
 const updateDebtSchema = z.strictObject({
 	id: debtIdSchema,
 	update: z
@@ -127,22 +125,34 @@ const updateDebt = (
 		const { setObject, reverseSetObject } = buildSetObjects(input);
 		let reverseUpdated = debt.foreignUserId === null ? undefined : false;
 		if (!debt.manualAcceptDebts && debt.foreignUserId && debt.theirPeerId) {
-			const { newDebts } = await upsertAutoAcceptedDebts(tx, [
-				{
-					id: debt.id,
-					ownerUserId: debt.foreignUserId,
-					peerId: debt.theirPeerId,
-					currencyCode: debt.currencyCode,
-					amount: (-Number(debt.amount)).toString(),
-					timestamp: debt.timestamp,
-					receiptId: debt.receiptId,
-					...reverseSetObject,
-					note: setObject.note || debt.note,
-					isNew: false,
-				},
-			]);
-			reverseUpdated =
-				keys(reverseSetObject).length !== 0 || newDebts.length !== 0;
+			const synced = {
+				currencyCode: debt.currencyCode,
+				amount: (-Number(debt.amount)).toString(),
+				timestamp: debt.timestamp,
+				receiptId: debt.receiptId,
+				...reverseSetObject,
+			};
+			const mirror = await tx
+				.updateTable("debts")
+				.set(synced)
+				.where("id", "=", debt.id)
+				.where("ownerUserId", "=", debt.foreignUserId)
+				.where("peerId", "=", debt.theirPeerId)
+				.returning("id")
+				.executeTakeFirst();
+			if (!mirror) {
+				await tx
+					.insertInto("debts")
+					.values({
+						...synced,
+						id: debt.id,
+						ownerUserId: debt.foreignUserId,
+						peerId: debt.theirPeerId,
+						note: setObject.note || debt.note,
+					})
+					.execute();
+			}
+			reverseUpdated = keys(reverseSetObject).length !== 0 || !mirror;
 		}
 		const { updatedAt } = await tx
 			.updateTable("debts")
