@@ -129,10 +129,15 @@ const ImageCropperShowcase = () => {
 
 const PaginationShowcase = () => {
 	const [page, setPage] = React.useState(1);
+	const [middle, setMiddle] = React.useState(10);
+	const [last, setLast] = React.useState(3);
 	return (
 		<Section title="Pagination">
 			<Pagination total={20} siblings={0} page={page} onChange={setPage} />
 			<Text>Page: {page}</Text>
+			<Pagination total={20} siblings={0} page={middle} onChange={setMiddle} />
+			<Pagination total={3} page={last} onChange={setLast} showControls />
+			<Pagination total={3} page={2} showControls isDisabled />
 		</Section>
 	);
 };
