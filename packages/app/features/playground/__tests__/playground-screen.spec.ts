@@ -2,6 +2,25 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
+test("Disabled and loading button links have no destination", async ({
+	openShowcaseTab,
+	showcaseSection,
+	loader,
+}) => {
+	await openShowcaseTab("links");
+	const links = showcaseSection("ButtonLink");
+	await expect(links.getByText("Register", { exact: true })).toHaveAttribute(
+		"href",
+		"/register",
+	);
+	for (const name of ["Disabled", "Registering"]) {
+		const link = links.getByText(name);
+		await expect(link).toBeVisible();
+		await expect(link).not.toHaveAttribute("href");
+	}
+	await expect(links.getByText("Registering").locator(loader)).toBeVisible();
+});
+
 test("Autocomplete filters groups and selects a match", async ({
 	openShowcaseTab,
 	page,

@@ -55,7 +55,7 @@ const ResetPasswordModalForm: React.FC<{
 					{(canSubmit) => (
 						<Button
 							isDisabled={!canSubmit || mutation.isPending}
-							isLoading={mutation.isPending}
+							isPending={mutation.isPending}
 							type="submit"
 						>
 							{t("forgotPassword.modal.form.submit")}

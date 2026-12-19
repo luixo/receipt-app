@@ -22,6 +22,7 @@ const appearance = {
 
 export const Button: React.FC<ButtonProps> = ({
 	testID,
+	isPending,
 	variant,
 	className,
 	...props
@@ -34,6 +35,7 @@ export const Button: React.FC<ButtonProps> = ({
 	return (
 		<ButtonRaw
 			{...props}
+			isLoading={isPending}
 			variant={webVariant}
 			color={color}
 			className={cn(

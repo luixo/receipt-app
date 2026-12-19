@@ -17,7 +17,7 @@ export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 	isDisabled?: boolean;
 	isIconOnly?: boolean;
 	className?: string;
-	isLoading?: boolean;
+	isPending?: boolean;
 	startContent?: ViewReactNode;
 	endContent?: ViewReactNode;
 	title?: string;

@@ -48,17 +48,17 @@ export const ButtonLink = createLink(
 	({
 		disabled,
 		isDisabled,
-		isLoading,
+		isPending,
 		...props
 	}: RightJoinProps<CreateLinkProps, React.ComponentProps<typeof Button>> &
 		Pick<React.ComponentProps<"a">, "href" | "onClick">) => {
-		const unavailable = disabled || isDisabled || isLoading;
+		const unavailable = disabled || isDisabled || isPending;
 		return (
 			<Button
 				{...props}
 				as="a"
 				isDisabled={disabled || isDisabled}
-				isLoading={isLoading}
+				isPending={isPending}
 				{...(unavailable ? { href: undefined, onClick: undefined } : {})}
 			/>
 		);

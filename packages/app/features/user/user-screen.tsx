@@ -69,7 +69,7 @@ const UserNameInput = suspendedFallback(
 											onPress={() => {
 												void field.form.handleSubmit();
 											}}
-											isLoading={updateNameMutation.isPending}
+											isPending={updateNameMutation.isPending}
 											isDisabled={!canSubmit}
 										/>
 									)}
@@ -134,7 +134,7 @@ export const UserScreen = () => {
 					isDisabled={logoutMutation.isPending}
 					onPress={logout}
 					variant="danger-soft"
-					isLoading={logoutMutation.isPending}
+					isPending={logoutMutation.isPending}
 				>
 					{t("logoutButton")}
 				</Button>

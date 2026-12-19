@@ -46,7 +46,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		isIconOnly,
 		className: rawClassName,
 		as,
-		isLoading,
+		isPending,
 		startContent,
 		endContent,
 		...viewProps
@@ -88,9 +88,9 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		>
 			<TextWrapper className={className}>
 				{startContent}
-				{isLoading ? <Spinner size="sm" /> : null}
+				{isPending ? <Spinner size="sm" /> : null}
 				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
-				{isIconOnly && (isLoading || !children) ? null : typeof children ===
+				{isIconOnly && (isPending || !children) ? null : typeof children ===
 						"string" ||
 				  // The only way to find that out
 				  // oxlint-disable-next-line react/no-react-children

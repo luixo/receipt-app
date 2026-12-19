@@ -10,7 +10,7 @@ import { Text } from "~components/text";
 type Props = {
 	onConfirm: () => void;
 	onCancel?: () => void;
-	isLoading?: boolean;
+	isPending?: boolean;
 	title: string;
 	subtitle?: React.ReactNode;
 	confirmText: string;
@@ -27,7 +27,7 @@ export const ConfirmModal: React.FC<Props> = ({
 	subtitle,
 	yesText,
 	noText,
-	isLoading,
+	isPending,
 	children,
 }) => {
 	const { t } = useTranslation("default");
@@ -74,12 +74,12 @@ export const ConfirmModal: React.FC<Props> = ({
 				<Button
 					variant="danger"
 					onPress={onYesClick}
-					isDisabled={isLoading}
-					isLoading={isLoading}
+					isDisabled={isPending}
+					isPending={isPending}
 				>
 					{defaultYesText}
 				</Button>
-				<Button onPress={onNoClick} isDisabled={isLoading}>
+				<Button onPress={onNoClick} isDisabled={isPending}>
 					{defaultNoText}
 				</Button>
 			</Modal>

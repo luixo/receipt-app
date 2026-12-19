@@ -48,7 +48,7 @@ export const VoidUser: React.FC<Props> = ({ token }) => {
 					className="flex-1"
 					onPress={voidUser}
 					isDisabled={isPending}
-					isLoading={isPending}
+					isPending={isPending}
 					variant="danger"
 					type="submit"
 				>

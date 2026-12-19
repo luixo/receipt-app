@@ -115,7 +115,7 @@ export const InboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 			<ConfirmModal
 				onConfirm={acceptConnection}
 				onCancel={() => setPeerId(undefined)}
-				isLoading={acceptConnectionMutation.isPending}
+				isPending={acceptConnectionMutation.isPending}
 				title={t("intentions.modal.title")}
 				subtitle={
 					peerQuery.data

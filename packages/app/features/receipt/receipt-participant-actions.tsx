@@ -54,7 +54,7 @@ const ReceiptParticipantNoDebtAction: React.FC<
 	return (
 		<Button
 			title={t("participants.actions.sendButton")}
-			isLoading={addMutation.isPending}
+			isPending={addMutation.isPending}
 			isDisabled={addMutation.isPending}
 			isIconOnly
 			onPress={addDebt}
@@ -131,7 +131,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 				) : (
 					<Button
 						title={t("participants.actions.updateButton")}
-						isLoading={updateMutation.isPending}
+						isPending={updateMutation.isPending}
 						isDisabled={updateMutation.isPending}
 						isIconOnly
 						onPress={() => updateDebt(participantDebt)}

@@ -40,7 +40,7 @@ export const RemoveComponent: React.FC<ComponentProps> = ({
 	return (
 		<ConfirmModal
 			onConfirm={onRemove}
-			isLoading={mutation.isPending}
+			isPending={mutation.isPending}
 			title={t("components.removeButton.title")}
 			subtitle={subtitle}
 			confirmText={t("components.removeButton.confirmText")}
@@ -75,7 +75,7 @@ export const RemoveButton: React.FC<Props> = ({
 				isIconOnly={!children}
 				{...props}
 				isDisabled={props.isDisabled || mutation.isPending}
-				isLoading={props.isLoading || mutation.isPending}
+				isPending={props.isPending || mutation.isPending}
 				startContent={
 					mutation.isPending ? null : <Icon className="size-6" name="trash" />
 				}

@@ -57,8 +57,8 @@ const ButtonExample = () => {
 			</Button>
 			<View className="flex flex-row flex-wrap gap-2">
 				<Button isDisabled>Disabled</Button>
-				<Button isLoading>Loading</Button>
-				<Button isLoading isIconOnly aria-label="Syncing">
+				<Button isPending>Loading</Button>
+				<Button isPending isIconOnly aria-label="Syncing">
 					<Icon name="sync" className="size-5" />
 				</Button>
 			</View>

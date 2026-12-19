@@ -50,7 +50,7 @@ export const EmailVerificationCard = suspendedFallback(
 					<Button
 						onPress={resendEmail}
 						isDisabled={resendEmailMutation.isPending}
-						isLoading={resendEmailMutation.isPending}
+						isPending={resendEmailMutation.isPending}
 					>
 						{t("components.emailVerification.resendButton")}
 					</Button>

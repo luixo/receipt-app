@@ -71,7 +71,7 @@ export const InboundDebtIntention: React.FC<Props> = ({ intention }) => {
 			<ButtonGroup className="self-end">
 				<Button
 					isDisabled={isPending}
-					isLoading={isPending}
+					isPending={isPending}
 					onPress={() => acceptSyncIntention()}
 					title={t("intentions.buttons.acceptLong", {
 						amount: formatCurrency(
@@ -86,7 +86,7 @@ export const InboundDebtIntention: React.FC<Props> = ({ intention }) => {
 				<Button
 					variant="outline"
 					isDisabled={isPending}
-					isLoading={isPending}
+					isPending={isPending}
 					onPress={() => acceptSyncIntention(true)}
 					title={t("intentions.buttons.acceptAndEditLong", {
 						amount: formatCurrency(

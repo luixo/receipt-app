@@ -214,7 +214,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 							</Button>
 							<ConfirmModal
 								onConfirm={resetAvatar}
-								isLoading={removeAvatarMutation.isPending}
+								isPending={removeAvatarMutation.isPending}
 								title={t("avatar.remove.title")}
 								subtitle={t("avatar.remove.subtitle")}
 								confirmText={t("avatar.remove.confirm")}
@@ -222,7 +222,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 								{({ openModal }) => (
 									<OnlyAvatarButton
 										variant="danger-soft"
-										isLoading={removeAvatarMutation.isPending}
+										isPending={removeAvatarMutation.isPending}
 										isDisabled={
 											updateAvatarMutation.isPending ||
 											removeAvatarMutation.isPending
@@ -253,7 +253,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 										</Button>
 										<Button
 											variant="primary"
-											isLoading={updateAvatarMutation.isPending}
+											isPending={updateAvatarMutation.isPending}
 											isDisabled={
 												updateAvatarMutation.isPending ||
 												removeAvatarMutation.isPending ||

@@ -123,7 +123,7 @@ export const ReceiptScreen = suspendedFallback(
 									{isOwner ? (
 										<ReceiptSyncButton
 											receipt={receipt}
-											isLoading={deleteLoading}
+											isPending={deleteLoading}
 										/>
 									) : (
 										<ReceiptGuestControlButton receipt={receipt} />

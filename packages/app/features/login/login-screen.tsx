@@ -103,7 +103,7 @@ export const LoginScreen = () => {
 								className="mt-4"
 								fullWidth
 								isDisabled={!canSubmit || loginMutation.isPending}
-								isLoading={loginMutation.isPending}
+								isPending={loginMutation.isPending}
 								type="submit"
 							>
 								{t("form.submit")}

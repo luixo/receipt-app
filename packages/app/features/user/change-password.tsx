@@ -105,7 +105,7 @@ const ChangePasswordForm: React.FC = () => {
 					{(canSubmit) => (
 						<Button
 							isDisabled={!canSubmit || changePasswordMutation.isPending}
-							isLoading={changePasswordMutation.isPending}
+							isPending={changePasswordMutation.isPending}
 							type="submit"
 						>
 							{t("changePassword.submitButton")}

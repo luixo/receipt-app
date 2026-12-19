@@ -79,7 +79,7 @@ const PeerNameInput = suspendedFallback<NameProps>(
 											onPress={() => {
 												void field.form.handleSubmit();
 											}}
-											isLoading={updatePeerMutation.isPending}
+											isPending={updatePeerMutation.isPending}
 											isDisabled={isLoading || !canSubmit}
 										/>
 									)}
@@ -169,7 +169,7 @@ const PeerPublicNameInput = suspendedFallback<PublicNameProps>(
 												onPress={() => {
 													void field.form.handleSubmit();
 												}}
-												isLoading={updatePeerMutation.isPending}
+												isPending={updatePeerMutation.isPending}
 												isDisabled={isLoading || !canSubmit}
 											/>
 										)}
@@ -179,7 +179,7 @@ const PeerPublicNameInput = suspendedFallback<PublicNameProps>(
 									<Button
 										title={t("peer.publicName.remove.title")}
 										variant="danger-soft"
-										isLoading={updatePeerMutation.isPending}
+										isPending={updatePeerMutation.isPending}
 										onPress={() => {
 											field.setValue(null);
 											void field.form.handleSubmit();
