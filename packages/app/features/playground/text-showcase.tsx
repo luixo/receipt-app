@@ -7,14 +7,25 @@ import { View } from "~components/view";
 import { Group, Section } from "./showcase-section";
 
 const TextExample = () => (
-	<Section title="Text">
-		{(["span", "h1", "h2", "h3", "h4", "p", "blockquote", "code"] as const).map(
-			(variant) => (
-				<Text key={variant} variant={variant}>
-					Variant {variant}
-				</Text>
-			),
-		)}
+	<Section title="Typography">
+		{(
+			[
+				"h1",
+				"h2",
+				"h3",
+				"h4",
+				"h5",
+				"h6",
+				"body",
+				"body-sm",
+				"body-xs",
+				"code",
+			] as const
+		).map((variant) => (
+			<Text key={variant} variant={variant}>
+				Variant {variant}
+			</Text>
+		))}
 	</Section>
 );
 

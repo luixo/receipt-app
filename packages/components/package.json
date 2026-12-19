@@ -32,7 +32,6 @@
 		"@ra/utils": "workspace:*",
 		"@react-native-vector-icons/lucide": "catalog:",
 		"@tanstack/react-router": "catalog:",
-		"class-variance-authority": "0.7.1",
 		"clsx": "^2.1.1",
 		"framer-motion": "^15.0.2",
 		"heroui-native": "catalog:",

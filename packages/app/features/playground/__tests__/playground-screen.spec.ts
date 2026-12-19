@@ -43,6 +43,20 @@ test("Pending edits respect continuous updates and explicitly disabled inputs", 
 	await expect(notes).toHaveValue("Extra napkins");
 });
 
+test("Typography preserves heading levels and inline code", async ({
+	openShowcaseTab,
+	showcaseSection,
+}) => {
+	await openShowcaseTab("text");
+	const typography = showcaseSection("Typography");
+	for (const level of [1, 2, 3, 4, 5, 6]) {
+		await expect(
+			typography.getByRole("heading", { level, name: `Variant h${level}` }),
+		).toBeVisible();
+	}
+	await expect(typography.getByRole("code")).toHaveText("Variant code");
+});
+
 test("Only the enabled sign selector can change direction", async ({
 	openShowcaseTab,
 	page,

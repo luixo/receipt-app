@@ -1,38 +1,35 @@
 import React from "react";
-import { Text as RawText } from "react-native";
 
-import { ARIA_LEVEL, ROLE, textVariants } from "~components/text.base";
+import { Typography } from "heroui-native/text";
+
 import { cn } from "~components/utils";
 
 import type { Props } from "./text";
+import { getHeadingProps } from "./text.base";
 
 export const TextClassContext = React.createContext<string | undefined>(
 	undefined,
 );
 
-export const Text = ({
+export const Text: React.FC<Props> = ({
 	className,
-	variant = "span",
+	variant,
 	testID,
 	children,
-}: Props) => {
+}) => {
 	const textClass = React.use(TextClassContext);
-	const { base } = textVariants();
-	const finalClassName = base({
-		variant,
-		className: cn(textClass, className),
-	});
+	const finalClassName = cn(textClass, className);
 	const shouldTruncate = finalClassName.includes("truncate");
 	return (
-		<RawText
+		<Typography
+			{...getHeadingProps(variant)}
+			type={variant}
 			className={cn(finalClassName, shouldTruncate ? "shrink" : undefined)}
-			role={ROLE[variant]}
-			aria-level={ARIA_LEVEL[variant]}
 			testID={testID}
-			numberOfLines={shouldTruncate ? 1 : undefined}
+			truncate={shouldTruncate}
 		>
 			{children}
-		</RawText>
+		</Typography>
 	);
 };
 
