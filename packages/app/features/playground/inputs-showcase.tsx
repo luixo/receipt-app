@@ -108,6 +108,18 @@ const FormShowcase = () => {
 	);
 };
 
+const pendingMutation = {
+	status: "pending",
+	context: undefined,
+	data: undefined,
+	error: null,
+	failureCount: 0,
+	failureReason: null,
+	isPaused: false,
+	variables: undefined,
+	submittedAt: 0,
+} as const;
+
 const InputShowcase = () => {
 	const [values, setValues] = React.useState<Record<string, string>>({});
 	return (
@@ -125,7 +137,23 @@ const InputShowcase = () => {
 					}
 				/>
 			))}
-			<Input label="Disabled" isDisabled continuousMutations />
+			<Input
+				label="Disabled"
+				isDisabled
+				continuousMutations
+				mutation={pendingMutation}
+			/>
+			<Input
+				label="Saving name"
+				defaultValue="Dinner"
+				mutation={pendingMutation}
+			/>
+			<Input
+				label="Autosaving notes"
+				defaultValue="Split evenly"
+				mutation={pendingMutation}
+				continuousMutations
+			/>
 			<Input
 				label="Receipt name"
 				defaultValue="Friday dinner"
@@ -144,7 +172,10 @@ const InputShowcase = () => {
 				label="Nickname"
 				variant="secondary"
 				defaultValue="Ada"
-				fieldError={{ message: "This name is already in use" }}
+				fieldError={[
+					{ message: "Use at least four characters" },
+					{ message: "This name is already in use" },
+				]}
 			/>
 			<Input
 				label="Notes"
@@ -152,7 +183,7 @@ const InputShowcase = () => {
 				defaultValue={"Dinner for four\nSplit the tip equally."}
 			/>
 			<Input label="With description" description="Example description" />
-			<Input label="Password type" type="password" />
+			<Input label="Password type" type="password" defaultValue="Example123" />
 			<Input
 				label="With start and end content"
 				startContent={<Icon name="admin" className="size-6" />}

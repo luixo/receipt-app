@@ -375,3 +375,24 @@ test("Image cropper with a loaded image", async ({
 		hideStickyMenu: true,
 	});
 });
+
+test("Reveal password and hide it again", async ({
+	openShowcaseTab,
+	page,
+	expectScreenshotWithSchemes,
+	skip,
+}, testInfo) => {
+	skip(testInfo, "only-biggest");
+	await openShowcaseTab("inputs");
+	const password = page.getByLabel("Password type");
+	const wrapper = page.getByTestId("input-wrapper").filter({ has: password });
+	const toggle = wrapper.getByRole("button");
+	await toggle.click();
+	await page.mouse.move(0, 0);
+	await expectScreenshotWithSchemes("password-visible", {
+		locator: wrapper,
+		pixelsPreset: "input",
+		shift: 10,
+		hideStickyMenu: true,
+	});
+});

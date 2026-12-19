@@ -30,14 +30,17 @@ test("A required selection keeps its final item", async ({
 	);
 });
 
-test("Continuous updates respect an explicitly disabled input", async ({
+test("Pending edits respect continuous updates and explicitly disabled inputs", async ({
 	openShowcaseTab,
 	showcaseSection,
 }) => {
 	await openShowcaseTab("inputs");
-	await expect(
-		showcaseSection("Input").getByRole("textbox", { name: "Disabled" }),
-	).toBeDisabled();
+	const inputs = showcaseSection("Input");
+	await expect(inputs.getByLabel("Disabled")).toBeDisabled();
+	await expect(inputs.getByLabel("Saving name")).toBeDisabled();
+	const notes = inputs.getByLabel("Autosaving notes");
+	await notes.fill("Extra napkins");
+	await expect(notes).toHaveValue("Extra napkins");
 });
 
 test("Only the enabled sign selector can change direction", async ({
