@@ -16,6 +16,7 @@ import { IconsShowcase } from "./icons-showcase";
 import { InputsShowcase } from "./inputs-showcase";
 import { LinksShowcase } from "./links-showcase";
 import { MiscShowcase } from "./misc-showcase";
+import { NumbersShowcase } from "./numbers-showcase";
 import { SkeletonShowcase } from "./skeleton-showcase";
 import { TextShowcase } from "./text-showcase";
 import { TogglesShowcase } from "./toggles-showcase";
@@ -26,6 +27,7 @@ const showcases: Record<ShowcaseTab, React.ComponentType> = {
 	user: UserShowcase,
 	links: LinksShowcase,
 	inputs: InputsShowcase,
+	numbers: NumbersShowcase,
 	dialog: DialogShowcase,
 	skeleton: SkeletonShowcase,
 	toggles: TogglesShowcase,

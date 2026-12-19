@@ -52,3 +52,16 @@ test("Confirm discarding unsaved changes", async ({
 	await modal().getByRole("button", { name: "Discard", exact: true }).click();
 	await expect(page.getByText("Changes discarded")).toBeVisible();
 });
+
+test("Number input clamps edits to its bounds", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("numbers");
+	const discount = page.getByLabel("Discount (0–100)");
+	await discount.fill("125");
+	await discount.blur();
+	await expect(discount).toHaveValue("100");
+	await discount.press("Home");
+	await expect(discount).toHaveValue("0");
+});

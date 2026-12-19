@@ -3,6 +3,7 @@ export const showcaseTabs = [
 	"user",
 	"links",
 	"inputs",
+	"numbers",
 	"dialog",
 	"skeleton",
 	"toggles",
