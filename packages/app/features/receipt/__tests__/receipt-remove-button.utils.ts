@@ -17,7 +17,7 @@ export const test = originalTest.extend<Fixtures>({
 	removalTrigger: ({ page }, use) =>
 		use(page.getByTestId("header-aside").getByRole("button")),
 	removeAction: ({ page }, use) =>
-		use(page.getByText("Remove receipt", { exact: true })),
+		use(page.getByRole("menuitem", { name: "Remove receipt" })),
 	removalMenu: ({ page, removeAction }, use) =>
 		use(page.getByRole("menu").filter({ has: removeAction })),
 	openPopulatedReceipt: ({ mockReceipt, openReceipt }, use) =>
