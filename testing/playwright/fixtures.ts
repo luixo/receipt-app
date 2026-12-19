@@ -13,14 +13,12 @@ import { pageFixtures } from "./fixtures/page";
 import { queriesFixtures } from "./fixtures/queries";
 import { screenshotsFixtures } from "./fixtures/screenshots";
 import { selectorsFixtures } from "./fixtures/selectors";
-import { skipFixtures } from "./fixtures/skip";
 import { telegramFixtures } from "./fixtures/telegram";
 import { toastsFixtures } from "./fixtures/toasts";
 import { tooltipFixtures } from "./fixtures/tooltip";
 
 export const test = mergeTests(
 	baseTest,
-	skipFixtures,
 	currencyFixtures,
 	mockFixtures,
 	tooltipFixtures,

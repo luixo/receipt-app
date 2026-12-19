@@ -1,5 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
+import { skip } from "~tests/frontend/tags";
+
 import { test } from "./utils";
 
 test.beforeEach(({ api }) => {
@@ -20,29 +22,22 @@ test("On load without token", async ({
 });
 
 test.describe("'resetPasswordIntentions.get' query", () => {
-	test("loading", async ({
-		page,
-		api,
-		faker,
-		skeleton,
-		expectScreenshotWithSchemes,
-	}) => {
-		// oxlint-disable-next-line playwright/no-skipped-test
-		test.skip(
-			true,
-			"We prefetch this query completely so loading state will hang it forever",
-		);
-		const getIntentionsPause = api.createPause();
-		api.mockFirst("resetPasswordIntentions.get", async ({ next }) => {
-			await getIntentionsPause.promise;
-			return next();
-		});
-		const token = faker.string.uuid();
-		await page.navigate({ to: "/reset-password", search: { token } });
-		await expectScreenshotWithSchemes("query/loading", {
-			locator: skeleton,
-		});
-	});
+	test(
+		"loading",
+		skip.prefetchedLoading,
+		async ({ page, api, faker, skeleton, expectScreenshotWithSchemes }) => {
+			const getIntentionsPause = api.createPause();
+			api.mockFirst("resetPasswordIntentions.get", async ({ next }) => {
+				await getIntentionsPause.promise;
+				return next();
+			});
+			const token = faker.string.uuid();
+			await page.navigate({ to: "/reset-password", search: { token } });
+			await expectScreenshotWithSchemes("query/loading", {
+				locator: skeleton,
+			});
+		},
+	);
 
 	test("success", async ({ page, api, expectScreenshotWithSchemes, faker }) => {
 		api.mockFirst("resetPasswordIntentions.get", {

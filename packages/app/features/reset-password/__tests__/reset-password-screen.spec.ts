@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
 import { expect } from "~tests/frontend/fixtures";
+import { skip } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -23,27 +24,26 @@ test("On load without token", async ({ page, api, faker, snapshotQueries }) => {
 });
 
 test.describe("'resetPasswordIntentions.get' query", () => {
-	test("loading", async ({ page, api, snapshotQueries, faker, skeleton }) => {
-		// oxlint-disable-next-line playwright/no-skipped-test
-		test.skip(
-			true,
-			"We prefetch this query completely so loading state will hang it forever",
-		);
-		const token = faker.string.uuid();
-		const getIntentionsPause = api.createPause();
-		api.mockFirst("resetPasswordIntentions.get", async ({ next }) => {
-			await getIntentionsPause.promise;
-			return next();
-		});
-		await snapshotQueries(
-			async () => {
-				await page.navigate({ to: "/reset-password", search: { token } });
-				await expect(skeleton).toBeVisible();
-			},
-			{ name: "query-loading" },
-		);
-		await page.expectUrl({ to: "/reset-password", search: { token } });
-	});
+	test(
+		"loading",
+		skip.prefetchedLoading,
+		async ({ page, api, snapshotQueries, faker, skeleton }) => {
+			const token = faker.string.uuid();
+			const getIntentionsPause = api.createPause();
+			api.mockFirst("resetPasswordIntentions.get", async ({ next }) => {
+				await getIntentionsPause.promise;
+				return next();
+			});
+			await snapshotQueries(
+				async () => {
+					await page.navigate({ to: "/reset-password", search: { token } });
+					await expect(skeleton).toBeVisible();
+				},
+				{ name: "query-loading" },
+			);
+			await page.expectUrl({ to: "/reset-password", search: { token } });
+		},
+	);
 
 	test("error", async ({
 		page,

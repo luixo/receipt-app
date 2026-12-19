@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./peers-screen.utils";
 
@@ -35,37 +36,39 @@ test("Full screen with no peers", async ({
 	await expectScreenshotWithSchemes("empty");
 });
 
-test("Connections badge", async ({
-	page,
-	api,
-	faker,
-	mockBase,
-	headerAside,
-	awaitCacheKey,
-	expectScreenshotWithSchemes,
-	connectionsBadge,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	await mockBase();
-	api.mockFirst("userConnectionIntentions.getAll", {
-		inbound: Array.from(
-			{ length: faker.number.int({ min: 3, max: 6 }) },
-			() => ({
-				user: {
-					id: faker.string.uuid(),
-					email: faker.internet.email(),
-				},
-			}),
-		),
-		outbound: [],
-	});
-	await page.navigate({ to: "/peers" });
-	await awaitCacheKey("userConnectionIntentions.getAll");
-	await expectScreenshotWithSchemes("connections-badge", {
-		locator: [headerAside, connectionsBadge],
-	});
-});
+test(
+	"Connections badge",
+	onlyOn.biggest,
+	async ({
+		page,
+		api,
+		faker,
+		mockBase,
+		headerAside,
+		awaitCacheKey,
+		expectScreenshotWithSchemes,
+		connectionsBadge,
+	}) => {
+		await mockBase();
+		api.mockFirst("userConnectionIntentions.getAll", {
+			inbound: Array.from(
+				{ length: faker.number.int({ min: 3, max: 6 }) },
+				() => ({
+					user: {
+						id: faker.string.uuid(),
+						email: faker.internet.email(),
+					},
+				}),
+			),
+			outbound: [],
+		});
+		await page.navigate({ to: "/peers" });
+		await awaitCacheKey("userConnectionIntentions.getAll");
+		await expectScreenshotWithSchemes("connections-badge", {
+			locator: [headerAside, connectionsBadge],
+		});
+	},
+);
 
 test("Error state", async ({
 	page,

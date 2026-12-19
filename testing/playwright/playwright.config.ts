@@ -2,6 +2,7 @@ import "~utils/temporal-polyfill";
 import type { Project } from "@playwright/test";
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
+import { entries } from "remeda";
 
 import {
 	coverageDir,
@@ -11,15 +12,28 @@ import {
 	serverSettings,
 	urlSettings,
 } from "~tests/frontend/consts";
+import { onlyOn, skip } from "~tests/frontend/tags";
 import { getTestEnv } from "~tests/utils/env";
 
 // Both the test workers and the Node web server inherit this environment.
 Object.assign(process.env, getTestEnv("frontend"));
 
+// Playwright matches grepInvert against the full title, including space-separated tags.
+const tagPattern = ({ tag }: { tag: string }) =>
+	new RegExp(` ${RegExp.escape(tag)}(?= |$)`);
+
+const excludedTags = (screen?: keyof typeof onlyOn) => [
+	tagPattern(skip.prefetchedLoading),
+	...entries(onlyOn)
+		.filter(([size]) => size !== screen)
+		.map(([, details]) => tagPattern(details)),
+];
+
 const visualProjectsMatch = /.*\.visual\.spec\.ts/;
 const visualProjects: Project[] = [
 	{
 		name: "1440-chrome",
+		grepInvert: excludedTags("biggest"),
 		use: {
 			...devices["Desktop Chrome"],
 			viewport: { width: 1440, height: 1000 },
@@ -29,6 +43,7 @@ const visualProjects: Project[] = [
 
 	{
 		name: "1280-firefox",
+		grepInvert: [...excludedTags(), tagPattern(skip.firefox)],
 		use: {
 			...devices["Desktop Firefox"],
 			viewport: { width: 1280, height: 800 },
@@ -48,6 +63,7 @@ const visualProjects: Project[] = [
 	/* Test against mobile viewports. */
 	{
 		name: "600-chrome",
+		grepInvert: excludedTags("middle"),
 		use: {
 			...devices["Pixel 5"],
 			viewport: { width: 600, height: 900 },
@@ -56,6 +72,7 @@ const visualProjects: Project[] = [
 	},
 	{
 		name: "320-safari",
+		grepInvert: excludedTags("smallest"),
 		use: {
 			...devices["iPhone 12"],
 			viewport: { width: 320, height: 500 },
@@ -84,6 +101,7 @@ const rootDir = path.join(localDir, "../..");
 export default defineConfig({
 	testDir: rootDir,
 	testMatch: /.*\.spec\.ts/,
+	grepInvert: excludedTags(),
 	respectGitIgnore: true,
 	/* Run tests in files in parallel */
 	fullyParallel: true,

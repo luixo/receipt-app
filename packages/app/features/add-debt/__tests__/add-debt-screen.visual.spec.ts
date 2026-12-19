@@ -1,6 +1,7 @@
 import assert from "node:assert";
 
 import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -24,7 +25,7 @@ test("Form", async ({
 	await expectScreenshotWithSchemes("filled");
 });
 
-test.describe("Errors in form", () => {
+test.describe("Errors in form", onlyOn.biggest, () => {
 	test("on field errors", async ({
 		page,
 		mockBase,
@@ -33,9 +34,7 @@ test.describe("Errors in form", () => {
 		noteInput,
 		noteInputWrapper,
 		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		await mockBase();
 
 		await page.navigate({ to: "/debts/add" });

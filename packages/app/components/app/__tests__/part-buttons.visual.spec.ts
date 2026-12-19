@@ -7,6 +7,7 @@ import type {
 	GenerateReceiptItemsWithConsumers,
 } from "~tests/frontend/generators/receipts";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test as partButtonsFixture } from "./part-buttons.utils";
 
@@ -41,42 +42,46 @@ const generateReceiptItemsWithConsumers =
 			payers: [],
 		}));
 
-test("Both buttons enabled", async ({
-	mockReceipt,
-	openReceipt,
-	partButtons,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	const { receipt } = await mockReceipt({
-		generatePeers,
-		generateReceiptItems,
-		generateReceiptItemsWithConsumers: generateReceiptItemsWithConsumers(2),
-	});
-	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("enabled", {
-		locator: partButtons,
-		pixelsPreset: "surface",
-	});
-});
+test(
+	"Both buttons enabled",
+	onlyOn.biggest,
+	async ({
+		mockReceipt,
+		openReceipt,
+		partButtons,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { receipt } = await mockReceipt({
+			generatePeers,
+			generateReceiptItems,
+			generateReceiptItemsWithConsumers: generateReceiptItemsWithConsumers(2),
+		});
+		await openReceipt(receipt);
+		await expectScreenshotWithSchemes("enabled", {
+			locator: partButtons,
+			pixelsPreset: "surface",
+		});
+	},
+);
 
-test("Down button enabled at one", async ({
-	mockReceipt,
-	openReceipt,
-	partButtons,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	const { receipt } = await mockReceipt({
-		generatePeers,
-		generateReceiptItems,
-		generateReceiptItemsWithConsumers: generateReceiptItemsWithConsumers(1),
-	});
-	await openReceipt(receipt);
-	await expectScreenshotWithSchemes("down-enabled-at-one", {
-		locator: partButtons,
-		pixelsPreset: "surface",
-	});
-});
+test(
+	"Down button enabled at one",
+	onlyOn.biggest,
+	async ({
+		mockReceipt,
+		openReceipt,
+		partButtons,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { receipt } = await mockReceipt({
+			generatePeers,
+			generateReceiptItems,
+			generateReceiptItemsWithConsumers: generateReceiptItemsWithConsumers(1),
+		});
+		await openReceipt(receipt);
+		await expectScreenshotWithSchemes("down-enabled-at-one", {
+			locator: partButtons,
+			pixelsPreset: "surface",
+		});
+	},
+);

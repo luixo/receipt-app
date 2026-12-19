@@ -6,6 +6,7 @@ import { test as debtsGroupFixture } from "~app/components/app/__tests__/debts-g
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
+import { skip } from "~tests/frontend/tags";
 
 import { test as localTest } from "./debts-screen.utils";
 
@@ -84,32 +85,31 @@ test("Show resolved debts toggle", async ({
 	});
 });
 
-test("Loading state", async ({
-	page,
-	api,
-	faker,
-	mockBase,
-	expectScreenshotWithSchemes,
-	skeleton,
-}) => {
-	// oxlint-disable-next-line playwright/no-skipped-test
-	test.skip(
-		true,
-		"We prefetch this query completely so loading state will hang it forever",
-	);
-	await mockBase();
+test(
+	"Loading state",
+	skip.prefetchedLoading,
+	async ({
+		page,
+		api,
+		faker,
+		mockBase,
+		expectScreenshotWithSchemes,
+		skeleton,
+	}) => {
+		await mockBase();
 
-	const pause = api.createPause();
-	api.mockFirst("debts.getPeersPaged", async () => {
-		await pause.promise;
-		return { count: 1, cursor: 0, items: [faker.string.uuid()] };
-	});
+		const pause = api.createPause();
+		api.mockFirst("debts.getPeersPaged", async () => {
+			await pause.promise;
+			return { count: 1, cursor: 0, items: [faker.string.uuid()] };
+		});
 
-	await page.navigate({ to: "/debts" });
+		await page.navigate({ to: "/debts" });
 
-	await expect(skeleton).toBeVisible();
-	await expectScreenshotWithSchemes("loading");
-});
+		await expect(skeleton).toBeVisible();
+		await expectScreenshotWithSchemes("loading");
+	},
+);
 
 test("Error state", async ({
 	page,

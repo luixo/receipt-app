@@ -4,6 +4,7 @@ import { capitalize } from "remeda";
 
 import { showcaseTabs } from "~app/features/playground/consts";
 import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -106,70 +107,66 @@ test.describe("Openables", () => {
 		await expect(dialog).toBeHidden();
 	});
 
-	test("Autocomplete suggestions", async ({
-		page,
-		openShowcaseTab,
-		modal,
-		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
-		await openShowcaseTab("inputs");
-		await page.getByRole("combobox", { name: "Fruit" }).click();
-		await expect(page.getByRole("option", { name: "Apple" })).toBeVisible();
-		await expect(modal().getByText("Citrus")).toBeVisible();
-		await expectScreenshotWithSchemes("autocomplete", {
-			locator: modal(),
-			pixelsPreset: "surface",
-			shift: 6,
-			hideStickyMenu: true,
-		});
-	});
+	test(
+		"Autocomplete suggestions",
+		onlyOn.biggest,
+		async ({ page, openShowcaseTab, modal, expectScreenshotWithSchemes }) => {
+			await openShowcaseTab("inputs");
+			await page.getByRole("combobox", { name: "Fruit" }).click();
+			await expect(page.getByRole("option", { name: "Apple" })).toBeVisible();
+			await expect(modal().getByText("Citrus")).toBeVisible();
+			await expectScreenshotWithSchemes("autocomplete", {
+				locator: modal(),
+				pixelsPreset: "surface",
+				shift: 6,
+				hideStickyMenu: true,
+			});
+		},
+	);
 
-	test("Hover tooltip", async ({
-		page,
-		openShowcaseTab,
-		expectTooltip,
-		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
-		await openShowcaseTab("dialog");
-		await expectTooltip(
-			page.getByText("Hover or press for tooltip"),
-			"Tooltip content",
-		);
-		await expect(page.getByRole("tooltip")).toBeVisible();
-		await expectScreenshotWithSchemes("hover", {
-			locator: page.getByRole("tooltip"),
-			pixelsPreset: "surface",
-			shift: 6,
-			hideStickyMenu: true,
-		});
-	});
+	test(
+		"Hover tooltip",
+		onlyOn.biggest,
+		async ({
+			page,
+			openShowcaseTab,
+			expectTooltip,
+			expectScreenshotWithSchemes,
+		}) => {
+			await openShowcaseTab("dialog");
+			await expectTooltip(
+				page.getByText("Hover or press for tooltip"),
+				"Tooltip content",
+			);
+			await expect(page.getByRole("tooltip")).toBeVisible();
+			await expectScreenshotWithSchemes("hover", {
+				locator: page.getByRole("tooltip"),
+				pixelsPreset: "surface",
+				shift: 6,
+				hideStickyMenu: true,
+			});
+		},
+	);
 
-	test("Open date picker", async ({
-		page,
-		openShowcaseTab,
-		modal,
-		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
-		await openShowcaseTab("inputs");
-		const date = page
-			.getByRole("textbox", { name: "Date", exact: true })
-			.first();
-		await date.fill("2024-02-29");
-		await date.click();
-		await page.mouse.move(0, 0);
-		await expectScreenshotWithSchemes("calendar", {
-			locator: modal(),
-			hideStickyMenu: true,
-			pixelsPreset: "surface",
-			shift: 12,
-		});
-	});
+	test(
+		"Open date picker",
+		onlyOn.biggest,
+		async ({ page, openShowcaseTab, modal, expectScreenshotWithSchemes }) => {
+			await openShowcaseTab("inputs");
+			const date = page
+				.getByRole("textbox", { name: "Date", exact: true })
+				.first();
+			await date.fill("2024-02-29");
+			await date.click();
+			await page.mouse.move(0, 0);
+			await expectScreenshotWithSchemes("calendar", {
+				locator: modal(),
+				hideStickyMenu: true,
+				pixelsPreset: "surface",
+				shift: 12,
+			});
+		},
+	);
 
 	test("Confirm dialog", async ({
 		page,
@@ -187,30 +184,27 @@ test.describe("Openables", () => {
 		});
 	});
 
-	test("Stacked toasts with a long message", async ({
-		openShowcaseTab,
-		page,
-		toast,
-		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
-		await openShowcaseTab("dialog");
-		await page.getByRole("button", { name: "Success" }).click();
-		await page.getByRole("button", { name: "Reminder" }).click();
-		await expect(toast).toHaveCount(2);
-		const options = {
-			locator: toast,
-			hideStickyMenu: true,
-		} as const;
-		await expectScreenshotWithSchemes("toast-stack", options);
-		await toast.filter({ hasText: "Reminder" }).hover();
-		await expectScreenshotWithSchemes("toast-expanded", {
-			...options,
-			expandPixels: 6,
-			shift: -6,
-		});
-	});
+	test(
+		"Stacked toasts with a long message",
+		onlyOn.biggest,
+		async ({ openShowcaseTab, page, toast, expectScreenshotWithSchemes }) => {
+			await openShowcaseTab("dialog");
+			await page.getByRole("button", { name: "Success" }).click();
+			await page.getByRole("button", { name: "Reminder" }).click();
+			await expect(toast).toHaveCount(2);
+			const options = {
+				locator: toast,
+				hideStickyMenu: true,
+			} as const;
+			await expectScreenshotWithSchemes("toast-stack", options);
+			await toast.filter({ hasText: "Reminder" }).hover();
+			await expectScreenshotWithSchemes("toast-expanded", {
+				...options,
+				expandPixels: 6,
+				shift: -6,
+			});
+		},
+	);
 
 	test("Active loading overlay", async ({
 		openShowcaseTab,
@@ -229,42 +223,36 @@ test.describe("Openables", () => {
 		});
 	});
 
-	test("Autocomplete with no matches", async ({
-		openShowcaseTab,
-		page,
-		modal,
-		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
-		await openShowcaseTab("inputs");
-		await page.getByRole("combobox", { name: "Fruit" }).fill("Mango");
-		await expectScreenshotWithSchemes("autocomplete-empty", {
-			locator: modal(),
-			pixelsPreset: "surface",
-			shift: 6,
-			hideStickyMenu: true,
-		});
-	});
+	test(
+		"Autocomplete with no matches",
+		onlyOn.biggest,
+		async ({ openShowcaseTab, page, modal, expectScreenshotWithSchemes }) => {
+			await openShowcaseTab("inputs");
+			await page.getByRole("combobox", { name: "Fruit" }).fill("Mango");
+			await expectScreenshotWithSchemes("autocomplete-empty", {
+				locator: modal(),
+				pixelsPreset: "surface",
+				shift: 6,
+				hideStickyMenu: true,
+			});
+		},
+	);
 
 	for (const title of ["Success", "Warning", "Error"] as const) {
-		test(`${title} toast`, async ({
-			openShowcaseTab,
-			page,
-			toast,
-			expectScreenshotWithSchemes,
-			skip,
-		}, testInfo) => {
-			skip(testInfo, "only-biggest");
-			await openShowcaseTab("dialog");
-			await page.getByRole("button", { name: title, exact: true }).click();
-			await expectScreenshotWithSchemes(`toast/${title.toLowerCase()}`, {
-				locator: toast,
-				pixelsPreset: "overlay",
-				hideStickyMenu: true,
-				shift: -2,
-			});
-		});
+		test(
+			`${title} toast`,
+			onlyOn.biggest,
+			async ({ openShowcaseTab, page, toast, expectScreenshotWithSchemes }) => {
+				await openShowcaseTab("dialog");
+				await page.getByRole("button", { name: title, exact: true }).click();
+				await expectScreenshotWithSchemes(`toast/${title.toLowerCase()}`, {
+					locator: toast,
+					pixelsPreset: "overlay",
+					hideStickyMenu: true,
+					shift: -2,
+				});
+			},
+		);
 	}
 
 	test("Expanded accordion", async ({
@@ -282,14 +270,12 @@ test.describe("Openables", () => {
 	});
 });
 
-test.describe("Focus", () => {
+test.describe("Focus", onlyOn.biggest, () => {
 	test("Pressable card keyboard focus and activation", async ({
 		openShowcaseTab,
 		showcaseSection,
 		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		await openShowcaseTab("misc");
 		const card = showcaseSection("Card").getByRole("button");
 		await card.focus();
@@ -340,9 +326,7 @@ test.describe("Focus", () => {
 			page,
 			openShowcaseTab,
 			expectScreenshotWithSchemes,
-			skip,
-		}, testInfo) => {
-			skip(testInfo, "only-biggest");
+		}) => {
 			await openShowcaseTab(tab);
 			const control = page.getByRole(role, { name });
 			await control.focus();
@@ -359,9 +343,7 @@ test.describe("Focus", () => {
 		openShowcaseTab,
 		page,
 		expectScreenshotWithSchemes,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		await openShowcaseTab("links");
 		const panel = page.getByRole("tabpanel", { name: "Links" });
 		await panel.getByRole("tab", { name: "Recent" }).press("End");
@@ -401,23 +383,21 @@ test("Image cropper with a loaded image", async ({
 	});
 });
 
-test("Reveal password and hide it again", async ({
-	openShowcaseTab,
-	page,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	await openShowcaseTab("inputs");
-	const password = page.getByLabel("Password type");
-	const wrapper = page.getByTestId("input-wrapper").filter({ has: password });
-	const toggle = wrapper.getByRole("button");
-	await toggle.click();
-	await page.mouse.move(0, 0);
-	await expectScreenshotWithSchemes("password-visible", {
-		locator: wrapper,
-		pixelsPreset: "input",
-		shift: 10,
-		hideStickyMenu: true,
-	});
-});
+test(
+	"Reveal password and hide it again",
+	onlyOn.biggest,
+	async ({ openShowcaseTab, page, expectScreenshotWithSchemes }) => {
+		await openShowcaseTab("inputs");
+		const password = page.getByLabel("Password type");
+		const wrapper = page.getByTestId("input-wrapper").filter({ has: password });
+		const toggle = wrapper.getByRole("button");
+		await toggle.click();
+		await page.mouse.move(0, 0);
+		await expectScreenshotWithSchemes("password-visible", {
+			locator: wrapper,
+			pixelsPreset: "input",
+			shift: 10,
+			hideStickyMenu: true,
+		});
+	},
+);

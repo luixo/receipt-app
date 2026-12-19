@@ -10,6 +10,7 @@ No `.env` or app credentials are needed. Playwright sets `FRONTEND_TESTING=true`
 - Visual tests: `*.visual.spec.ts`.
 - Per-feature fixtures: `*.utils.ts` co-located in `__tests__/` alongside the spec file.
 - Always import `test` and `expect` from `~tests/frontend/fixtures`, not from `@playwright/test`. Per-feature fixture sets are composed with `mergeTests()`.
+- To run a visual test on one screen, import `onlyOn` from `~tests/frontend/tags` and pass it as test details: `test("Title", onlyOn.biggest, async ({ page }) => { … })`. The same tags work on `test.describe`: `biggest` runs on `1440-chrome`, `middle` on `600-chrome`, and `smallest` on `320-safari`.
 
 ## Visual tests routine
 

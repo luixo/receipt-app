@@ -5,6 +5,7 @@ import { test as currenciesPickerFixture } from "~app/components/app/__tests__/c
 import { test as debtsGroupFixture } from "~app/components/app/__tests__/debts-group.utils";
 import { test as peerFixture } from "~app/components/app/__tests__/peer.utils";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { onlyOn } from "~tests/frontend/tags";
 
 import {
 	test as localTest,
@@ -18,22 +19,27 @@ const test = mergeTests(
 	currenciesPickerFixture,
 );
 
-test("Partial transfer failure", async ({
-	openTransferForRetry,
-	submitButton,
-	verifyToastTexts,
-	transferForm,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	await openTransferForRetry();
-	await submitButton.click();
-	await verifyToastTexts(["Debt added", `Error adding debt: ${transferError}`]);
-	await expectScreenshotWithSchemes("partial-transfer", {
-		locator: transferForm,
-	});
-});
+test(
+	"Partial transfer failure",
+	onlyOn.biggest,
+	async ({
+		openTransferForRetry,
+		submitButton,
+		verifyToastTexts,
+		transferForm,
+		expectScreenshotWithSchemes,
+	}) => {
+		await openTransferForRetry();
+		await submitButton.click();
+		await verifyToastTexts([
+			"Debt added",
+			`Error adding debt: ${transferError}`,
+		]);
+		await expectScreenshotWithSchemes("partial-transfer", {
+			locator: transferForm,
+		});
+	},
+);
 
 test("No debts", async ({
 	openDebtsTransferScreen,

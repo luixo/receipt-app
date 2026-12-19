@@ -1,4 +1,5 @@
 import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -40,38 +41,42 @@ test("Filled state", async ({
 	await expectScreenshotWithSchemes("filled-state");
 });
 
-test("Connection form open", async ({
-	mockBase,
-	openPeerScreen,
-	connectButton,
-	connectionEmailInput,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	const { targetPeer } = await mockBase();
-	await openPeerScreen(targetPeer.id);
-	await connectButton.click();
-	await expect(connectionEmailInput).toBeVisible();
-	await expectScreenshotWithSchemes("connection-form-open");
-});
+test(
+	"Connection form open",
+	onlyOn.biggest,
+	async ({
+		mockBase,
+		openPeerScreen,
+		connectButton,
+		connectionEmailInput,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { targetPeer } = await mockBase();
+		await openPeerScreen(targetPeer.id);
+		await connectButton.click();
+		await expect(connectionEmailInput).toBeVisible();
+		await expectScreenshotWithSchemes("connection-form-open");
+	},
+);
 
-test("Remove confirmation dialog", async ({
-	mockBase,
-	openPeerScreen,
-	removePeerButton,
-	removePeerDialog,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	const { targetPeer } = await mockBase();
-	await openPeerScreen(targetPeer.id);
-	await removePeerButton.click();
-	await expect(removePeerDialog).toBeVisible();
-	await expectScreenshotWithSchemes("remove-confirmation-dialog", {
-		locator: removePeerDialog,
-		pixelsPreset: "surface",
-		shift: 1,
-	});
-});
+test(
+	"Remove confirmation dialog",
+	onlyOn.biggest,
+	async ({
+		mockBase,
+		openPeerScreen,
+		removePeerButton,
+		removePeerDialog,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { targetPeer } = await mockBase();
+		await openPeerScreen(targetPeer.id);
+		await removePeerButton.click();
+		await expect(removePeerDialog).toBeVisible();
+		await expectScreenshotWithSchemes("remove-confirmation-dialog", {
+			locator: removePeerDialog,
+			pixelsPreset: "surface",
+			shift: 1,
+		});
+	},
+);

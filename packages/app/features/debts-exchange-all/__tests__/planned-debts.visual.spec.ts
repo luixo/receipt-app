@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
 import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { exchangeError, test } from "./planned-debts.utils";
 import { getPlannedDebtsAmount } from "./utils";
@@ -55,47 +56,47 @@ test.describe("Form", () => {
 		});
 	});
 
-	test("Field error", async ({
-		page,
-		mockDebts,
-		expectScreenshotWithSchemes,
-		rateInput,
-		rateField,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-smallest");
-		const { debtPeer, debts } = await mockDebts();
-		assert.ok(debts[0]);
-		const fromCurrencyCode = debts[0].currencyCode;
-		await page.navigate({
-			to: "/debts/peer/$id/exchange/all",
-			params: { id: debtPeer.id },
-			search: { from: fromCurrencyCode },
-		});
+	test(
+		"Field error",
+		onlyOn.smallest,
+		async ({
+			page,
+			mockDebts,
+			expectScreenshotWithSchemes,
+			rateInput,
+			rateField,
+		}) => {
+			const { debtPeer, debts } = await mockDebts();
+			assert.ok(debts[0]);
+			const fromCurrencyCode = debts[0].currencyCode;
+			await page.navigate({
+				to: "/debts/peer/$id/exchange/all",
+				params: { id: debtPeer.id },
+				search: { from: fromCurrencyCode },
+			});
 
-		const rowDebt = debts.find(
-			(debt) => debt.sum !== 0 && debt.currencyCode !== fromCurrencyCode,
-		);
-		assert.ok(rowDebt);
-		await rateInput(rowDebt.currencyCode).fill("0");
-		await rateInput(rowDebt.currencyCode).press("Tab");
+			const rowDebt = debts.find(
+				(debt) => debt.sum !== 0 && debt.currencyCode !== fromCurrencyCode,
+			);
+			assert.ok(rowDebt);
+			await rateInput(rowDebt.currencyCode).fill("0");
+			await rateInput(rowDebt.currencyCode).press("Tab");
 
-		await expectScreenshotWithSchemes("planned-debts-field-error", {
-			locator: rateField(rowDebt.currencyCode),
-		});
-	});
+			await expectScreenshotWithSchemes("planned-debts-field-error", {
+				locator: rateField(rowDebt.currencyCode),
+			});
+		},
+	);
 });
 
-test.describe("Mutation", () => {
+test.describe("Mutation", onlyOn.biggest, () => {
 	test("Partial exchange failure", async ({
 		openExchangeForRetry,
 		sendButton,
 		verifyToastTexts,
 		expectScreenshotWithSchemes,
 		plannedDebtsForm,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		await openExchangeForRetry();
 		await sendButton.click();
 		await verifyToastTexts(["2 debts added", exchangeError]);
@@ -114,9 +115,7 @@ test.describe("Mutation", () => {
 		clearToasts,
 		awaitCacheKey,
 		plannedDebtsForm,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		const { debtPeer, debts } = await mockDebts();
 		assert.ok(debts[0]);
 		const fromCurrencyCode = debts[0].currencyCode;
@@ -155,9 +154,7 @@ test.describe("Mutation", () => {
 		awaitCacheKey,
 		verifyToastTexts,
 		plannedDebtsForm,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		const { debtPeer, debts } = await mockDebts();
 		assert.ok(debts[0]);
 		const fromCurrencyCode = debts[0].currencyCode;

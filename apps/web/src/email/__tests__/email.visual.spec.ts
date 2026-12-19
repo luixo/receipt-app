@@ -1,3 +1,4 @@
+import { onlyOn } from "~tests/frontend/tags";
 import {
 	generateConfirmEmailEmail,
 	generateResetPasswordEmail,
@@ -10,11 +11,7 @@ const mockContext = {
 	reqHeaders: new Headers(),
 };
 
-test.describe("Emails", () => {
-	test.beforeEach(({ skip }, testInfo) => {
-		skip(testInfo, "middle");
-	});
-
+test.describe("Emails", onlyOn.middle, () => {
 	test("Confirm email", async ({ expectBodyScreenshot }) => {
 		const { body } = await generateConfirmEmailEmail("token", mockContext);
 		await expectBodyScreenshot(body, "confirm-email");

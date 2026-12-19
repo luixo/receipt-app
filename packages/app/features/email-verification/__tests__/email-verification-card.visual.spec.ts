@@ -1,4 +1,5 @@
 import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -18,54 +19,58 @@ test("Card on  user page", async ({
 	});
 });
 
-test("Loading", async ({
-	page,
-	api,
-	mockBase,
-	emailVerificationCard,
-	resendButton,
-	expectScreenshotWithSchemes,
-	skip,
-	faker,
-	awaitCacheKey,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	await mockBase();
-	const resendPause = api.createPause();
-	api.mockFirst("user.resendEmail", async () => {
-		await resendPause.promise;
-		return { email: faker.internet.email() };
-	});
-	await page.navigate({ to: "/user" });
-	await resendButton.click();
-	await awaitCacheKey("user.resendEmail", { pending: 1 });
-	await expectScreenshotWithSchemes("loading", {
-		locator: emailVerificationCard,
-		pixelsPreset: "surface",
-		shift: 8,
-	});
-	resendPause.resolve();
-});
+test(
+	"Loading",
+	onlyOn.biggest,
+	async ({
+		page,
+		api,
+		mockBase,
+		emailVerificationCard,
+		resendButton,
+		expectScreenshotWithSchemes,
+		faker,
+		awaitCacheKey,
+	}) => {
+		await mockBase();
+		const resendPause = api.createPause();
+		api.mockFirst("user.resendEmail", async () => {
+			await resendPause.promise;
+			return { email: faker.internet.email() };
+		});
+		await page.navigate({ to: "/user" });
+		await resendButton.click();
+		await awaitCacheKey("user.resendEmail", { pending: 1 });
+		await expectScreenshotWithSchemes("loading", {
+			locator: emailVerificationCard,
+			pixelsPreset: "surface",
+			shift: 8,
+		});
+		resendPause.resolve();
+	},
+);
 
-test("Success", async ({
-	page,
-	api,
-	mockBase,
-	emailVerificationCard,
-	resendButton,
-	expectScreenshotWithSchemes,
-	skip,
-	awaitCacheKey,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	await mockBase();
-	api.mockFirst("user.resendEmail", { email: "verification@example.com" });
-	await page.navigate({ to: "/user" });
-	await resendButton.click();
-	await awaitCacheKey("user.resendEmail");
-	await expectScreenshotWithSchemes("success", {
-		locator: emailVerificationCard,
-		pixelsPreset: "surface",
-		shift: 8,
-	});
-});
+test(
+	"Success",
+	onlyOn.biggest,
+	async ({
+		page,
+		api,
+		mockBase,
+		emailVerificationCard,
+		resendButton,
+		expectScreenshotWithSchemes,
+		awaitCacheKey,
+	}) => {
+		await mockBase();
+		api.mockFirst("user.resendEmail", { email: "verification@example.com" });
+		await page.navigate({ to: "/user" });
+		await resendButton.click();
+		await awaitCacheKey("user.resendEmail");
+		await expectScreenshotWithSchemes("success", {
+			locator: emailVerificationCard,
+			pixelsPreset: "surface",
+			shift: 8,
+		});
+	},
+);

@@ -18,6 +18,7 @@ import {
 	defaultGenerateReceiptItems,
 	defaultGenerateReceiptParticipants,
 } from "~tests/frontend/generators/receipts";
+import { skip } from "~tests/frontend/tags";
 
 import { test } from "./receipts-screen.utils";
 
@@ -162,32 +163,32 @@ test("Filter modal", async ({
 	});
 });
 
-test("Remove confirm modal", async ({
-	mockReceipts,
-	openReceiptsScreen,
-	receiptCheckbox,
-	removeReceiptsButton,
-	modal,
-	expectScreenshotWithSchemes,
-}, testInfo) => {
-	// oxlint-disable-next-line playwright/no-skipped-test
-	test.skip(
-		testInfo.project.name === "1280-firefox",
-		"Checkboxes do not work in firefox (only in CI!) for unknown reason",
-	);
-	const { receipts } = await mockReceipts();
-	await openReceiptsScreen({ awaitReceipts: receipts.length });
+// Checkbox clicks fail on Firefox in CI.
+test(
+	"Remove confirm modal",
+	skip.firefox,
+	async ({
+		mockReceipts,
+		openReceiptsScreen,
+		receiptCheckbox,
+		removeReceiptsButton,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { receipts } = await mockReceipts();
+		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
-	await receiptCheckbox.nth(1).click();
-	await receiptCheckbox.nth(2).click();
-	await removeReceiptsButton.click();
-	await expect(modal()).toBeVisible();
-	await expectScreenshotWithSchemes("remove-confirm", {
-		locator: modal(),
-		pixelsPreset: "surface",
-		shift: 16,
-	});
-});
+		await receiptCheckbox.nth(1).click();
+		await receiptCheckbox.nth(2).click();
+		await removeReceiptsButton.click();
+		await expect(modal()).toBeVisible();
+		await expectScreenshotWithSchemes("remove-confirm", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 16,
+		});
+	},
+);
 
 test("Loading state", async ({
 	api,

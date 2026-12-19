@@ -5,6 +5,7 @@ import { test as currenciesPickerTest } from "~app/components/app/__tests__/curr
 import { test as currencyInputTest } from "~app/components/app/__tests__/currency-input.utils";
 import { expect } from "~tests/frontend/fixtures";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test as localTest } from "./utils";
 
@@ -34,24 +35,26 @@ test("Form", async ({
 	await expectScreenshotWithSchemes("filled");
 });
 
-test("Errors in form", async ({
-	mockBase,
-	page,
-	nameInput,
-	nameInputWrapper,
-	expectScreenshotWithSchemes,
-	skip,
-	faker,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	await mockBase();
-	await page.navigate({ to: "/receipts/add" });
-	await nameInput.fill(faker.string.alpha(1));
-	await expectScreenshotWithSchemes("fill-name-error", {
-		locator: nameInputWrapper,
-		shift: ({ height }) => [0, height - 1],
-	});
-});
+test(
+	"Errors in form",
+	onlyOn.biggest,
+	async ({
+		mockBase,
+		page,
+		nameInput,
+		nameInputWrapper,
+		expectScreenshotWithSchemes,
+		faker,
+	}) => {
+		await mockBase();
+		await page.navigate({ to: "/receipts/add" });
+		await nameInput.fill(faker.string.alpha(1));
+		await expectScreenshotWithSchemes("fill-name-error", {
+			locator: nameInputWrapper,
+			shift: ({ height }) => [0, height - 1],
+		});
+	},
+);
 
 test("'receipts.add' mutation", async ({
 	page,
@@ -96,7 +99,7 @@ test("'receipts.add' mutation", async ({
 	await expectScreenshotWithSchemes("mutation-loading");
 });
 
-test.describe("Draft form", () => {
+test.describe("Draft form", onlyOn.biggest, () => {
 	test("Populated draft composition and item creation", async ({
 		mockBase,
 		page,
@@ -108,10 +111,8 @@ test.describe("Draft form", () => {
 		itemCards,
 		warningSection,
 		expectScreenshotWithSchemes,
-		skip,
 		faker,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		await mockBase();
 		await page.navigate({ to: "/receipts/add" });
 		await nameInput.fill(faker.lorem.words());
@@ -144,9 +145,7 @@ test.describe("Draft form", () => {
 		participantSuggestion,
 		expectScreenshotWithSchemes,
 		icon,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		const { peers } = await mockBase();
 		await page.navigate({ to: "/receipts/add" });
 		await page.getByRole("button", { name: "Add participants" }).click();
@@ -192,9 +191,7 @@ test.describe("Draft form", () => {
 		participantsPicker,
 		expectScreenshotWithSchemes,
 		icon,
-		skip,
-	}, testInfo) => {
-		skip(testInfo, "only-biggest");
+	}) => {
 		const { peers } = await mockBase();
 		await page.navigate({ to: "/receipts/add" });
 		await addItemButton.click();

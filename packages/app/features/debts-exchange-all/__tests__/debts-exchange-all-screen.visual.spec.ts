@@ -3,6 +3,7 @@ import assert from "node:assert";
 
 import { test as debtsGroupFixture } from "~app/components/app/__tests__/debts-group.utils";
 import { test as peerFixture } from "~app/components/app/__tests__/peer.utils";
+import { skip } from "~tests/frontend/tags";
 
 import { test as localTest } from "./utils";
 
@@ -93,30 +94,29 @@ test.describe("Currencies group", () => {
 		});
 	});
 
-	test("Skeleton", async ({
-		page,
-		api,
-		mockDebts,
-		expectScreenshotWithSchemes,
-		currenciesGroupSkeleton,
-	}) => {
-		// oxlint-disable-next-line playwright/no-skipped-test
-		test.skip(
-			true,
-			"We prefetch this query completely so loading state will hang it forever",
-		);
-		const { debtPeer } = await mockDebts();
-		const debtsPause = api.createPause();
-		api.mockFirst("debts.getAllPeer", async ({ next }) => {
-			await debtsPause.promise;
-			return next();
-		});
-		await page.navigate({
-			to: "/debts/peer/$id/exchange/all",
-			params: { id: debtPeer.id },
-		});
-		await expectScreenshotWithSchemes("currencies-group/loading", {
-			locator: currenciesGroupSkeleton,
-		});
-	});
+	test(
+		"Skeleton",
+		skip.prefetchedLoading,
+		async ({
+			page,
+			api,
+			mockDebts,
+			expectScreenshotWithSchemes,
+			currenciesGroupSkeleton,
+		}) => {
+			const { debtPeer } = await mockDebts();
+			const debtsPause = api.createPause();
+			api.mockFirst("debts.getAllPeer", async ({ next }) => {
+				await debtsPause.promise;
+				return next();
+			});
+			await page.navigate({
+				to: "/debts/peer/$id/exchange/all",
+				params: { id: debtPeer.id },
+			});
+			await expectScreenshotWithSchemes("currencies-group/loading", {
+				locator: currenciesGroupSkeleton,
+			});
+		},
+	);
 });

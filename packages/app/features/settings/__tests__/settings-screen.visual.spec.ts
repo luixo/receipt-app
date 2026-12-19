@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
 import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -15,49 +16,49 @@ test("Settings page", async ({ page, expectScreenshotWithSchemes }) => {
 	await expectScreenshotWithSchemes("screen");
 });
 
-test("Manual accept debts mutation loading state", async ({
-	api,
-	manualAcceptDebtsSwitch,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	const pause = api.createPause();
-	api.mockFirst("userSettings.update", async () => {
-		await pause.promise;
-	});
-	await manualAcceptDebtsSwitch.click();
-	await expect(manualAcceptDebtsSwitch).toBeDisabled();
-	await expectScreenshotWithSchemes("manual-accept-debts-loading", {
-		locator: manualAcceptDebtsSwitch,
-	});
-	pause.resolve();
-});
-
-test("Manual accept debts mutation error state", async ({
-	api,
-	manualAcceptDebtsSwitch,
-	errorMessage,
-	awaitCacheKey,
-	verifyToastTexts,
-	expectScreenshotWithSchemes,
-	skip,
-}, testInfo) => {
-	skip(testInfo, "only-biggest");
-	api.mockFirst("userSettings.update", () => {
-		throw new TRPCError({
-			code: "INTERNAL_SERVER_ERROR",
-			message: `Mock "userSettings.update" error`,
+test(
+	"Manual accept debts mutation loading state",
+	onlyOn.biggest,
+	async ({ api, manualAcceptDebtsSwitch, expectScreenshotWithSchemes }) => {
+		const pause = api.createPause();
+		api.mockFirst("userSettings.update", async () => {
+			await pause.promise;
 		});
-	});
-	await manualAcceptDebtsSwitch.click();
-	await awaitCacheKey("userSettings.update", { error: 1 });
-	await verifyToastTexts(
-		`Your settings update failed: Mock "userSettings.update" error`,
-	);
-	await expectScreenshotWithSchemes("manual-accept-debts-error", {
-		locator: errorMessage(),
-		pixelsPreset: "surface",
-		shift: 16,
-	});
-});
+		await manualAcceptDebtsSwitch.click();
+		await expect(manualAcceptDebtsSwitch).toBeDisabled();
+		await expectScreenshotWithSchemes("manual-accept-debts-loading", {
+			locator: manualAcceptDebtsSwitch,
+		});
+		pause.resolve();
+	},
+);
+
+test(
+	"Manual accept debts mutation error state",
+	onlyOn.biggest,
+	async ({
+		api,
+		manualAcceptDebtsSwitch,
+		errorMessage,
+		awaitCacheKey,
+		verifyToastTexts,
+		expectScreenshotWithSchemes,
+	}) => {
+		api.mockFirst("userSettings.update", () => {
+			throw new TRPCError({
+				code: "INTERNAL_SERVER_ERROR",
+				message: `Mock "userSettings.update" error`,
+			});
+		});
+		await manualAcceptDebtsSwitch.click();
+		await awaitCacheKey("userSettings.update", { error: 1 });
+		await verifyToastTexts(
+			`Your settings update failed: Mock "userSettings.update" error`,
+		);
+		await expectScreenshotWithSchemes("manual-accept-debts-error", {
+			locator: errorMessage(),
+			pixelsPreset: "surface",
+			shift: 16,
+		});
+	},
+);
