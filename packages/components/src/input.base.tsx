@@ -93,7 +93,7 @@ export const useMutationErrors = ({
 		fieldError,
 	});
 	return {
-		isDisabled: continuousMutations ? false : isMutationLoading || isDisabled,
+		isDisabled: isDisabled || (isMutationLoading && !continuousMutations),
 		description: errors.join("\n") || description,
 		color: isWarning
 			? ("warning" as const)

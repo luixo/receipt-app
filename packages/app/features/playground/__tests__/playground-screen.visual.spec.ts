@@ -285,8 +285,11 @@ test.describe("Focus", () => {
 		skip(testInfo, "only-biggest");
 		await openShowcaseTab("links");
 		const panel = page.getByRole("tabpanel", { name: "Links" });
-		const tab = panel.getByRole("tab", { name: "Recent" });
-		await tab.focus();
+		await panel.getByRole("tab", { name: "Recent" }).press("End");
+		const last = panel.getByRole("tab", { name: "Archived receipts" });
+		await expect(last).toBeFocused();
+		await expect(last).toBeInViewport({ ratio: 1 });
+		await expect(panel.getByText("Selected: Archived receipts")).toBeVisible();
 		await expectScreenshotWithSchemes("last-tab", {
 			locator: panel.getByRole("tablist"),
 			expandPixels: 4,

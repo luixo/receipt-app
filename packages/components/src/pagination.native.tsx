@@ -191,13 +191,16 @@ export const Pagination: React.FC<Props> = ({
 			case "dots":
 				return (
 					<View
-						key="dots"
+						key={`dots-${index}`}
 						role="button"
-						className={slots.item()}
-						onPress={() =>
-							index < range.indexOf(activePage)
-								? setPage(Math.max(activePage - dotsJump, 1))
-								: setPage(Math.min(activePage + dotsJump, total))
+						className={slots.item({ isDisabled })}
+						onPress={
+							isDisabled
+								? undefined
+								: () =>
+										index < range.indexOf(activePage)
+											? setPage(Math.max(activePage - dotsJump, 1))
+											: setPage(Math.min(activePage + dotsJump, total))
 						}
 					>
 						<Icon name="ellipsis" className="size-4" />
@@ -207,8 +210,11 @@ export const Pagination: React.FC<Props> = ({
 				return (
 					<View
 						key={value}
-						className={slots.item({ isSelected: value === activePage })}
-						onPress={() => setPage(value)}
+						className={slots.item({
+							isDisabled,
+							isSelected: value === activePage,
+						})}
+						onPress={isDisabled ? undefined : () => setPage(value)}
 					>
 						<Text>{value}</Text>
 					</View>

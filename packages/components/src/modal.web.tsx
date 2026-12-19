@@ -30,10 +30,12 @@ export const Modal: React.FC<Props> = ({
 	className,
 	bodyClassName,
 	headerClassName,
+	closeButton = true,
 	...props
 }) => (
 	<ModalRaw
 		aria-label={label}
+		hideCloseButton={!closeButton}
 		scrollBehavior="inside"
 		classNames={{ base: className }}
 		data-testid={testID}

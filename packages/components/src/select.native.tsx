@@ -54,7 +54,7 @@ export const Select = <T extends object, K extends string>({
 				}
 				const nextValue = nextSelection.value as K;
 				if (selectedKeys.includes(nextValue)) {
-					if (!disallowEmptySelection || selectedKeys.length !== 0) {
+					if (!disallowEmptySelection || selectedKeys.length > 1) {
 						onSelectionChange(selectedKeys.filter((key) => key !== nextValue));
 					}
 				} else {
@@ -96,7 +96,7 @@ export const Select = <T extends object, K extends string>({
 								<SelectRaw.Item
 									disabled={isItemDisabled}
 									key={key}
-									value={label}
+									value={key}
 									label={label}
 									className={cn(
 										"min-w-40 p-2",

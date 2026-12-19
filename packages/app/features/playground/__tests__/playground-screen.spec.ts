@@ -2,6 +2,16 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
+test("Continuous updates respect an explicitly disabled input", async ({
+	openShowcaseTab,
+	showcaseSection,
+}) => {
+	await openShowcaseTab("inputs");
+	await expect(
+		showcaseSection("Input").getByRole("textbox", { name: "Disabled" }),
+	).toBeDisabled();
+});
+
 test("Only the enabled sign selector can change direction", async ({
 	openShowcaseTab,
 	page,

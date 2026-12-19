@@ -109,7 +109,7 @@ const InputShowcase = () => {
 					}
 				/>
 			))}
-			<Input label="Disabled" isDisabled />
+			<Input label="Disabled" isDisabled continuousMutations />
 			<Input
 				label="Receipt name"
 				defaultValue="Friday dinner"
