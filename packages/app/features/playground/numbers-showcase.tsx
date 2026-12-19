@@ -3,6 +3,7 @@ import React from "react";
 import { NumberInput } from "~components/number-input";
 import { Slider } from "~components/slider";
 import { Text } from "~components/text";
+import { View } from "~components/view";
 
 import { Group, Section } from "./showcase-section";
 
@@ -60,6 +61,8 @@ const NumberInputShowcase = () => {
 
 const SliderShowcase = () => {
 	const [value, setValue] = React.useState(5);
+	const [limit, setLimit] = React.useState(10);
+	const [zoom, setZoom] = React.useState(1);
 	return (
 		<Section title="Slider">
 			<Slider
@@ -71,6 +74,19 @@ const SliderShowcase = () => {
 				onChange={setValue}
 			/>
 			<Text>Value: {value}</Text>
+			<Slider label="Limit" maxValue={10} value={limit} onChange={setLimit} />
+			<Text>Limit: {limit}</Text>
+			<View className="h-40 flex-row items-center gap-4">
+				<Slider
+					label="Zoom"
+					orientation="vertical"
+					minValue={1}
+					maxValue={5}
+					value={zoom}
+					onChange={setZoom}
+				/>
+				<Text>Zoom: {zoom}</Text>
+			</View>
 		</Section>
 	);
 };

@@ -42,6 +42,20 @@ test("Only the enabled sign selector can change direction", async ({
 	await expect(negative).toHaveAttribute("aria-pressed", "true");
 });
 
+test("Slider endpoints respond to the keyboard", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("numbers");
+	const zoom = page.getByRole("slider", { name: "Zoom" });
+	await zoom.press("ArrowUp");
+	await expect(zoom).toHaveValue("2");
+	await zoom.press("End");
+	await expect(zoom).toHaveValue("5");
+	await zoom.press("Home");
+	await expect(zoom).toHaveValue("1");
+});
+
 test("Confirm discarding unsaved changes", async ({
 	openShowcaseTab,
 	page,
