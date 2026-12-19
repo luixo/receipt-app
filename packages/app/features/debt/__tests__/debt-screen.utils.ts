@@ -25,7 +25,7 @@ export const test = originalTest.extend<Fixtures>({
 		use(page.getByRole("button", { name: "Save debt amount" })),
 
 	dateInput: ({ page }, use) =>
-		use(page.getByRole("textbox", { name: "Date" })),
+		use(page.getByRole("group", { name: "Date", exact: true })),
 
 	noteInput: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Debt note" })),

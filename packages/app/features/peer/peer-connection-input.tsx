@@ -95,7 +95,7 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 						<Button
 							title={t("peer.connection.cancel.title")}
 							variant="danger-soft"
-							isLoading={cancelRequestMutation.isPending}
+							isPending={cancelRequestMutation.isPending}
 							isIconOnly
 							onPress={() => cancelRequest(outboundConnectionIntention.user.id)}
 						>
@@ -136,7 +136,7 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 										<Button
 											title={t("peer.connection.unlink.title")}
 											variant="outline"
-											isLoading={unlinkMutation.isPending}
+											isPending={unlinkMutation.isPending}
 											isIconOnly
 											onPress={unlinkPeer}
 										>
@@ -146,7 +146,7 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 										<Button
 											title={t("peer.connection.link.title")}
 											variant="outline"
-											isLoading={connectPeerMutation.isPending}
+											isPending={connectPeerMutation.isPending}
 											isDisabled={!canSubmit}
 											onPress={() => {
 												void field.form.handleSubmit();

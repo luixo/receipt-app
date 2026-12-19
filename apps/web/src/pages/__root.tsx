@@ -29,7 +29,6 @@ import { useStoreLocalSettings } from "~web/hooks/use-local-settings";
 import { useQueryClientHelper } from "~web/hooks/use-query-client-helper";
 import { useToastHelper } from "~web/hooks/use-toast-helper";
 import { DevToolsProvider } from "~web/providers/devtools";
-import { NavigationProvider } from "~web/providers/navigation";
 import { getTitle } from "~web/utils/i18n";
 import { searchParamsWithDefaults } from "~web/utils/navigation";
 import { captureSentryError } from "~web/utils/sentry";
@@ -65,13 +64,18 @@ const getNativeCss = () => {
 };
 
 const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
+	const { isTest } = Route.useLoaderData();
 	const {
 		selected: [selectedColorMode],
 		system: [systemColorMode],
 	} = useColorModes();
 	const colorMode = selectedColorMode || systemColorMode;
 	return (
-		<html lang="en" className={colorMode}>
+		<html
+			lang="en"
+			className={colorMode}
+			data-reduce-motion={isTest || undefined}
+		>
 			<head>
 				{getNativeCss()}
 				<link rel="icon" href="/favicon.svg" />
@@ -143,10 +147,10 @@ const RootComponent = () => {
 			appVersion={import.meta.env.VITE_COMMIT_SHA ?? "unknown"}
 		>
 			<RootDocument>
-				<NavigationProvider>
+				<div className="h-full">
 					<Outlet />
 					<GlobalHooksComponent />
-				</NavigationProvider>
+				</div>
 			</RootDocument>
 		</InnerProvider>
 	);

@@ -4,6 +4,7 @@ import { AmountBadge } from "~app/components/amount-badge";
 import { AppVersion } from "~app/components/app-version";
 import { EmptyCard } from "~app/components/empty-card";
 import { ErrorMessage } from "~app/components/error-message";
+import { EmailVerificationAlert } from "~app/features/email-verification/email-verification-card";
 import { Accordion, AccordionItem } from "~components/accordion";
 import { Avatar } from "~components/avatar";
 import { Badge } from "~components/badge";
@@ -38,10 +39,22 @@ const AccordionShowcase = () => (
 	</Section>
 );
 
+const AlertShowcase = () => {
+	const [sentTo, setSentTo] = React.useState<string>();
+	return (
+		<Section title="Alert">
+			<EmailVerificationAlert
+				sentTo={sentTo}
+				onResend={() => setSentTo("alex@example.com")}
+			/>
+		</Section>
+	);
+};
+
 const BadgeShowcase = () => (
 	<Section title="Badge">
 		<View className="flex flex-row flex-wrap gap-6">
-			{(["primary", "default", "success", "warning", "danger"] as const).map(
+			{(["accent", "default", "success", "warning", "danger"] as const).map(
 				(color, index) => (
 					<Badge
 						key={color}
@@ -164,7 +177,7 @@ const ScrollViewShowcase = () => (
 const SpinnerShowcase = () => (
 	<Section title="Spinner">
 		<View className="flex flex-row items-center gap-3">
-			{(["xs", "sm", "md", "lg"] as const).map((size) => (
+			{(["sm", "md", "lg"] as const).map((size) => (
 				<Spinner key={size} size={size} />
 			))}
 		</View>
@@ -222,6 +235,7 @@ const ErrorMessageShowcase = () => {
 export const MiscShowcase = () => (
 	<Group title="Misc">
 		<AccordionShowcase />
+		<AlertShowcase />
 		<BadgeShowcase />
 		<CardShowcase />
 		<DividerShowcase />

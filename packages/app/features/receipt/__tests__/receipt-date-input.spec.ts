@@ -1,12 +1,9 @@
 import { TRPCError } from "@trpc/server";
 
-import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
+import { expectDate, fillDate } from "~tests/frontend/utils/date-input";
 
 import { test } from "./utils";
-
-const format = (date: Temporal.PlainDate) =>
-	date.toLocaleString(localSettings.locale, { dateStyle: "medium" });
 
 test("Issued date ignores unchanged values, rolls back on error and saves on retry", async ({
 	api,
@@ -22,13 +19,13 @@ test("Issued date ignores unchanged values, rolls back on error and saves on ret
 		generatePeers: () => [],
 	});
 	await openReceipt(receipt);
-	const dateInput = page.getByRole("textbox", { name: "Date" });
+	const dateInput = page.getByRole("group", { name: "Date", exact: true });
 	const nextDate = receipt.issued.subtract({ days: 3 });
-	await expect(dateInput).toHaveValue(format(receipt.issued));
+	await expectDate(dateInput, receipt.issued);
 	await snapshotQueries(
 		async () => {
-			await dateInput.fill(receipt.issued.toString());
-			await expect(dateInput).toHaveValue(format(receipt.issued));
+			await fillDate(dateInput, receipt.issued);
+			await expectDate(dateInput, receipt.issued);
 		},
 		{ name: "unchanged" },
 	);
@@ -41,10 +38,10 @@ test("Issued date ignores unchanged values, rolls back on error and saves on ret
 	});
 	await snapshotQueries(
 		async () => {
-			await dateInput.fill(nextDate.toString());
+			await fillDate(dateInput, nextDate);
 			await awaitCacheKey("receipts.update", { pending: 1 });
 			await expect(dateInput).toBeDisabled();
-			await expect(dateInput).toHaveValue(format(nextDate));
+			await expectDate(dateInput, nextDate);
 		},
 		{ name: "pending" },
 	);
@@ -53,7 +50,7 @@ test("Issued date ignores unchanged values, rolls back on error and saves on ret
 			pause.resolve();
 			await awaitCacheKey("receipts.update", { error: 1 });
 			await verifyToastTexts(`Error updating receipt: ${message}`);
-			await expect(dateInput).toHaveValue(format(receipt.issued));
+			await expectDate(dateInput, receipt.issued);
 			await expect(dateInput).toBeEnabled();
 		},
 		{ name: "rollback" },
@@ -61,9 +58,9 @@ test("Issued date ignores unchanged values, rolls back on error and saves on ret
 	api.mockFirst("receipts.update", undefined);
 	await snapshotQueries(
 		async () => {
-			await dateInput.fill(nextDate.toString());
+			await fillDate(dateInput, nextDate);
 			await awaitCacheKey("receipts.update");
-			await expect(dateInput).toHaveValue(format(nextDate));
+			await expectDate(dateInput, nextDate);
 			await expect(dateInput).toBeEnabled();
 		},
 		{ name: "success" },

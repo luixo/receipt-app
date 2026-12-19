@@ -327,7 +327,7 @@ const DebtsListForm = suspendedFallback<{
 										!toPeer ||
 										fromPeerId === toPeerId
 									}
-									isLoading={mutationPending}
+									isPending={mutationPending}
 									type="submit"
 								>
 									{mutationError

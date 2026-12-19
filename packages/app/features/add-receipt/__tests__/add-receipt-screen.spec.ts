@@ -9,10 +9,10 @@ import {
 	getItemPriceInput,
 	getItemQuantityInput,
 } from "~app/features/receipt-components/__tests__/receipt-item.utils";
-import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
+import { expectDate, fillDate } from "~tests/frontend/utils/date-input";
 
 import { test as localTest } from "./utils";
 
@@ -38,12 +38,10 @@ test("On load", async ({
 	});
 	await expect(page).toHaveTitle("RA - Add receipt");
 	await expect(addButton).toBeDisabled();
-	await expect(dateInput).toHaveValue(
-		// We use negative timezone offset in tests hence in our browser
-		// its yesterday (compared to mocked date) at the moment
-		Temporal.Now.plainDateISO()
-			.subtract({ days: 1 })
-			.toLocaleString(localSettings.locale, { dateStyle: "medium" }),
+	// The browser is a day behind the mocked UTC date.
+	await expectDate(
+		dateInput,
+		Temporal.Now.plainDateISO().subtract({ days: 1 }),
 	);
 	await expectCurrency(currencyInput, topCurrency.currencyCode);
 });
@@ -118,7 +116,7 @@ test("'receipts.add' mutation", async ({
 
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(receiptName);
-	await dateInput.fill(receiptDate.toString());
+	await fillDate(dateInput, receiptDate);
 	await fillCurrency(currencyInput, receiptCurrencyCode);
 
 	await snapshotQueries(
@@ -463,9 +461,7 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	const receiptName = faker.lorem.words();
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(receiptName);
-	await dateInput.fill(
-		Temporal.Now.plainDateISO().add({ months: 1 }).toString(),
-	);
+	await fillDate(dateInput, Temporal.Now.plainDateISO().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	await addItemButton.click();
 	for (const item of items) {

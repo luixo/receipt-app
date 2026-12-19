@@ -61,7 +61,7 @@ export const OutboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 					<Button
 						title={t("intentions.unlinkPeerButton")}
 						variant="outline"
-						isLoading={removeConnectionMutation.isPending}
+						isPending={removeConnectionMutation.isPending}
 						isIconOnly
 						onPress={removeConnection}
 					>

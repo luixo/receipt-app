@@ -23,7 +23,7 @@ export const DateInput: React.FC<Props> = ({
 	const { formatPlainDate } = useFormat();
 	const [open, { setTrue: setOpen, setFalse: setClose }] =
 		useBooleanState(false);
-	const isDisabled = getMutationLoading(mutation);
+	const isDisabled = props.isDisabled || getMutationLoading(mutation);
 	return (
 		<>
 			<Input
@@ -45,7 +45,7 @@ export const DateInput: React.FC<Props> = ({
 			/>
 			<DatePicker
 				modal
-				open={open}
+				open={open && !isDisabled}
 				mode="date"
 				date={
 					// oxlint-disable-next-line eslint-js/no-restricted-syntax

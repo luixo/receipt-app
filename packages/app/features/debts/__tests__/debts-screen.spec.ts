@@ -170,7 +170,7 @@ test("Loading state shows spinner on page change", async ({
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
-				.getByRole("button", { name: "pagination item 2" })
+				.getByRole("button", { name: "2", exact: true })
 				.click();
 			await awaitCacheKey("debts.getPeersPaged", {
 				input: secondPageInput,
@@ -195,7 +195,7 @@ test.describe("Header aside", () => {
 
 		api.mockFirst("currency.top", () => ({ items: [] }));
 		api.mockFirst("peers.suggestTop", () => ({ items: [] }));
-		await page.getByRole("button", { name: "Add debt" }).click();
+		await page.getByRole("link", { name: "Add debt" }).click();
 		await page.expectUrl({ to: "/debts/add" });
 	});
 
@@ -204,7 +204,7 @@ test.describe("Header aside", () => {
 		await page.navigate({ to: "/debts" });
 
 		api.mockFirst("peers.suggestTop", () => ({ items: [] }));
-		await page.getByRole("button", { name: "Transfer" }).click();
+		await page.getByRole("link", { name: "Transfer" }).click();
 		await page.expectUrl({ to: "/debts/transfer" });
 	});
 
@@ -268,7 +268,7 @@ test("Peer debts preview navigates to peer debts screen", async ({
 	await page.navigate({ to: "/debts" });
 
 	await expect(peerDebtsPreview.first()).toBeVisible();
-	await expect(peerDebtsPreview.first()).toHaveAttribute("tabindex", "0");
+	await expect(peerDebtsPreview.first()).toHaveJSProperty("tabIndex", 0);
 	await peerDebtsPreview.first().press("Enter");
 
 	await page.expectUrl({

@@ -11,7 +11,6 @@ import { Icon } from "~components/icons";
 import type { IconName } from "~components/icons";
 import type { AddProps, ToastProviderProps } from "~components/toast";
 import { View } from "~components/view";
-import { MAX_VISIBLE_TOASTS, TOAST_TIMEOUT } from "~utils/toast";
 
 let toastManager: ReturnType<typeof useToast> | undefined = undefined;
 export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
@@ -21,7 +20,6 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
 	}, [localToastManager]);
 	return (
 		<ToastProviderRaw
-			maxVisibleToasts={MAX_VISIBLE_TOASTS}
 			defaultProps={{
 				animation: import.meta.env.MODE === "test" ? "disable-all" : undefined,
 			}}
@@ -69,27 +67,27 @@ const toast = tv({
 		color: {
 			default: {
 				wrapper: "border-overlay bg-overlay",
-				icon: "text-content2-foreground",
-				title: "text-content2-foreground",
-				description: "text-default-500",
+				icon: "text-overlay-foreground",
+				title: "text-overlay-foreground",
+				description: "text-muted",
 			},
 			success: {
-				wrapper: "border-success-50 bg-success-50",
-				icon: "text-success-600",
-				title: "text-success-600",
-				description: "text-success-500",
+				wrapper: "border-success/10 bg-success/10",
+				icon: "text-success",
+				title: "text-success",
+				description: "text-success",
 			},
 			warning: {
-				wrapper: "border-warning-50 bg-warning-50",
-				icon: "text-warning-600",
-				title: "text-warning-600",
-				description: "text-warning-500",
+				wrapper: "border-warning/10 bg-warning/10",
+				icon: "text-warning",
+				title: "text-warning",
+				description: "text-warning",
 			},
 			danger: {
-				wrapper: "border-danger-50 bg-danger-50",
-				icon: "text-danger-600",
-				title: "text-danger-600",
-				description: "text-danger-500",
+				wrapper: "border-danger/10 bg-danger/10",
+				icon: "text-danger",
+				title: "text-danger",
+				description: "text-danger",
 			},
 		},
 	},
@@ -101,7 +99,7 @@ const toast = tv({
 export const addToast = ({
 	title,
 	description,
-	timeout = TOAST_TIMEOUT,
+	timeout,
 	color = "default",
 }: AddProps) => {
 	if (!toastManager) {

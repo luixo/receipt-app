@@ -84,7 +84,7 @@ export const AddPeerForm: React.FC<Props> = ({ initialValue, onSuccess }) => {
 					{(canSubmit) => (
 						<Button
 							isDisabled={!canSubmit || addPeerMutation.isPending}
-							isLoading={addPeerMutation.isPending}
+							isPending={addPeerMutation.isPending}
 							type="submit"
 						>
 							{t("add.form.submit")}

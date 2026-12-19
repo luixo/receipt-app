@@ -62,6 +62,7 @@ test.describe("Editable item", () => {
 
 test.describe("Guest item", () => {
 	test("Viewer view", async ({
+		page,
 		mockItem,
 		openReceipt,
 		card,
@@ -73,6 +74,9 @@ test.describe("Guest item", () => {
 	}) => {
 		const { receipt, item } = await mockItem({ role: "viewer" });
 		await openReceipt(receipt);
+		const date = page.getByRole("group", { name: "Date", exact: true });
+		await expect(date).toBeDisabled();
+		await expect(date.getByRole("button")).toBeDisabled();
 		await expect(card.getByText(item.name)).toBeVisible();
 		await expect(itemName).toHaveCount(0);
 		await expect(itemPrice).toHaveCount(0);
@@ -100,6 +104,38 @@ test.describe("Guest item", () => {
 });
 
 test.describe(`"receiptItems.remove" mutation`, () => {
+	test("Items with consumers require confirmation after the menu closes", async ({
+		api,
+		mockItem,
+		openReceipt,
+		card,
+		itemMenu,
+		page,
+		modal,
+		awaitCacheKey,
+	}) => {
+		const { receipt, item } = await mockItem();
+		await openReceipt(receipt);
+		const removeAction = page.getByRole("menuitem", { name: "Remove item" });
+		const dialog = modal("Remove modal");
+		await itemMenu.click();
+		await removeAction.click({ position: { x: 4, y: 12 } });
+		await expect(removeAction).toBeHidden();
+		await expect(dialog).toContainText("This will remove item");
+		await dialog.getByRole("button", { name: "No" }).click();
+		await expect(card).toBeVisible();
+
+		api.mockFirst("receiptItems.remove", undefined);
+		await itemMenu.press("Enter");
+		await removeAction.press("Enter");
+		await dialog.getByRole("button", { name: "Yes" }).click();
+		await awaitCacheKey("receiptItems.remove", {
+			success: 1,
+			input: { id: item.id },
+		});
+		await expect(card).not.toBeAttached();
+	});
+
 	test("success", async ({
 		api,
 		mockItem,
@@ -112,9 +148,12 @@ test.describe(`"receiptItems.remove" mutation`, () => {
 		api.mockFirst("receiptItems.remove", () => undefined);
 		const { receipt, item } = await mockItem({ consumers: 0 });
 		await openReceipt(receipt);
-		await itemMenu.click();
+		await itemMenu.press("Enter");
 		await snapshotQueries(async () => {
-			await card.page().getByText("Remove item").click();
+			await card
+				.page()
+				.getByRole("menuitem", { name: "Remove item" })
+				.press("Enter");
 			await awaitCacheKey("receiptItems.remove", {
 				success: 1,
 				input: { id: item.id },

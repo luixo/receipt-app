@@ -71,7 +71,8 @@ Fixture-provided locators available in every spec:
 | `loader`              | `[aria-label="Loading"]`                          |
 | `icon(name)`          | icon by its typed name, e.g. `icon("trash")`      |
 | `skeleton`            | active skeleton element                           |
-| `modal(title?)`       | `section[role="dialog"]`                          |
+| `modal(title?)`       | Modal dialogs and confirmation alert dialogs      |
+| `toast`               | Alert dialogs inside the toast region             |
 | `errorMessage(text?)` | `[data-testid="error-message"]`                   |
 | `emptyCard(text?)`    | `[data-testid="empty-card"]`                      |
 | `withLoader(locator)` | elements inside `locator` that contain the loader |
@@ -113,6 +114,10 @@ Server runs at UTC / `ru-RU`; browser client is set to `America/Los_Angeles` / `
 
 Always call `await page.navigate({ to: '/debts/$id', params: { id: debtId } })` after all mocks are set up. Argument is strongly typed with project's navigations available.
 To verify current url use `await page.expectUrl(...)` with the same argument.
+
+## DateInput
+
+Locate the segmented date field with `page.getByRole("group", { name: "Date", exact: true })`. Use `fillDate(field, date)` and `expectDate(field, date)` from `~tests/frontend/utils/date-input` with a `Temporal.PlainDate`. Keyboard edits commit on blur; calendar selections commit immediately.
 
 ## NumberInput (react-aria)
 

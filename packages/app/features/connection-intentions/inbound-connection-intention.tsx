@@ -7,11 +7,11 @@ import {
 	PeersSuggest,
 	SkeletonPeersSuggest,
 } from "~app/components/app/peers-suggest";
-import { ConfirmModal } from "~app/components/confirm-modal";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { InboundIntention } from "~app/trpc-types";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
+import { ConfirmDialog } from "~components/confirm-dialog";
 import { Input } from "~components/input";
 import { SkeletonInput } from "~components/skeleton-input";
 import { View } from "~components/view";
@@ -112,10 +112,10 @@ export const InboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 					{t("intentions.form.rejectButton")}
 				</Button>
 			</View>
-			<ConfirmModal
+			<ConfirmDialog
 				onConfirm={acceptConnection}
 				onCancel={() => setPeerId(undefined)}
-				isLoading={acceptConnectionMutation.isPending}
+				isPending={acceptConnectionMutation.isPending}
 				title={t("intentions.modal.title")}
 				subtitle={
 					peerQuery.data
@@ -135,7 +135,7 @@ export const InboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 						closeOnSelect
 					/>
 				)}
-			</ConfirmModal>
+			</ConfirmDialog>
 		</View>
 	);
 };

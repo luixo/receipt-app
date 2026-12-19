@@ -1,8 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-import { MAX_VISIBLE_TOASTS } from "~utils/toast";
-
 const DEFAULT_WAIT_TOAST_TIMEOUT = 1000;
 const SKIP_TOAST_TIMEOUT = 5000;
 
@@ -16,7 +14,8 @@ type ToastsFixtures = {
 };
 
 export const toastsFixtures = test.extend<ToastsFixtures>({
-	toast: ({ page }, use) => use(page.getByRole("alertdialog")),
+	toast: ({ page }, use) =>
+		use(page.getByTestId("toast-region").getByRole("alertdialog")),
 	verifyToastTexts: async ({ clearToasts, toast }, use) => {
 		// Every toast is shown for at least 1 second
 		await use(
@@ -25,11 +24,6 @@ export const toastsFixtures = test.extend<ToastsFixtures>({
 					? textOrTexts
 					: [textOrTexts];
 
-				if (textsArray.length > MAX_VISIBLE_TOASTS) {
-					throw new Error(
-						`Currently, only ${MAX_VISIBLE_TOASTS} toasts are visible at the moment, please create a test with less toasts`,
-					);
-				}
 				const expectedTexts = textsArray.toSorted((a, b) => a.localeCompare(b));
 
 				await expect(async () => {

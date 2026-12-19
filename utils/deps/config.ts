@@ -32,11 +32,6 @@ export const config = getKnipConfig({
 				// Font files referenced through a template string in app.config.ts.
 				"@expo-google-fonts/inter",
 			],
-			ignoreIssues: {
-				// Imports from app.css are not resolved for some reason
-				"src/heroui.ts": ["exports"],
-				"src/heroui-override.ts": ["exports"],
-			},
 		},
 		"apps/web": {
 			entry: [

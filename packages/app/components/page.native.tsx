@@ -34,9 +34,9 @@ export const useProtectedMenu = () => {
 };
 
 export const Page: React.FC<Props> = ({ elements }) => {
-	const foregroundColor = useCSSVariable(`--heroui-foreground`) as string;
-	const backgroundColor = useCSSVariable(`--heroui-background`) as string;
-	const primaryColor = useCSSVariable(`--heroui-primary`) as string;
+	const foregroundColor = useCSSVariable(`--foreground`) as string;
+	const backgroundColor = useCSSVariable(`--background`) as string;
+	const accentColor = useCSSVariable(`--accent`) as string;
 	return (
 		<NativeTabs
 			labelStyle={{
@@ -44,12 +44,12 @@ export const Page: React.FC<Props> = ({ elements }) => {
 					color: foregroundColor,
 				},
 				selected: {
-					color: primaryColor,
+					color: accentColor,
 				},
 			}}
 			iconColor={{
 				default: foregroundColor,
-				selected: primaryColor,
+				selected: accentColor,
 			}}
 		>
 			{elements.map(({ text, pathname, iconName, badgeAmount, hidden }) => (

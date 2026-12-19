@@ -7,6 +7,7 @@ import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { expectDate, fillDate } from "~tests/frontend/utils/date-input";
 
 import { test as debtControlButtonsTest } from "./debt-control-buttons.utils";
 import { test as localTest } from "./debt-screen.utils";
@@ -40,11 +41,7 @@ test("On load", async ({
 	);
 	await expect(peerPreview.filter({ hasText: debtPeer.name })).toBeVisible();
 	expect(Number(await amountInput.inputValue())).toBe(Math.abs(debt.amount));
-	await expect(dateInput).toHaveValue(
-		debt.timestamp.toLocaleString(localSettings.locale, {
-			dateStyle: "medium",
-		}),
-	);
+	await expectDate(dateInput, debt.timestamp);
 	await expect(noteInput).toHaveValue(debt.note);
 	await expect(saveAmountButton).not.toBeAttached();
 	await expect(saveNoteButton).not.toBeAttached();
@@ -261,7 +258,7 @@ test.describe("Date", () => {
 			});
 		});
 		await snapshotQueries(async () => {
-			await dateInput.fill(nextDate.toString());
+			await fillDate(dateInput, nextDate);
 			await awaitCacheKey("debts.update", { error: 1 });
 			await verifyToastTexts(`Mock "debts.update" error`);
 		});
@@ -272,7 +269,7 @@ test.describe("Date", () => {
 		});
 		await snapshotQueries(
 			async () => {
-				await dateInput.fill(nextDate.toString());
+				await fillDate(dateInput, nextDate);
 				await awaitCacheKey("debts.update");
 				await verifyToastTexts("Debt updated successfully");
 			},

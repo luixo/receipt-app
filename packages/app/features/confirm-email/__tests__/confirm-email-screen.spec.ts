@@ -123,7 +123,7 @@ test("Navigating back to the home page", async ({ page, api, faker }) => {
 	unmockUser();
 	api.mockFirst("receipts.getPaged", { items: [], count: 0, cursor: 0 });
 	confirmEmailPause.resolve();
-	await page.getByRole("button", { name: "To home page" }).click();
+	await page.getByRole("link", { name: "To home page" }).click();
 	await page.expectUrl({ to: "/receipts" });
 	await expect(
 		page.getByRole("heading", { name: "No receipts under given filters" }),

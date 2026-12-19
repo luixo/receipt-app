@@ -96,7 +96,7 @@ export const AddDebtScreen = () => {
 					<form.Subscribe selector={(state) => state.values.direction}>
 						{(direction) => (
 							<SignButtonGroup
-								isLoading={addMutation.isPending}
+								isPending={addMutation.isPending}
 								onUpdate={onDirectionUpdate}
 								direction={direction}
 							/>
@@ -188,7 +188,7 @@ export const AddDebtScreen = () => {
 							<Button
 								className="mt-4"
 								isDisabled={!canSubmit || addMutation.isPending}
-								isLoading={addMutation.isPending}
+								isPending={addMutation.isPending}
 								type="submit"
 							>
 								{t("add.form.submitButton")}

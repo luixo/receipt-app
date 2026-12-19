@@ -28,7 +28,7 @@ test("Empty receipt skips confirmation and restores editing on failure", async (
 		throw new TRPCError({ code: "FORBIDDEN", message });
 	});
 	await openReceipt(receipt);
-	const date = page.getByRole("textbox", { name: "Date" });
+	const date = page.getByRole("group", { name: "Date", exact: true });
 	await snapshotQueries(
 		async () => {
 			await removalTrigger.click();
@@ -81,9 +81,9 @@ test("Populated receipt can be cancelled, then confirmed to return to receipts",
 	verifyToastTexts,
 }) => {
 	await openPopulatedReceipt();
-	await removalTrigger.click();
+	await removalTrigger.press("Enter");
 	await snapshotQueries(async () => {
-		await removeAction.click();
+		await removeAction.press("Enter");
 		await expect(removeDialog).toContainText(
 			"This will remove receipt forever",
 		);

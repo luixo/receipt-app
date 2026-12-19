@@ -21,9 +21,22 @@ export const PageHeader: React.FC<Props> = ({
 	...props
 }) => (
 	<View className="flex-row flex-wrap justify-between gap-4">
-		<View className="flex-1 flex-row items-center gap-4" {...props}>
+		<View
+			className={cn(
+				"flex-1 flex-row items-center gap-4",
+				endContent && "max-sm:gap-2",
+			)}
+			{...props}
+		>
 			{startContent}
-			{children ? <Text variant="h1">{children}</Text> : null}
+			{children ? (
+				<Text
+					variant="h1"
+					className={cn("shrink wrap-anywhere", endContent && "max-sm:text-xl")}
+				>
+					{children}
+				</Text>
+			) : null}
 			{endContent}
 		</View>
 		<View

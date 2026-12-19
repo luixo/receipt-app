@@ -85,7 +85,13 @@ export const sfMapping: Partial<
 // @ts-expect-error We need to override size with empty, but `undefined` will be substituted by a default value
 const emptySize: undefined = null;
 
-export const Icon = ({ name, className, testID, onClick }: Props) => {
+export const Icon = ({
+	name,
+	className,
+	testID,
+	onClick,
+	"aria-label": label,
+}: Props) => {
 	const textClass = React.use(TextClassContext);
 	// These are actually created only once
 	const finalClassNames = cn(textClass, className).split(" ");
@@ -113,7 +119,12 @@ export const Icon = ({ name, className, testID, onClick }: Props) => {
 	}
 	if (onClick) {
 		return (
-			<TouchableOpacity onPress={onClick} style={{ pointerEvents: "box-only" }}>
+			<TouchableOpacity
+				role="button"
+				aria-label={label}
+				onPress={onClick}
+				style={{ pointerEvents: "box-only" }}
+			>
 				{element}
 			</TouchableOpacity>
 		);

@@ -3,12 +3,12 @@ import React from "react";
 import { skipToken, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { ConfirmModal } from "~app/components/confirm-modal";
 import { DebtIntention } from "~app/features/debts-intentions/debt-intention";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Debt } from "~app/trpc-types";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
+import { ConfirmDialog } from "~components/confirm-dialog";
 import { Icon } from "~components/icons";
 import { options as acceptDebtIntentionOptions } from "~mutations/debt-intentions/accept";
 
@@ -68,7 +68,7 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 			{intention &&
 			Temporal.ZonedDateTime.compare(debt.updatedAt, intention.updatedAt) <
 				0 ? (
-				<ConfirmModal
+				<ConfirmDialog
 					onConfirm={acceptSyncIntention}
 					title={t("debt.acceptIntention.title")}
 					subtitle={<DebtIntention intention={intention} />}
@@ -84,7 +84,7 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 							<Icon name="sync" className="size-6" />
 						</Button>
 					)}
-				</ConfirmModal>
+				</ConfirmDialog>
 			) : null}
 		</>
 	);

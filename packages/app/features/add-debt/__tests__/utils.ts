@@ -49,7 +49,7 @@ export const test = originalTest.extend<Fixtures>({
 		}),
 
 	addButton: ({ page }, use) =>
-		use(page.locator("button[type=submit]", { hasText: "Add debt" })),
+		use(page.getByRole("button", { name: /Add debt/ })),
 
 	amountInput: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Amount" })),
@@ -59,7 +59,7 @@ export const test = originalTest.extend<Fixtures>({
 	currencyInput: ({ page }, use) => use(page.locator('input[name="currency"]')),
 
 	dateInput: ({ page }, use) =>
-		use(page.getByRole("textbox", { name: "Date" })),
+		use(page.getByRole("group", { name: "Date", exact: true })),
 
 	noteInput: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Debt note" })),

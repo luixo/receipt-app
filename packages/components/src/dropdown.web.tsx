@@ -1,27 +1,33 @@
 import type React from "react";
 
-import {
-	DropdownItem,
-	DropdownMenu,
-	Dropdown as DropdownRaw,
-	DropdownTrigger,
-} from "@heroui/dropdown";
+import { Dropdown as DropdownRaw } from "@heroui/react";
 
 type ItemProps = React.PropsWithChildren<{
 	key: string;
 	className?: string;
+	onPress?: () => void;
 }>;
 
 export type Props = React.PropsWithChildren<{
 	items: ItemProps[];
-	testID?: string;
 }>;
 
-export const Dropdown: React.FC<Props> = ({ children, items, testID }) => (
-	<DropdownRaw data-testid={testID}>
-		<DropdownTrigger>{children}</DropdownTrigger>
-		<DropdownMenu items={items}>
-			{({ key, ...itemProps }) => <DropdownItem key={key} {...itemProps} />}
-		</DropdownMenu>
+export const Dropdown: React.FC<Props> = ({ children, items }) => (
+	<DropdownRaw>
+		{children}
+		<DropdownRaw.Popover>
+			<DropdownRaw.Menu items={items}>
+				{({ key, onPress, ...itemProps }) => (
+					<DropdownRaw.Item
+						id={key}
+						onAction={onPress}
+						textValue={
+							typeof itemProps.children === "string" ? itemProps.children : key
+						}
+						{...itemProps}
+					/>
+				)}
+			</DropdownRaw.Menu>
+		</DropdownRaw.Popover>
 	</DropdownRaw>
 );

@@ -5,7 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { LoadablePeer } from "~app/components/app/loadable-peer";
 import { SkeletonPeer } from "~app/components/app/peer";
 import { ErrorMessage } from "~app/components/error-message";
-import { RemoveComponent } from "~app/components/remove-button";
+import { RemoveDropdown } from "~app/components/remove-button";
 import { ReceiptItemConsumerInput } from "~app/features/receipt-components/receipt-item-consumer-input";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
@@ -14,7 +14,6 @@ import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
 import { Divider } from "~components/divider";
-import { Dropdown } from "~components/dropdown";
 import { Icon } from "~components/icons";
 import { Skeleton } from "~components/skeleton";
 import { Text } from "~components/text";
@@ -98,43 +97,14 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 								) : null}
 							</View>
 							{canEdit ? (
-								<Dropdown
-									items={[
-										{
-											key: "remove",
-											children: (
-												<RemoveComponent
-													onRemove={() => removeItem(item.id)}
-													mutation={{ isPending: isRemovalPending }}
-													subtitle={t("item.removeButton.confirmSubtitle")}
-												>
-													{({ openModal }) => (
-														<View
-															className="flex-row items-center gap-1 text-danger"
-															onPress={
-																confirmItemRemoval &&
-																item.consumers.length !== 0
-																	? openModal
-																	: () => removeItem(item.id)
-															}
-														>
-															<Icon name="trash" className="m-1 size-4" />
-															<Text>{t("item.removeButton.label")}</Text>
-														</View>
-													)}
-												</RemoveComponent>
-											),
-										},
-									]}
-								>
-									<Button
-										variant="outline"
-										isIconOnly
-										testID="receipt-item-menu"
-									>
-										<Icon name="ellipsis" className="size-4" />
-									</Button>
-								</Dropdown>
+								<RemoveDropdown
+									label={t("item.removeButton.label")}
+									noConfirm={!confirmItemRemoval || item.consumers.length === 0}
+									onRemove={() => removeItem(item.id)}
+									mutation={{ isPending: isRemovalPending }}
+									subtitle={t("item.removeButton.confirmSubtitle")}
+									testID="receipt-item-menu"
+								/>
 							) : null}
 						</View>
 						<View className="flex-row flex-wrap items-center gap-2">

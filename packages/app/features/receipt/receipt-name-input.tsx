@@ -72,7 +72,7 @@ export const ReceiptNameInput: React.FC<Props> = ({
 										onPress={() => {
 											void field.form.handleSubmit();
 										}}
-										isLoading={updateReceiptMutation.isPending}
+										isPending={updateReceiptMutation.isPending}
 										isDisabled={isLoading || !canSubmit}
 									/>
 								)}
