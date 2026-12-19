@@ -52,9 +52,11 @@ test("Price update rolls back after a pending failure", async ({
 	verifyToastTexts,
 	faker,
 }) => {
+	const requestReceived = api.createPause();
 	const pause = api.createPause();
 	const mockErrorMessage = `Mock "receiptItems.update" error`;
 	api.mockFirst("receiptItems.update", async () => {
+		requestReceived.resolve();
 		await pause.promise;
 		throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 	});
@@ -70,6 +72,7 @@ test("Price update rolls back after a pending failure", async ({
 			await itemPrice.fill(nextPrice.toFixed(2));
 			await itemPrice.press("Tab");
 			await awaitCacheKey("receiptItems.update", { input, pending: 1 });
+			await requestReceived.promise;
 		},
 		{ name: "pending" },
 	);
