@@ -1,8 +1,34 @@
 import { TRPCError } from "@trpc/server";
 
 import { expect } from "~tests/frontend/fixtures";
+import { defaultGenerateReceiptBase } from "~tests/frontend/generators/receipts";
 
 import { test } from "./receipt-name-input.utils";
+
+test("A long receipt name leaves the header actions visible on a narrow screen", async ({
+	page,
+	mockReceipt,
+	openReceipt,
+	icon,
+}) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	const { receipt } = await mockReceipt({
+		generateReceiptBase: (options) => ({
+			...defaultGenerateReceiptBase(options),
+			name: "Dinner".repeat(10),
+		}),
+		generatePeers: () => [],
+		generateReceiptItems: () => [],
+	});
+	await openReceipt(receipt);
+	await expect(
+		page.getByRole("heading", { name: receipt.name }),
+	).toBeInViewport({ ratio: 1 });
+	await expect(icon("pencil")).toBeInViewport({ ratio: 1 });
+	await expect(
+		page.getByTestId("header-aside").getByRole("button"),
+	).toBeInViewport({ ratio: 1 });
+});
 
 test("Validates name length and closes without saving an unchanged name", async ({
 	page,
