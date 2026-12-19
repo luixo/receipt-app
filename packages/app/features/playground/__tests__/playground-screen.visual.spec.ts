@@ -201,15 +201,14 @@ test.describe("Openables", () => {
 		await expect(toast).toHaveCount(2);
 		const options = {
 			locator: toast,
-			pixelsPreset: "overlay",
 			hideStickyMenu: true,
-			shift: -2,
 		} as const;
 		await expectScreenshotWithSchemes("toast-stack", options);
 		await toast.filter({ hasText: "Reminder" }).hover();
 		await expectScreenshotWithSchemes("toast-expanded", {
 			...options,
 			expandPixels: 6,
+			shift: -6,
 		});
 	});
 
@@ -304,7 +303,7 @@ test.describe("Focus", () => {
 	});
 
 	for (const [tab, title, role, name, wrapper, options] of [
-		["buttons", "Button", "button", "Primary", undefined, { shift: [-2, 10] }],
+		["buttons", "Button", "button", "Primary", undefined, { shift: -5 }],
 		["links", "Link", "link", "Login link"],
 		[
 			"inputs",
