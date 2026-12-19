@@ -69,7 +69,7 @@ const mergeClip = async (
 const getPixelColor = ({
 	image,
 	boundingBox,
-	location: [x, y],
+	location: [offsetX, offsetY],
 	expandPixels = 0,
 }: {
 	image: JimpImage;
@@ -78,13 +78,12 @@ const getPixelColor = ({
 	expandPixels?: number;
 }) => {
 	const { width, height } = boundingBox;
+	const x = Math.floor(offsetX + expandPixels);
+	const y = Math.floor(offsetY + expandPixels);
 	if (x < 0 || y < 0 || x >= width || y >= height) {
 		return;
 	}
-	const color = image.getPixelColor(
-		Math.floor(x + expandPixels),
-		Math.floor(y + expandPixels),
-	);
+	const color = image.getPixelColor(x, y);
 	// We currently ignore transparency component
 	return `#${color.toString(16).padStart(8, "0").slice(0, 6)}` as const;
 };
