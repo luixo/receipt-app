@@ -5,6 +5,8 @@ import { z } from "zod";
 import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
 import type { DebtId } from "~db/ids";
 import { temporalSchemas } from "~utils/temporal";
+import type { BatchLoadContextFn } from "~web/handlers/batch";
+import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
 import { authProcedure } from "~web/handlers/trpc";
 import {
@@ -12,8 +14,6 @@ import {
 	peerIdSchema,
 	receiptIdSchema,
 } from "~web/handlers/validation";
-
-import { upsertAutoAcceptedDebts } from "./utils";
 
 const addDebtSchema = z.strictObject({
 	note: debtNoteSchema,
@@ -24,10 +24,14 @@ const addDebtSchema = z.strictObject({
 	receiptId: receiptIdSchema.optional(),
 });
 
-const getData = async (
-	ctx: AuthorizedContext,
-	debts: readonly z.infer<typeof addDebtSchema>[],
-) => {
+type Input = z.infer<typeof addDebtSchema>;
+type Result = {
+	id: DebtId;
+	updatedAt: Temporal.ZonedDateTime;
+	reverseAccepted: boolean | undefined;
+};
+
+const getData = async (ctx: AuthorizedContext, debts: readonly Input[]) => {
 	const peerIds = unique(debts.map(({ peerId }) => peerId));
 	const receiptPeerTuples = unique(
 		debts
@@ -77,202 +81,144 @@ const getData = async (
 	return { peers, debtReceiptTuples };
 };
 
-const getDebtPeerReceiptTupleId = (debt: z.infer<typeof addDebtSchema>) =>
-	`${debt.peerId}/${debt.receiptId}`;
-
-const getMatchedPeer = (
-	debt: z.infer<typeof addDebtSchema>,
-	peers: Awaited<ReturnType<typeof getData>>["peers"],
-) => {
-	const matchedPeer = peers.find((peer) => peer.peerId === debt.peerId);
-	/* c8 ignore start */
-	if (!matchedPeer) {
-		throw new TRPCError({
-			code: "INTERNAL_SERVER_ERROR",
-			message: `Expected to have a matched peer id "${debt.peerId}".`,
-		});
-	}
-	/* c8 ignore stop */
-	return matchedPeer;
-};
-
-const addAutoAcceptingDebts = async (
+const prepareDebts = async (
 	ctx: AuthorizedContext,
-	peers: Awaited<ReturnType<typeof getData>>["peers"],
-	debts: (z.infer<typeof addDebtSchema> & { generatedId: DebtId })[],
+	inputs: readonly Input[],
 ) => {
-	const { updatedDebts, newDebts } = await upsertAutoAcceptedDebts(
-		ctx.database,
-		debts
-			.map(({ generatedId, ...debt }) => {
-				const peer = getMatchedPeer(debt, peers);
-				if (
-					!peer.foreignUserId ||
-					!peer.theirPeerId ||
-					peer.manualAcceptDebts
-				) {
-					return null;
-				}
-				return {
-					id: generatedId,
-					note: debt.note,
-					currencyCode: debt.currencyCode,
-					timestamp: debt.timestamp || Temporal.Now.plainDateISO(),
-					receiptId: debt.receiptId,
-					ownerUserId: peer.foreignUserId,
-					peerId: peer.theirPeerId,
-					amount: (-debt.amount).toString(),
-					isNew: true,
-				};
-			})
-			.filter(isNonNullish),
+	const { peers, debtReceiptTuples } = await getData(ctx, inputs);
+	const peersById = new Map(peers.map((peer) => [peer.peerId, peer]));
+	const existing = new Set(
+		debtReceiptTuples.map(({ peerId, receiptId }) => `${peerId}/${receiptId}`),
 	);
-	const acceptingReversePeerIds = unique([
-		...newDebts.map((debt) => debt.peerId),
-		...updatedDebts.map((debt) => debt.peerId),
-	]);
-	const acceptedPeerIds = acceptingReversePeerIds.map((reversePeerId) => {
-		const matchedPeer = peers.find(
-			(peer) => peer.theirPeerId === reversePeerId,
-		);
-		/* c8 ignore start */
-		if (!matchedPeer) {
-			throw new TRPCError({
-				code: "INTERNAL_SERVER_ERROR",
-				message: `Expected to have a peer for reverse peer id "${reversePeerId}".`,
+	return inputs.map((debt) => {
+		const peer = peersById.get(debt.peerId);
+		if (!peer) {
+			return new TRPCError({
+				code: "NOT_FOUND",
+				message: `Peer "${debt.peerId}" does not exist.`,
 			});
 		}
-		/* c8 ignore stop */
-		return matchedPeer.peerId;
-	});
-	return {
-		reverseIdMap: debts.reduce<Partial<Record<string, DebtId>>>((acc, debt) => {
-			if (!debt.receiptId) {
-				return acc;
-			}
-			const matchedPeer = getMatchedPeer(debt, peers);
-			const matchedUpdatedDebt = updatedDebts.find(
-				(lookupDebt) =>
-					lookupDebt.receiptId === debt.receiptId &&
-					lookupDebt.peerId === matchedPeer.theirPeerId,
-			);
-			if (!matchedUpdatedDebt) {
-				return acc;
-			}
-			return {
-				...acc,
-				[getDebtPeerReceiptTupleId(debt)]: matchedUpdatedDebt.id,
-			};
-		}, {}),
-		acceptedPeerIds,
-	};
-};
-
-const addDebts = async (
-	ctx: AuthorizedContext,
-	debts: (z.infer<typeof addDebtSchema> & { generatedId: DebtId })[],
-	reverseIdMap: Awaited<
-		ReturnType<typeof addAutoAcceptingDebts>
-	>["reverseIdMap"],
-) => {
-	const values = await ctx.database
-		.insertInto("debts")
-		.values(
-			debts
-				.map(({ generatedId, ...debt }) => ({
-					id: reverseIdMap[getDebtPeerReceiptTupleId(debt)] || generatedId,
-					note: debt.note,
-					currencyCode: debt.currencyCode,
-					timestamp: debt.timestamp || Temporal.Now.plainDateISO(),
-					receiptId: debt.receiptId,
-					ownerUserId: ctx.auth.userId,
-					peerId: debt.peerId,
-					amount: debt.amount.toString(),
-				}))
-				.filter(isNonNullish),
-		)
-		.returning(["debts.id", "debts.updatedAt"])
-		.execute();
-	return debts.map(({ generatedId, ...debt }) => {
-		const id = reverseIdMap[getDebtPeerReceiptTupleId(debt)] || generatedId;
-		// We just added these value, should be returned in `values` variable
-		// oxlint-disable-next-line typescript/no-non-null-assertion
-		const { updatedAt } = values.find(({ id: lookupId }) => lookupId === id)!;
-		return { id, updatedAt };
+		if (peer.selfUserId !== ctx.auth.userId) {
+			return new TRPCError({
+				code: "FORBIDDEN",
+				message: `Peer "${debt.peerId}" is not owned by "${ctx.auth.email}".`,
+			});
+		}
+		if (debt.peerId === peer.selfUserId) {
+			return new TRPCError({
+				code: "FORBIDDEN",
+				message: `Cannot add a debt for yourself.`,
+			});
+		}
+		if (debt.receiptId && existing.has(`${debt.peerId}/${debt.receiptId}`)) {
+			return new TRPCError({
+				code: "FORBIDDEN",
+				message: `There is already a debt for peer "${debt.peerId}" in receipt "${debt.receiptId}".`,
+			});
+		}
+		const local = {
+			...debt,
+			id: ctx.getUuid(),
+			ownerUserId: ctx.auth.userId,
+			timestamp: debt.timestamp ?? Temporal.Now.plainDateISO(),
+			amount: debt.amount.toString(),
+		};
+		const mirror =
+			peer.foreignUserId && peer.theirPeerId && !peer.manualAcceptDebts
+				? {
+						...local,
+						ownerUserId: peer.foreignUserId,
+						peerId: peer.theirPeerId,
+						amount: (-debt.amount).toString(),
+					}
+				: undefined;
+		return {
+			local,
+			mirror,
+			reverseAccepted:
+				peer.foreignUserId === null ? undefined : Boolean(mirror),
+		};
 	});
 };
 
 const insertDebts = async (
 	ctx: AuthorizedContext,
-	inputs: (z.infer<typeof addDebtSchema> & { generatedId: DebtId })[],
-) => {
-	const { peers, debtReceiptTuples } = await getData(ctx, inputs);
-	const debts = inputs.map((debt) => {
-		const matchedPeer = peers.find((result) => result.peerId === debt.peerId);
-		if (!matchedPeer) {
-			throw new TRPCError({
-				code: "NOT_FOUND",
-				message: `Peer "${debt.peerId}" does not exist.`,
-			});
-		}
-		if (matchedPeer.selfUserId !== ctx.auth.userId) {
-			throw new TRPCError({
-				code: "FORBIDDEN",
-				message: `Peer "${debt.peerId}" is not owned by "${ctx.auth.email}".`,
-			});
-		}
-		if (debt.peerId === matchedPeer.selfUserId) {
-			throw new TRPCError({
-				code: "FORBIDDEN",
-				message: `Cannot add a debt for yourself.`,
-			});
-		}
-		const matchedDebtReceipt = debtReceiptTuples.find(
-			({ peerId, receiptId }) =>
-				peerId === debt.peerId && receiptId === debt.receiptId,
-		);
-		if (matchedDebtReceipt) {
-			throw new TRPCError({
-				code: "FORBIDDEN",
-				message: `There is already a debt for peer "${matchedDebtReceipt.peerId}" in receipt "${matchedDebtReceipt.receiptId}".`,
-			});
-		}
-		return debt;
-	});
-	const { reverseIdMap, acceptedPeerIds } = await addAutoAcceptingDebts(
-		ctx,
-		peers,
-		debts,
+	inputs: readonly Input[],
+): Promise<(Result | TRPCError)[]> => {
+	const prepared = await prepareDebts(ctx, inputs);
+	const debts = prepared.filter((entry) => "local" in entry);
+	const receiptMirrors = debts.flatMap(({ mirror }) =>
+		mirror?.receiptId ? [mirror] : [],
 	);
-	const localPeerIds = new Set(
-		peers
-			.filter((peer) => peer.foreignUserId === null)
-			.map((peer) => peer.peerId),
-	);
-	const addedDebts = await addDebts(ctx, debts, reverseIdMap);
-	return debts.map((debt) => {
-		const id =
-			reverseIdMap[getDebtPeerReceiptTupleId(debt)] || debt.generatedId;
-		const matchedAddedDebt = addedDebts.find(
-			(addedDebt) => addedDebt.id === id,
+	// A receipt mirror may already exist. Keep its ID and private note.
+	if (receiptMirrors.length !== 0) {
+		const mirrors = await ctx.database
+			.insertInto("debts")
+			.values(receiptMirrors)
+			.onConflict((oc) =>
+				oc
+					.columns(["ownerUserId", "receiptId", "peerId"])
+					.doUpdateSet((eb) => ({
+						amount: eb.ref("excluded.amount"),
+						currencyCode: eb.ref("excluded.currencyCode"),
+						timestamp: eb.ref("excluded.timestamp"),
+					})),
+			)
+			.returning(["id", "peerId", "receiptId"])
+			.execute();
+		const ids = new Map(
+			mirrors.map(({ peerId, receiptId, id }) => [
+				`${peerId}/${receiptId}`,
+				id,
+			]),
 		);
-		/* c8 ignore start */
-		if (!matchedAddedDebt) {
-			throw new TRPCError({
-				code: "INTERNAL_SERVER_ERROR",
-				message: `Expected to have matched added debt for id "${id}".`,
-			});
+		for (const { local, mirror } of debts) {
+			if (mirror?.receiptId) {
+				// The upsert returns one row for every receipt mirror.
+				// oxlint-disable-next-line typescript/no-non-null-assertion
+				local.id = ids.get(`${mirror.peerId}/${mirror.receiptId}`)!;
+			}
 		}
-		/* c8 ignore stop */
-		return {
-			id,
-			updatedAt: matchedAddedDebt.updatedAt,
-			reverseAccepted: localPeerIds.has(debt.peerId)
-				? undefined
-				: acceptedPeerIds.includes(debt.peerId),
-		};
+	}
+	const rows = debts.flatMap(({ local, mirror }) =>
+		mirror && !mirror.receiptId ? [local, mirror] : [local],
+	);
+	const added =
+		rows.length === 0
+			? []
+			: await ctx.database
+					.insertInto("debts")
+					.values(rows)
+					.returning(["id", "ownerUserId", "updatedAt"])
+					.execute();
+	const updatedAtById = new Map(
+		added
+			.filter(({ ownerUserId }) => ownerUserId === ctx.auth.userId)
+			.map(({ id, updatedAt }) => [id, updatedAt]),
+	);
+	return prepared.map((entry) => {
+		if (entry instanceof TRPCError) {
+			return entry;
+		}
+		const {
+			local: { id },
+			reverseAccepted,
+		} = entry;
+		// Every local row was inserted above.
+		// oxlint-disable-next-line typescript/no-non-null-assertion
+		return { id, updatedAt: updatedAtById.get(id)!, reverseAccepted };
 	});
 };
+
+const batchFn: BatchLoadContextFn<
+	AuthorizedContext,
+	Input,
+	Result,
+	TRPCError
+> = (ctx) => (inputs) =>
+	ctx.database
+		.transaction()
+		.execute((tx) => insertDebts({ ...ctx, database: tx }, inputs));
 
 export const procedure = authProcedure
 	.meta({
@@ -281,14 +227,4 @@ export const procedure = authProcedure
 			"Adds a debt for a given peerId, auto-accepting the mirrored debt on the counterparty's  user unless they require manual acceptance.",
 	})
 	.input(addDebtSchema)
-	.mutation(({ ctx, input }) => {
-		const generatedId = ctx.getUuid();
-		return ctx.database.transaction().execute(async (tx) => {
-			const [debt] = await insertDebts({ ...ctx, database: tx }, [
-				{ ...input, generatedId },
-			]);
-			// One result per input.
-			// oxlint-disable-next-line typescript/no-non-null-assertion
-			return debt!;
-		});
-	});
+	.mutation(queueCallFactory(batchFn, { cache: false }));
