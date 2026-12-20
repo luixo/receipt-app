@@ -32,6 +32,6 @@ export const env = createEnv({
 	/* oxlint-disable node/no-process-env */
 	runtimeEnv: process.env,
 	// The bot imports web handlers but validates its own environment.
-	skipValidation: Boolean(process.env.IS_BOT_RUNTIME),
+	skipValidation: process.env.IS_BOT_RUNTIME === "true",
 	/* oxlint-enable node/no-process-env */
 });
