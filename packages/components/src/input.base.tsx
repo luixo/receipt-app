@@ -1,7 +1,8 @@
 import type React from "react";
 
+import { useTranslation } from "react-i18next";
+
 import { useBooleanState } from "~app/hooks/use-boolean-state";
-import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import type { FieldError, MutationsProp } from "~components/utils";
 import { getErrorState, getMutationLoading } from "~components/utils";
@@ -58,14 +59,20 @@ export const usePasswordVisibility = ({
 	endContent?: ViewReactNode;
 }) => {
 	const [visible, { switchValue: switchVisible }] = useBooleanState();
+	const { t } = useTranslation("default");
 	return {
 		endContent: (
 			<View className="flex-row gap-2">
 				{endContent}
 				{type === "password" ? (
-					<Button variant="ghost" isIconOnly onPress={switchVisible}>
-						<Icon name={visible ? "eye-off" : "eye"} className="size-6" />
-					</Button>
+					<Icon
+						name={visible ? "eye-off" : "eye"}
+						aria-label={t(
+							visible ? "components.hidePassword" : "components.showPassword",
+						)}
+						className="size-6 transition-opacity hover:opacity-80"
+						onClick={switchVisible}
+					/>
 				) : null}
 			</View>
 		),

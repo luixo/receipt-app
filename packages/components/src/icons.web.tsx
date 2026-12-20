@@ -105,24 +105,41 @@ export const iconNames = keys(mapping);
 
 export type Props = Pick<
 	React.ComponentProps<(typeof mapping)["eye"]>,
-	"className"
+	"className" | "aria-label"
 > & {
 	onClick?: () => void;
 	name: IconName;
 	testID?: string;
 };
 
-export const Icon = ({ name, className, testID, ...props }: Props) => {
+export const Icon = ({
+	name,
+	className,
+	testID,
+	onClick,
+	"aria-label": label,
+	...props
+}: Props) => {
 	const Component = mapping[name];
-	return (
+	const icon = (
 		<Component
 			data-testid={testID ?? `${name}-icon`}
-			className={cn(
-				"shrink-0",
-				props.onClick ? "cursor-pointer" : undefined,
-				className,
-			)}
+			className={cn("shrink-0", className)}
+			aria-label={onClick ? undefined : label}
 			{...props}
 		/>
+	);
+	return onClick ? (
+		<button
+			type="button"
+			className="shrink-0 cursor-pointer"
+			aria-label={label}
+			onClick={onClick}
+			{...props}
+		>
+			{icon}
+		</button>
+	) : (
+		icon
 	);
 };

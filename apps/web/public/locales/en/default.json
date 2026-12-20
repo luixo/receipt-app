@@ -63,6 +63,8 @@
 	},
 	"components": {
 		"clearInput": "Clear input",
+		"showPassword": "Show password",
+		"hidePassword": "Hide password",
 		"confirmModal": {
 			"yes": "Yes",
 			"no": "No",

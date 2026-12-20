@@ -57,6 +57,7 @@ const { useParams } = getPathHooks("/_protected/receipts/$id");
 export const ReceiptScreen = suspendedFallback(
 	() => {
 		const { id } = useParams();
+		const { t } = useTranslation("receipts");
 		const trpc = useTRPC();
 		const { data: receipt } = useSuspenseQuery(
 			trpc.receipts.get.queryOptions({ id }),
@@ -106,7 +107,12 @@ export const ReceiptScreen = suspendedFallback(
 								unsetEditing={unsetEditing}
 							/>
 						) : (
-							<Icon name="pencil" className="size-6" onClick={setEditing} />
+							<Icon
+								name="pencil"
+								aria-label={t("receipt.form.name.editButton")}
+								className="size-6"
+								onClick={setEditing}
+							/>
 						)
 					}
 				>

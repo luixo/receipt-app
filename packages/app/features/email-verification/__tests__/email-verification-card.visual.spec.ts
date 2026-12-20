@@ -3,21 +3,25 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
-test("Card on  user page", async ({
-	page,
-	mockBase,
-	emailVerificationCard,
-	expectScreenshotWithSchemes,
-}) => {
-	await mockBase();
-	await page.navigate({ to: "/user" });
-	await expect(emailVerificationCard).toBeVisible();
-	await expectScreenshotWithSchemes("user-page", {
-		locator: emailVerificationCard,
-		pixelsPreset: "surface",
-		shift: 8,
-	});
-});
+test(
+	"Card on user page",
+	onlyOn.biggest,
+	async ({
+		page,
+		mockBase,
+		emailVerificationCard,
+		expectScreenshotWithSchemes,
+	}) => {
+		await mockBase();
+		await page.navigate({ to: "/user" });
+		await expect(emailVerificationCard).toBeVisible();
+		await expectScreenshotWithSchemes("user-page", {
+			locator: emailVerificationCard,
+			pixelsPreset: "surface",
+			shift: 8,
+		});
+	},
+);
 
 test(
 	"Loading",

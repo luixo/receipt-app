@@ -7,6 +7,7 @@ import { FieldError } from "heroui-native/field-error";
 import { Input as InputRaw } from "heroui-native/input";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
+import { useTranslation } from "react-i18next";
 import { tv } from "tailwind-variants";
 
 import { Icon } from "~components/icons";
@@ -147,6 +148,7 @@ const InnerInput = ({
 		multiline,
 		variant,
 	});
+	const { t } = useTranslation("default");
 	const shouldRenderClearable = isClearable && Platform.OS !== "ios";
 	return (
 		<View onPress={onPress} className={slots.outer({ className })}>
@@ -196,6 +198,7 @@ const InnerInput = ({
 									{shouldRenderClearable ? (
 										<Icon
 											name="close"
+											aria-label={t("components.clearInput")}
 											className="size-6"
 											onClick={() => onValueChange?.("")}
 										/>

@@ -35,6 +35,7 @@
 		"form": {
 			"name": {
 				"label": "Receipt name",
+				"editButton": "Edit receipt name",
 				"saveButton": "Save receipt name"
 			},
 			"issued": {

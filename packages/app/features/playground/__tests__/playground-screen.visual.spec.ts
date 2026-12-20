@@ -390,8 +390,8 @@ test(
 		await openShowcaseTab("inputs");
 		const password = page.getByLabel("Password type");
 		const wrapper = page.getByTestId("input-wrapper").filter({ has: password });
-		const toggle = wrapper.getByRole("button");
-		await toggle.click();
+		await wrapper.getByRole("button", { name: "Show password" }).click();
+		await expect(password).toHaveAttribute("type", "text");
 		await page.mouse.move(0, 0);
 		await expectScreenshotWithSchemes("password-visible", {
 			locator: wrapper,
@@ -399,5 +399,7 @@ test(
 			shift: 10,
 			hideStickyMenu: true,
 		});
+		await wrapper.getByRole("button", { name: "Hide password" }).press("Space");
+		await expect(password).toHaveAttribute("type", "password");
 	},
 );
