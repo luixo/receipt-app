@@ -2,8 +2,8 @@ import type React from "react";
 
 import { useTranslation } from "react-i18next";
 
-import { ConfirmModal } from "~app/components/confirm-modal";
 import { Button } from "~components/button";
+import { ConfirmDialog } from "~components/confirm-dialog";
 import { Dropdown } from "~components/dropdown";
 import { Icon } from "~components/icons";
 import { Text } from "~components/text";
@@ -41,7 +41,7 @@ const RemoveComponent: React.FC<ComponentProps> = ({
 }) => {
 	const { t } = useTranslation("default");
 	return (
-		<ConfirmModal
+		<ConfirmDialog
 			onConfirm={onRemove}
 			isPending={mutation.isPending}
 			title={t("components.removeButton.title")}
@@ -49,7 +49,7 @@ const RemoveComponent: React.FC<ComponentProps> = ({
 			confirmText={t("components.removeButton.confirmText")}
 		>
 			{children}
-		</ConfirmModal>
+		</ConfirmDialog>
 	);
 };
 

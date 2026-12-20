@@ -16,7 +16,8 @@ type ToastsFixtures = {
 };
 
 export const toastsFixtures = test.extend<ToastsFixtures>({
-	toast: ({ page }, use) => use(page.getByRole("alertdialog")),
+	toast: ({ page }, use) =>
+		use(page.getByRole("region").getByRole("alertdialog")),
 	verifyToastTexts: async ({ clearToasts, toast }, use) => {
 		// Every toast is shown for at least 1 second
 		await use(

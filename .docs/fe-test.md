@@ -72,7 +72,8 @@ Fixture-provided locators available in every spec:
 | `loader`              | `[aria-label="Loading"]`                          |
 | `icon(name)`          | icon by its typed name, e.g. `icon("trash")`      |
 | `skeleton`            | active skeleton element                           |
-| `modal(title?)`       | `section[role="dialog"]`                          |
+| `modal(title?)`       | Modal dialogs and confirmation alert dialogs      |
+| `toast`               | Alert dialogs inside the toast region             |
 | `errorMessage(text?)` | `[data-testid="error-message"]`                   |
 | `emptyCard(text?)`    | `[data-testid="empty-card"]`                      |
 | `withLoader(locator)` | elements inside `locator` that contain the loader |

@@ -40,6 +40,7 @@ test("Dialog", async ({
 	await expectScreenshotWithSchemes("dialog", {
 		locator: acceptIntentionDialog,
 		pixelsPreset: "surface",
-		shift: 1,
+		shift: 8,
+		noStickyMenuMask: true,
 	});
 });

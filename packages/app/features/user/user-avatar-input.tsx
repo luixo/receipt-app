@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { doNothing } from "remeda";
 import { z } from "zod";
 
-import { ConfirmModal } from "~app/components/confirm-modal";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
@@ -14,6 +13,7 @@ import { useTRPC } from "~app/utils/trpc";
 import { Avatar } from "~components/avatar";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
+import { ConfirmDialog } from "~components/confirm-dialog";
 import { FileInput } from "~components/file-input";
 import { Icon } from "~components/icons";
 import { ImageCropper, getFormData } from "~components/image-cropper";
@@ -212,7 +212,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 							>
 								<Icon name="close" className="size-6" />
 							</Button>
-							<ConfirmModal
+							<ConfirmDialog
 								onConfirm={resetAvatar}
 								isPending={removeAvatarMutation.isPending}
 								title={t("avatar.remove.title")}
@@ -234,7 +234,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 										<Icon name="trash" className="size-6" />
 									</OnlyAvatarButton>
 								)}
-							</ConfirmModal>
+							</ConfirmDialog>
 							<form.Subscribe selector={(state) => state.values.avatar}>
 								{(selectedAvatar) => (
 									<>

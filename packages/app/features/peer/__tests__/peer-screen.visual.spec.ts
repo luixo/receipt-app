@@ -76,7 +76,7 @@ test(
 		await expectScreenshotWithSchemes("remove-confirmation-dialog", {
 			locator: removePeerDialog,
 			pixelsPreset: "surface",
-			shift: 1,
+			shift: 8,
 		});
 	},
 );

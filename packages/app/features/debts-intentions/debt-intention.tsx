@@ -62,7 +62,7 @@ export const DebtIntention: React.FC<Props> = ({
 	return (
 		<Card bodyClassName="gap-4" testID={testID}>
 			{intention.current ? (
-				<View className="flex-col gap-2 sm:flex-row">
+				<View className="flex-col gap-2 sm:flex-row sm:flex-wrap">
 					<View className="flex-row gap-2">
 						<Text
 							className={

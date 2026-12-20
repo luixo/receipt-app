@@ -145,12 +145,23 @@ test("Slider endpoints respond to the keyboard", async ({
 
 test("Confirm discarding unsaved changes", async ({
 	openShowcaseTab,
+	modalCross,
 	page,
-	modal,
+	toast,
 }) => {
 	await openShowcaseTab("dialog");
-	await page.getByRole("button", { name: "Discard changes" }).click();
-	await modal().getByRole("button", { name: "Discard", exact: true }).click();
+	const trigger = page.getByRole("button", { name: "Discard changes" });
+	await trigger.click();
+	const dialog = page.getByRole("alertdialog", { name: "Discard changes" });
+	await expect(dialog).toHaveAccessibleDescription(
+		"Your edits to this receipt will be lost.",
+	);
+	await expect(toast).toHaveCount(0);
+	await modalCross.click();
+	await expect(page.getByText("Editing resumed")).toBeVisible();
+	await expect(trigger).toBeFocused();
+	await trigger.press("Enter");
+	await dialog.getByRole("button", { name: "Discard", exact: true }).click();
 	await expect(page.getByText("Changes discarded")).toBeVisible();
 });
 

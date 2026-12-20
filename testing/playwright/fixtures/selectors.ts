@@ -29,16 +29,13 @@ export const selectorsFixtures = test.extend<SelectorsFixtures>({
 	},
 	modal: async ({ page }, use) => {
 		await use((title) =>
-			page.locator(`[role="dialog"]${title ? `[aria-label="${title}"]` : ""}`),
+			page.locator(
+				`:is([role="dialog"], [role="alertdialog"][aria-modal])${title ? `[aria-label="${title}"]` : ""}`,
+			),
 		);
 	},
-	modalCross: async ({ page }, use) => {
-		await use(
-			page
-				.locator(`section[role="dialog"]`)
-				.locator(`button[aria-label="Close"]`),
-		);
-	},
+	modalCross: ({ modal }, use) =>
+		use(modal().getByRole("button", { name: "Close", exact: true })),
 	errorMessage: async ({ page }, use) => {
 		await use((message) => {
 			const errorMessage = page.getByTestId("error-message");
