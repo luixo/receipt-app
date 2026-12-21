@@ -604,7 +604,7 @@ test.describe("Error handling", () => {
 			toPeerId: toPeer.id,
 			awaitCache: false,
 		});
-		await awaitCacheKey("peers.get", { success: 2 });
+		await awaitCacheKey("debts.getAllPeer", { error: 1 });
 		await expect(errorMessage(mockErrorMessage)).toBeVisible();
 	});
 
