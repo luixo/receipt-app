@@ -110,6 +110,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@aws-sdk/client-s3": "^3.1191.0",
+        "@fontsource-variable/inter": "5.3.2",
         "@heroui/react": "catalog:",
         "@oxiul/i18n": "catalog:",
         "@ra/app": "workspace:*",
@@ -312,6 +313,7 @@
         "jimp": "catalog:",
         "lighthouse": "^13.0.1",
         "playwright": "catalog:",
+        "playwright-core": "catalog:",
         "timekeeper": "catalog:",
         "uuid": "catalog:",
         "zod": "catalog:",
@@ -431,6 +433,7 @@
     "kysely": "^0.29.9",
     "oxfmt": "^0.83.0",
     "playwright": "1.66.0",
+    "playwright-core": "1.66.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-i18next": "18.0.3",
@@ -851,6 +854,8 @@
     "@floating-ui/dom": ["@floating-ui/dom@1.8.0", "", { "dependencies": { "@floating-ui/core": "^1.8.0", "@floating-ui/utils": "^0.2.12" } }, "sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
+
+    "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.2", "", {}, "sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A=="],
 
     "@formatjs/bigdecimal": ["@formatjs/bigdecimal@0.2.7", "", {}, "sha512-B4+XY/e4u5v261r3a37Kq2ax91gPZSKGyVpx8X5dygAggLlUz+6MeBpmAhaBFGB8WQ4JB1qD+QtKHk9aJkEb9Q=="],
 

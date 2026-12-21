@@ -7,11 +7,12 @@ import type {
 	TestInfo,
 } from "@playwright/test";
 import { expect, mergeTests } from "@playwright/test";
-import { Image } from "bun";
-import { Jimp, JimpMime } from "jimp";
+import { Image, file } from "bun";
+import { Jimp, JimpMime, PNGColorType, PNGFilterType, diff } from "jimp";
 import assert from "node:assert";
 import * as fs from "node:fs/promises";
 import path from "node:path";
+import { utils } from "playwright-core/lib/coreBundle";
 import { invert, isNonNullish, mapValues } from "remeda";
 
 import type { ColorMode } from "~app/utils/store/color-modes";
@@ -19,8 +20,9 @@ import type { ColorMode } from "~app/utils/store/color-modes";
 import { selectorsFixtures as selectorsTest } from "./selectors";
 import { toastsFixtures as toastsTest } from "./toasts";
 
-const FRAME_LENGTH = 33;
-const DELAY_FRAME_COUNT = 5;
+const RETRY_DELAY_MS = 165;
+const BASELINE_CONFIRMATION_MS = 500;
+const compareWebp = utils.getComparator("image/webp");
 
 const PROBE_LENGTH = 20;
 const MINIMUM_PROBE_RUN = 3;
@@ -199,15 +201,25 @@ const getImageBoundingBox = (image: JimpImage) => ({
 	y: 0,
 });
 
-const joinImagesHorizontally = async (buffers: Buffer[], color: number) => {
-	const images = await Promise.all(
-		buffers.map((buffer) => Jimp.fromBuffer(buffer)),
-	);
+const joinImagesHorizontally = (images: JimpImage[], color: number) => {
 	const width = images.reduce((sum, image) => sum + image.width, 0);
 	const height = Math.max(...images.map((image) => image.height));
 	const canvas = new Jimp({ width, height, color });
 	images.reduce((offsetX, image) => {
-		canvas.composite(image, offsetX, 0);
+		if (image.colorSpace !== canvas.colorSpace || image.hasAlpha()) {
+			canvas.composite(image, offsetX, 0);
+		} else {
+			// Opaque screenshots can be copied one RGBA row at a time without blending.
+			const rowBytes = image.width * 4;
+			for (let y = 0; y < image.height; y += 1) {
+				image.bitmap.data.copy(
+					canvas.bitmap.data,
+					(y * width + offsetX) * 4,
+					y * rowBytes,
+					(y + 1) * rowBytes,
+				);
+			}
+		}
 		return offsetX + image.width;
 	}, 0);
 	return canvas;
@@ -220,10 +232,53 @@ const withExpansion = (boundingBox: BoundingBox, expansion = 0) => ({
 	height: Math.min(boundingBox.height + 2 * expansion, Infinity),
 });
 
+type Capture = { buffer: Buffer; timestamp: number; image: JimpImage };
+
+const matchesConfirmation = async (initial: Capture, later: Buffer) => {
+	if (initial.buffer.equals(later)) {
+		return true;
+	}
+	const before = initial.image;
+	const after = await Jimp.fromBuffer(later);
+	// Chromium can round border colors differently on a later repaint.
+	return (
+		before.width === after.width &&
+		before.height === after.height &&
+		diff(before, after, { threshold: 0.01, includeAA: true }).percent === 0
+	);
+};
+
+const captureForSnapshot = async (
+	testInfo: TestInfo,
+	name: string,
+	comparison: Parameters<typeof compareWebp>[2],
+	capture: (confirmBaseline: boolean) => Promise<Buffer>,
+) => {
+	const { updateSnapshots } = testInfo.config;
+	if (testInfo.project.ignoreSnapshots || updateSnapshots === "none") {
+		return capture(false);
+	}
+	const baseline = file(testInfo.snapshotPath(name));
+	if (!(await baseline.exists())) {
+		return capture(true);
+	}
+	const snapshot = await capture(false);
+	if (updateSnapshots !== "changed" && updateSnapshots !== "all") {
+		return snapshot;
+	}
+	// toMatchSnapshot writes immediately in update mode, so check its write condition first.
+	const expected = Buffer.from(await baseline.arrayBuffer());
+	const needsUpdate =
+		updateSnapshots === "all"
+			? !snapshot.equals(expected)
+			: compareWebp(snapshot, expected, comparison) !== null;
+	return needsUpdate ? capture(true) : snapshot;
+};
+
 const stableScreenshot = async (
 	{
 		page,
-		delayBetweenShots = FRAME_LENGTH * DELAY_FRAME_COUNT,
+		delayBetweenShots = RETRY_DELAY_MS,
 		locator,
 		expandPixels,
 		getExpectedPixels,
@@ -239,114 +294,101 @@ const stableScreenshot = async (
 	{
 		testInfo,
 		screenshotsDir,
+		baselineName,
 	}: {
 		testInfo: TestInfo;
 		screenshotsDir: string;
+		baselineName?: string;
 	},
-): Promise<Buffer> => {
-	let isTimedOut = false;
-	if (options.timeout) {
-		setTimeout(() => {
-			isTimedOut = true;
-		}, options.timeout);
-	}
-	let prevScreenshot: { buffer: Buffer; timestamp: number } | undefined =
-		undefined;
-	let screenshot: { buffer: Buffer; timestamp: number } | undefined = undefined;
-	let errors: string[] = [];
-	const checks = ["pixels", "stable"] satisfies ("pixels" | "stable")[];
-	const makeScreenshot = async (bbox: BoundingBox | undefined) => ({
-		buffer: await page.screenshot({
-			scale: "css",
-			clip: bbox,
-			...options,
-		}),
-		timestamp: performance.now(),
-	});
-	while (checks.length !== 0) {
-		const clipBoundingBox = locator
+): Promise<JimpImage> => {
+	const capture = async () => {
+		const clip = locator
 			? withExpansion(
 					await mergeClip(Array.isArray(locator) ? locator : [locator]),
 					expandPixels,
 				)
 			: undefined;
-		// see https://github.com/microsoft/TypeScript/issues/9998
-		// "bad behavior on locals" section
-		// oxlint-disable-next-line typescript/no-unnecessary-condition
-		if (isTimedOut) {
-			if (checks.includes("pixels") && prevScreenshot) {
-				const image = await Jimp.fromBuffer(prevScreenshot.buffer);
-				const failedScreenshotPath = path.join(
-					screenshotsDir,
-					path.relative(
-						rootDir,
-						testInfo.snapshotPath("failed-screenshot.png", {
-							kind: "screenshot",
-						}),
-					),
-				);
-				await fs.mkdir(path.dirname(failedScreenshotPath), { recursive: true });
-				await image.write(failedScreenshotPath);
-				errors.push(
-					`Use \`open ${path.relative(rootDir, failedScreenshotPath)}\` to see the failed screenshot`,
-				);
-				const pixels = Array.from(
-					{ length: Math.min(PROBE_LENGTH, image.width, image.height) },
-					(_, coordinate) =>
-						`#${image.getPixelColor(coordinate, coordinate).toString(16).padStart(8, "0")}`,
-				);
-				errors.push(getPixelProbeHint(pixels, colorMode));
+		const buffer = await page.screenshot({ scale: "css", clip, ...options });
+		return { buffer, clip, timestamp: performance.now() };
+	};
+	const deadline = options.timeout
+		? performance.now() + options.timeout
+		: Infinity;
+	let previous: Capture | undefined = undefined;
+	let pixelErrors: string[] = [];
+	while (performance.now() < deadline) {
+		const { buffer, clip, timestamp } = await capture();
+		if (
+			previous &&
+			pixelErrors.length === 0 &&
+			previous.timestamp !== timestamp &&
+			previous.buffer.equals(buffer)
+		) {
+			if (baselineName) {
+				// Give late UI changes a chance to appear before writing a baseline.
+				// oxlint-disable-next-line playwright/no-wait-for-timeout
+				await page.waitForTimeout(BASELINE_CONFIRMATION_MS);
+				const confirmation = await capture();
+				if (!(await matchesConfirmation(previous, confirmation.buffer))) {
+					await testInfo.attach(`${colorMode}-initial`, {
+						body: buffer,
+						contentType: "image/png",
+					});
+					await testInfo.attach(`${colorMode}-later`, {
+						body: confirmation.buffer,
+						contentType: "image/png",
+					});
+					throw new Error(
+						`The ${colorMode} screenshot for "${baselineName}" changed before saving. Assert the intended UI state before taking the screenshot.`,
+					);
+				}
 			}
-			throw new Error(
-				["Timeout while waiting for a screenshot", ...errors].join("\n"),
-			);
+			return previous.image;
 		}
-		const [firstCheck] = checks;
-		switch (firstCheck) {
-			case "pixels": {
-				prevScreenshot = await makeScreenshot(clipBoundingBox);
-				const image = await Jimp.fromBuffer(prevScreenshot.buffer);
-				const boundingBox = clipBoundingBox || getImageBoundingBox(image);
-				errors = getPixelMatchErrors({
-					image,
-					boundingBox,
-					getExpectedPixels,
-					colorMode,
-					expandPixels,
-				});
-				if (errors.length === 0) {
-					checks.shift();
-				}
-				break;
-			}
-			case "stable":
-				if (!prevScreenshot) {
-					prevScreenshot = await makeScreenshot(clipBoundingBox);
-					break;
-				}
-				if (screenshot) {
-					prevScreenshot = screenshot;
-				}
-				screenshot = await makeScreenshot(clipBoundingBox);
-				if (
-					prevScreenshot.buffer.equals(screenshot.buffer) &&
-					prevScreenshot.timestamp !== screenshot.timestamp
-				) {
-					checks.shift();
-				} else {
-					errors = [`Can't stabilize ${colorMode} screenshot`];
-				}
-				break;
-			case undefined:
-				break;
+		const changed = previous !== undefined && pixelErrors.length === 0;
+		const image = await Jimp.fromBuffer(buffer);
+		previous = { buffer, timestamp, image };
+		pixelErrors = getPixelMatchErrors({
+			image,
+			boundingBox: clip || getImageBoundingBox(image),
+			getExpectedPixels,
+			colorMode,
+			expandPixels,
+		});
+		if (changed || pixelErrors.length !== 0) {
+			// Give the browser time to repaint after a pixel or stability mismatch.
+			// oxlint-disable-next-line playwright/no-wait-for-timeout
+			await page.waitForTimeout(delayBetweenShots);
 		}
-		// This is experimental value to get color mode properly changed
-		// oxlint-disable-next-line playwright/no-wait-for-timeout
-		await page.waitForTimeout(delayBetweenShots);
 	}
-	// We definitely went through screenshotting this time
-	// oxlint-disable-next-line typescript/no-non-null-assertion
-	return (screenshot || prevScreenshot)!.buffer;
+	if (pixelErrors.length !== 0 && previous) {
+		const { image } = previous;
+		const failedScreenshotPath = path.join(
+			screenshotsDir,
+			path.relative(
+				rootDir,
+				testInfo.snapshotPath("failed-screenshot.png", {
+					kind: "screenshot",
+				}),
+			),
+		);
+		await fs.mkdir(path.dirname(failedScreenshotPath), { recursive: true });
+		await image.write(failedScreenshotPath);
+		pixelErrors.push(
+			`Use \`open ${path.relative(rootDir, failedScreenshotPath)}\` to see the failed screenshot`,
+		);
+		const pixels = Array.from(
+			{ length: Math.min(PROBE_LENGTH, image.width, image.height) },
+			(_, coordinate) =>
+				`#${image.getPixelColor(coordinate, coordinate).toString(16).padStart(8, "0")}`,
+		);
+		pixelErrors.push(getPixelProbeHint(pixels, colorMode));
+	} else {
+		pixelErrors.push(`Can't stabilize ${colorMode} screenshot`);
+	}
+	throw new Error(
+		["Timeout while waiting for a screenshot", ...pixelErrors].join("\n"),
+	);
 };
 
 type GetExpectedPixels = (options: {
@@ -436,11 +478,15 @@ export const screenshotsFixtures = test.extend<
 					);
 				}
 				try {
+					const snapshotName = `${name}.webp`;
 					const stickyMenuBoundingBox =
 						noStickyMenuMask || hideStickyMenu
 							? null
 							: await stickyMenu.boundingBox();
-					const getImage = async (colorMode: ColorMode) => {
+					const getImage = async (
+						colorMode: ColorMode,
+						confirmBaseline: boolean,
+					) => {
 						await page.emulateMedia({ colorScheme: colorMode });
 						const maskPixels = [
 							noStickyMenuMask || hideStickyMenu
@@ -474,25 +520,38 @@ export const screenshotsFixtures = test.extend<
 								],
 							},
 							colorMode,
-							{ testInfo, screenshotsDir },
+							{
+								testInfo,
+								screenshotsDir,
+								baselineName: confirmBaseline ? snapshotName : undefined,
+							},
 						);
 					};
-					const lightImage = await getImage("light");
-					const darkImage = await getImage("dark");
+					const takeSnapshot = async (confirmBaseline: boolean) => {
+						const lightImage = await getImage("light", confirmBaseline);
+						const darkImage = await getImage("dark", confirmBaseline);
+						const mergedImage = joinImagesHorizontally(
+							[lightImage, darkImage],
+							0x00_ff_00_ff,
+						);
+						// This PNG is only an intermediate for the lossless WebP encoder.
+						const png = await mergedImage.getBuffer(JimpMime.png, {
+							colorType: PNGColorType.COLOR_ALPHA,
+							filterType: PNGFilterType.NONE,
+							deflateLevel: 1,
+							deflateStrategy: 0,
+						});
+						return new Image(png).webp({ lossless: true }).buffer();
+					};
 
-					const mergedImage = await joinImagesHorizontally(
-						[lightImage, darkImage],
-						0x00_ff_00_ff,
+					const comparison = { maxDiffPixelRatio, maxDiffPixels, threshold };
+					const snapshot = await captureForSnapshot(
+						testInfo,
+						snapshotName,
+						comparison,
+						takeSnapshot,
 					);
-					const png = await mergedImage.getBuffer(JimpMime.png);
-					const snapshot = await new Image(png)
-						.webp({ lossless: true })
-						.buffer();
-					expect.soft(snapshot).toMatchSnapshot(`${name}.webp`, {
-						maxDiffPixelRatio,
-						maxDiffPixels,
-						threshold,
-					});
+					expect.soft(snapshot).toMatchSnapshot(snapshotName, comparison);
 				} finally {
 					try {
 						for (const styleHandle of styleHandles) {

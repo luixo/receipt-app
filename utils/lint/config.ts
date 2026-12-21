@@ -375,6 +375,7 @@ export const config = getLintConfig({
 			"packages/app/heroui.ts",
 			"testing/vitest/global.setup.ts",
 			"testing/playwright/server-reporter.ts",
+			"testing/playwright/shard-reporter.ts",
 			"testing/playwright/global/**",
 		],
 		banBarrel: true,

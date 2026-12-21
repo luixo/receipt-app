@@ -7,6 +7,8 @@ const reportEnv = {
 		"${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref == 'refs/heads/main' && 'main' || format('run-{0}', github.run_id) }}",
 };
 
+const PLAYWRIGHT_SHARD_AMOUNT = 4;
+
 export const workflows: NonNullable<Config["workflows"]> = {
 	jobs: {
 		"replace-pr-number": {
@@ -119,7 +121,15 @@ echo "coverage=$COVERAGE" >> $GITHUB_OUTPUT
 			needs: "build",
 			strategy: {
 				"fail-fast": false,
-				matrix: { shardIndex: [1, 2, 3, 4, 5, 6], shardTotal: [6] },
+				matrix: {
+					shardIndex: [
+						1,
+						...Array.from({ length: PLAYWRIGHT_SHARD_AMOUNT - 1 }).map(
+							(_, index) => index + 2,
+						),
+					],
+					shardTotal: [PLAYWRIGHT_SHARD_AMOUNT],
+				},
 			},
 			container: {
 				image: "mcr.microsoft.com/playwright:v1.66.0",

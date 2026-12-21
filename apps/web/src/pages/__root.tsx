@@ -81,10 +81,6 @@ const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 				{getNativeCss()}
 				<link rel="icon" href="/favicon.svg" />
 				<link rel="stylesheet" href={appCss} />
-				<link
-					rel="stylesheet"
-					href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
-				/>
 				<HeadContent />
 			</head>
 			<body>

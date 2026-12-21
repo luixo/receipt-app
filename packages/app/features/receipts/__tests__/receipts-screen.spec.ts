@@ -468,6 +468,7 @@ test.describe("Selection and removal", () => {
 		receiptCheckbox,
 		removeReceiptsButton,
 		modal,
+		toast,
 		verifyToastTexts,
 		awaitCacheKey,
 		snapshotQueries,
@@ -493,6 +494,7 @@ test.describe("Selection and removal", () => {
 		await snapshotQueries(
 			async () => {
 				await removeReceiptsButton.click();
+				await expect(toast).toBeVisible();
 				await expect(modal()).toBeHidden();
 				await awaitCacheKey("receipts.remove", { pending: 1 });
 				await expect(receiptCheckbox.first()).toBeDisabled();

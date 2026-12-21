@@ -4,6 +4,8 @@ Before working on tests, you need to pre-build the server (`bun run web:build --
 
 No `.env` or app credentials are needed. Playwright sets `FRONTEND_TESTING=true` and `BACKEND_TESTING=false` and provides dummy values from `testing/utils/src/env.ts`. Both the Bun test runner and the Node web server validate the web environment. Set `COVERAGE=true` to collect browser and server coverage.
 
+With `--shard`, `testing/playwright/shard-reporter.ts` divides Lighthouse audits and the remaining tests separately so each runner gets a share of the slower audits. Runs with only one of those groups use Playwright's default sharding. Use `bun run frontend:test --list --shard=1/4` to inspect the first shard. Passing `--reporter` replaces the configured reporters, including this policy.
+
 ## File conventions
 
 - Functional tests: `*.spec.ts` (all files except `*.visual.spec.ts`).
@@ -17,6 +19,19 @@ No `.env` or app credentials are needed. Playwright sets `FRONTEND_TESTING=true`
 - **Visual tests may be run and their snapshots updated directly on a Linux host (which is true for most agents)**
 - **On non-Linux machines, run and update snapshots via Docker only.** Local browsers render differently per OS/arch than CI image, so running or `--update-snapshots`-ing outside Linux produces diffs.
 - **The build itself stays on the host**, Docker (when needed) is only used to run/update the tests against that build.
+
+For a new screenshot, wait for the content that identifies the intended state. For an intentional loading state, hold the request with `api.createPause()` and check that the loader is visible. A pending request can outlast any screenshot check.
+
+`--update-snapshots` (shorthand for `--update-snapshots=changed`) compares the combined WebP against the existing baseline using Playwright’s normal pixel tolerances. Matching images skip the extra wait. `--update-snapshots=all` uses byte equality, so even visually equivalent images can be replaced.
+
+If the image needs replacing, the helper recaptures both themes before saving. Missing baselines go straight to this step. In each theme, the helper confirms two identical captures with a third capture 500 ms later. Only this extra check allows slight color rounding (`threshold: 0.01`). If the size or visible content changes, the test attaches both images and stops before writing the baseline.
+
+Create the missing image, review both halves, then repeat the test with updates and retries disabled:
+
+```sh
+PW_SERVER=true bun run frontend:test confirm-email-screen.visual.spec.ts -g 'Empty card on error' --update-snapshots=missing --retries=0
+PW_SERVER=true bun run frontend:test confirm-email-screen.visual.spec.ts -g 'Empty card on error' --update-snapshots=none --retries=0 --repeat-each=5
+```
 
 To run visual tests in the same Docker image as CI:
 
@@ -86,6 +101,7 @@ Fixture-provided locators available in every spec:
 ## Visual test quirks
 
 - `expectScreenshotWithSchemes(name, opts)` — takes a screenshot in both light and dark mode, joins them side-by-side, and compares to a named snapshot. No visible toasts are allowed before calling. Masks the sticky menu by default. Pass `locator` to clip to a specific element.
+- The web build bundles a pinned version of Inter. When upgrading `@fontsource-variable/inter`, check visual snapshots across browsers and keep `apps/web/public/inter-license.txt` in sync with its license.
 - When using a locator, always use a named locator fixture defined in `utils.ts` (e.g. `avatarForm`) rather than inline expressions like `page.locator("form").first()`. This keeps visual tests readable and lets fixture names serve as stable contracts.
 - Visual snapshots live in `*-snapshots/` directories next to the spec.
 - When clipping to an element with rounded corners or shadows (e.g., a `Card`), use `pixelsPreset` and `shift` to probe a solid pixel.

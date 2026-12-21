@@ -119,6 +119,7 @@ export default defineConfig({
 			? ([["blob"], ["dot"], ["github"]] as const)
 			: ([["html", { open: "never" }], ["list"]] as const)),
 		["./server-reporter.ts"],
+		["./shard-reporter.ts"],
 	],
 	/* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
 	use: {
