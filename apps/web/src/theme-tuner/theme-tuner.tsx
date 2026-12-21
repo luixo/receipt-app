@@ -1,20 +1,23 @@
 import React from "react";
 
-import { entries, keys, omit } from "remeda";
+import { entries, isDeepEqual, keys, mapValues, omit } from "remeda";
 
 import { useColorModes } from "~app/hooks/use-color-modes";
 import { Icon } from "~components/icons";
 import { cn } from "~components/utils";
 
-import type { Color, Colors, Sizes, Token } from "./tokens";
+import { ColorPicker } from "./color-picker";
+import { presets } from "./presets";
+import type { Color, Colors, Palette, Sizes, Token } from "./tokens";
 import {
-	channelGradient,
 	colorCss,
 	dimensions,
+	maxChroma,
 	paddings,
 	parents,
 	readDimensions,
 	readPalette,
+	resolveColor,
 	sizeCss,
 } from "./tokens";
 
@@ -28,7 +31,6 @@ type ControlProps = {
 	max: number;
 	step?: number;
 	unit?: string;
-	gradient?: string;
 	onChange: (value: number) => void;
 	onReset?: () => void;
 	isDefault?: boolean;
@@ -41,13 +43,51 @@ const Control: React.FC<ControlProps> = ({
 	max,
 	step = 1,
 	unit = "px",
-	gradient,
 	onChange,
 	onReset,
 	isDefault,
 }) => {
 	const [draft, setDraft] = React.useState<string>();
 	const id = React.useId();
+	const input = (
+		<span
+			className={cn(
+				"flex items-center rounded-lg bg-zinc-100 px-2 tabular-nums dark:bg-zinc-800",
+				onReset ? "w-16" : "w-20",
+			)}
+		>
+			<input
+				aria-label={label}
+				type="number"
+				className="h-8 min-w-0 flex-1 [appearance:textfield] text-right [&::-webkit-inner-spin-button]:appearance-none"
+				min={min}
+				max={max}
+				step={step}
+				value={draft ?? value}
+				onChange={({ currentTarget }) => {
+					setDraft(currentTarget.value);
+					if (currentTarget.value !== "" && currentTarget.validity.valid) {
+						onChange(currentTarget.valueAsNumber);
+					}
+				}}
+				onKeyDown={(event) => {
+					if (event.key === "Enter") {
+						event.currentTarget.blur();
+					}
+				}}
+				onBlur={() => setDraft(undefined)}
+			/>
+			<span className="ml-1 text-zinc-500 dark:text-zinc-400">{unit}</span>
+		</span>
+	);
+	if (!onReset) {
+		return (
+			<label className="flex flex-col gap-1">
+				{label}
+				{input}
+			</label>
+		);
+	}
 	return (
 		<div className="flex items-center gap-1 sm:gap-2">
 			<label htmlFor={id} className="w-19 shrink-0">
@@ -56,59 +96,23 @@ const Control: React.FC<ControlProps> = ({
 			<input
 				id={id}
 				type="range"
-				className={cn(
-					"min-w-0 flex-1 cursor-pointer accent-blue-600",
-					gradient
-						? "h-2.5 appearance-none rounded-full ring-1 ring-zinc-500/25 [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-zinc-800 [&::-webkit-slider-thumb]:shadow-sm"
-						: "h-8",
-				)}
-				style={{ backgroundImage: gradient }}
+				className="h-8 min-w-0 flex-1 cursor-pointer accent-blue-600"
 				min={min}
 				max={max}
 				step={step}
 				value={value}
 				onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
 			/>
-			<div
-				className={cn(
-					"flex items-center rounded-lg bg-zinc-100 px-2 tabular-nums dark:bg-zinc-800",
-					gradient ? "w-20" : "w-16",
-				)}
+			{input}
+			<button
+				type="button"
+				className={smallButton}
+				title={`Reset ${label}`}
+				onClick={onReset}
+				disabled={isDefault}
 			>
-				<input
-					aria-label={label}
-					type="number"
-					className="h-8 min-w-0 flex-1 [appearance:textfield] text-right [&::-webkit-inner-spin-button]:appearance-none"
-					min={min}
-					max={max}
-					step={step}
-					value={draft ?? value}
-					onChange={({ currentTarget }) => {
-						setDraft(currentTarget.value);
-						if (currentTarget.value !== "" && currentTarget.validity.valid) {
-							onChange(currentTarget.valueAsNumber);
-						}
-					}}
-					onKeyDown={(event) => {
-						if (event.key === "Enter") {
-							event.currentTarget.blur();
-						}
-					}}
-					onBlur={() => setDraft(undefined)}
-				/>
-				<span className="ml-1 text-zinc-500 dark:text-zinc-400">{unit}</span>
-			</div>
-			{onReset ? (
-				<button
-					type="button"
-					className={smallButton}
-					title={`Reset ${label}`}
-					onClick={onReset}
-					disabled={isDefault}
-				>
-					<Icon name="refresh" className="size-3.5" />
-				</button>
-			) : null}
+				<Icon name="refresh" className="size-3.5" />
+			</button>
 		</div>
 	);
 };
@@ -126,14 +130,14 @@ const swatches = [
 ] as const;
 const channels = {
 	l: { label: "Lightness", step: 0.01, max: 100, unit: "%" },
-	c: { label: "Chroma", step: 0.0001, max: 0.4, unit: "" },
+	c: { label: "Chroma", step: 0.0001, max: maxChroma, unit: "" },
 	h: { label: "Hue", step: 0.01, max: 360, unit: "°" },
 };
 
 type ColorProps = {
 	token: Token;
 	setToken: (token: Token) => void;
-	color: Color;
+	palette: Palette;
 	onChange: (value: Color) => void;
 	onReset: () => void;
 };
@@ -141,11 +145,12 @@ type ColorProps = {
 const ColorControls: React.FC<ColorProps> = ({
 	token,
 	setToken,
-	color,
+	palette,
 	onChange,
 	onReset,
 }) => {
 	const parent = parents[token];
+	const color = palette[token];
 	return (
 		<>
 			<div className="mb-1 flex justify-between">
@@ -203,20 +208,28 @@ const ColorControls: React.FC<ColorProps> = ({
 					"OKLCH base color"
 				)}
 			</p>
-			{entries(channels).map(([channel, control]) => {
-				const max = parent && channel === "h" ? 180 : control.max;
-				return (
-					<Control
-						key={`${token}:${channel}`}
-						{...control}
-						min={parent ? -max : 0}
-						max={max}
-						gradient={channelGradient(token, channel, color, max)}
-						value={color[channel]}
-						onChange={(value) => onChange({ ...color, [channel]: value })}
-					/>
-				);
-			})}
+			<div className="flex items-center gap-4">
+				<ColorPicker
+					color={color}
+					base={parent ? resolveColor(palette, parent) : undefined}
+					onChange={onChange}
+				/>
+				<div className="flex flex-col gap-2.5">
+					{entries(channels).map(([channel, control]) => {
+						const max = parent && channel === "h" ? 180 : control.max;
+						return (
+							<Control
+								key={`${token}:${channel}`}
+								{...control}
+								min={parent ? -max : 0}
+								max={max}
+								value={color[channel]}
+								onChange={(value) => onChange({ ...color, [channel]: value })}
+							/>
+						);
+					})}
+				</div>
+			</div>
 		</>
 	);
 };
@@ -261,9 +274,14 @@ const SizeControls: React.FC<SizeProps> = ({ sizes, defaults, setSizes }) => {
 	);
 };
 
-type Props = { original: Colors; defaults: ReturnType<typeof readDimensions> };
+const appPreset = "Receipt App";
+type PresetName = typeof appPreset | keyof typeof presets;
+type Props = {
+	themes: Record<PresetName, Colors>;
+	defaults: ReturnType<typeof readDimensions>;
+};
 
-const Panel: React.FC<Props> = ({ original, defaults }) => {
+const Panel: React.FC<Props> = ({ themes, defaults }) => {
 	const {
 		selected: [selected, setSelected, clearSelected],
 		system: [system],
@@ -274,13 +292,15 @@ const Panel: React.FC<Props> = ({ original, defaults }) => {
 	const [preview, setPreview] = React.useState(true);
 	const [tab, setTab] = React.useState<"Colors" | "Sizes" | "CSS">("Colors");
 	const [token, setToken] = React.useState<Token>("accent");
-	const [colors, setColors] = React.useState(original);
+	const [preset, setPreset] = React.useState<PresetName>(appPreset);
+	const [drafts, setDrafts] = React.useState(themes);
 	const [sizes, setSizes] = React.useState<Sizes>({});
-	const color = colors[mode][token];
+	const original = themes[appPreset];
+	const colors = drafts[preset];
 	const changeColor = (next: Color) =>
-		setColors({
-			...colors,
-			[mode]: { ...colors[mode], [token]: next },
+		setDrafts({
+			...drafts,
+			[preset]: { ...colors, [mode]: { ...colors[mode], [token]: next } },
 		});
 	const css = [
 		colorCss("light", colors.light, original.light),
@@ -368,14 +388,32 @@ const Panel: React.FC<Props> = ({ original, defaults }) => {
 						className="flex min-h-0 [scrollbar-width:thin] flex-col gap-2 overflow-y-auto overscroll-contain p-4 *:shrink-0"
 					>
 						{tab === "Colors" ? (
-							<ColorControls
-								key={mode}
-								token={token}
-								setToken={setToken}
-								color={color}
-								onChange={changeColor}
-								onReset={() => changeColor(original[mode][token])}
-							/>
+							<>
+								<label className="mb-1 flex items-center gap-3 font-medium">
+									Preset
+									<select
+										className="h-8 min-w-0 flex-1 rounded-lg bg-zinc-100 px-2 dark:bg-zinc-800"
+										value={preset}
+										onChange={(event) =>
+											setPreset(event.currentTarget.value as PresetName)
+										}
+									>
+										{keys(themes).map((name) => (
+											<option key={name} value={name}>
+												{name}
+											</option>
+										))}
+									</select>
+								</label>
+								<ColorControls
+									key={`${preset}:${mode}`}
+									token={token}
+									setToken={setToken}
+									palette={colors[mode]}
+									onChange={changeColor}
+									onReset={() => changeColor(themes[preset][mode][token])}
+								/>
+							</>
 						) : null}
 						{tab === "Sizes" ? (
 							<SizeControls
@@ -411,9 +449,10 @@ const Panel: React.FC<Props> = ({ original, defaults }) => {
 						<button
 							type="button"
 							className={smallButton}
-							disabled={!css}
+							disabled={!css && isDeepEqual(drafts, themes)}
 							onClick={() => {
-								setColors(original);
+								setPreset(appPreset);
+								setDrafts(themes);
 								setSizes({});
 							}}
 						>
@@ -437,10 +476,13 @@ export const ThemeTuner = () => {
 			ref={(node) => {
 				if (node) {
 					setTheme({
-						original: {
-							light: readPalette(node, "light"),
-							dark: readPalette(node, "dark"),
-						},
+						themes: mapValues(
+							{ [appPreset]: undefined, ...presets },
+							(preset) => ({
+								light: readPalette(node, "light", preset),
+								dark: readPalette(node, "dark", preset),
+							}),
+						),
 						defaults: readDimensions(),
 					});
 				}

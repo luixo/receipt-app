@@ -4,7 +4,11 @@ Run via `bun run web:dev`.
 
 ## HeroUI theme tuner
 
-Open `/playground?theme=tune` or add `theme=tune` to any page's search params. The panel stays open during navigation. The mode switch uses the app's color setting. Light and dark edits are separate; sizes apply to both. Dependent colors show signed OKLCH offsets from the linked parent token. Padding follows the spacing unit until overridden; reset a row to follow it again.
+Open `/playground?theme=tune` or add `theme=tune` to any page's search params. The panel stays open during navigation. The mode switch uses the app's color setting.
+
+Choose **Receipt App**, **GitHub Primer**, **Catppuccin** (Latte/Mocha) or **Nord**. Each preset keeps its own light and dark edits. Drag within the square to change chroma (right) and lightness (up), and around the ring to change hue. The picker shows the resulting color. For dependent tokens the numeric fields show signed OKLCH offsets from the linked parent.
+
+Sizes apply to every preset and both modes. Padding follows the spacing unit until overridden; reset a row to follow it again. **Reset color** restores the selected token's preset values. **Reset all** clears every preset's edits and sizing overrides and returns to Receipt App.
 
 Uncheck **Live preview** to compare with the original or minimize the panel to keep the preview. Copy the overrides from **CSS** before reloading or removing the parameter. Edits are in memory only.
 

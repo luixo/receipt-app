@@ -1,4 +1,96 @@
+import assert from "node:assert";
+
 import { expect, test } from "~tests/frontend/fixtures";
+
+test("Preset colors have independent edits and share sizing", async ({
+	api,
+	page,
+}) => {
+	await api.mockUtils.authPage();
+	await page.navigate({ to: "/playground", search: { theme: "tune" } });
+	const panel = page.getByRole("complementary", { name: "Theme tuner" });
+	const preset = panel.getByRole("combobox", { name: "Preset" });
+	const hue = panel.getByRole("spinbutton", { name: "Hue" });
+	const primary = page.getByRole("button", { name: "primary", exact: true });
+	await panel.getByRole("button", { name: "Sizes" }).click();
+	await panel.getByRole("spinbutton", { name: "Button X" }).fill("22");
+	await panel.getByRole("button", { name: "Colors" }).click();
+	await preset.selectOption("Catppuccin");
+	const latte = await hue.inputValue();
+	expect(Number(latte)).toBeCloseTo(297, 0);
+	await hue.fill("150");
+	await preset.selectOption("Nord");
+	expect(Number(await hue.inputValue())).toBeCloseTo(254, 0);
+	await preset.selectOption("GitHub Primer");
+	await expect(primary).toHaveCSS("padding-left", "22px");
+	await expect(primary).toHaveCSS(
+		"background-color",
+		/oklch\(0\.5399 .* 257\./,
+	);
+	await panel.getByRole("button", { name: "CSS" }).click();
+	const css = panel.getByLabel("Theme CSS");
+	await expect(css).toHaveValue(
+		/:root\.light[\s\S]*--focus: var\(--accent\)[\s\S]*:root\.dark/,
+	);
+	await expect(css).not.toHaveValue(/NaN|undefined/);
+	await panel.getByRole("button", { name: "Colors" }).click();
+	await panel.getByTitle("Switch color mode").click();
+	await expect(primary).toHaveCSS(
+		"background-color",
+		/oklch\(0\.7152 .* 253\./,
+	);
+	await preset.selectOption("Catppuccin");
+	expect(Number(await hue.inputValue())).toBeCloseTo(305, 0);
+	await panel.getByTitle("Switch color mode").click();
+	await expect(hue).toHaveValue("150");
+	await panel.getByTitle("Reset color").click();
+	await expect(hue).toHaveValue(latte);
+	await panel.getByRole("button", { name: "Reset all" }).click();
+	await expect(preset).toHaveValue("Receipt App");
+	await expect(panel.getByRole("button", { name: "Reset all" })).toBeDisabled();
+});
+
+test("The LC plane and hue ring update signed offsets from the selected parent", async ({
+	api,
+	page,
+}) => {
+	await api.mockUtils.authPage();
+	await page.navigate({ to: "/playground", search: { theme: "tune" } });
+	const panel = page.getByRole("complementary", { name: "Theme tuner" });
+	const token = panel.getByRole("combobox", { name: "Color token" });
+	const hue = panel.getByRole("spinbutton", { name: "Hue" });
+	const lightness = panel.getByRole("spinbutton", { name: "Lightness" });
+	const chroma = panel.getByRole("spinbutton", { name: "Chroma" });
+	await lightness.fill("60");
+	await chroma.fill("0.1");
+	await hue.fill("350");
+	await token.selectOption("focus");
+	const plane = await panel.getByTestId("lightness-chroma-plane").boundingBox();
+	assert.ok(plane);
+	await page.mouse.click(
+		plane.x + plane.width * 0.5,
+		plane.y + plane.height * 0.75,
+	);
+	expect(Number(await lightness.inputValue())).toBeCloseTo(-35, 0);
+	expect(Number(await chroma.inputValue())).toBeCloseTo(0.1, 2);
+	await expect(hue).toHaveValue("0");
+	const ring = await panel.getByTestId("hue-ring").boundingBox();
+	assert.ok(ring);
+	await page.mouse.move(ring.x + ring.width / 2, ring.y + ring.height * 0.05);
+	await page.mouse.down();
+	expect(Number(await hue.inputValue())).toBeCloseTo(10, 0);
+	await page.mouse.move(ring.x + ring.width * 0.95, ring.y + ring.height / 2);
+	await page.mouse.up();
+	expect(Number(await hue.inputValue())).toBeCloseTo(100, 0);
+	expect(Number(await lightness.inputValue())).toBeCloseTo(-35, 0);
+	await token.selectOption("accent");
+	await hue.fill("20");
+	await token.selectOption("focus");
+	const focus = panel.getByLabel("Preview --focus");
+	await expect(focus).toHaveCSS("background-color", / 120\)/);
+	await hue.press("ArrowUp");
+	await expect(focus).toHaveCSS("background-color", / 120\.01\)/);
+});
 
 test("The theme tuner keeps color offsets relative across edits and modes", async ({
 	api,

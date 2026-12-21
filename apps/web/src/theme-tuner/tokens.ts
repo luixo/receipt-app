@@ -41,15 +41,58 @@ export const parents = {
 } as const;
 
 export type Token = keyof typeof parents;
+type BaseToken = {
+	[K in Token]: (typeof parents)[K] extends null ? K : never;
+}[Token];
+type Pair = readonly [light: string, dark: string];
+export type Preset = Record<BaseToken, Pair> & Partial<Record<Token, Pair>>;
 export type Color = { l: number; c: number; h: number };
-type Palette = Record<Token, Color>;
+export type Palette = Record<Token, Color>;
 export type Colors = Record<ColorMode, Palette>;
 
-const round = (value: number, digits = 6) => Number(value.toFixed(digits));
+export const maxChroma = 0.4;
+export const round = (value: number, digits = 6) =>
+	Number(value.toFixed(digits));
 
-export const readPalette = (probe: HTMLElement, mode: ColorMode): Palette => {
+export const hueOffset = (hue: number, base: number) =>
+	round(((hue - base + 540) % 360) - 180);
+
+const relativeColor = (color: Color, base: Color): Color => ({
+	l: round(color.l - base.l),
+	c: round(color.c - base.c),
+	h: hueOffset(color.h, base.h),
+});
+
+export const resolveColor = (palette: Palette, token: Token): Color => {
+	const color = palette[token];
+	const parent = parents[token];
+	if (!parent) {
+		return color;
+	}
+	const base = resolveColor(palette, parent);
+	return {
+		l: Math.max(0, Math.min(100, base.l + color.l)),
+		c: Math.max(0, base.c + color.c),
+		h: (base.h + color.h + 360) % 360,
+	};
+};
+
+export const readPalette = (
+	probe: HTMLElement,
+	mode: ColorMode,
+	preset?: Preset,
+): Palette => {
+	probe.removeAttribute("style");
 	probe.classList.toggle("light", mode === "light");
 	probe.classList.toggle("dark", mode === "dark");
+	if (preset) {
+		for (const [name, parent] of entries(parents)) {
+			probe.style.setProperty(
+				`--${name}`,
+				preset[name]?.[mode === "light" ? 0 : 1] ?? `var(--${parent})`,
+			);
+		}
+	}
 	const style = getComputedStyle(probe);
 	const colors = mapValues(parents, (_, name) => {
 		// Let the browser resolve aliases and relative colors before reading the channels.
@@ -58,21 +101,12 @@ export const readPalette = (probe: HTMLElement, mode: ColorMode): Palette => {
 		return {
 			l: round(Number(l) * 100, 2),
 			c: round(Number(c), 4),
-			h: round(Number(h), 2),
+			h: h === "none" ? 0 : round(Number(h), 2),
 		};
 	});
-	return mapValues(parents, (parent, name) => {
-		const color = colors[name];
-		if (!parent) {
-			return color;
-		}
-		const base = colors[parent];
-		return {
-			l: round(color.l - base.l),
-			c: round(color.c - base.c),
-			h: round(((color.h - base.h + 540) % 360) - 180),
-		};
-	});
+	return mapValues(parents, (parent, name) =>
+		parent ? relativeColor(colors[name], colors[parent]) : colors[name],
+	);
 };
 
 const offset = (channel: string, delta: number) =>
@@ -86,29 +120,6 @@ const colorValue = ({ l, c, h }: Color, parent: Token | null) => {
 	return l === 0 && c === 0 && h === 0
 		? base
 		: `oklch(from ${base} ${offset("l", l / 100)} ${offset("c", c)} ${offset("h", h)})`;
-};
-
-export const channelGradient = (
-	token: Token,
-	channel: keyof Color,
-	color: Color,
-	max: number,
-) => {
-	const parent = parents[token];
-	if (channel === "h") {
-		// Show the hue wheel even for near-neutral colors.
-		const start = parent
-			? `oklch(from var(--${parent}) 0.7 0.16 calc(h + 180))`
-			: "oklch(70% 0.16 0)";
-		return `linear-gradient(to right in oklch longer hue, ${start}, ${start})`;
-	}
-	const stops = [0, 0.25, 0.5, 0.75, 1].map((position) =>
-		colorValue(
-			{ ...color, [channel]: (parent ? 2 * position - 1 : position) * max },
-			parent,
-		),
-	);
-	return `linear-gradient(to right in oklab, ${stops.join(", ")})`;
 };
 
 const rule = (selector: string, declarations: string[]) =>
