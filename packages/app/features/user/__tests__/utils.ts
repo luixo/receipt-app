@@ -94,6 +94,6 @@ export const test = originalTest.extend<Fixtures>({
 	passwordRetypeField: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Retype new password" })),
 
-	submitPasswordButton: ({ page }, use) =>
-		use(page.locator("button[type=submit]", { hasText: "Change password" })),
+	submitPasswordButton: ({ passwordForm }, use) =>
+		use(passwordForm.getByRole("button", { name: /Change password/ })),
 });

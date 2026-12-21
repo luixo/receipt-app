@@ -99,7 +99,7 @@ const CurrenciesPickerLoader = suspendedFallback<LoaderProps>(
 						<Button
 							onPress={() => onChange(code)}
 							variant={code === selectedCurrencyCode ? "primary" : "outline"}
-							title={code}
+							data-currency-code={code}
 							testID="currency-button"
 						>
 							{description}

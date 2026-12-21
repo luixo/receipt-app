@@ -170,7 +170,7 @@ test("Number input clamps edits to its bounds", async ({
 	page,
 }) => {
 	await openShowcaseTab("numbers");
-	const discount = page.getByLabel("Discount (0–100)");
+	const discount = page.getByRole("textbox", { name: "Discount (0–100)" });
 	await discount.fill("125");
 	await discount.blur();
 	await expect(discount).toHaveValue("100");

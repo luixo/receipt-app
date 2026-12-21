@@ -18,7 +18,7 @@ export const test = originalTest.extend<Fixtures>({
 		use((currencyCode) => {
 			const testIdLocator = "[data-testid='currency-button']";
 			const locator = currencyCode
-				? `${testIdLocator}[title="${currencyCode}"]`
+				? `${testIdLocator}[data-currency-code="${currencyCode}"]`
 				: testIdLocator;
 			return page.locator(locator);
 		}),

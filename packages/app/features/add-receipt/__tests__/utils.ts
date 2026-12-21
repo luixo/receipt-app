@@ -72,11 +72,7 @@ export const test = originalTest.extend<Fixtures>({
 		}),
 
 	addButton: ({ page }, use) =>
-		use(
-			page.locator("button[type=submit]", {
-				hasText: "Add receipt",
-			}),
-		),
+		use(page.getByRole("button", { name: /Add receipt/ })),
 
 	nameInput: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Receipt name*" })),

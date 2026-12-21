@@ -30,15 +30,15 @@ test("Lists top currencies", async ({
 
 	const restCurrencyButtonCodes = await currencyButton()
 		.and(currenciesPicker.locator('[data-testid="divider"] ~ button'))
-		.evaluateAll((buttons) =>
-			buttons.map((button) => button.getAttribute("title")),
+		.evaluateAll((buttons: HTMLButtonElement[]) =>
+			buttons.map((button) => button.dataset.currencyCode),
 		);
 	const topCurrencyButtonCodes = await currencyButton()
 		.and(
 			currenciesPicker.locator('button:not([data-testid="divider"] ~ button)'),
 		)
-		.evaluateAll((buttons) =>
-			buttons.map((button) => button.getAttribute("title")),
+		.evaluateAll((buttons: HTMLButtonElement[]) =>
+			buttons.map((button) => button.dataset.currencyCode),
 		);
 
 	const topCurrencyCodes = topCurrencies.map(
