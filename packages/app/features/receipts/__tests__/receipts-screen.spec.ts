@@ -318,7 +318,7 @@ test.describe("Sorting and filters", () => {
 		});
 		await expect(emptyCard("You have no receipts")).toBeVisible();
 		await emptyCard("You have no receipts")
-			.getByRole("button", { name: "Add receipt" })
+			.getByRole("link", { name: "Add receipt" })
 			.click();
 		await page.expectUrl({ to: "/receipts/add" });
 	});

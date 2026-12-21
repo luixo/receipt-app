@@ -61,7 +61,7 @@ test("Empty state add button navigates to add peer screen", async ({
 	await page.navigate({ to: "/peers" });
 
 	await emptyCard("You have no peers")
-		.getByRole("button", { name: "Add peer" })
+		.getByRole("link", { name: "Add peer" })
 		.click();
 	await page.expectUrl({ to: "/peers/add" });
 });

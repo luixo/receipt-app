@@ -30,11 +30,9 @@ test("On load", async ({
 		async () => {
 			await page.navigate({ to: "/debts/peer/$id", params: { id: peer.id } });
 			await expect(
-				page.getByRole("button", { name: "Transfer debts" }),
+				page.getByRole("link", { name: "Transfer debts" }),
 			).toBeVisible();
-			await expect(
-				page.getByRole("button", { name: "Add debt" }),
-			).toBeVisible();
+			await expect(page.getByRole("link", { name: "Add debt" })).toBeVisible();
 			await expect(debtPreview).toHaveCount(debts.length);
 			await expect(debtAmount.first()).toHaveText(
 				formatCurrency(
@@ -57,7 +55,7 @@ test("Transfer link preserves the peer", async ({
 	const { debtPeer } = await mockDebts();
 	api.mockFirst("peers.suggest", { cursor: 0, count: 0, items: [] });
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
-	await page.getByRole("button", { name: "Transfer debts" }).click();
+	await page.getByRole("link", { name: "Transfer debts" }).click();
 	await page.expectUrl({
 		to: "/debts/transfer",
 		search: { from: debtPeer.id },
@@ -75,7 +73,7 @@ test("Add link preserves the peer", async ({
 }) => {
 	const { debtPeer } = await mockDebts();
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
-	await page.getByRole("button", { name: "Add debt" }).click();
+	await page.getByRole("link", { name: "Add debt" }).click();
 	await page.expectUrl({ to: "/debts/add", search: { peerId: debtPeer.id } });
 	await awaitCacheKey("currency.top");
 	await awaitCacheKey("peers.suggestTop", {

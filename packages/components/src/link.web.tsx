@@ -53,13 +53,19 @@ export const ButtonLink = createLink(
 	}: RightJoinProps<CreateLinkProps, React.ComponentProps<typeof Button>> &
 		Pick<React.ComponentProps<"a">, "href" | "onClick">) => {
 		const unavailable = disabled || isDisabled || isPending;
+		const anchorProps = {
+			role: "link",
+			...(unavailable
+				? { href: undefined, onClick: undefined, tabIndex: -1 }
+				: {}),
+		};
 		return (
 			<Button
 				{...props}
+				{...anchorProps}
 				as="a"
 				isDisabled={disabled || isDisabled}
 				isPending={isPending}
-				{...(unavailable ? { href: undefined, onClick: undefined } : {})}
 			/>
 		);
 	},

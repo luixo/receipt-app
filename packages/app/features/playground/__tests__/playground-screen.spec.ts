@@ -9,14 +9,15 @@ test("Disabled and loading button links have no destination", async ({
 }) => {
 	await openShowcaseTab("links");
 	const links = showcaseSection("ButtonLink");
-	await expect(links.getByText("Register", { exact: true })).toHaveAttribute(
-		"href",
-		"/register",
-	);
+	await expect(
+		links.getByRole("link", { name: "Register", exact: true }),
+	).toHaveAttribute("href", "/register");
 	for (const name of ["Disabled", "Registering"]) {
-		const link = links.getByText(name);
+		const link = links.getByRole("link", { name });
 		await expect(link).toBeVisible();
+		await expect(link).toBeDisabled();
 		await expect(link).not.toHaveAttribute("href");
+		await expect(link).toHaveAttribute("tabindex", "-1");
 	}
 	await expect(links.getByText("Registering").locator(loader)).toBeVisible();
 });

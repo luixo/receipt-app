@@ -195,7 +195,7 @@ test.describe("Header aside", () => {
 
 		api.mockFirst("currency.top", () => ({ items: [] }));
 		api.mockFirst("peers.suggestTop", () => ({ items: [] }));
-		await page.getByRole("button", { name: "Add debt" }).click();
+		await page.getByRole("link", { name: "Add debt" }).click();
 		await page.expectUrl({ to: "/debts/add" });
 	});
 
@@ -204,7 +204,7 @@ test.describe("Header aside", () => {
 		await page.navigate({ to: "/debts" });
 
 		api.mockFirst("peers.suggestTop", () => ({ items: [] }));
-		await page.getByRole("button", { name: "Transfer" }).click();
+		await page.getByRole("link", { name: "Transfer" }).click();
 		await page.expectUrl({ to: "/debts/transfer" });
 	});
 
