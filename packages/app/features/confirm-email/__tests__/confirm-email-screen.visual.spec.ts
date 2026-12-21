@@ -1,14 +1,16 @@
 import { TRPCError } from "@trpc/server";
 
-import { test } from "~tests/frontend/fixtures";
+import { expect, test } from "~tests/frontend/fixtures";
 
 test("Empty card on error", async ({
 	page,
 	api,
+	emptyCard,
 	expectScreenshotWithSchemes,
 }) => {
 	api.mockUtils.noAuthPage();
 	await page.navigate({ to: "/confirm-email" });
+	await expect(emptyCard("Something went wrong")).toBeVisible();
 	await expectScreenshotWithSchemes("empty");
 });
 

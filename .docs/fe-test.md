@@ -86,6 +86,7 @@ Fixture-provided locators available in every spec:
 ## Visual test quirks
 
 - `expectScreenshotWithSchemes(name, opts)` — takes a screenshot in both light and dark mode, joins them side-by-side, and compares to a named snapshot. No visible toasts are allowed before calling. Masks the sticky menu by default. Pass `locator` to clip to a specific element.
+- The web build bundles a pinned version of Inter. When upgrading `@fontsource-variable/inter`, check visual snapshots across browsers and keep `apps/web/public/inter-license.txt` in sync with its license.
 - When using a locator, always use a named locator fixture defined in `utils.ts` (e.g. `avatarForm`) rather than inline expressions like `page.locator("form").first()`. This keeps visual tests readable and lets fixture names serve as stable contracts.
 - Visual snapshots live in `*-snapshots/` directories next to the spec.
 - When clipping to an element with rounded corners or shadows (e.g., a `Card`), use `pixelsPreset` and `shift` to probe a solid pixel.
