@@ -16,6 +16,7 @@ test("Form", async ({
 	page,
 	nameInput,
 	dateInput,
+	fillDate,
 	currencyInput,
 	expectScreenshotWithSchemes,
 	fillCurrency,
@@ -26,11 +27,10 @@ test("Form", async ({
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"Add receipt",
 	);
+	const dateField = dateInput("Issued on");
 	await expectScreenshotWithSchemes("empty");
 	await nameInput.fill(faker.lorem.words());
-	await dateInput.fill(
-		Temporal.Now.plainDateISO().add({ months: 1 }).toString(),
-	);
+	await fillDate(dateField, Temporal.Now.plainDateISO().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	await expectScreenshotWithSchemes("filled");
 });
@@ -63,6 +63,7 @@ test("'receipts.add' mutation", async ({
 	addButton,
 	nameInput,
 	dateInput,
+	fillDate,
 	currencyInput,
 	faker,
 	fillCurrency,
@@ -77,11 +78,10 @@ test("'receipts.add' mutation", async ({
 		});
 	});
 
+	const dateField = dateInput("Issued on");
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(faker.lorem.words());
-	await dateInput.fill(
-		Temporal.Now.plainDateISO().add({ months: 1 }).toString(),
-	);
+	await fillDate(dateField, Temporal.Now.plainDateISO().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	const createPause = api.createPause();
 	api.mockFirst("receipts.add", async () => {

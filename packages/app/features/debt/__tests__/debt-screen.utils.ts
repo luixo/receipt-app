@@ -7,7 +7,6 @@ import { test as originalTest } from "./utils";
 type Fixtures = {
 	amountInput: Locator;
 	saveAmountButton: Locator;
-	dateInput: Locator;
 	noteInput: Locator;
 	saveNoteButton: Locator;
 	removeDebtButton: Locator;
@@ -23,9 +22,6 @@ export const test = originalTest.extend<Fixtures>({
 
 	saveAmountButton: ({ page }, use) =>
 		use(page.getByRole("button", { name: "Save debt amount" })),
-
-	dateInput: ({ page }, use) =>
-		use(page.getByRole("textbox", { name: "Date" })),
 
 	noteInput: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Debt note" })),

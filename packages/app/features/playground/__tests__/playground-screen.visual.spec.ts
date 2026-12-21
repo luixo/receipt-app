@@ -151,12 +151,17 @@ test.describe("Openables", () => {
 	test(
 		"Open date picker",
 		onlyOn.biggest,
-		async ({ page, openShowcaseTab, modal, expectScreenshotWithSchemes }) => {
+		async ({
+			page,
+			openShowcaseTab,
+			dateInput,
+			fillDate,
+			modal,
+			expectScreenshotWithSchemes,
+		}) => {
 			await openShowcaseTab("inputs");
-			const date = page
-				.getByRole("textbox", { name: "Date", exact: true })
-				.first();
-			await date.fill("2024-02-29");
+			const date = dateInput().first();
+			await fillDate(date, Temporal.PlainDate.from("2024-02-29"));
 			await date.click();
 			await page.mouse.move(0, 0);
 			await expectScreenshotWithSchemes("calendar", {

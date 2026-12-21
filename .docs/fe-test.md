@@ -116,6 +116,10 @@ Server runs at UTC / `ru-RU`; browser client is set to `America/Los_Angeles` / `
 Always call `await page.navigate({ to: '/debts/$id', params: { id: debtId } })` after all mocks are set up. Argument is strongly typed with project's navigations available.
 To verify current url use `await page.expectUrl(...)` with the same argument.
 
+## DateInput
+
+Use the `dateInput` locator fixture with `fillDate(field, date)` and `expectDate(field, date)`. Both accept a `Temporal.PlainDate`. Override `dateInputLabel` in the feature fixtures when the label differs from `"Date"`.
+
 ## NumberInput (react-aria)
 
 Always query `NumberInput` by ARIA role and label (otherwise your query will result in two inputs):

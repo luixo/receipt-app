@@ -1,16 +1,14 @@
 import { TRPCError } from "@trpc/server";
 
-import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
-const format = (date: Temporal.PlainDate) =>
-	date.toLocaleString(localSettings.locale, { dateStyle: "medium" });
-
 test("Issued date ignores unchanged values, rolls back on error and saves on retry", async ({
 	api,
-	page,
+	dateInput,
+	expectDate,
+	fillDate,
 	mockReceipt,
 	openReceipt,
 	snapshotQueries,
@@ -22,13 +20,13 @@ test("Issued date ignores unchanged values, rolls back on error and saves on ret
 		generatePeers: () => [],
 	});
 	await openReceipt(receipt);
-	const dateInput = page.getByRole("textbox", { name: "Date" });
 	const nextDate = receipt.issued.subtract({ days: 3 });
-	await expect(dateInput).toHaveValue(format(receipt.issued));
+	const dateField = dateInput();
+	await expectDate(dateField, receipt.issued);
 	await snapshotQueries(
 		async () => {
-			await dateInput.fill(receipt.issued.toString());
-			await expect(dateInput).toHaveValue(format(receipt.issued));
+			await fillDate(dateField, receipt.issued);
+			await expectDate(dateField, receipt.issued);
 		},
 		{ name: "unchanged" },
 	);
@@ -41,10 +39,10 @@ test("Issued date ignores unchanged values, rolls back on error and saves on ret
 	});
 	await snapshotQueries(
 		async () => {
-			await dateInput.fill(nextDate.toString());
+			await fillDate(dateField, nextDate);
 			await awaitCacheKey("receipts.update", { pending: 1 });
-			await expect(dateInput).toBeDisabled();
-			await expect(dateInput).toHaveValue(format(nextDate));
+			await expect(dateField).toBeDisabled();
+			await expectDate(dateField, nextDate);
 		},
 		{ name: "pending" },
 	);
@@ -53,18 +51,18 @@ test("Issued date ignores unchanged values, rolls back on error and saves on ret
 			pause.resolve();
 			await awaitCacheKey("receipts.update", { error: 1 });
 			await verifyToastTexts(`Error updating receipt: ${message}`);
-			await expect(dateInput).toHaveValue(format(receipt.issued));
-			await expect(dateInput).toBeEnabled();
+			await expectDate(dateField, receipt.issued);
+			await expect(dateField).toBeEnabled();
 		},
 		{ name: "rollback" },
 	);
 	api.mockFirst("receipts.update", undefined);
 	await snapshotQueries(
 		async () => {
-			await dateInput.fill(nextDate.toString());
+			await fillDate(dateField, nextDate);
 			await awaitCacheKey("receipts.update");
-			await expect(dateInput).toHaveValue(format(nextDate));
-			await expect(dateInput).toBeEnabled();
+			await expectDate(dateField, nextDate);
+			await expect(dateField).toBeEnabled();
 		},
 		{ name: "success" },
 	);

@@ -23,7 +23,6 @@ type Fixtures = {
 	amountInput: Locator;
 	amountInputWrapper: Locator;
 	currencyInput: Locator;
-	dateInput: Locator;
 	noteInput: Locator;
 	noteInputWrapper: Locator;
 	fillValidForm: (peer: Peer) => Promise<void>;
@@ -57,9 +56,6 @@ export const test = originalTest.extend<Fixtures>({
 		use(page.getByTestId("input-wrapper").filter({ has: amountInput })),
 
 	currencyInput: ({ page }, use) => use(page.locator('input[name="currency"]')),
-
-	dateInput: ({ page }, use) =>
-		use(page.getByRole("textbox", { name: "Date" })),
 
 	noteInput: ({ page }, use) =>
 		use(page.getByRole("textbox", { name: "Debt note" })),

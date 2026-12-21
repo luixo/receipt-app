@@ -7,6 +7,7 @@ import { test } from "./receipt-remove-button.utils";
 test("Empty receipt skips confirmation and restores editing on failure", async ({
 	api,
 	page,
+	dateInput,
 	icon,
 	mockReceipt,
 	openReceipt,
@@ -28,7 +29,6 @@ test("Empty receipt skips confirmation and restores editing on failure", async (
 		throw new TRPCError({ code: "FORBIDDEN", message });
 	});
 	await openReceipt(receipt);
-	const date = page.getByRole("textbox", { name: "Date" });
 	await snapshotQueries(
 		async () => {
 			await removalTrigger.click();
@@ -36,7 +36,7 @@ test("Empty receipt skips confirmation and restores editing on failure", async (
 			await awaitCacheKey("receipts.remove", { pending: 1 });
 			await expect(removeDialog).toBeHidden();
 			await expect(removalTrigger).toBeDisabled();
-			await expect(date).toBeDisabled();
+			await expect(dateInput()).toBeDisabled();
 			await expect(icon("pencil")).toBeHidden();
 			await verifyToastTexts("Removing receipt..");
 		},
@@ -48,7 +48,7 @@ test("Empty receipt skips confirmation and restores editing on failure", async (
 			await awaitCacheKey("receipts.remove", { error: 1 });
 			await verifyToastTexts(`Error removing receipt: ${message}`);
 			await page.expectUrl({ to: "/receipts/$id", params: { id: receipt.id } });
-			await expect(date).toBeEnabled();
+			await expect(dateInput()).toBeEnabled();
 			await expect(removalTrigger).toBeEnabled();
 			await expect(icon("pencil")).toBeVisible();
 		},

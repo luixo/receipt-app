@@ -29,7 +29,6 @@ type Fixtures = {
 	addButton: Locator;
 	nameInput: Locator;
 	nameInputWrapper: Locator;
-	dateInput: Locator;
 	addItemButton: Locator;
 	addItemForm: Locator;
 	itemName: Locator;
@@ -83,8 +82,6 @@ export const test = originalTest.extend<Fixtures>({
 		use(page.getByRole("textbox", { name: "Receipt name*" })),
 	nameInputWrapper: ({ page, nameInput }, use) =>
 		use(page.getByTestId("input-wrapper").filter({ has: nameInput })),
-	dateInput: ({ page }, use) =>
-		use(page.getByRole("textbox", { name: "Issued on" })),
 	addItemButton: ({ page }, use) =>
 		use(page.getByRole("button", { name: "Item", exact: true })),
 	addItemForm: ({ page }, use) =>

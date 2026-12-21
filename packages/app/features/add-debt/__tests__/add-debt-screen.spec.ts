@@ -201,7 +201,7 @@ test("'debts.add' mutation", async ({
 	);
 	await expect(addButton).toBeDisabled();
 	await expect(buttonWithLoader).toBeVisible();
-	for (const input of [amountInput, currencyInput, dateInput, noteInput]) {
+	for (const input of [amountInput, currencyInput, dateInput(), noteInput]) {
 		await expect(input).toBeDisabled();
 	}
 

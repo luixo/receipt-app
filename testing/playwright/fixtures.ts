@@ -6,6 +6,7 @@ import { cacheFixtures } from "./fixtures/cache";
 import { consoleFixtures } from "./fixtures/console";
 import { coverageFixtures } from "./fixtures/coverage";
 import { currencyFixtures } from "./fixtures/currency";
+import { dateInputFixtures } from "./fixtures/date-input";
 import { formFixtures } from "./fixtures/form";
 import { lighthouseFixtures } from "./fixtures/lighthouse";
 import { mockFixtures } from "./fixtures/mock";
@@ -20,6 +21,7 @@ import { tooltipFixtures } from "./fixtures/tooltip";
 export const test = mergeTests(
 	baseTest,
 	currencyFixtures,
+	dateInputFixtures,
 	mockFixtures,
 	tooltipFixtures,
 	screenshotsFixtures,
