@@ -38,7 +38,6 @@ export const EmailVerificationAlert: React.FC<Props> = ({
 					className="mt-2 self-start"
 					onPress={onResend}
 					isPending={isPending}
-					isDisabled={isPending}
 				>
 					{t("components.emailVerification.resendButton")}
 				</Button>

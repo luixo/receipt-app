@@ -69,7 +69,8 @@ export const Button: React.FC<ButtonProps> = (props) => {
 		const Component = as;
 		return <Component {...props} />;
 	}
-	const isDisabled = isDisabledRaw ?? sureGroupContext.isDisabled;
+	const isDisabled =
+		isPending || (isDisabledRaw ?? sureGroupContext.isDisabled);
 	const className = getButtonClassName(
 		{ fullWidth, className: rawClassName },
 		sureGroupContext,

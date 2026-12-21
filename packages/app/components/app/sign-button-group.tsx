@@ -3,7 +3,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, ButtonGroup } from "~components/button";
-import { Spinner } from "~components/spinner";
 import { cn } from "~components/utils";
 
 export type Direction = "positive" | "negative";
@@ -29,6 +28,7 @@ const SignButton: React.FC<
 			testID={testID ?? `sign-button-${direction}`}
 			variant={variant ?? (isSelected ? undefined : "outline")}
 			aria-pressed={isSelected}
+			isPending={isPending}
 			className={cn(
 				"flex-1",
 				direction === "positive"
@@ -41,11 +41,9 @@ const SignButton: React.FC<
 			)}
 			{...props}
 		>
-			{isPending ? (
-				<Spinner size="sm" />
-			) : (
-				(children ?? t(`components.signButtonGroup.${direction}`))
-			)}
+			{isPending
+				? null
+				: (children ?? t(`components.signButtonGroup.${direction}`))}
 		</Button>
 	);
 };

@@ -116,10 +116,13 @@ test("Typography preserves heading levels and inline code", async ({
 test("Only the enabled sign selector can change direction", async ({
 	openShowcaseTab,
 	page,
+	withLoader,
 }) => {
 	await openShowcaseTab("toggles");
 	const groups = page.getByTestId("sign-button-group");
-	await expect(groups.getByRole("button", { disabled: true })).toHaveCount(4);
+	const disabled = groups.getByRole("button", { disabled: true });
+	await expect(disabled).toHaveCount(4);
+	await expect(withLoader(disabled)).toHaveCount(2);
 	const negative = groups.getByRole("button", {
 		name: "they paid",
 		disabled: false,

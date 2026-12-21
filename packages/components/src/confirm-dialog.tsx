@@ -55,7 +55,6 @@ export const ConfirmDialog: React.FC<Props> = ({
 								close();
 								onConfirm();
 							}}
-							isDisabled={isPending}
 							isPending={isPending}
 						>
 							{yesText ?? t("components.confirmModal.yes")}
