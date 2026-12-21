@@ -9,10 +9,9 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
 import { noBatchContext, useTRPC } from "~app/utils/trpc";
 import { emailSchema, passwordSchema } from "~app/utils/validation";
+import { Alert } from "~components/alert";
 import { Button } from "~components/button";
-import { Card } from "~components/card";
 import { Input } from "~components/input";
-import { Text } from "~components/text";
 import { options as authLoginOptions } from "~mutations/auth/login";
 
 import { ResetPasswordModal } from "./reset-password-modal";
@@ -22,7 +21,7 @@ type Form = z.infer<typeof formSchema>;
 
 export const LoginScreen = () => {
 	const { bot, redirect: redirectUrl } = useSearchParams("__root__");
-	const { t } = useTranslation("login");
+	const { t } = useTranslation(["login", "default"]);
 	const trpc = useTRPC();
 	const navigate = useNavigate();
 	const push = usePush();
@@ -62,9 +61,11 @@ export const LoginScreen = () => {
 		<>
 			<PageHeader>{t("header")}</PageHeader>
 			{bot ? (
-				<Card className="bg-primary-50">
-					<Text>{t(`botAlert.${bot}`)}</Text>
-				</Card>
+				<Alert
+					status="accent"
+					title={t("titles.bot", { ns: "default" })}
+					description={t(`botAlert.${bot}`)}
+				/>
 			) : null}
 			<form.AppForm>
 				<form.Form className="flex flex-col gap-4">

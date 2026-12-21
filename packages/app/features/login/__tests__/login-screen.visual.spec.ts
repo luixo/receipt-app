@@ -11,9 +11,11 @@ test("Telegram login alert", async ({
 }) => {
 	api.mockUtils.noAuthPage();
 	await page.navigate({ to: "/login", search: { bot: "telegram" } });
-	await expect(
-		page.getByText("You're logging in to link your Telegram bot."),
-	).toBeVisible();
+	const alert = page.getByRole("alert", { name: "Bot linking" });
+	await expect(alert).toBeVisible();
+	await expect(alert).toHaveAccessibleDescription(
+		"You're logging in to link your Telegram bot.",
+	);
 	await expectScreenshotWithSchemes("telegram", {
 		noStickyMenuMask: true,
 	});
