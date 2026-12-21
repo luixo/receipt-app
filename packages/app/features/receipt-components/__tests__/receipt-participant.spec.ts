@@ -631,18 +631,26 @@ test.describe("Mutations", () => {
 		});
 		const [peer] = peers;
 		assert.ok(peer);
+		const requestReceived = api.createPause();
 		const pause = api.createPause();
 		const mockErrorMessage = `Mock "receiptParticipants.remove" error`;
 		api.mockFirst("receiptParticipants.remove", async () => {
+			requestReceived.resolve();
 			await pause.promise;
 			throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 		});
 		await openReceipt(receipt);
 		await openParticipantsPicker();
+		await awaitCacheKey("peers.suggestTop", 1);
+		const row = participantRow(peer.name);
+		await expect(row).toBeVisible();
 		await snapshotQueries(
 			async () => {
-				await participantRow(peer.name).getByTestId("remove-button").click();
+				await row.getByTestId("remove-button").click();
 				await awaitCacheKey("receiptParticipants.remove", { pending: 1 });
+				await requestReceived.promise;
+				await expect(row).not.toBeAttached();
+				await awaitCacheKey("peers.suggestTop", 2);
 			},
 			{ name: "remove-participant-pending" },
 		);
@@ -653,6 +661,7 @@ test.describe("Mutations", () => {
 				await verifyToastTexts(
 					`Error removing participant: ${mockErrorMessage}`,
 				);
+				await expect(row).toBeVisible();
 			},
 			{ name: "remove-participant-error" },
 		);
