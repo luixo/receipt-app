@@ -116,6 +116,7 @@ const DebtsListForm = suspendedFallback<{
 				onSubmit: formSchema,
 			},
 			onSubmit: ({ value }) => {
+				const timestamp = Temporal.Now.plainDateISO();
 				if (!toPeer) {
 					throw new Error(`Expected to have target peer`);
 				}
@@ -132,7 +133,7 @@ const DebtsListForm = suspendedFallback<{
 							currencyCode,
 							peerId: fromPeerId,
 							amount: -amount,
-							timestamp: Temporal.Now.plainDateISO(),
+							timestamp,
 						};
 						addMutation.mutate(fromMutationVars);
 						const toMutationVars = {
@@ -142,7 +143,7 @@ const DebtsListForm = suspendedFallback<{
 							currencyCode,
 							peerId: toPeer.id,
 							amount,
-							timestamp: Temporal.Now.plainDateISO(),
+							timestamp,
 						};
 						addMutation.mutate(toMutationVars);
 						return [

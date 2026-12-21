@@ -165,6 +165,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 				onSubmit: formSchema,
 			},
 			onSubmit: ({ value }) => {
+				const timestamp = Temporal.Now.plainDateISO();
 				setLastMutationTimestamps(
 					allCurrencyCodes.reduce<string[]>((acc, currencyCode) => {
 						const debt = getDebt(
@@ -183,7 +184,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							currencyCode,
 							peerId,
 							amount: debt.amount,
-							timestamp: Temporal.Now.plainDateISO(),
+							timestamp,
 						};
 						addMutation.mutate(mutationVars);
 						return [...acc, hashKey([mutationVars])];
