@@ -332,7 +332,10 @@ export const config = getLintConfig({
 		banMemo: true,
 	},
 	i18n: {
-		ignore: ["packages/app/features/playground/**/*"],
+		ignore: [
+			"packages/app/features/playground/**/*",
+			"apps/web/src/theme-tuner/theme-tuner.tsx",
+		],
 	},
 	vitest: {
 		files: ["testing/vitest/**", "**/*.test.ts"],

@@ -2,6 +2,12 @@
 
 Run via `bun run web:dev`.
 
+## HeroUI theme tuner
+
+Open `/playground?theme=tune` or add `theme=tune` to any page's search params. The panel stays open during navigation. The mode switch uses the app's color setting. Light and dark edits are separate; sizes apply to both. Dependent colors show signed OKLCH offsets from the linked parent token. Padding follows the spacing unit until overridden; reset a row to follow it again.
+
+Uncheck **Live preview** to compare with the original or minimize the panel to keep the preview. Copy the overrides from **CSS** before reloading or removing the parameter. Edits are in memory only.
+
 ## Routing
 
 - File-based routing in `src/pages/`.

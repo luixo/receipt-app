@@ -5,10 +5,12 @@ import type { I18nContext } from "@oxiul/i18n";
 import type { QueryClient } from "@tanstack/react-query";
 import { environmentManager } from "@tanstack/react-query";
 import {
+	ClientOnly,
 	HeadContent,
 	Outlet,
 	Scripts,
 	createRootRouteWithContext,
+	lazyRouteComponent,
 	redirect,
 	retainSearchParams,
 } from "@tanstack/react-router";
@@ -34,6 +36,11 @@ import { searchParamsWithDefaults } from "~web/utils/navigation";
 import { captureSentryError } from "~web/utils/sentry";
 import { storage } from "~web/utils/storage";
 import { getStoreContext } from "~web/utils/store";
+
+const ThemeTuner = lazyRouteComponent(
+	() => import("~web/theme-tuner/theme-tuner"),
+	"ThemeTuner",
+);
 
 const GlobalHooksComponent: React.FC = () => {
 	useStoreLocalSettings();
@@ -146,6 +153,13 @@ const RootComponent = () => {
 				<div className="h-full">
 					<Outlet />
 					<GlobalHooksComponent />
+					{searchParams.theme === "tune" ? (
+						<ClientOnly>
+							<React.Suspense fallback={null}>
+								<ThemeTuner />
+							</React.Suspense>
+						</ClientOnly>
+					) : null}
 				</div>
 			</RootDocument>
 		</InnerProvider>
@@ -199,7 +213,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	search: {
 		middlewares: [
 			...rootParamsOptions.search.middlewares,
-			retainSearchParams(["debug", "bot"]),
+			retainSearchParams(["debug", "bot", "theme"]),
 		],
 	},
 	head: ({ match }) => {

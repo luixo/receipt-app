@@ -90,6 +90,7 @@ export type RouterHooks = {
 export const searchParamsMapping = {
 	__root__: z.object({
 		debug: z.coerce.boolean().default(false).catch(false),
+		theme: z.literal("tune").optional().catch(undefined),
 		redirect: z.string().default("").catch(""),
 		bot: z.literal("telegram").optional().catch(undefined),
 	}),
