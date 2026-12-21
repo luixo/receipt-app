@@ -252,11 +252,57 @@ test.describe("Form", () => {
 		);
 
 		await expect(plannedDebtsForm.getByRole("textbox")).toHaveCount(0);
-		await expect(sendButton).toBeVisible();
+		await expect(sendButton).toBeDisabled();
 	});
 });
 
 test.describe("Mutations", () => {
+	test("Settles the sources without adding a zero destination debt", async ({
+		api,
+		mockBase,
+		page,
+		sendButton,
+		verifyToastTexts,
+		snapshotQueries,
+	}) => {
+		const { debtPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [
+				{ currencyCode: "EUR", sum: 20 },
+				{ currencyCode: "GBP", sum: -30 },
+			],
+		});
+		api.mockFirst("currency.rates", { EUR: 2, GBP: 3 });
+		api.mockFirst("debts.getByPeerPaged", { items: [], count: 0, cursor: 0 });
+		api.mockFirst("debts.add", ({ input }) => ({
+			id: `exchange-debt-${input.currencyCode}`,
+			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			reverseAccepted: false,
+		}));
+		await page.navigate({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id: debtPeer.id },
+			search: { from: "USD" },
+		});
+		await snapshotQueries(
+			async () => {
+				await sendButton.click();
+				await verifyToastTexts("2 debts added");
+				await page.expectUrl({
+					to: "/debts/peer/$id",
+					params: { id: debtPeer.id },
+				});
+			},
+			{
+				blacklistKeys: [
+					"currency.rates",
+					"debts.getByPeerPaged",
+					"debts.getAllPeer",
+				],
+			},
+		);
+	});
+
 	test("Partial exchange retries only the failed currency before navigating", async ({
 		api,
 		page,

@@ -1,0 +1,88 @@
+{
+	"queries": {
+		"debts.get:[{\"id\":\"exchange-debt-EUR\"}]": {
+			"state": {
+				"data": {
+					"id": "exchange-debt-EUR",
+					"amount": -20,
+					"currencyCode": "EUR",
+					"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
+					"timestamp": "2019-12-31",
+					"note": "Converted to -$10.00",
+					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+					"their": "<undefined>",
+					"receiptId": "<undefined>"
+				},
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		},
+		"debts.get:[{\"id\":\"exchange-debt-GBP\"}]": {
+			"state": {
+				"data": {
+					"id": "exchange-debt-GBP",
+					"amount": 30,
+					"currencyCode": "GBP",
+					"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
+					"timestamp": "2019-12-31",
+					"note": "Converted to $10.00",
+					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+					"their": "<undefined>",
+					"receiptId": "<undefined>"
+				},
+				"dataUpdateCount": 1,
+				"error": null,
+				"fetchMeta": null,
+				"isInvalidated": false,
+				"status": "success",
+				"fetchStatus": "idle"
+			}
+		}
+	},
+	"mutations": {
+		"debts.add": [
+			{
+				"state": {
+					"data": {
+						"id": "exchange-debt-EUR",
+						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+						"reverseAccepted": false
+					},
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"note": "Converted to -$10.00",
+						"currencyCode": "EUR",
+						"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
+						"amount": -20,
+						"timestamp": "2019-12-31"
+					}
+				}
+			},
+			{
+				"state": {
+					"data": {
+						"id": "exchange-debt-GBP",
+						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
+						"reverseAccepted": false
+					},
+					"error": null,
+					"isPaused": false,
+					"status": "success",
+					"variables": {
+						"note": "Converted to $10.00",
+						"currencyCode": "GBP",
+						"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
+						"amount": 30,
+						"timestamp": "2019-12-31"
+					}
+				}
+			}
+		]
+	}
+}

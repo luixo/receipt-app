@@ -175,6 +175,9 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							value[selectedCurrencyCode] ?? {},
 							locale,
 						);
+						if (debt.amount === 0) {
+							return acc;
+						}
 						const mutationVars = {
 							note: debt.note,
 							currencyCode,
@@ -272,7 +275,9 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							</View>
 						);
 					})}
-					<form.Subscribe selector={(state) => state.canSubmit}>
+					<form.Subscribe
+						selector={(state) => state.canSubmit && allCurrencyCodes.length > 1}
+					>
 						{(canSubmit) => (
 							<Button
 								testID="send-debts"
