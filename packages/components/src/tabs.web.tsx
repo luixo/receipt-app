@@ -11,7 +11,7 @@ export function Tabs<T extends string>({
 	getTitle = identity(),
 }: Props<T>) {
 	return (
-		<NativeTabs aria-label="Options">
+		<NativeTabs aria-label="Options" classNames={{ tab: "whitespace-nowrap" }}>
 			{tabs.map((tab) => (
 				<Tab key={tab} title={getTitle(tab)}>
 					{children(tab)}

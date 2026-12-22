@@ -278,12 +278,15 @@ test.describe("Openables", () => {
 test.describe("Focus", onlyOn.biggest, () => {
 	test("Pressable card keyboard focus and activation", async ({
 		openShowcaseTab,
+		page,
 		showcaseSection,
 		expectScreenshotWithSchemes,
 	}) => {
 		await openShowcaseTab("misc");
 		const card = showcaseSection("Card").getByRole("button");
-		await card.focus();
+		await card.press("Shift+Tab");
+		await page.keyboard.press("Tab");
+		await expect(card).toBeFocused();
 		await expectScreenshotWithSchemes("card", {
 			locator: card,
 			pixelsPreset: "surface",
@@ -354,7 +357,8 @@ test.describe("Focus", onlyOn.biggest, () => {
 		await panel.getByRole("tab", { name: "Recent" }).press("End");
 		const last = panel.getByRole("tab", { name: "Archived receipts" });
 		await expect(last).toBeFocused();
-		await expect(last).toBeInViewport({ ratio: 1 });
+		// Chromium rounds the scroll position to a whole pixel.
+		await expect(last).toBeInViewport({ ratio: 0.999 });
 		await expect(panel.getByText("Selected: Archived receipts")).toBeVisible();
 		await expectScreenshotWithSchemes("last-tab", {
 			locator: panel.getByRole("tablist"),

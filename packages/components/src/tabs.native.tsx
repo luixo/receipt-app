@@ -37,7 +37,7 @@ export const Tabs = <T extends string>({
 						>
 							<Text
 								className={cn(
-									"text-sm font-medium",
+									"truncate text-sm font-medium",
 									selectedTab === tab && "text-primary-foreground",
 								)}
 							>
