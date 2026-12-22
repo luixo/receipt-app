@@ -51,21 +51,15 @@ test("Multiple groups with different directions", async ({
 	mockDebts,
 	debtsGroup,
 	cookieManager,
-	consoleManager,
 }) => {
-	const AMOUNT = 20;
 	const {
 		peers: [firstPeer],
 	} = await mockDebts({
-		generateDebts: (opts) => defaultGenerateDebts({ ...opts, amount: AMOUNT }),
+		generateDebts: (opts) => defaultGenerateDebts({ ...opts, amount: 20 }),
 	});
-	await cookieManager.addCookie(LIMIT_STORE_NAME, AMOUNT + 1);
+	await cookieManager.addCookie(LIMIT_STORE_NAME, 25);
 	assert.ok(firstPeer);
-	// TODO: fix this ignored message
-	consoleManager.ignore(
-		'Select: Keys "21" passed to "selectedKeys" are not present in the collection.',
-	);
-	await openPeerDebtsScreen(firstPeer.id, { awaitDebts: AMOUNT });
+	await openPeerDebtsScreen(firstPeer.id, { awaitDebts: 20 });
 	await expectScreenshotWithSchemes("multiple", {
 		locator: debtsGroup,
 	});
