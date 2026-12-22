@@ -13,7 +13,7 @@ test.describe(`"receiptItemConsumers.add" mutation`, () => {
 		itemConsumers,
 		awaitCacheKey,
 		snapshotQueries,
-		modal,
+		page,
 	}) => {
 		api.mockFirst("receiptItemConsumers.add", () => ({
 			createdAt: Temporal.Now.zonedDateTimeISO(),
@@ -26,8 +26,8 @@ test.describe(`"receiptItemConsumers.add" mutation`, () => {
 		await openReceipt(receipt);
 		await itemConsumers.click();
 		await snapshotQueries(async () => {
-			await modal()
-				.getByRole("option", { name: `avatar ${consumer.name}` })
+			await page
+				.getByRole("option", { name: consumer.name, exact: true })
 				.click();
 			await awaitCacheKey("receiptItemConsumers.add", {
 				success: 1,
@@ -42,7 +42,7 @@ test.describe(`"receiptItemConsumers.add" mutation`, () => {
 		mockItem,
 		openReceipt,
 		itemConsumers,
-		modal,
+		page,
 		awaitCacheKey,
 		snapshotQueries,
 		verifyToastTexts,
@@ -65,8 +65,8 @@ test.describe(`"receiptItemConsumers.add" mutation`, () => {
 		const input = { itemId: item.id, peerId: consumer.id, part: 1 };
 		await snapshotQueries(
 			async () => {
-				await modal()
-					.getByRole("option", { name: `avatar ${consumer.name}` })
+				await page
+					.getByRole("option", { name: consumer.name, exact: true })
 					.click();
 				await awaitCacheKey("receiptItemConsumers.add", { input, pending: 1 });
 				await requestReceived.promise;

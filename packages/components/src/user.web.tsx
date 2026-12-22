@@ -30,7 +30,7 @@ export const User: React.FC<Props> = ({
 			data-testid={testID}
 			className={cn("relative flex items-center gap-2", props.className)}
 		>
-			<Avatar {...avatarProps} />
+			<Avatar {...avatarProps} aria-hidden={!avatarProps?.onPress} />
 			<div className="min-w-0 wrap-anywhere">
 				<div className="text-sm">{props.name}</div>
 				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
