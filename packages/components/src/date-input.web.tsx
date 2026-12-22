@@ -33,14 +33,10 @@ export const DateInput: React.FC<Props> = ({
 	const { formatPlainDate } = useFormat();
 	const [open, { switchValue: switchOpen, setFalse: setClose }] =
 		useBooleanState(false);
-	const isDisabled = getMutationLoading(mutation);
+	const isDisabled = props.isDisabled || getMutationLoading(mutation);
 	return (
-		<Popover
-			isOpen={open}
-			onOpenChange={switchOpen}
-			isTriggerDisabled={isDisabled}
-		>
-			<PopoverTrigger>
+		<Popover isOpen={open && !isDisabled} onOpenChange={switchOpen}>
+			<PopoverTrigger isDisabled={isDisabled}>
 				<div>
 					<Input
 						value={value ? formatPlainDate(value) : ""}

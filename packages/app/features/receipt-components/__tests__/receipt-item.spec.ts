@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import assert from "node:assert";
 
 import { formatCurrency } from "~app/utils/currency";
 import { localSettings } from "~tests/frontend/consts";
@@ -62,6 +63,8 @@ test.describe("Editable item", () => {
 
 test.describe("Guest item", () => {
 	test("Viewer view", async ({
+		dateInput,
+		page,
 		mockItem,
 		openReceipt,
 		card,
@@ -73,6 +76,17 @@ test.describe("Guest item", () => {
 	}) => {
 		const { receipt, item } = await mockItem({ role: "viewer" });
 		await openReceipt(receipt);
+		const dateField = dateInput();
+		await expect(dateField).toBeDisabled();
+		// Click where the disabled input passes pointer events to its wrapper.
+		await dateField.scrollIntoViewIfNeeded();
+		const bounds = await dateField.boundingBox();
+		assert.ok(bounds);
+		await page.mouse.click(
+			bounds.x + bounds.width / 2,
+			bounds.y + bounds.height / 2,
+		);
+		await expect(page.getByRole("grid")).toBeHidden();
 		await expect(card.getByText(item.name)).toBeVisible();
 		await expect(itemName).toHaveCount(0);
 		await expect(itemPrice).toHaveCount(0);
