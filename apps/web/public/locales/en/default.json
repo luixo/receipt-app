@@ -109,6 +109,9 @@
 			"negative": "they paid"
 		},
 		"pagination": {
+			"previous": "Previous page",
+			"next": "Next page",
+			"skip": "Skip pages",
 			"label": "Items per page",
 			"perPage": "{{limit}} / page"
 		},

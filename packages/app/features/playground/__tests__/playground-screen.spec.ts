@@ -36,6 +36,21 @@ test("Autocomplete filters groups and selects a match", async ({
 	await expect(page.getByRole("combobox", { name: "Locked" })).toBeDisabled();
 });
 
+test("Pagination controls announce their direction and respect page limits", async ({
+	openShowcaseTab,
+	showcaseSection,
+}) => {
+	await openShowcaseTab("misc");
+	const pages = showcaseSection("Pagination");
+	const next = pages.getByRole("button", { name: "Next page" }).first();
+	await expect(next).toBeDisabled();
+	await pages.getByRole("button", { name: "Previous page" }).first().click();
+	await expect(next).toBeEnabled();
+	await expect(
+		pages.getByRole("button", { name: "Skip pages" }).first(),
+	).toBeVisible();
+});
+
 test("Email verification alert previews a resend without sending email", async ({
 	openShowcaseTab,
 	showcaseSection,

@@ -339,7 +339,7 @@ test("Pagination loads the next page", async ({
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
-				.getByRole("button", { name: "pagination item 2" })
+				.getByRole("button", { name: "2", exact: true })
 				.click();
 			await awaitCacheKey("debts.getByPeerPaged", {
 				input: {
