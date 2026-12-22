@@ -39,14 +39,17 @@ test("Autocomplete filters groups and selects a match", async ({
 test("Email verification alert previews a resend without sending email", async ({
 	openShowcaseTab,
 	showcaseSection,
+	snapshotQueries,
 }) => {
 	await openShowcaseTab("misc");
 	const alert = showcaseSection("Alert").getByRole("alert");
 	await expect(alert).toHaveAccessibleName("Your email is not verified!");
-	await alert.getByRole("button", { name: "Resend email" }).click();
-	await expect(alert).toHaveAccessibleName(
-		"Email successfully sent to alex@example.com!",
-	);
+	await snapshotQueries(async () => {
+		await alert.getByRole("button", { name: "Resend email" }).click();
+		await expect(alert).toHaveAccessibleName(
+			"Email successfully sent to alex@example.com!",
+		);
+	});
 });
 
 test("A required selection keeps its final item", async ({
