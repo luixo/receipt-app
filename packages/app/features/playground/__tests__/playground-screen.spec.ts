@@ -41,8 +41,10 @@ test("Autocomplete filters groups and selects a match", async ({
 	await openShowcaseTab("inputs");
 	const fruit = page.getByRole("combobox", { name: "Fruit", exact: true });
 	await fruit.fill("lem");
+	await expect(fruit).toHaveAttribute("aria-expanded", "true");
 	await expect(page.getByRole("option")).toHaveText("Lemon");
 	await page.getByRole("option", { name: "Lemon" }).click();
+	await expect(fruit).toHaveAttribute("aria-expanded", "false");
 	await expect(fruit).toHaveValue("Lemon");
 	await expect(page.getByText("Selected: Lemon")).toBeVisible();
 	await expect(page.getByRole("combobox", { name: "Locked" })).toBeDisabled();
@@ -142,6 +144,24 @@ test("Typography preserves heading levels and inline code", async ({
 		).toBeVisible();
 	}
 	await expect(typography.getByRole("code")).toHaveText("Variant code");
+});
+
+test("Swatches show both theme colors and update in dark mode", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("colors");
+	const swatches = page.getByRole("tabpanel").getByRole("img");
+	await expect(swatches).toHaveCount(16);
+	const background = page.getByRole("img", { name: "Default background" });
+	const foreground = page.getByRole("img", { name: "Default foreground" });
+	const light = await background.evaluate(
+		(el) => getComputedStyle(el).backgroundColor,
+	);
+	expect(light).not.toBe("rgba(0, 0, 0, 0)");
+	await expect(foreground).not.toHaveCSS("background-color", light);
+	await page.emulateMedia({ colorScheme: "dark" });
+	await expect(background).not.toHaveCSS("background-color", light);
 });
 
 test("Only the enabled sign selector can change direction", async ({
