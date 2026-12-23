@@ -1,6 +1,7 @@
 import React from "react";
 import { AppRegistry } from "react-native";
 
+import { HeroUIProvider } from "@heroui/react";
 import type { I18nContext } from "@oxiul/i18n";
 import type { QueryClient } from "@tanstack/react-query";
 import { environmentManager } from "@tanstack/react-query";
@@ -29,7 +30,6 @@ import { useStoreLocalSettings } from "~web/hooks/use-local-settings";
 import { useQueryClientHelper } from "~web/hooks/use-query-client-helper";
 import { useToastHelper } from "~web/hooks/use-toast-helper";
 import { DevToolsProvider } from "~web/providers/devtools";
-import { NavigationProvider } from "~web/providers/navigation";
 import { getTitle } from "~web/utils/i18n";
 import { searchParamsWithDefaults } from "~web/utils/navigation";
 import { captureSentryError } from "~web/utils/sentry";
@@ -144,10 +144,15 @@ const RootComponent = () => {
 			appVersion={import.meta.env.VITE_COMMIT_SHA ?? "unknown"}
 		>
 			<RootDocument>
-				<NavigationProvider>
+				<HeroUIProvider
+					validationBehavior="native"
+					disableAnimation={import.meta.env.MODE === "test"}
+					disableRipple={import.meta.env.MODE === "test"}
+					className="h-full"
+				>
 					<Outlet />
 					<GlobalHooksComponent />
-				</NavigationProvider>
+				</HeroUIProvider>
 			</RootDocument>
 		</InnerProvider>
 	);
