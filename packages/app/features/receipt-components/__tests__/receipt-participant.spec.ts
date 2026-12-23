@@ -97,7 +97,7 @@ test.describe("Participant balance", () => {
 		api,
 		checkBalanceChange,
 		itemPayers,
-		modal,
+		page,
 		awaitCacheKey,
 	}) => {
 		api.mockFirst("receiptItemPayers.remove", undefined);
@@ -106,7 +106,7 @@ test.describe("Participant balance", () => {
 			{ payer: "receiptOwner" },
 			async ({ peer, item }) => {
 				await itemPayers.click();
-				await modal()
+				await page
 					.getByRole("option")
 					.filter({ hasNotText: peer.name })
 					.click();

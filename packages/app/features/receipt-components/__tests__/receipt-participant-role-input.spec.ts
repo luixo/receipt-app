@@ -12,7 +12,7 @@ test("Owner can change another participant's role", async ({
 	openParticipantsPicker,
 	participantRow,
 	participantRole,
-	page,
+	participantRoleOptions,
 	awaitCacheKey,
 	snapshotQueries,
 }) => {
@@ -26,9 +26,9 @@ test("Owner can change another participant's role", async ({
 	const role = participantRole(peer.name);
 	await expect(role).toContainText("Editor");
 	await role.click();
-	const options = page
-		.getByRole("option", { includeHidden: true })
-		.filter({ visible: true });
+	const options = participantRoleOptions.getByRole("option", {
+		includeHidden: true,
+	});
 	await expect(options.filter({ hasText: "Owner" })).not.toBeAttached();
 	await snapshotQueries(async () => {
 		await options.filter({ hasText: "Viewer" }).click();
@@ -52,7 +52,7 @@ test("Failed role change restores the previous role", async ({
 	openParticipantsPicker,
 	participantRow,
 	participantRole,
-	page,
+	participantRoleOptions,
 	verifyToastTexts,
 }) => {
 	const { receipt, peers } = await mockReceipt();
@@ -66,9 +66,9 @@ test("Failed role change restores the previous role", async ({
 	await openParticipantsPicker();
 	await participantRow(peer.name).getByTestId("user-avatar").click();
 	await participantRole(peer.name).click();
-	await page
+	await participantRoleOptions
 		.getByRole("option", { includeHidden: true })
-		.filter({ visible: true, hasText: "Viewer" })
+		.filter({ hasText: "Viewer" })
 		.click();
 	await expect(participantRole(peer.name)).toContainText("Editor");
 	await verifyToastTexts(`Error updating participant: ${mockErrorMessage}`);
@@ -81,7 +81,7 @@ test("Only the peer whose role is being updated is disabled while pending", asyn
 	openParticipantsPicker,
 	participantRow,
 	participantRole,
-	page,
+	participantRoleOptions,
 	awaitCacheKey,
 }) => {
 	const { receipt, peers } = await mockReceipt();
@@ -96,9 +96,9 @@ test("Only the peer whose role is being updated is disabled while pending", asyn
 	await openParticipantsPicker();
 	await participantRow(peer.name).getByTestId("user-avatar").click();
 	await participantRole(peer.name).click();
-	await page
+	await participantRoleOptions
 		.getByRole("option", { includeHidden: true })
-		.filter({ visible: true, hasText: "Viewer" })
+		.filter({ hasText: "Viewer" })
 		.click();
 	await awaitCacheKey("receiptParticipants.update", { pending: 1 });
 	await expect(participantRole(peer.name)).toHaveAttribute(
