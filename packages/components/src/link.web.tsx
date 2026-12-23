@@ -1,12 +1,13 @@
 import type React from "react";
 
-import type { RightJoinProps } from "@heroui/react";
 import type { CreateLinkProps, LinkProps } from "@tanstack/react-router";
 import { createLink } from "@tanstack/react-router";
 
 import { Button } from "~components/button";
 import { Card } from "~components/card";
 import { cn } from "~components/utils";
+
+import type { RightJoinProps } from "./link.base";
 
 const linkFocus =
 	"focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";

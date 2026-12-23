@@ -1,7 +1,6 @@
 import type React from "react";
 import { TouchableOpacity } from "react-native";
 
-import type { RightJoinProps } from "@heroui/react";
 import { keys, omit, pick } from "remeda";
 
 import { useNavigate } from "~app/hooks/navigation";
@@ -13,6 +12,7 @@ import { TextWrapper } from "~components/text.native";
 import { cn } from "~components/utils";
 
 import type { Props } from "./link";
+import type { RightJoinProps } from "./link.base";
 
 type LinkProps = LinkOptions<RouteTo>;
 const allLinkProps: Record<keyof LinkProps, true> = {
