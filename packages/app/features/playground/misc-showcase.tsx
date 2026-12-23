@@ -54,7 +54,7 @@ const AlertShowcase = () => {
 const BadgeShowcase = () => (
 	<Section title="Badge">
 		<View className="flex flex-row flex-wrap gap-6">
-			{(["primary", "default", "success", "warning", "danger"] as const).map(
+			{(["accent", "default", "success", "warning", "danger"] as const).map(
 				(color, index) => (
 					<Badge
 						key={color}
@@ -62,7 +62,7 @@ const BadgeShowcase = () => (
 						content={["", 3, "999+", "foo", "bar"][index]}
 						className="flex"
 					>
-						<Avatar hashId={color} />
+						<Avatar hashId={color === "accent" ? "primary" : color} />
 					</Badge>
 				),
 			)}
