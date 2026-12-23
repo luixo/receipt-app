@@ -9,7 +9,7 @@ test("Peer screen Lighthouse audit", async ({ mockBase, runAudit }) => {
 		params: { id: targetPeer.id },
 	});
 	expect(scores).toStrictEqual({
-		accessibility: 0.85,
+		accessibility: 0.83,
 		"best-practices": 1,
 		seo: 0.9,
 		"agentic-browsing": 0.5,

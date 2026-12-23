@@ -9,6 +9,6 @@ test("Peers screen Lighthouse audit", async ({ mockBase, runAudit }) => {
 		accessibility: 0.88,
 		"best-practices": 1,
 		seo: 0.9,
-		"agentic-browsing": 0.5,
+		"agentic-browsing": 1,
 	});
 });

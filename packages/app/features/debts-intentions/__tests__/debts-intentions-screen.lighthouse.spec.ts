@@ -14,6 +14,6 @@ test("Debts intentions screen Lighthouse audit", async ({
 		accessibility: 0.89,
 		"best-practices": 1,
 		seo: 0.9,
-		"agentic-browsing": 0.5,
+		"agentic-browsing": 1,
 	});
 });
