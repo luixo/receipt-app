@@ -294,6 +294,8 @@ test.describe("Focus", onlyOn.biggest, () => {
 			expandPixels: 5,
 			hideStickyMenu: true,
 		});
+		await card.press("Enter");
+		await expect(card).toHaveText("Dinner for four");
 	});
 
 	for (const [tab, title, role, name, wrapper, options] of [
