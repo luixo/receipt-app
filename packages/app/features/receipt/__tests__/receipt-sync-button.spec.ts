@@ -218,6 +218,8 @@ test.describe("Mutations", () => {
 
 	test("'debts.add' and 'debts.update'", async ({
 		api,
+		icon,
+		loader,
 		updateDebtsButton,
 		propagateDebtsButton,
 		syncedDebtsButton,
@@ -282,6 +284,8 @@ test.describe("Mutations", () => {
 			await awaitCacheKey("debts.add", { pending: additions });
 			await awaitCacheKey("debts.update", receiptDebts.length);
 			await expect(propagateDebtsButton).toBeDisabled();
+			await expect(propagateDebtsButton.locator(loader)).toBeVisible();
+			await expect(propagateDebtsButton.locator(icon("send"))).toBeHidden();
 			pause.resolve();
 			await awaitCacheKey("debts.add", additions);
 			await expect(syncedDebtsButton).toBeVisible();
