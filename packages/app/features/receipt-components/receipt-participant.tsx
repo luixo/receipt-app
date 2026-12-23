@@ -292,6 +292,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 								<View className="flex-row items-center gap-2">
 									{isOwner ? (
 										<RemoveButton
+											aria-label={t("participants.remove.label")}
 											onRemove={removeReceiptParticipant}
 											mutation={{ isPending }}
 											subtitle={t("participants.remove.confirmSubtitle")}

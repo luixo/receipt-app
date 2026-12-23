@@ -211,6 +211,7 @@ test.describe("Owner", () => {
 		openReceipt,
 		openParticipantsPicker,
 		participantRow,
+		removeParticipantButton,
 		awaitCacheKey,
 		snapshotQueries,
 	}) => {
@@ -229,7 +230,7 @@ test.describe("Owner", () => {
 		const row = participantRow(peer.name);
 		await expect(row).toBeVisible();
 		await snapshotQueries(async () => {
-			await row.getByTestId("remove-button").click();
+			await row.locator(removeParticipantButton).click();
 			await awaitCacheKey("receiptParticipants.remove", 1);
 		});
 		await expect(row).not.toBeAttached();
@@ -241,6 +242,7 @@ test.describe("Owner", () => {
 		openReceipt,
 		openParticipantsPicker,
 		participantRow,
+		removeParticipantButton,
 		page,
 		modal,
 		awaitCacheKey,
@@ -253,13 +255,14 @@ test.describe("Owner", () => {
 		await openReceipt(receipt);
 		await openParticipantsPicker();
 		const row = participantRow(peer.name);
-		await row.getByTestId("remove-button").click();
+		const remove = row.locator(removeParticipantButton);
+		await remove.click();
 		const confirmationModal = modal().filter({ hasText: "Are you sure?" });
 		await expect(confirmationModal).toBeVisible();
 		await page.keyboard.press("Escape");
 		await expect(row).toBeVisible();
 		await snapshotQueries(async () => {
-			await row.getByTestId("remove-button").click();
+			await remove.click();
 			await confirmationModal.getByRole("button", { name: "Yes" }).click();
 			await awaitCacheKey("receiptParticipants.remove", 1);
 		});
@@ -618,6 +621,7 @@ test.describe("Mutations", () => {
 		openReceipt,
 		openParticipantsPicker,
 		participantRow,
+		removeParticipantButton,
 		awaitCacheKey,
 		snapshotQueries,
 		verifyToastTexts,
@@ -646,7 +650,7 @@ test.describe("Mutations", () => {
 		await expect(row).toBeVisible();
 		await snapshotQueries(
 			async () => {
-				await row.getByTestId("remove-button").click();
+				await row.locator(removeParticipantButton).click();
 				await awaitCacheKey("receiptParticipants.remove", { pending: 1 });
 				await requestReceived.promise;
 				await expect(row).not.toBeAttached();

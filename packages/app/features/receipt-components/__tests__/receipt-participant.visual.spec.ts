@@ -1,4 +1,3 @@
-import type { Locator } from "@playwright/test";
 import assert from "node:assert";
 
 import {
@@ -15,12 +14,6 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./receipt-participant.utils";
 
-const participantMask = (row: Locator) => [
-	row.getByTestId("user-avatar"),
-	row.getByTestId("remove-button"),
-	row.getByRole("button", { name: "Pick role" }),
-];
-
 test(
 	"Recalculated consumption and payment with a stale debt",
 	onlyOn.biggest,
@@ -29,6 +22,7 @@ test(
 		openReceipt,
 		openParticipantsPicker,
 		participantRow,
+		participantMask,
 		expectScreenshotWithSchemes,
 	}) => {
 		const { receipt, peer } = await mockPaidItem({
@@ -64,6 +58,7 @@ test(
 		openReceipt,
 		openParticipantsPicker,
 		participantRow,
+		participantMask,
 		expectScreenshotWithSchemes,
 	}) => {
 		const { receipt, peers } = await mockReceipt({
@@ -183,6 +178,7 @@ test(
 		openReceipt,
 		openParticipantsPicker,
 		participantRows,
+		participantMask,
 		expectScreenshotWithSchemes,
 	}) => {
 		const { receipt } = await mockReceipt({

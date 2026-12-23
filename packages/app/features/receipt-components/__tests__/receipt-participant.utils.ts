@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { mergeTests } from "@playwright/test";
 import assert from "node:assert";
 
@@ -32,6 +33,8 @@ type PaidItem = {
 };
 
 type Fixtures = {
+	removeParticipantButton: Locator;
+	participantMask: (row: Locator) => Locator[];
 	mockPaidItem: (
 		payment: Payment & { generateDebts?: GenerateDebtsFromReceipt },
 	) => Promise<PaidItem>;
@@ -43,6 +46,14 @@ type Fixtures = {
 };
 
 export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
+	removeParticipantButton: ({ page }, use) =>
+		use(page.getByRole("button", { name: "Remove participant", exact: true })),
+	participantMask: ({ removeParticipantButton }, use) =>
+		use((row) => [
+			row.getByTestId("user-avatar"),
+			row.locator(removeParticipantButton),
+			row.getByRole("button", { name: "Pick role" }),
+		]),
 	mockPaidItem: ({ mockReceipt }, use) =>
 		use(
 			async ({
