@@ -177,7 +177,7 @@ const ScrollViewShowcase = () => (
 const SpinnerShowcase = () => (
 	<Section title="Spinner">
 		<View className="flex flex-row items-center gap-3">
-			{(["xs", "sm", "md", "lg"] as const).map((size) => (
+			{(["sm", "md", "lg"] as const).map((size) => (
 				<Spinner key={size} size={size} />
 			))}
 		</View>

@@ -28,7 +28,7 @@ export const useAutosave = ({
 	const updateElement = React.useMemo(
 		() =>
 			isUpdatePending ? (
-				<Spinner size="xs" />
+				<Spinner size="sm" />
 			) : (
 				<Icon
 					name="check"

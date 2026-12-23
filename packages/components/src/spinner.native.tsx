@@ -7,7 +7,7 @@ import type { Props } from "./spinner";
 import { TextClassContext } from "./text.native";
 import { cn } from "./utils";
 
-export const Spinner: React.FC<Props> = ({ className, size }) => {
+export const Spinner: React.FC<Props> = ({ className, ...props }) => {
 	const textClass = React.use(TextClassContext);
 	const { color } = useResolveClassNames(
 		cn(className ?? "text-foreground", textClass),
@@ -15,7 +15,7 @@ export const Spinner: React.FC<Props> = ({ className, size }) => {
 	return (
 		<SpinnerRaw
 			color={typeof color === "string" ? color : undefined}
-			size={size === "xs" ? "sm" : size}
+			{...props}
 		/>
 	);
 };
