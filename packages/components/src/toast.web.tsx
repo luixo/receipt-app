@@ -22,11 +22,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => (
 	</>
 );
 
-export const closeAllToasts = ({
-	disableAnimation,
-}: {
-	disableAnimation?: boolean;
-}) => closeAll({ disableAnimation });
+export const closeAllToasts = () => closeAll({ disableAnimation: true });
 export const closeToastById = (id: string) => getToastQueue().close(id);
 export const getToastsAmount = () => getToastQueue().visibleToasts.length;
 
