@@ -57,7 +57,7 @@ export const test = receiptTest.extend<Fixtures>({
 		use(warningSection.getByRole("checkbox")),
 	warningRow: ({ warningSection }, use) =>
 		use((name) =>
-			warningSection.getByRole("checkbox", { name: new RegExp(name) }),
+			warningSection.getByTestId("checkbox").filter({ hasText: name }),
 		),
 	addItemForm: ({ page }, use) =>
 		use(page.getByRole("form", { name: "Add receipt item" })),

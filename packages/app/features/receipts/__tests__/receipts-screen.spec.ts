@@ -448,13 +448,14 @@ test.describe("Selection and removal", () => {
 		const { receipts } = await mockReceipts();
 		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
-		await paginationBlock.getByRole("checkbox").click();
+		const selectAll = paginationBlock.getByTestId("checkbox");
+		await selectAll.click();
 		for (const [index] of receipts.entries()) {
 			await expect(receiptCheckbox.nth(index)).toBeChecked();
 		}
 		await expect(removeReceiptsButton).toBeEnabled();
 
-		await paginationBlock.getByRole("checkbox").click();
+		await selectAll.click();
 		for (const [index] of receipts.entries()) {
 			await expect(receiptCheckbox.nth(index)).not.toBeChecked();
 		}
