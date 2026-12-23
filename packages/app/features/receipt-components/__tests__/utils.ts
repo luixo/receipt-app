@@ -31,7 +31,7 @@ export const test = base.extend<Fixtures>({
 			participantRow(name).getByRole("button", { name: "Pick role" }),
 		),
 	participantRoleOptions: ({ page }, use) =>
-		use(page.getByRole("listbox").filter({ visible: true })),
+		use(page.locator('[role="listbox"]').filter({ visible: true })),
 	participantPayerPart: ({ participantRow }, use) =>
 		use((name) =>
 			participantRow(name).getByRole("textbox", { name: "Item payer part" }),
