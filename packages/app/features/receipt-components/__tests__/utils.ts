@@ -12,6 +12,7 @@ type Fixtures = {
 	participantRoleOptions: Locator;
 	participantPayerPart: (name: string) => Locator;
 	participantSuggestion: Locator;
+	participantOption: (email: string) => Locator;
 	openParticipantsPicker: () => Promise<void>;
 };
 
@@ -38,6 +39,13 @@ export const test = base.extend<Fixtures>({
 		),
 	participantSuggestion: ({ participantsPicker }, use) =>
 		use(participantsPicker.getByTestId("peers-suggest")),
+	participantOption: ({ page }, use) =>
+		use((email) =>
+			page.getByRole("option", { includeHidden: true }).filter({
+				visible: true,
+				has: page.getByText(email, { exact: true }),
+			}),
+		),
 	openParticipantsPicker: (
 		{ participantsPreview, populatedParticipantsPreview },
 		use,

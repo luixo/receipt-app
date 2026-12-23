@@ -64,8 +64,9 @@ test("Owner picker adds self as an editor, filters selected peers and releases f
 	awaitCacheKey,
 	snapshotQueries,
 	participantRows,
+	participantOption,
 }) => {
-	const { receipt } = await mockReceipt({
+	const { receipt, selfEmail } = await mockReceipt({
 		generateReceiptParticipants: () => [],
 	});
 	const pause = api.createPause();
@@ -78,10 +79,7 @@ test("Owner picker adds self as an editor, filters selected peers and releases f
 	const input = participantSuggestion.getByRole("combobox");
 	await input.click();
 	await expect(participantsPicker).toBeVisible();
-	const self = page
-		.getByRole("option", { includeHidden: true })
-		.filter({ visible: true })
-		.first();
+	const self = participantOption(selfEmail);
 	await snapshotQueries(
 		async () => {
 			await self.click();
@@ -146,8 +144,9 @@ test("Failed addition releases the temporary picker selection", async ({
 	awaitCacheKey,
 	verifyToastTexts,
 	snapshotQueries,
+	participantOption,
 }) => {
-	const { receipt } = await mockReceipt({
+	const { receipt, selfEmail } = await mockReceipt({
 		generateReceiptParticipants: () => [],
 	});
 	const mockErrorMessage = `Mock "receiptParticipants.add" error`;
@@ -159,10 +158,7 @@ test("Failed addition releases the temporary picker selection", async ({
 	await openReceipt(receipt);
 	await page.getByRole("button", { name: "Add participants" }).click();
 	await participantSuggestion.getByRole("combobox").click();
-	const self = page
-		.getByRole("option", { includeHidden: true })
-		.filter({ visible: true })
-		.first();
+	const self = participantOption(selfEmail);
 	await snapshotQueries(
 		async () => {
 			await self.click();
@@ -183,10 +179,5 @@ test("Failed addition releases the temporary picker selection", async ({
 		},
 	);
 	await participantSuggestion.getByRole("combobox").click();
-	await expect(
-		page
-			.getByRole("option", { includeHidden: true })
-			.filter({ visible: true })
-			.first(),
-	).toBeVisible();
+	await expect(self).toBeVisible();
 });

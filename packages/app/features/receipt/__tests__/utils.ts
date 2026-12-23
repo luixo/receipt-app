@@ -25,6 +25,7 @@ import {
 type Fixtures = {
 	mockBase: () => Promise<{
 		selfPeer: Peer;
+		selfEmail: string;
 	}>;
 	mockReceipt: (options?: {
 		generateReceiptBase?: GenerateReceiptBase;
@@ -44,6 +45,7 @@ type Fixtures = {
 		peers: ReturnType<GeneratePeers>;
 		receiptDebts: ReturnType<GenerateDebtsFromReceipt>;
 		selfPeerId: PeerId;
+		selfEmail: string;
 	}>;
 	openReceipt: (
 		receipt: { id: ReceiptId; ownerPeerId: PeerId },
@@ -58,7 +60,7 @@ export const test = originalTest.extend<Fixtures>({
 			api.mockFirst("currency.top", { items: [] });
 			api.mockFirst("peers.suggest", { cursor: 0, count: 0, items: [] });
 			api.mockFirst("peers.suggestTop", { items: [] });
-			return { selfPeer: peer };
+			return { selfPeer: peer, selfEmail: peer.connectedUser.email };
 		}),
 	mockReceipt: (
 		{ api, faker, mockBase, fromUnitToSubunit, fromSubunitToUnit },
@@ -75,7 +77,7 @@ export const test = originalTest.extend<Fixtures>({
 				generateReceipt = defaultGenerateReceipt,
 				generateDebts = defaultGenerateDebtsFromReceipt,
 			} = {}) => {
-				const { selfPeer } = await mockBase();
+				const { selfPeer, selfEmail } = await mockBase();
 				const peers = generatePeers({ faker });
 				const receiptBase = generateReceiptBase({ faker });
 				const receiptItems = generateReceiptItems({ faker });
@@ -147,6 +149,7 @@ export const test = originalTest.extend<Fixtures>({
 					receiptDebts: debts,
 					peers,
 					selfPeerId: selfPeer.id,
+					selfEmail,
 				};
 			},
 		),
