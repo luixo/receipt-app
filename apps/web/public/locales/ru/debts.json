@@ -45,6 +45,9 @@
 			"confirmText": "Вы уверены?"
 		}
 	},
+	"partialAdd": {
+		"retry": "Добавить оставшиеся долги"
+	},
 	"transfer": {
 		"title": "Перевести долги",
 		"form": {

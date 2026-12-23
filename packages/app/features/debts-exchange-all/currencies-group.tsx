@@ -14,6 +14,7 @@ import type { PeerId } from "~db/ids";
 
 type Props = {
 	selectedCurrencyCode?: CurrencyCode;
+	isDisabled: boolean;
 	onSelectOther: () => void;
 	peerId: PeerId;
 	setSelectedCurrencyCode: (currencyCode: CurrencyCode) => void;
@@ -22,6 +23,7 @@ type Props = {
 export const CurrenciesGroup = suspendedFallback<Props>(
 	({
 		selectedCurrencyCode,
+		isDisabled,
 		setSelectedCurrencyCode,
 		onSelectOther,
 		peerId,
@@ -41,6 +43,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 		return (
 			<ButtonGroup
 				variant="outline"
+				isDisabled={isDisabled}
 				className="flex-wrap"
 				testID="currencies-group"
 			>

@@ -45,6 +45,9 @@
 			"confirmText": "Are you sure?"
 		}
 	},
+	"partialAdd": {
+		"retry": "Retry failed debts"
+	},
 	"transfer": {
 		"title": "Transfer debts",
 		"form": {

@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 
 import type { PeerId } from "~db/ids";
@@ -7,10 +8,13 @@ import { test as originalTest } from "./utils";
 export const exchangeError = "Could not convert GBP";
 
 export const test = originalTest.extend<{
-	openExchangeForRetry: () => Promise<PeerId>;
+	openExchangeForRetry: (failedCurrency?: string) => Promise<PeerId>;
+	retryButton: Locator;
 }>({
+	retryButton: ({ page }, use) =>
+		use(page.getByRole("button", { name: "Retry failed debts" })),
 	openExchangeForRetry: ({ api, page, mockBase }, use) =>
-		use(async () => {
+		use(async (failedCurrency = "GBP") => {
 			const { debtPeer } = await mockBase();
 			api.mockFirst("debts.getAllPeer", {
 				items: [
@@ -24,9 +28,12 @@ export const test = originalTest.extend<{
 			let failed = false;
 			let added = 0;
 			api.mockFirst("debts.add", ({ input }) => {
-				if (input.currencyCode === "GBP" && !failed) {
+				if (input.currencyCode === failedCurrency && !failed) {
 					failed = true;
-					throw new TRPCError({ code: "FORBIDDEN", message: exchangeError });
+					throw new TRPCError({
+						code: "FORBIDDEN",
+						message: `Could not convert ${failedCurrency}`,
+					});
 				}
 				added += 1;
 				return {

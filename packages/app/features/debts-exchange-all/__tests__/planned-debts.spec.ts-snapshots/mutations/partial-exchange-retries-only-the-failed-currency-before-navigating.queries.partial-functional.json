@@ -1,7 +1,4 @@
 {
-	"currency.rates": {
-		"clientCalls": 1
-	},
 	"debts.add": {
 		"clientCalls": 3
 	}

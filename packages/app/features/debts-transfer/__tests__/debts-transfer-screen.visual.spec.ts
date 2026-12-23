@@ -26,7 +26,8 @@ test(
 		openTransferForRetry,
 		submitButton,
 		verifyToastTexts,
-		transferForm,
+		suspendedOverlay,
+		retryButton,
 		expectScreenshotWithSchemes,
 	}) => {
 		await openTransferForRetry();
@@ -36,7 +37,9 @@ test(
 			`Error adding debt: ${transferError}`,
 		]);
 		await expectScreenshotWithSchemes("partial-transfer", {
-			locator: transferForm,
+			locator: [suspendedOverlay, retryButton],
+			expandPixels: 16,
+			shift: -12,
 		});
 	},
 );

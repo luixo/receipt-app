@@ -330,7 +330,7 @@ export const PeersSuggest: React.FC<Props> = ({
 						<LoadablePeer
 							key={peerId}
 							id={peerId}
-							onPress={() => onPeerClick(peerId)}
+							onPress={props.isDisabled ? undefined : () => onPeerClick(peerId)}
 							{...peerProps}
 						/>
 					))}

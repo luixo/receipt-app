@@ -95,14 +95,16 @@ test.describe("Mutation", onlyOn.biggest, () => {
 		sendButton,
 		verifyToastTexts,
 		expectScreenshotWithSchemes,
-		plannedDebtsForm,
+		suspendedOverlay,
+		retryButton,
 	}) => {
 		await openExchangeForRetry();
 		await sendButton.click();
 		await verifyToastTexts(["2 debts added", exchangeError]);
-		await expect(sendButton).toHaveText(exchangeError);
 		await expectScreenshotWithSchemes("partial-exchange", {
-			locator: plannedDebtsForm,
+			locator: [suspendedOverlay, retryButton],
+			expandPixels: 16,
+			shift: -12,
 		});
 	});
 
@@ -114,7 +116,7 @@ test.describe("Mutation", onlyOn.biggest, () => {
 		sendButton,
 		clearToasts,
 		awaitCacheKey,
-		plannedDebtsForm,
+		suspendedOverlay,
 	}) => {
 		const { debtPeer, debts } = await mockDebts();
 		assert.ok(debts[0]);
@@ -141,7 +143,9 @@ test.describe("Mutation", onlyOn.biggest, () => {
 		await clearToasts(1);
 
 		await expectScreenshotWithSchemes("planned-debts-loading", {
-			locator: plannedDebtsForm,
+			locator: suspendedOverlay,
+			expandPixels: 16,
+			shift: -12,
 		});
 	});
 

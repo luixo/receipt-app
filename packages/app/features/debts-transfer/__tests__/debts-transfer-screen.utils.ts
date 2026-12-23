@@ -42,6 +42,6 @@ export const test = originalTest.extend<{
 			await amountInput("EUR").press("Tab");
 			return { to: toPeer.id, from: fromPeer.id };
 		}),
-	retryButton: ({ transferForm }, use) =>
-		use(transferForm.getByRole("button", { name: transferError })),
+	retryButton: ({ page }, use) =>
+		use(page.getByRole("button", { name: "Retry failed debts" })),
 });

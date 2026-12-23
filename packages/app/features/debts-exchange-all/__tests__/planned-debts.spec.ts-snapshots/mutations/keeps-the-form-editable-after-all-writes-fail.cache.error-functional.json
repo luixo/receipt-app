@@ -11,10 +11,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to ARA 2.14",
-						"currencyCode": "QAR",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": 1871.33,
+						"note": "Converted to ₩23",
+						"currencyCode": "BWP",
+						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
+						"amount": 7778.91,
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -29,10 +29,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -ARA 4.60",
-						"currencyCode": "HTG",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": -982.57,
+						"note": "Converted to -₩47",
+						"currencyCode": "BEL",
+						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
+						"amount": -4495.79,
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -47,10 +47,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -ARA 2.22",
-						"currencyCode": "XBD",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": -1702.59,
+						"note": "Converted to -₩2",
+						"currencyCode": "FRF",
+						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
+						"amount": -1054.83,
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -65,28 +65,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -ARA 14.43",
-						"currencyCode": "LYD",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": -9983.87,
-						"timestamp": "2019-12-31"
-					}
-				}
-			},
-			{
-				"state": {
-					"error": {
-						"type": "TRPCClientError",
-						"message": "Mock \"debts.add\" error"
-					},
-					"failureCount": 1,
-					"isPaused": false,
-					"status": "error",
-					"variables": {
-						"note": "Converted from -QAR 1,871.33, HTG 982.57, XBD 1,702.59, LYD 9,983.870",
-						"currencyCode": "ARA",
-						"peerId": "42ea2c11-669e-4c79-8956-150606be3d02",
-						"amount": 19.11,
+						"note": "Converted from -BWP 7,778.91, BEL 4,495.79, FRF 1,054.83",
+						"currencyCode": "KRW",
+						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
+						"amount": 25.08,
 						"timestamp": "2019-12-31"
 					}
 				}

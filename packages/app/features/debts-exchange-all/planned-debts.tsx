@@ -1,16 +1,15 @@
 import React from "react";
 
 import { useStore } from "@tanstack/react-form";
-import { hashKey, useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { entries, isNonNullish, unique } from "remeda";
+import { entries, unique } from "remeda";
 import { z } from "zod";
 
 import { suspendedFallback } from "~app/components/suspense-wrapper";
+import type { useAddDebts } from "~app/hooks/use-add-debts";
 import { useLocale } from "~app/hooks/use-locale";
-import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
@@ -27,7 +26,6 @@ import { SkeletonNumberInput } from "~components/skeleton-number-input";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { options as debtsAddOptions } from "~mutations/debts/add";
 import { round } from "~utils/math";
 
 const createFormSchema = (t: TFunction<"debts">) =>
@@ -56,13 +54,10 @@ const getDebt = (
 	t: TFunction<"debts">,
 	currencyCode: CurrencyCode,
 	selectedCurrencyCode: CurrencyCode,
-	aggregatedDebts: { currencyCode: CurrencyCode; sum: number }[],
+	sourceDebts: { currencyCode: CurrencyCode; sum: number }[],
 	selectedRates: Record<CurrencyCode, number> | undefined,
 	locale: Locale,
 ) => {
-	const sourceDebts = aggregatedDebts.filter(
-		(debt) => debt.currencyCode !== selectedCurrencyCode,
-	);
 	if (currencyCode === selectedCurrencyCode) {
 		return {
 			amount: -round(
@@ -82,7 +77,7 @@ const getDebt = (
 			}),
 		};
 	}
-	const matchedDebt = aggregatedDebts.find(
+	const matchedDebt = sourceDebts.find(
 		(debt) => debt.currencyCode === currencyCode,
 	);
 	if (!matchedDebt) {
@@ -106,59 +101,39 @@ const getDebt = (
 type Props = {
 	selectedCurrencyCode: CurrencyCode;
 	peerId: PeerId;
-	onDone: () => void;
+	submit?: ReturnType<typeof useAddDebts>["submit"];
+	isDisabled: boolean;
 };
 
 export const PlannedDebts: React.FC<Props> = suspendedFallback(
-	({ selectedCurrencyCode, peerId, onDone }) => {
+	({ selectedCurrencyCode, peerId, submit, isDisabled }) => {
 		const { t } = useTranslation("debts");
 		const trpc = useTRPC();
 		const { data: debts } = useSuspenseQuery(
 			trpc.debts.getAllPeer.queryOptions({ peerId }),
 		);
-		const nonResolvedDebts = debts.items.filter((element) => element.sum !== 0);
-		const allCurrencyCodes = unique([
-			...nonResolvedDebts.map((debt) => debt.currencyCode),
-			selectedCurrencyCode,
-		]).toSorted((currencyCodeA, currencyCodeB) => {
-			if (currencyCodeA === selectedCurrencyCode) {
-				return 1;
-			}
-			if (currencyCodeB === selectedCurrencyCode) {
-				return -1;
-			}
-			return 0;
-		});
+		const sourceDebts = debts.items.filter(
+			({ sum, currencyCode }) =>
+				sum !== 0 && currencyCode !== selectedCurrencyCode,
+		);
+		const to = unique(sourceDebts.map((debt) => debt.currencyCode));
+		const allCurrencyCodes = [...to, selectedCurrencyCode];
 		const locale = useLocale();
-		const { data: rates } = useSuspenseQuery(
-			trpc.currency.rates.queryOptions({
-				from: selectedCurrencyCode,
-				to: nonResolvedDebts
-					.map((debt) => debt.currencyCode)
-					.filter((code) => code !== selectedCurrencyCode),
-			}),
-		);
-		const defaultValues: Partial<Form> = {
-			[selectedCurrencyCode]: nonResolvedDebts.reduce(
-				(acc, debt) =>
-					debt.currencyCode === selectedCurrencyCode
-						? acc
-						: {
-								...acc,
-								[debt.currencyCode]: rates[debt.currencyCode],
-							},
-				{},
-			),
-		};
-		const addMutation = useMutation(
-			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
-		);
-		const [lastMutationTimestamps, setLastMutationTimestamps] = React.useState<
-			string[]
-		>([]);
+		const rateQueries =
+			to.length === 0 || isDisabled
+				? []
+				: [
+						trpc.currency.rates.queryOptions({
+							from: selectedCurrencyCode,
+							to,
+						}),
+					];
+		const [rates] = useSuspenseQueries({ queries: rateQueries });
 		const formSchema = React.useMemo(() => createFormSchema(t), [t]);
 		const form = useAppForm({
-			defaultValues: defaultValues as Form,
+			defaultValues: {
+				[selectedCurrencyCode]: rates?.data ?? {},
+			} satisfies Form,
 			validators: {
 				onMount: formSchema,
 				onChange: formSchema,
@@ -166,55 +141,34 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 			},
 			onSubmit: ({ value }) => {
 				const timestamp = Temporal.Now.plainDateISO();
-				setLastMutationTimestamps(
-					allCurrencyCodes.reduce<string[]>((acc, currencyCode) => {
+				return submit?.(
+					allCurrencyCodes.flatMap((currencyCode) => {
 						const debt = getDebt(
 							t,
 							currencyCode,
 							selectedCurrencyCode,
-							nonResolvedDebts,
+							sourceDebts,
 							value[selectedCurrencyCode] ?? {},
 							locale,
 						);
 						if (debt.amount === 0) {
-							return acc;
+							return [];
 						}
-						const mutationVars = {
+						return {
 							note: debt.note,
 							currencyCode,
 							peerId,
 							amount: debt.amount,
 							timestamp,
 						};
-						addMutation.mutate(mutationVars);
-						return [...acc, hashKey([mutationVars])];
-					}, []),
+					}),
 				);
 			},
 		});
-		const lastMutationStates = useTrpcMutationStates<"debts.add">(
-			trpc.debts.add.mutationKey(),
-			(vars) => lastMutationTimestamps.includes(hashKey([vars])),
-		);
 		const selectedRates = useStore(
 			form.store,
 			(store) => store.values[selectedCurrencyCode],
 		);
-		const isEveryMutationSuccessful =
-			lastMutationStates.length !== 0 &&
-			lastMutationStates.every((mutation) => mutation.status === "success");
-		React.useEffect(() => {
-			if (isEveryMutationSuccessful) {
-				onDone();
-			}
-		}, [isEveryMutationSuccessful, onDone]);
-		const mutationPending = lastMutationStates.some(
-			(mutation) => mutation.status === "pending",
-		);
-		const mutationError = lastMutationStates
-			.map((mutation) => mutation.error)
-			.find(isNonNullish);
-
 		return (
 			<form.AppForm>
 				<form.Form className="flex flex-col gap-4" testID="planned-debts-form">
@@ -224,7 +178,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							t,
 							currencyCode,
 							selectedCurrencyCode,
-							nonResolvedDebts,
+							sourceDebts,
 							selectedRates,
 							locale,
 						);
@@ -249,6 +203,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 												{(field) => (
 													<field.NumberField
 														value={field.state.value}
+														isDisabled={isDisabled}
 														onValueChange={field.setValue}
 														name={field.name}
 														onBlur={field.handleBlur}
@@ -276,23 +231,23 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							</View>
 						);
 					})}
-					<form.Subscribe
-						selector={(state) => state.canSubmit && allCurrencyCodes.length > 1}
-					>
-						{(canSubmit) => (
-							<Button
-								testID="send-debts"
-								isDisabled={!canSubmit || mutationPending}
-								isPending={mutationPending}
-								variant={mutationError ? "danger" : undefined}
-								type="submit"
-							>
-								{mutationError
-									? mutationError.message
-									: t("exchange.sendButton")}
-							</Button>
-						)}
-					</form.Subscribe>
+					{submit ? (
+						<form.Subscribe
+							selector={(state) =>
+								state.canSubmit && allCurrencyCodes.length > 1
+							}
+						>
+							{(canSubmit) => (
+								<Button
+									testID="send-debts"
+									isDisabled={!canSubmit || isDisabled}
+									type="submit"
+								>
+									{t("exchange.sendButton")}
+								</Button>
+							)}
+						</form.Subscribe>
+					) : null}
 				</form.Form>
 			</form.AppForm>
 		);

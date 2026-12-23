@@ -308,7 +308,13 @@ test.describe("Mutations", () => {
 		page,
 		openExchangeForRetry,
 		sendButton,
+		retryButton,
+		errorMessage,
+		plannedDebtsForm,
 		rateInput,
+		currencyGroupButton,
+		suspendedOverlay,
+		withLoader,
 		awaitCacheKey,
 		verifyToastTexts,
 		snapshotQueries,
@@ -319,10 +325,13 @@ test.describe("Mutations", () => {
 				await sendButton.click();
 				await awaitCacheKey("debts.add", { success: 2, error: 1 });
 				await verifyToastTexts(["2 debts added", exchangeError]);
-				await expect(sendButton).toHaveText(exchangeError);
-				await expect(sendButton).toBeEnabled();
-				await expect(rateInput("EUR")).not.toBeAttached();
-				await expect(rateInput("GBP")).toHaveValue("3");
+				await expect(errorMessage()).not.toBeAttached();
+				await expect(plannedDebtsForm).toBeVisible();
+				await expect(rateInput("GBP")).toBeDisabled();
+				await expect(currencyGroupButton.last()).toBeDisabled();
+				await expect(sendButton).not.toBeAttached();
+				await expect(suspendedOverlay).toBeVisible();
+				await expect(retryButton).toBeEnabled();
 				await page.expectUrl({
 					to: "/debts/peer/$id/exchange/all",
 					params: { id },
@@ -333,27 +342,138 @@ test.describe("Mutations", () => {
 		);
 
 		api.clearActions();
-		await sendButton.click();
-		await verifyToastTexts("added");
+		const retryPause = api.createPause();
+		api.mockFirst("debts.add", async ({ next }) => {
+			await retryPause.promise;
+			return next();
+		});
+		await retryButton.click();
+		await expect(withLoader(suspendedOverlay)).toBeVisible();
+		await expect(retryButton).not.toBeAttached();
+		await expect(plannedDebtsForm).toBeVisible();
+		await expect(rateInput("GBP")).toBeDisabled();
+		await expect(currencyGroupButton.first()).toBeDisabled();
+		await expect(currencyGroupButton.last()).toBeDisabled();
+		await expect(sendButton).toBeDisabled();
+		retryPause.resolve();
+		await page.expectUrl({ to: "/debts/peer/$id", params: { id } });
+		await verifyToastTexts("Debt added");
 		const actions = await api.getActions();
 		const writes = actions
 			.filter(([, key]) => key === "debts.add")
 			.map((action) => action[2]);
-		expect(writes).toContainEqual(
+		expect(writes).toEqual([
 			expect.objectContaining({
 				peerId: id,
 				currencyCode: "GBP",
 				amount: -12,
 			}),
-		);
-		// Keep soft snapshot mismatches outside the expected failure.
-		expect(test.info().errors).toHaveLength(0);
-		test.fail(
-			true,
-			"Retry credits USD again and the previous error blocks navigation",
-		);
-		expect.soft(writes).toHaveLength(1);
+		]);
+	});
+
+	test("Each retry drops debts that succeeded on the previous attempt", async ({
+		api,
+		page,
+		openExchangeForRetry,
+		sendButton,
+		retryButton,
+		verifyToastTexts,
+	}) => {
+		const id = await openExchangeForRetry("USD");
+		const currencies: string[] = [];
+		let failGbp = true;
+		api.mockFirst("debts.add", ({ input, next }) => {
+			currencies.push(input.currencyCode);
+			if (failGbp && input.currencyCode === "GBP") {
+				throw new TRPCError({ code: "FORBIDDEN", message: exchangeError });
+			}
+			return next();
+		});
+
+		await sendButton.click();
+		await verifyToastTexts(["Debt added", "Error adding 2 debts"]);
+		expect(currencies.splice(0).toSorted()).toEqual(["EUR", "GBP", "USD"]);
+
+		await retryButton.click();
+		await verifyToastTexts([
+			"Debt added",
+			`Error adding debt: ${exchangeError}`,
+		]);
+		expect(currencies.splice(0).toSorted()).toEqual(["GBP", "USD"]);
+
+		failGbp = false;
+		await retryButton.click();
 		await page.expectUrl({ to: "/debts/peer/$id", params: { id } });
+		await verifyToastTexts("Debt added");
+		expect(currencies).toEqual(["GBP"]);
+	});
+
+	test("An expired retry stays on the exchange screen", async ({
+		page,
+		openExchangeForRetry,
+		sendButton,
+		retryButton,
+		plannedDebtsForm,
+		verifyToastTexts,
+	}) => {
+		await page.clock.install();
+		const id = await openExchangeForRetry();
+		await sendButton.click();
+		await verifyToastTexts(["2 debts added", exchangeError]);
+		await expect(retryButton).toBeEnabled();
+
+		await page.clock.fastForward("05:01");
+		await expect(retryButton).not.toBeAttached();
+		await expect(plannedDebtsForm.getByRole("textbox").first()).toBeEditable();
+		await page.expectUrl({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id },
+			search: { from: "USD" },
+		});
+	});
+
+	test("Retries the original destination amount after all sources are settled", async ({
+		api,
+		page,
+		openExchangeForRetry,
+		sendButton,
+		retryButton,
+		errorMessage,
+		awaitCacheKey,
+		verifyToastTexts,
+	}) => {
+		const id = await openExchangeForRetry("USD");
+		api.clearActions();
+		await sendButton.click();
+		await awaitCacheKey("debts.add", { success: 2, error: 1 });
+		await verifyToastTexts(["2 debts added", "Could not convert USD"]);
+		await expect(errorMessage()).not.toBeAttached();
+		await expect(retryButton).toBeEnabled();
+		const actionsAfterSubmit = await api.getActions();
+		expect(actionsAfterSubmit.map(([, key]) => key)).not.toContain(
+			"currency.rates",
+		);
+		const unmockError = api.mockFirst("debts.add", () => {
+			throw new TRPCError({ code: "FORBIDDEN", message: "Retry failed" });
+		});
+		api.clearActions();
+		await retryButton.click();
+		await verifyToastTexts("Error adding debt: Retry failed");
+		await expect(retryButton).toBeEnabled();
+		unmockError();
+		await retryButton.click();
+		await page.expectUrl({ to: "/debts/peer/$id", params: { id } });
+		await verifyToastTexts("Debt added");
+		const actions = await api.getActions();
+		const writes = actions
+			.filter(([, key]) => key === "debts.add")
+			.map((action) => action[2]);
+		const destination = expect.objectContaining({
+			peerId: id,
+			currencyCode: "USD",
+			amount: 20 / 2 + 12 / 3,
+		});
+		expect(writes).toEqual([destination, destination]);
 	});
 
 	test("Shows loading state and sends each debt", async ({
@@ -362,6 +482,8 @@ test.describe("Mutations", () => {
 		mockDebts,
 		sendButton,
 		withLoader,
+		suspendedOverlay,
+		plannedDebtsForm,
 		verifyToastTexts,
 	}) => {
 		const { debtPeer, debts } = await mockDebts();
@@ -389,7 +511,8 @@ test.describe("Mutations", () => {
 				? "Adding debt.."
 				: `Adding ${plannedDebtsAmount} debts..`,
 		);
-		await expect(withLoader(sendButton)).toBeVisible();
+		await expect(withLoader(suspendedOverlay)).toBeVisible();
+		await expect(plannedDebtsForm.getByRole("textbox").first()).toBeDisabled();
 		await expect(sendButton).toBeDisabled();
 	});
 
@@ -444,11 +567,14 @@ test.describe("Mutations", () => {
 		});
 	});
 
-	test("Shows mutation error on the submit button", async ({
+	test("Keeps the form editable after all writes fail", async ({
 		api,
 		page,
 		mockDebts,
 		sendButton,
+		retryButton,
+		errorMessage,
+		plannedDebtsForm,
 		awaitCacheKey,
 		verifyToastTexts,
 		snapshotQueries,
@@ -478,7 +604,11 @@ test.describe("Mutations", () => {
 			},
 			{ name: "error" },
 		);
-		await expect(sendButton).toHaveText(mockErrorMessage);
+		await expect(errorMessage()).not.toBeAttached();
+		await expect(plannedDebtsForm.getByRole("textbox").first()).toBeEditable();
+		await expect(sendButton).toHaveText("Send debts");
+		await expect(sendButton).toBeEnabled();
+		await expect(retryButton).not.toBeAttached();
 	});
 });
 

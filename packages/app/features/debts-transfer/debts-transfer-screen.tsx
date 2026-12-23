@@ -1,14 +1,8 @@
 import React from "react";
 
-import {
-	hashKey,
-	skipToken,
-	useMutation,
-	useQuery,
-	useSuspenseQuery,
-} from "@tanstack/react-query";
+import { skipToken, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { entries, isNonNullish, pullObject } from "remeda";
+import { entries, pullObject } from "remeda";
 import { z } from "zod";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
@@ -17,11 +11,10 @@ import { PageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { ShowResolvedDebtsOption } from "~app/features/settings/show-resolved-debts-option";
 import { getPathHooks } from "~app/hooks/navigation";
+import { useAddDebts } from "~app/hooks/use-add-debts";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
-import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
@@ -34,13 +27,14 @@ import {
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
+import { Overlay } from "~components/overlay";
 import { Skeleton } from "~components/skeleton";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
+import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { options as debtsAddOptions } from "~mutations/debts/add";
 
 const formSchema = z
 	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0)))
@@ -62,8 +56,10 @@ const transformCurrencyCode = (currencyCode: CurrencyCode): `${CurrencyCode}` =>
 const DebtsListForm = suspendedFallback<{
 	fromPeerId: PeerId;
 	toPeerId?: PeerId;
+	submit?: ReturnType<typeof useAddDebts>["submit"];
+	isDisabled: boolean;
 }>(
-	({ fromPeerId, toPeerId }) => {
+	({ fromPeerId, toPeerId, submit, isDisabled }) => {
 		const { t } = useTranslation("debts");
 		const trpc = useTRPC();
 		const [extraCurrencyCodes, setExtraCurrencyCodes] = React.useState<
@@ -97,13 +93,7 @@ const DebtsListForm = suspendedFallback<{
 			],
 			[aggregatedDebts, extraCurrencyCodes],
 		);
-		const addMutation = useMutation(
-			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
-		);
 		const locale = useLocale();
-		const [lastMutationTimestamps, setLastMutationTimestamps] = React.useState<
-			string[]
-		>([]);
 		const form = useAppForm({
 			defaultValues: pullObject(
 				aggregatedDebts,
@@ -120,11 +110,11 @@ const DebtsListForm = suspendedFallback<{
 				if (!toPeer) {
 					throw new Error(`Expected to have target peer`);
 				}
-				setLastMutationTimestamps(
-					allCurrenciesWithSums.reduce<string[]>((acc, { currencyCode }) => {
+				return submit?.(
+					allCurrenciesWithSums.flatMap(({ currencyCode }) => {
 						const amount = value[currencyCode] ?? 0;
 						if (amount === 0) {
-							return acc;
+							return [];
 						}
 						const fromMutationVars = {
 							note: t("transfer.defaultNoteTo", {
@@ -135,7 +125,6 @@ const DebtsListForm = suspendedFallback<{
 							amount: -amount,
 							timestamp,
 						};
-						addMutation.mutate(fromMutationVars);
 						const toMutationVars = {
 							note: t("transfer.defaultNoteFrom", {
 								peer: fromPeer.publicName || fromPeer.name,
@@ -145,20 +134,11 @@ const DebtsListForm = suspendedFallback<{
 							amount,
 							timestamp,
 						};
-						addMutation.mutate(toMutationVars);
-						return [
-							...acc,
-							hashKey([fromMutationVars]),
-							hashKey([toMutationVars]),
-						];
-					}, []),
+						return [fromMutationVars, toMutationVars];
+					}),
 				);
 			},
 		});
-		const lastMutationStates = useTrpcMutationStates<"debts.add">(
-			trpc.debts.add.mutationKey(),
-			(vars) => lastMutationTimestamps.includes(hashKey([vars])),
-		);
 		const setAllMax = React.useCallback(() => {
 			for (const { currencyCode, sum } of allCurrenciesWithSums) {
 				if (sum !== null) {
@@ -197,13 +177,6 @@ const DebtsListForm = suspendedFallback<{
 			[form],
 		);
 
-		const mutationPending = lastMutationStates.some(
-			(mutation) => mutation.status === "pending",
-		);
-		const mutationError = lastMutationStates
-			.map((mutation) => mutation.error)
-			.find(isNonNullish);
-
 		return (
 			<>
 				<form.AppForm>
@@ -219,9 +192,13 @@ const DebtsListForm = suspendedFallback<{
 									<View className="flex-row gap-4 self-end">
 										{fromPeerData.items.length ===
 										nonResolvedDebts.length ? null : (
-											<ShowResolvedDebtsOption />
+											<ShowResolvedDebtsOption isDisabled={isDisabled} />
 										)}
-										<Button variant="secondary" onPress={setAllMax}>
+										<Button
+											variant="secondary"
+											onPress={setAllMax}
+											isDisabled={isDisabled}
+										>
 											{t("transfer.form.allMax")}
 										</Button>
 									</View>
@@ -243,6 +220,7 @@ const DebtsListForm = suspendedFallback<{
 														<Text className="flex-2">{currencySymbol}</Text>
 														<field.NumberField
 															value={field.state.value}
+															isDisabled={isDisabled}
 															fractionDigits={debtAmountSchemaDecimal}
 															formatOptions={{ signDisplay: "exceptZero" }}
 															onValueChange={field.setValue}
@@ -266,7 +244,7 @@ const DebtsListForm = suspendedFallback<{
 																<View
 																	testID="debts-transfer-sign"
 																	onPress={
-																		field.state.value
+																		!isDisabled && field.state.value
 																			? () =>
 																					field.setValue(
 																						(prevValue) => -prevValue,
@@ -290,12 +268,19 @@ const DebtsListForm = suspendedFallback<{
 																			removeExtraCurrencyCode(currencyCode)
 																		}
 																		variant="danger"
+																		isDisabled={isDisabled}
 																		isIconOnly
 																	>
 																		<Icon className="size-6" name="trash" />
 																	</Button>
 																) : (
-																	<View onPress={() => field.setValue(sum)}>
+																	<View
+																		onPress={
+																			isDisabled
+																				? undefined
+																				: () => field.setValue(sum)
+																		}
+																	>
 																		<Text>{t("transfer.form.max")}</Text>
 																	</View>
 																)
@@ -312,31 +297,30 @@ const DebtsListForm = suspendedFallback<{
 								className="self-start"
 								variant="secondary"
 								onPress={openCurrencyModal}
+								isDisabled={isDisabled}
 							>
 								{t("transfer.form.addCurrencyButton")}
 							</Button>
 						</View>
-						<form.Subscribe
-							selector={(state) => state.canSubmit && state.isValid}
-						>
-							{(canSubmit) => (
-								<Button
-									variant={mutationError ? "danger" : undefined}
-									isDisabled={
-										!canSubmit ||
-										mutationPending ||
-										!toPeer ||
-										fromPeerId === toPeerId
-									}
-									isPending={mutationPending}
-									type="submit"
-								>
-									{mutationError
-										? mutationError.message
-										: t("transfer.form.submit")}
-								</Button>
-							)}
-						</form.Subscribe>
+						{submit ? (
+							<form.Subscribe
+								selector={(state) => state.canSubmit && state.isValid}
+							>
+								{(canSubmit) => (
+									<Button
+										isDisabled={
+											!canSubmit ||
+											isDisabled ||
+											!toPeer ||
+											fromPeerId === toPeerId
+										}
+										type="submit"
+									>
+										{t("transfer.form.submit")}
+									</Button>
+								)}
+							</form.Subscribe>
+						) : null}
 					</form.Form>
 				</form.AppForm>
 				<CurrenciesPicker
@@ -385,6 +369,15 @@ const { useQueryState } = getPathHooks("/_protected/debts/transfer");
 export const DebtsTransferScreen = () => {
 	const [fromId, setFromId] = useQueryState("from");
 	const [toId, setToId] = useQueryState("to");
+	const { submit, retry, states } = useAddDebts(
+		fromId && toId ? `${fromId}:${toId}` : undefined,
+	);
+	const isPending = states.some(({ status }) => status === "pending");
+	const isPartial =
+		!isPending &&
+		states.some(({ status }) => status === "success") &&
+		states.some(({ status }) => status === "error");
+	const isDisabled = isPending || isPartial;
 	const { t } = useTranslation("debts");
 	const onFromClick = React.useCallback(
 		(peerId: PeerId) => setFromId(fromId === peerId ? undefined : peerId),
@@ -408,27 +401,52 @@ export const DebtsTransferScreen = () => {
 			>
 				{t("transfer.title")}
 			</PageHeader>
-			<View className="flex-row gap-2 self-center">
-				<PeersSuggest
-					label={t("transfer.form.from.label")}
-					selected={fromId}
-					onPeerClick={onFromClick}
-					closeOnSelect
-					setPeerNameToInput
-					selectedProps={{ className: "flex flex-row gap-2 items-center" }}
-				/>
-				<Icon className="size-10" name="arrow-right" />
-				<PeersSuggest
-					label={t("transfer.form.to.label")}
-					selected={toId}
-					onPeerClick={onToClick}
-					closeOnSelect
-					setPeerNameToInput
-					selectedProps={{ className: "flex flex-row gap-2 items-center" }}
-				/>
-			</View>
-			{fromId ? (
-				<DebtsListForm key={fromId} fromPeerId={fromId} toPeerId={toId} />
+			<Overlay
+				className="gap-4"
+				testID={isDisabled ? "suspended-overlay" : undefined}
+				overlay={
+					isPending ? <Spinner size="lg" /> : isPartial ? <View /> : null
+				}
+			>
+				<View className="flex-row gap-2 self-center">
+					<PeersSuggest
+						label={t("transfer.form.from.label")}
+						selected={fromId}
+						isDisabled={isDisabled}
+						onPeerClick={onFromClick}
+						closeOnSelect
+						setPeerNameToInput
+						selectedProps={{ className: "flex flex-row gap-2 items-center" }}
+					/>
+					<Icon className="size-10" name="arrow-right" />
+					<PeersSuggest
+						label={t("transfer.form.to.label")}
+						selected={toId}
+						isDisabled={isDisabled}
+						onPeerClick={onToClick}
+						closeOnSelect
+						setPeerNameToInput
+						selectedProps={{ className: "flex flex-row gap-2 items-center" }}
+					/>
+				</View>
+				{fromId ? (
+					<DebtsListForm
+						key={fromId}
+						fromPeerId={fromId}
+						toPeerId={toId}
+						submit={isPartial ? undefined : submit}
+						isDisabled={isDisabled}
+					/>
+				) : null}
+			</Overlay>
+			{isPartial ? (
+				<Button
+					onPress={() => {
+						void retry();
+					}}
+				>
+					{t("partialAdd.retry")}
+				</Button>
 			) : null}
 		</>
 	);

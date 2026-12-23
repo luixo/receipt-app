@@ -1,19 +1,5 @@
 {
 	"queries": {
-		"currency.rates:[{\"from\":\"USD\",\"to\":[\"GBP\"]}]": {
-			"state": {
-				"data": {
-					"EUR": 2,
-					"GBP": 3
-				},
-				"dataUpdateCount": 1,
-				"error": null,
-				"fetchMeta": null,
-				"isInvalidated": false,
-				"status": "success",
-				"fetchStatus": "idle"
-			}
-		},
 		"debts.get:[{\"id\":\"exchange-debt-1\"}]": {
 			"state": {
 				"data": {

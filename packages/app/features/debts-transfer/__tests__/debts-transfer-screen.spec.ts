@@ -135,13 +135,18 @@ test.describe("Peer selection", () => {
 		transferForm,
 		allMaxButton,
 		submitButton,
+		toPeerSuggestInput,
+		suggestOption,
 	}) => {
-		const { fromPeer } = await mockDebtsTransfer();
+		const { fromPeer, toPeer } = await mockDebtsTransfer();
 		await openDebtsTransferScreen({ fromPeerId: fromPeer.id });
 		await awaitCacheKey("debts.getAllPeer");
 		await expect(transferForm).toBeVisible();
 		await allMaxButton.click();
 		await expect(submitButton).toBeDisabled();
+		await toPeerSuggestInput.click();
+		await suggestOption(toPeer.name).click();
+		await expect(submitButton).toBeEnabled();
 	});
 
 	test("Only to peer selected without from shows no form", async ({
@@ -433,7 +438,14 @@ test.describe("'debts.add' mutation", () => {
 		openTransferForRetry,
 		submitButton,
 		retryButton,
+		transferForm,
+		errorMessage,
 		amountInput,
+		allMaxButton,
+		addCurrencyButton,
+		peersSuggest,
+		suspendedOverlay,
+		withLoader,
 		awaitCacheKey,
 		snapshotQueries,
 		verifyToastTexts,
@@ -447,36 +459,51 @@ test.describe("'debts.add' mutation", () => {
 					"Debt added",
 					`Error adding debt: ${transferError}`,
 				]);
+				await expect(errorMessage()).not.toBeAttached();
+				await expect(transferForm).toBeVisible();
+				await expect(amountInput("EUR")).toBeDisabled();
+				await expect(peersSuggest.getByRole("button")).toHaveCount(0);
+				await expect(submitButton).not.toBeAttached();
+				await expect(suspendedOverlay).toBeVisible();
 				await expect(retryButton).toBeEnabled();
-				await expect(amountInput("EUR")).toHaveValue("+10");
 				await page.expectUrl({ to: "/debts/transfer", search });
 			},
 			{ name: "partial", blacklistKeys: ["peers.suggest"] },
 		);
 
 		api.clearActions();
+		const retryPause = api.createPause();
+		api.mockFirst("debts.add", async ({ next }) => {
+			await retryPause.promise;
+			return next();
+		});
 		await retryButton.click();
-		await verifyToastTexts("added");
+		await verifyToastTexts("Adding debt..");
+		await expect(withLoader(suspendedOverlay)).toBeVisible();
+		await expect(retryButton).not.toBeAttached();
+		await expect(transferForm).toBeVisible();
+		await expect(amountInput("EUR")).toBeDisabled();
+		await expect(allMaxButton).toBeDisabled();
+		await expect(addCurrencyButton).toBeDisabled();
+		await expect(submitButton).toBeDisabled();
+		await expect(peersSuggest.getByRole("button")).toHaveCount(0);
+		retryPause.resolve();
+		await expect(withLoader(suspendedOverlay)).toBeHidden();
+		await expect(amountInput("EUR")).toBeEditable();
+		await expect(peersSuggest.getByRole("button")).toHaveCount(2);
+		await verifyToastTexts("Debt added");
 		const actions = await api.getActions();
 		const writes = actions
 			.filter(([, key]) => key === "debts.add")
 			.map((action) => action[2]);
 		await page.expectUrl({ to: "/debts/transfer", search });
-		expect(writes).toContainEqual(
+		expect(writes).toEqual([
 			expect.objectContaining({
 				peerId: search.from,
 				currencyCode: "EUR",
 				amount: -10,
 			}),
-		);
-		// Keep soft snapshot mismatches outside the expected failure.
-		expect(test.info().errors).toHaveLength(0);
-		test.fail(
-			true,
-			"Retry credits the destination twice and retains the first error",
-		);
-		expect.soft(writes).toHaveLength(1);
-		await expect(submitButton).toBeVisible();
+		]);
 	});
 
 	test("error", async ({
@@ -484,6 +511,8 @@ test.describe("'debts.add' mutation", () => {
 		mockDebtsTransfer,
 		openDebtsTransferScreen,
 		submitButton,
+		retryButton,
+		errorMessage,
 		awaitCacheKey,
 		verifyToastTexts,
 		amountInput,
@@ -513,12 +542,33 @@ test.describe("'debts.add' mutation", () => {
 				await submitButton.click();
 				await awaitCacheKey("debts.add", { error: 2 });
 				await verifyToastTexts(mockErrorMessage);
+				await expect(errorMessage()).not.toBeAttached();
+				await expect(firstDebtAmountInput).toHaveValue("+10");
+				await expect(firstDebtAmountInput).toBeEditable();
+				await expect(submitButton).toBeEnabled();
+				await expect(retryButton).not.toBeAttached();
 			},
 			{
 				name: "error",
 				blacklistKeys: ["peers.suggest"],
 			},
 		);
+
+		const amounts: number[] = [];
+		api.mockFirst("debts.add", ({ input }) => {
+			amounts.push(input.amount);
+			return {
+				id: `corrected-${input.peerId}`,
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseAccepted: false,
+			};
+		});
+		await firstDebtAmountInput.fill("15");
+		await firstDebtAmountInput.press("Tab");
+		await submitButton.click();
+		await verifyToastTexts("2 debts added");
+		await expect(errorMessage()).not.toBeAttached();
+		expect(amounts).toEqual([-15, 15]);
 	});
 
 	test("pending", async ({
@@ -528,6 +578,7 @@ test.describe("'debts.add' mutation", () => {
 		submitButton,
 		awaitCacheKey,
 		withLoader,
+		suspendedOverlay,
 		verifyToastTexts,
 		amountInput,
 		snapshotQueries,
@@ -552,15 +603,15 @@ test.describe("'debts.add' mutation", () => {
 				reverseAccepted: false,
 			};
 		});
-		const buttonWithLoader = withLoader(submitButton);
-		await expect(buttonWithLoader).toBeHidden();
+		await expect(withLoader(suspendedOverlay)).toBeHidden();
 
 		await snapshotQueries(
 			async () => {
 				await submitButton.click();
 				await verifyToastTexts("Adding 2 debts..");
+				await expect(firstDebtAmountInput).toBeDisabled();
 				await expect(submitButton).toBeDisabled();
-				await expect(buttonWithLoader).toBeVisible();
+				await expect(withLoader(suspendedOverlay)).toBeVisible();
 			},
 			{
 				name: "pending",
