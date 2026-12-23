@@ -185,8 +185,7 @@ test.describe("Header aside", () => {
 
 			await awaitCacheKey("userConnectionIntentions.getAll");
 			await expect(connectionsButton).toBeVisible();
-			await expect(connectionsBadge).toBeHidden();
-			await expect(connectionsBadge).toHaveAttribute("aria-hidden", "true");
+			await expect(connectionsBadge).toHaveCount(0);
 		});
 	});
 });

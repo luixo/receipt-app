@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Badge as BadgeRaw } from "@heroui/react";
+import { useBadge } from "@heroui/react";
 
 import type { MaybeText } from "~components/text.web";
 import type { ViewReactNode } from "~components/view.web";
@@ -19,17 +19,25 @@ export const Badge: React.FC<Props> = ({
 	content = "",
 	isInvisible,
 	testID = "badge",
-	...props
-}) => (
-	<BadgeRaw
-		color={color === "accent" ? "primary" : color}
-		placement="top-right"
-		size="lg"
-		content={content}
-		isDot={content === ""}
-		isInvisible={isInvisible}
-		aria-hidden={isInvisible}
-		data-testid={testID}
-		{...props}
-	/>
-);
+	children,
+	className,
+}) => {
+	const { slots, getBadgeProps } = useBadge({
+		color: color === "accent" ? "primary" : color,
+		placement: "top-right",
+		size: "lg",
+		content,
+		children,
+		className,
+	});
+	return (
+		<div className={slots.base()}>
+			{children}
+			{isInvisible ? null : (
+				<span {...getBadgeProps()} data-testid={testID}>
+					{content}
+				</span>
+			)}
+		</div>
+	);
+};
