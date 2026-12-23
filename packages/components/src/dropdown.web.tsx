@@ -15,11 +15,10 @@ type ItemProps = React.PropsWithChildren<{
 
 export type Props = React.PropsWithChildren<{
 	items: ItemProps[];
-	testID?: string;
 }>;
 
-export const Dropdown: React.FC<Props> = ({ children, items, testID }) => (
-	<DropdownRaw data-testid={testID}>
+export const Dropdown: React.FC<Props> = ({ children, items }) => (
+	<DropdownRaw>
 		<DropdownTrigger>{children}</DropdownTrigger>
 		<DropdownMenu
 			items={items}

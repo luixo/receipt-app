@@ -12,15 +12,16 @@ import { useTranslation } from "react-i18next";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useFormat } from "~app/hooks/use-format";
 import { Input } from "~components/input";
-import type { MutationsProp } from "~components/utils";
+import type { Props as InputProps } from "~components/input.base";
 import { getMutationLoading } from "~components/utils";
 
 export type Props = {
 	value: Temporal.PlainDate | undefined;
 	onValueChange: (date: Temporal.PlainDate) => void;
-	mutation?: MutationsProp;
-	label?: string;
-} & Omit<React.ComponentProps<typeof Input>, "value" | "onValueChange">;
+} & Pick<
+	InputProps,
+	"label" | "mutation" | "isDisabled" | "className" | "name" | "variant"
+>;
 
 export const DateInput: React.FC<Props> = ({
 	value,

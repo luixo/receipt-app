@@ -10,12 +10,13 @@ import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { fieldVariants } from "~components/input.web";
 import { cn } from "~components/utils";
-import type { ViewReactNode } from "~components/view.web";
+import type { ViewReactNode } from "~components/view";
 
-export type Props = Pick<
-	React.ComponentProps<typeof AutocompleteRaw>,
-	"inputValue" | "onInputChange" | "placeholder" | "isDisabled"
-> & {
+export type Props = {
+	inputValue?: string;
+	onInputChange?: (value: string) => void;
+	placeholder?: string;
+	isDisabled?: boolean;
 	children: {
 		key: string;
 		title?: string;

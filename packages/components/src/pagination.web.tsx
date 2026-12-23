@@ -3,19 +3,18 @@ import type React from "react";
 import { PaginationItemType, Pagination as PaginationRaw } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 
-export type Props = Pick<
-	React.ComponentProps<typeof PaginationRaw>,
-	| "className"
-	| "isDisabled"
-	| "total"
-	| "page"
-	| "siblings"
-	| "boundaries"
-	| "showControls"
-	| "dotsJump"
-	| "loop"
-	| "onChange"
->;
+export type Props = {
+	className?: string;
+	isDisabled?: boolean;
+	total: number;
+	page: number;
+	siblings?: number;
+	boundaries?: number;
+	showControls?: boolean;
+	dotsJump?: number;
+	loop?: boolean;
+	onChange?: (page: number) => void;
+};
 
 export const Pagination: React.FC<Props> = (props) => {
 	const { t } = useTranslation("default");
