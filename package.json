@@ -115,7 +115,6 @@
 	"patchedDependencies": {
 		"@heroui/theme@2.4.22": "patches/@heroui-theme-npm-2.4.22.patch",
 		"@heroui/toast@2.0.16": "patches/@heroui-toast-npm-2.0.16.patch",
-		"@tanstack/ai-openrouter@1.2.0": "patches/@tanstack-ai-openrouter-npm-1.2.0.patch",
 		"@tanstack/start-server-core@1.169.39": "patches/@tanstack-start-server-core-npm-1.169.39.patch",
 		"@tanstack/router-core@1.171.34": "patches/@tanstack-router-core-npm-1.171.34.patch",
 		"react-native-color-matrix-image-filters@8.0.2": "patches/react-native-color-matrix-image-filters-npm-8.0.2.patch"
