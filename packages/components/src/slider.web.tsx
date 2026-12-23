@@ -14,6 +14,8 @@ export const Slider: React.FC<Props> = ({ label, onChange, ...props }) => (
 	<SliderRaw
 		{...props}
 		aria-label={label}
-		onChange={onChange as (nextValue: number | number[]) => void}
+		onChange={(value) =>
+			onChange?.(Array.isArray(value) ? (value[0] ?? 0) : value)
+		}
 	/>
 );
