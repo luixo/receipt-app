@@ -3,6 +3,7 @@ import type React from "react";
 import {
 	ButtonGroup as ButtonGroupRaw,
 	Button as ButtonRaw,
+	Spinner,
 	useButtonGroupContext,
 } from "@heroui/react";
 
@@ -20,36 +21,69 @@ const appearance = {
 	"danger-soft": { variant: "flat", color: "danger" },
 } as const;
 
-export const Button: React.FC<ButtonProps & { as?: "a" }> = ({
+export const useButtonAppearance = (
+	variant: ButtonProps["variant"],
+	className?: string,
+) => {
+	// HeroUI v2 types the context as present even outside a group.
+	const group = useButtonGroupContext() as
+		| ReturnType<typeof useButtonGroupContext>
+		| undefined;
+	const { variant: webVariant, color } =
+		variant === undefined && group ? group : appearance[variant ?? "primary"];
+	return {
+		group,
+		variant: webVariant,
+		color,
+		className: cn(
+			webVariant === "flat" &&
+				(color === "danger"
+					? "text-danger-700"
+					: "bg-default text-primary-700"),
+			className,
+		),
+	};
+};
+
+export const ButtonContent: React.FC<
+	Pick<ButtonProps, "isPending" | "isIconOnly" | "size" | "children">
+> = ({ isPending, isIconOnly, size, children }) => (
+	<>
+		{isPending ? (
+			<Spinner color="current" size={size === "lg" ? "md" : "sm"} />
+		) : null}
+		{isPending && isIconOnly ? null : children}
+	</>
+);
+
+export const Button: React.FC<ButtonProps> = ({
 	testID,
 	isPending,
 	variant,
 	className,
+	children,
 	...props
 }) => {
-	const group = useButtonGroupContext();
-	const { variant: webVariant, color } =
-		variant === undefined && Boolean(group)
-			? group
-			: appearance[variant ?? "primary"];
+	const { group, ...styles } = useButtonAppearance(variant, className);
 	return (
 		<ButtonRaw
 			{...props}
-			isLoading={isPending}
-			variant={webVariant}
-			color={color}
-			className={cn(
-				webVariant === "flat" &&
-					(color === "danger"
-						? "text-danger-700"
-						: "bg-default text-primary-700"),
-				className,
-			)}
+			isDisabled={isPending || props.isDisabled}
+			data-loading={isPending || undefined}
+			{...styles}
 			aria-label={
 				props["aria-label"] ?? (props.isIconOnly ? props.title : undefined)
 			}
 			data-testid={testID}
-		/>
+		>
+			<ButtonContent
+				isPending={isPending}
+				isIconOnly={props.isIconOnly}
+				size={props.size ?? group?.size}
+			>
+				{children}
+			</ButtonContent>
+		</ButtonRaw>
 	);
 };
 

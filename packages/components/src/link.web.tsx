@@ -1,10 +1,13 @@
 import type React from "react";
 
+import { button, card } from "@heroui/react";
 import type { CreateLinkProps, LinkProps } from "@tanstack/react-router";
 import { createLink } from "@tanstack/react-router";
 
-import { Button } from "~components/button";
-import { Card } from "~components/card";
+import type { ButtonProps } from "~components/button.base";
+import { ButtonContent, useButtonAppearance } from "~components/button.web";
+import { CardContent } from "~components/card.web";
+import type { Props as CardProps } from "~components/card.web";
 import { cn } from "~components/utils";
 
 import type { RightJoinProps } from "./link.base";
@@ -50,40 +53,69 @@ export const ButtonLink = createLink(
 		disabled,
 		isDisabled,
 		isPending,
+		testID,
+		variant,
+		size,
+		isIconOnly,
+		fullWidth,
+		className,
+		startContent,
+		endContent,
+		children,
+		onPress,
+		onClick,
+		href,
 		...props
-	}: RightJoinProps<CreateLinkProps, React.ComponentProps<typeof Button>> &
+	}: RightJoinProps<CreateLinkProps, Omit<ButtonProps, "form" | "type">> &
 		Pick<React.ComponentProps<"a">, "href" | "onClick">) => {
-		const unavailable = disabled || isDisabled || isPending;
-		const anchorProps = {
-			role: "link",
-			...(unavailable
-				? { href: undefined, onClick: undefined, tabIndex: -1 }
-				: {}),
-		};
+		const { group, ...styles } = useButtonAppearance(variant, className);
+		const unavailable =
+			disabled || (isDisabled ?? group?.isDisabled) || isPending;
+		const buttonSize = size ?? group?.size;
 		return (
-			<Button
+			<a
 				{...props}
-				{...anchorProps}
-				as="a"
-				isDisabled={disabled || isDisabled}
-				isPending={isPending}
-			/>
+				href={unavailable ? undefined : href}
+				onClick={unavailable ? undefined : (onPress ?? onClick)}
+				role={unavailable ? "link" : undefined}
+				aria-disabled={unavailable || undefined}
+				tabIndex={unavailable ? -1 : undefined}
+				aria-label={
+					props["aria-label"] ?? (isIconOnly ? props.title : undefined)
+				}
+				data-testid={testID}
+				className={button({
+					...styles,
+					size: buttonSize,
+					isIconOnly,
+					isDisabled: unavailable,
+					fullWidth: fullWidth ?? group?.fullWidth,
+					isInGroup: Boolean(group),
+					className: cn(
+						linkFocus,
+						"active:scale-[0.97]",
+						styles.variant === "light"
+							? "hover:bg-default/40"
+							: "hover:opacity-hover",
+						styles.className,
+					),
+				})}
+			>
+				{startContent}
+				<ButtonContent
+					isPending={isPending}
+					isIconOnly={isIconOnly}
+					size={buttonSize}
+				>
+					{children}
+				</ButtonContent>
+				{endContent}
+			</a>
 		);
 	},
 );
 
-const CardAnchor = ({
-	children,
-	href,
-	onLinkClick,
-	...props
-}: React.ComponentProps<"a"> & {
-	onLinkClick?: React.MouseEventHandler<HTMLAnchorElement>;
-}) => (
-	<a {...props} href={href} onClick={onLinkClick}>
-		{children}
-	</a>
-);
+const cardStyles = card();
 
 export const CardLink = createLink(
 	({
@@ -91,16 +123,33 @@ export const CardLink = createLink(
 		className,
 		href,
 		onClick,
+		testID,
+		header,
+		headerClassName,
+		footer,
+		footerClassName,
+		bodyClassName,
+		children,
 		...props
-	}: RightJoinProps<CreateLinkProps, React.ComponentProps<typeof Card>> &
+	}: RightJoinProps<CreateLinkProps, Omit<CardProps, "onPress">> &
 		Pick<React.ComponentProps<"a">, "href" | "onClick">) => (
-		<Card
+		<a
 			{...props}
-			{...(disabled
-				? { tabIndex: -1 }
-				: { href, onLinkClick: onClick, tabIndex: 0 })}
-			as={CardAnchor}
-			className={cn(linkFocus, className)}
-		/>
+			href={disabled ? undefined : href}
+			onClick={disabled ? undefined : onClick}
+			aria-disabled={disabled || undefined}
+			data-testid={testID}
+			className={cardStyles.base({ className: cn(linkFocus, className) })}
+		>
+			<CardContent
+				header={header}
+				headerClassName={headerClassName}
+				footer={footer}
+				footerClassName={footerClassName}
+				bodyClassName={bodyClassName}
+			>
+				{children}
+			</CardContent>
+		</a>
 	),
 );

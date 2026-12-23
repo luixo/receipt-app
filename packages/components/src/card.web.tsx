@@ -1,11 +1,6 @@
 import type React from "react";
 
-import {
-	CardBody,
-	CardFooter,
-	CardHeader,
-	Card as CardRaw,
-} from "@heroui/react";
+import { Card as CardRaw, card } from "@heroui/react";
 
 import { Divider } from "~components/divider";
 
@@ -20,41 +15,51 @@ export type Props = React.PropsWithChildren<{
 	onPress?: () => void;
 }>;
 
-export const Card: React.FC<
-	Props & { as?: React.ComponentProps<typeof CardRaw>["as"] }
-> = ({
-	className,
-	testID,
+const slots = card();
+
+export const CardContent: React.FC<Props> = ({
 	bodyClassName,
 	header,
 	headerClassName,
 	footer,
 	footerClassName,
 	children,
-	as,
-	...props
 }) => (
-	<CardRaw
-		data-testid={testID}
-		className={className}
-		as={as}
-		isPressable={Boolean(props.onPress)}
-		{...props}
-	>
+	<>
 		{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 		{header ? (
 			<>
-				<CardHeader className={headerClassName}>{header}</CardHeader>
+				<div className={slots.header({ className: headerClassName })}>
+					{header}
+				</div>
 				<Divider />
 			</>
 		) : null}
-		<CardBody className={bodyClassName}>{children}</CardBody>
+		<div className={slots.body({ className: bodyClassName })}>{children}</div>
 		{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 		{footer ? (
 			<>
 				<Divider />
-				<CardFooter className={footerClassName}>{footer}</CardFooter>
+				<div className={slots.footer({ className: footerClassName })}>
+					{footer}
+				</div>
 			</>
 		) : null}
+	</>
+);
+
+export const Card: React.FC<Props> = ({
+	className,
+	testID,
+	onPress,
+	...content
+}) => (
+	<CardRaw
+		data-testid={testID}
+		className={className}
+		isPressable={Boolean(onPress)}
+		onPress={onPress}
+	>
+		<CardContent {...content} />
 	</CardRaw>
 );
