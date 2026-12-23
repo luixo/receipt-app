@@ -20,7 +20,7 @@ const appearance = {
 	"danger-soft": { variant: "flat", color: "danger" },
 } as const;
 
-export const Button: React.FC<ButtonProps> = ({
+export const Button: React.FC<ButtonProps & { as?: "a" }> = ({
 	testID,
 	isPending,
 	variant,
