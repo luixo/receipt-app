@@ -13,7 +13,7 @@ import { FormContext, formHandlersById } from "./form.native";
 
 const ButtonGroupProvider = React.createContext<Pick<
 	ButtonProps,
-	"size" | "variant" | "isDisabled" | "isIconOnly" | "fullWidth"
+	"size" | "variant" | "isDisabled" | "fullWidth"
 > | null>(null);
 
 const ButtonGroupIndexContent = React.createContext<{
@@ -81,7 +81,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
 			size={size ?? sureGroupContext.size}
 			variant={variant ?? sureGroupContext.variant}
 			isDisabled={isDisabled}
-			isIconOnly={isIconOnly ?? sureGroupContext.isIconOnly}
+			isIconOnly={isIconOnly}
 			onPress={isDisabled ? undefined : onPress}
 			feedbackVariant="scale-ripple"
 			className={className}
@@ -114,7 +114,6 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 	size,
 	variant,
 	isDisabled,
-	isIconOnly,
 	fullWidth,
 	className,
 	children,
@@ -126,10 +125,9 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
 			size,
 			variant,
 			isDisabled,
-			isIconOnly,
 			fullWidth,
 		}),
-		[size, variant, isDisabled, isIconOnly, fullWidth],
+		[size, variant, isDisabled, fullWidth],
 	);
 	return (
 		<View className={cn("flex-row", fullWidth && "w-full", className)}>

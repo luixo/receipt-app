@@ -9,7 +9,6 @@ export type Props = Pick<
 	"content" | "placement" | "isDisabled" | "className"
 > & {
 	children?: ViewReactNode;
-	infoClassName?: string;
 	skipMobile?: boolean;
 };
 export const Tooltip: React.FC<Props> = (props) => <TooltipRaw {...props} />;

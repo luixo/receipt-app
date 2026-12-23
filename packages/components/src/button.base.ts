@@ -31,13 +31,7 @@ export type ButtonProps = Pick<ViewProps, "onPress" | "testID"> & {
 
 export type ButtonGroupProps = Pick<
 	ButtonProps,
-	| "className"
-	| "fullWidth"
-	| "size"
-	| "variant"
-	| "isDisabled"
-	| "isIconOnly"
-	| "testID"
+	"className" | "fullWidth" | "size" | "variant" | "isDisabled" | "testID"
 > & {
 	children?: React.ReactNode;
 };
