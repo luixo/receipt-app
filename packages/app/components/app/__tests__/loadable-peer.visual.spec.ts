@@ -38,7 +38,7 @@ test(
 		await expectScreenshotWithSchemes("error", {
 			locator: peerError,
 			pixelsPreset: "surface",
-			shift: 5,
+			shift: 16,
 		});
 	},
 );

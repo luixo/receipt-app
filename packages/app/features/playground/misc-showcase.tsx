@@ -10,6 +10,7 @@ import { Avatar } from "~components/avatar";
 import { Badge } from "~components/badge";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
+import { ConfirmDialog } from "~components/confirm-dialog";
 import { Divider } from "~components/divider";
 import { FileInput } from "~components/file-input";
 import { Icon } from "~components/icons";
@@ -165,7 +166,7 @@ const PaginationShowcase = () => {
 };
 
 const ScrollViewShowcase = () => (
-	<Section title="ScrollView">
+	<Section title="Scroll view">
 		<ScrollView className="h-28 rounded-md border p-2">
 			{Array.from({ length: 12 }, (_, index) => (
 				<Text key={index}>Scrollable row {index + 1}</Text>
@@ -195,7 +196,7 @@ const ViewShowcase = () => (
 const EmptyCardShowcase = () => {
 	const [filtered, setFiltered] = React.useState(true);
 	return (
-		<Section title="EmptyCard">
+		<Section title="Empty card">
 			<EmptyCard
 				title={filtered ? "No matching receipts" : "No receipts yet"}
 				startContent={<Icon name="inbox" className="size-10 self-center" />}
@@ -216,7 +217,7 @@ const EmptyCardShowcase = () => {
 const ErrorMessageShowcase = () => {
 	const [failed, setFailed] = React.useState(true);
 	return (
-		<Section title="ErrorMessage">
+		<Section title="Error message">
 			{failed ? (
 				<ErrorMessage
 					title="Could not save receipt"
@@ -228,6 +229,23 @@ const ErrorMessageShowcase = () => {
 					Show error again
 				</Button>
 			)}
+		</Section>
+	);
+};
+
+const ConfirmDialogShowcase = () => {
+	const [confirmed, setConfirmed] = React.useState(false);
+	return (
+		<Section title="Confirm dialog">
+			<ConfirmDialog
+				onConfirm={() => setConfirmed(true)}
+				title="Confirming a thing"
+				subtitle="This will change things"
+				confirmText="Are you sure?"
+			>
+				{({ openModal }) => <Button onPress={openModal}>Click me</Button>}
+			</ConfirmDialog>
+			{confirmed ? <Text>Confirmed</Text> : null}
 		</Section>
 	);
 };
@@ -246,6 +264,7 @@ export const MiscShowcase = () => (
 		<ViewShowcase />
 		<EmptyCardShowcase />
 		<ErrorMessageShowcase />
+		<ConfirmDialogShowcase />
 		<AppVersion />
 	</Group>
 );
