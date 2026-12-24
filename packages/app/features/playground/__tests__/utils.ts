@@ -1,4 +1,5 @@
 import type { Locator } from "@playwright/test";
+import { mergeAll } from "remeda";
 
 import type {
 	Group,
@@ -68,12 +69,12 @@ export const visualShowcase = <T extends ShowcaseTab>(
 
 	return {
 		test,
-		cases: groups.flatMap((group) =>
-			screensFor(group.title).map((screen) => ({
-				name: `${tab}: ${group.title}`,
-				details: onlyOn[screen],
-				group,
-			})),
-		),
+		cases: groups.map((group) => ({
+			name: `${tab}: ${group.title}`,
+			details: mergeAll(
+				screensFor(group.title).map((screen) => onlyOn[screen]),
+			) as { tag: string },
+			group,
+		})),
 	};
 };
