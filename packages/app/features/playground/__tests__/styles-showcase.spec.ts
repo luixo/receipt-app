@@ -27,10 +27,10 @@ test("Swatches show both theme colors and update in dark mode", async ({
 	const background = page.getByRole("img", { name: "Default background" });
 	const foreground = page.getByRole("img", { name: "Default foreground" });
 	const light = await background.evaluate(
-		(el) => getComputedStyle(el).backgroundColor,
+		(el) => getComputedStyle(el).backgroundImage,
 	);
-	expect(light).not.toBe("rgba(0, 0, 0, 0)");
-	await expect(foreground).not.toHaveCSS("background-color", light);
+	expect(light).not.toBe("none");
+	await expect(foreground).not.toHaveCSS("background-image", light);
 	await page.emulateMedia({ colorScheme: "dark" });
-	await expect(background).not.toHaveCSS("background-color", light);
+	await expect(background).not.toHaveCSS("background-image", light);
 });

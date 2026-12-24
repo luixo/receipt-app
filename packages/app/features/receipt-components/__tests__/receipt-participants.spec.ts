@@ -1,9 +1,36 @@
 import { TRPCError } from "@trpc/server";
 
 import { expect } from "~tests/frontend/fixtures";
-import { defaultGenerateReceipt } from "~tests/frontend/generators/receipts";
+import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
+import {
+	defaultGenerateReceipt,
+	defaultGenerateReceiptPayers,
+} from "~tests/frontend/generators/receipts";
 
 import { test } from "./utils";
+
+test("Payer preview shows five avatars and the remaining count", async ({
+	mockReceipt,
+	openReceipt,
+	populatedParticipantsPreview,
+}) => {
+	const { receipt } = await mockReceipt({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 6 }),
+		generateReceiptItems: () => [],
+		generateReceipt: (opts) =>
+			defaultGenerateReceipt({
+				...opts,
+				receiptPayers: defaultGenerateReceiptPayers(opts),
+			}),
+	});
+	await openReceipt(receipt);
+	await expect(
+		populatedParticipantsPreview.getByTestId("user-avatar"),
+	).toHaveCount(5);
+	await expect(
+		populatedParticipantsPreview.getByText("+1", { exact: true }),
+	).toBeVisible();
+});
 
 test("Populated preview opens the picker with pointer and keyboard", async ({
 	mockReceipt,

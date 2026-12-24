@@ -96,11 +96,9 @@ type ExpectedPixel = { rgb: `#${string}`; location: readonly [number, number] };
 type PixelsPreset = keyof typeof pixelsPresetColors;
 
 const pixelsPresetColors = {
-	// HeroUI names this pair content1.
-	surface: { light: "#ffffff", dark: "#18181b" },
-	input: { light: "#f4f4f5", dark: "#27272a" },
+	surface: { light: "#ffffff", dark: "#181819" },
 	email: { light: "#eaebed", dark: "#eaebed" },
-	overlay: { light: "#fefefe", dark: "#000000" },
+	avatar: { light: "#f5f5f6", dark: "#060606" },
 } satisfies Record<string, Record<ColorMode, `#${string}`>>;
 
 type PixelShift =
@@ -355,8 +353,9 @@ const stableScreenshot = async (
 			colorMode,
 			expandPixels,
 		});
-		if (changed || pixelErrors.length !== 0) {
-			// Give the browser time to repaint after a pixel or stability mismatch.
+		if (baselineName || changed || pixelErrors.length !== 0) {
+			// Space baseline samples apart so two captures of the same stale paint
+			// don't count as a stable frame. Comparisons only wait on a mismatch.
 			// oxlint-disable-next-line playwright/no-wait-for-timeout
 			await page.waitForTimeout(delayBetweenShots);
 		}

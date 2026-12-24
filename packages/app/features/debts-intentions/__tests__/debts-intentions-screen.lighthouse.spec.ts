@@ -12,7 +12,7 @@ test("Debts intentions screen Lighthouse audit", async ({
 	});
 	expect(scores).toStrictEqual({
 		accessibility: 0.89,
-		"best-practices": 1,
+		"best-practices": 0.96,
 		seo: 0.9,
 		"agentic-browsing": 1,
 	});

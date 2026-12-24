@@ -16,7 +16,7 @@ test(
 		mockBase,
 		awaitCacheKey,
 		suggestInput,
-		suggestListbox,
+		suggestPopover,
 		expectScreenshotWithSchemes,
 	}) => {
 		await mockBase();
@@ -24,9 +24,11 @@ test(
 		await awaitCacheKey("peers.suggestTop");
 		await suggestInput("Select a peer").click();
 		await expect(page.getByText("Recently used")).toBeVisible();
+		await expect(suggestPopover).toHaveCSS("opacity", "1");
 		await expectScreenshotWithSchemes("recent", {
-			locator: suggestListbox,
+			locator: suggestPopover,
 			pixelsPreset: "surface",
+			shift: [200, 8],
 		});
 	},
 );
@@ -41,7 +43,7 @@ test(
 		mockBase,
 		suggestInput,
 		suggestOption,
-		suggestListbox,
+		suggestPopover,
 		expectScreenshotWithSchemes,
 	}) => {
 		await mockBase();
@@ -52,9 +54,11 @@ test(
 		await input.click();
 		await input.fill(name);
 		await expect(suggestOption(`Add peer "${name}"`)).toBeVisible();
+		await expect(suggestPopover).toHaveCSS("opacity", "1");
 		await expectScreenshotWithSchemes("search", {
-			locator: suggestListbox,
+			locator: suggestPopover,
 			pixelsPreset: "surface",
+			shift: [200, 8],
 		});
 	},
 );

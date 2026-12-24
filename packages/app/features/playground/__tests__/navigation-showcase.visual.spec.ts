@@ -18,6 +18,7 @@ test(
 		const panel = page.getByRole("tabpanel", { name: "Navigation" });
 		await panel.getByRole("tab", { name: "Recent" }).press("End");
 		const last = panel.getByRole("tab", { name: "Archived receipts" });
+		await expect(last).toHaveCSS("white-space", "nowrap");
 		await expect(last).toBeFocused();
 		// Chromium rounds the scroll position to a whole pixel.
 		await expect(last).toBeInViewport({ ratio: 0.999 });
@@ -38,6 +39,7 @@ test(
 		await link.focus();
 		await expectScreenshotWithSchemes("link-focus", {
 			locator: link,
+			shift: -5,
 			expandPixels: 5,
 			hideStickyMenu: true,
 		});

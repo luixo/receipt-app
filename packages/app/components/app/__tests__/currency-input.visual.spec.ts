@@ -23,8 +23,6 @@ test(
 		await expect(currencyInput).toBeVisible();
 		await expectScreenshotWithSchemes("selected", {
 			locator: currencyInputWrapper,
-			pixelsPreset: "input",
-			shift: 10,
 		});
 	},
 );

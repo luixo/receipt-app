@@ -51,7 +51,8 @@ test(
 		await nameInput.fill(faker.string.alpha(1));
 		await expectScreenshotWithSchemes("fill-name-error", {
 			locator: nameInputWrapper,
-			shift: ({ height }) => [0, height - 1],
+			pixelsPreset: "surface",
+			shift: 30,
 		});
 	},
 );
@@ -131,7 +132,7 @@ test.describe("Draft form", onlyOn.biggest, () => {
 		await expectScreenshotWithSchemes("draft-item-builder", {
 			locator: addItemForm,
 			pixelsPreset: "surface",
-			shift: [8, 60],
+			shift: [200, 8],
 		});
 	});
 
@@ -170,6 +171,13 @@ test.describe("Draft form", onlyOn.biggest, () => {
 		for (const status of await icon("check").within(participantsPicker).all()) {
 			await expect(status).toHaveCSS("opacity", "0");
 		}
+		await participantsPicker.evaluate((dialog) => {
+			for (const element of [dialog, ...dialog.querySelectorAll("*")]) {
+				if (element.scrollHeight > element.clientHeight) {
+					element.scrollTo(0, 0);
+				}
+			}
+		});
 		await expectScreenshotWithSchemes("draft-participant-picker", {
 			locator: participantsPicker,
 			noStickyMenuMask: true,

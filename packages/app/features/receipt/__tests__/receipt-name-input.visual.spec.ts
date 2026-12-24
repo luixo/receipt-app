@@ -15,7 +15,8 @@ test(
 		await nameInput.fill("A");
 		await expectScreenshotWithSchemes("invalid-name", {
 			locator: nameInputWrapper,
-			shift: ({ height }) => [0, height - 1],
+			pixelsPreset: "surface",
+			shift: 8,
 		});
 	},
 );

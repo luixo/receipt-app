@@ -200,6 +200,7 @@ test("Loading state", async ({
 	openReceiptsScreen,
 	searchReceiptsInput,
 	skeleton,
+	loader,
 	expectScreenshotWithSchemes,
 	suspendedOverlay,
 	paginationBlock,
@@ -216,7 +217,8 @@ test("Loading state", async ({
 	});
 
 	await searchReceiptsInput.fill("bread");
-	await expect(skeleton.first()).toBeVisible();
+	await expect(suspendedOverlay.locator(skeleton).first()).toBeVisible();
+	await expect(suspendedOverlay.locator(loader)).toBeVisible();
 	await expectScreenshotWithSchemes("loading", {
 		locator: [suspendedOverlay, paginationBlock],
 	});

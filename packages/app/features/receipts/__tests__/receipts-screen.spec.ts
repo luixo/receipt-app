@@ -185,7 +185,7 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "owned-by-me" },
 		);
-		await page.keyboard.press("Escape");
+		await modal().getByRole("button", { name: "Close" }).click();
 		await expect(modal()).toBeHidden();
 		assert.ok(ownReceipts.length !== 0);
 		for (const receipt of ownReceipts) {
@@ -211,7 +211,7 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "owned-not-by-me" },
 		);
-		await page.keyboard.press("Escape");
+		await modal().getByRole("button", { name: "Close" }).click();
 		await expect(modal()).toBeHidden();
 		await expect(receiptPreviewNamed(foreignReceipt.name)).toBeVisible();
 		for (const receipt of ownReceipts) {
@@ -701,6 +701,7 @@ test.describe("Receipt preview", () => {
 	});
 
 	test("Receipt with undistributed items shows empty items tooltip", async ({
+		page,
 		mockReceipts,
 		openReceiptsScreen,
 		emptyItemsBadge,
@@ -718,7 +719,13 @@ test.describe("Receipt preview", () => {
 		const [receipt] = receipts;
 		assert.ok(receipt);
 		await openReceiptsScreen({ awaitReceipts: 1 });
-		await expect(receiptPreviewNamed(receipt.name)).toBeVisible();
+		const link = page
+			.getByRole("link")
+			.filter({ has: receiptPreviewNamed(receipt.name) });
+		await expect(link).toHaveAccessibleName(/1 empty item\(s\)/);
+		await expect(link.getByRole("button")).toHaveCount(0);
+		await link.getByRole("checkbox").press("Tab");
+		await expect(link.locator(":focus")).toHaveCount(0);
 		await expect(emptyItemsBadge).toBeVisible();
 		await expectTooltip(emptyItemsBadge, "1 empty item(s)");
 	});

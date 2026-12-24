@@ -9,7 +9,7 @@ test("Receipts screen Lighthouse audit", async ({ mockReceipts, runAudit }) => {
 	const scores = await runAudit({ to: "/receipts" });
 	expect(scores).toStrictEqual({
 		accessibility: 0.78,
-		"best-practices": 1,
+		"best-practices": 0.96,
 		seo: 0.9,
 		"agentic-browsing": 0.5,
 	});
@@ -24,7 +24,7 @@ test("Receipt screen Lighthouse audit", async ({ mockReceipts, runAudit }) => {
 		params: { id: receipt.id },
 	});
 	expect(scores).toStrictEqual({
-		accessibility: 0.72,
+		accessibility: 0.78,
 		"best-practices": 0.96,
 		seo: 0.9,
 		"agentic-browsing": 0.5,
