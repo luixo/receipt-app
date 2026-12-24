@@ -219,6 +219,23 @@ test("Confirm discarding unsaved changes", async ({
 	await expect(page.getByText("Changes discarded")).toBeVisible();
 });
 
+test("Inline error offers retry without blocking the page", async ({
+	openShowcaseTab,
+	page,
+	toast,
+}) => {
+	await openShowcaseTab("misc");
+	const error = page.getByRole("alertdialog", {
+		name: "Could not save receipt",
+	});
+	await expect(error).toHaveAccessibleDescription(
+		"Check your connection and try again.",
+	);
+	await expect(toast).toHaveCount(0);
+	await error.getByRole("button", { name: "Retry" }).click();
+	await expect(error).toBeHidden();
+});
+
 test("Number input clamps edits to its bounds", async ({
 	openShowcaseTab,
 	page,
