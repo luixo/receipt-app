@@ -731,11 +731,11 @@ test.describe("Receipt preview", () => {
 	});
 
 	test("Receipt with matched items shows info tooltip", async ({
-		page,
 		icon,
 		api,
 		mockReceipts,
 		openReceiptsScreen,
+		receiptPreviewNamed,
 		searchReceiptsInput,
 		awaitCacheKey,
 		faker,
@@ -746,6 +746,13 @@ test.describe("Receipt preview", () => {
 		assert.ok(receipt);
 		const [firstItem] = receipt.items;
 		assert.ok(firstItem);
+		await openReceiptsScreen({ awaitReceipts: 1 });
+
+		const preview = receiptPreviewNamed(receipt.name).visible();
+		await expect(preview).toBeVisible();
+		const infoIcon = preview.locator(icon("info"));
+		await expect(infoIcon).toBeHidden();
+
 		api.mockFirst("receipts.getPaged", ({ input }) => ({
 			count: 1,
 			cursor: input.cursor,
@@ -760,25 +767,21 @@ test.describe("Receipt preview", () => {
 				},
 			],
 		}));
-		await openReceiptsScreen({ awaitReceipts: 1 });
-
-		await searchReceiptsInput.fill("whatever");
+		await searchReceiptsInput.fill(firstItem.name);
 		await awaitCacheKey("receipts.getPaged", {
+			success: 1,
 			input: {
 				limit: DEFAULT_LIMIT,
 				orderBy: "date-desc",
-				filters: { query: "whatever" },
+				filters: { query: firstItem.name },
 				cursor: 0,
 			},
 		});
 
-		const infoIcon = icon("info");
 		await expect(infoIcon).toBeVisible();
-		await page.mouse.click(0, 0);
-		await infoIcon.hover();
 		await expectTooltip(
 			infoIcon,
-			["- Fresh Plastic Salad", "Matched item not found"].join(""),
+			[`- ${firstItem.name}`, "Matched item not found"].join(""),
 		);
 	});
 });
