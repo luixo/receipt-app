@@ -17,15 +17,12 @@ const getKey = (chatId: number) => `bot:telegram:chat:${chatId}`;
 const db = {
 	get: async (chatId: number) => {
 		const database = await getRedisClient();
-		const stored = await database.getEx(getKey(chatId), {
-			type: "EX",
-			value: idleTimeout,
-		});
+		const stored = await database.getex(getKey(chatId), "EX", idleTimeout);
 		return stored === null ? undefined : (JSON.parse(stored) as Thread);
 	},
 	set: async (chatId: number, thread: Thread) => {
 		const database = await getRedisClient();
-		await database.setEx(getKey(chatId), idleTimeout, JSON.stringify(thread));
+		await database.setex(getKey(chatId), idleTimeout, JSON.stringify(thread));
 	},
 	delete: async (chatId: number) => {
 		const database = await getRedisClient();

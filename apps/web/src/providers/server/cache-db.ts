@@ -1,5 +1,3 @@
-import { createClient } from "redis";
-
 import { getServerLogger } from "~utils/server/logger";
 import type { UnauthorizedContext } from "~web/handlers/context";
 import { env } from "~web/utils/env";
@@ -18,25 +16,25 @@ export type CacheInstance = {
 };
 
 const logger = getServerLogger("cache-db");
-const connectRedis = () => {
-	const database = createClient({
-		url: env.CACHE_DATABASE_URL,
-		socket: {
-			reconnectStrategy: false,
-		},
+let connection: Promise<Bun.RedisClient> | undefined = undefined;
+const getCacheDb = async () => {
+	const database = new Bun.RedisClient(env.CACHE_DATABASE_URL, {
+		autoReconnect: false,
+		enableOfflineQueue: false,
 	});
-	database.on("error", (error) =>
-		logger.error("Redis connection error", { error }),
-	);
-	return { database, ready: database.connect() };
+	// RedisClient only exposes callbacks, not EventTarget.
+	// oxlint-disable-next-line unicorn/prefer-add-event-listener
+	database.onclose = (error) => {
+		connection = undefined;
+		logger.warn("Redis connection closed", { error });
+	};
+	await database.connect();
+	return database;
 };
-let connection: ReturnType<typeof connectRedis> | undefined = undefined;
 
 export const getRedisClient = () => {
-	if (!connection?.database.isOpen) {
-		connection = connectRedis();
-	}
-	return connection.ready;
+	connection ??= getCacheDb();
+	return connection;
 };
 
 export const getCacheInstance = async (
@@ -51,15 +49,14 @@ export const getCacheInstance = async (
 		return {
 			getValue: (key) => database.get(key),
 			setValue: async (key, value, opts) => {
-				await database.set(key, value, {
-					expiration:
-						opts?.expiryInS === undefined
-							? undefined
-							: { type: "EX", value: opts.expiryInS },
-				});
+				await (opts?.expiryInS === undefined
+					? database.set(key, value)
+					: database.setex(key, opts.expiryInS, value));
 			},
 		};
-	} catch {
-		throw new Error(`Cache DB did not response to ping`);
+	} catch (error) {
+		throw new Error("Could not connect to the cache database.", {
+			cause: error,
+		});
 	}
 };

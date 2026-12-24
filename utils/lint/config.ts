@@ -478,5 +478,13 @@ export const config = getLintConfig({
 				],
 			},
 		},
+		{
+			files: [
+				"apps/web/src/providers/server/**",
+				"packages/db/src/**",
+				"packages/utils/src/server/**",
+			],
+			globals: { Bun: "readonly" },
+		},
 	],
 });

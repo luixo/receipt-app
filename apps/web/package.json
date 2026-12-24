@@ -45,7 +45,6 @@
 		"mailpit-api": "^2.3.0",
 		"react-i18next": "catalog:",
 		"react-native-web": "^0.22.0",
-		"redis": "^6.4.0",
 		"resend": "^6.45.0",
 		"tailwindcss": "catalog:",
 		"uniwind": "catalog:",
