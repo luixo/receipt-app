@@ -145,6 +145,8 @@ export default defineConfig({
 		reuseExistingServer: !(process.env.CI || process.env.PW_SERVER),
 		url: `${urlSettings.baseUrl}api/ping`,
 		env: {
+			// Playwright forces color by default, which makes Node warn on hosts with NO_COLOR.
+			...(process.env.NO_COLOR ? { FORCE_COLOR: "0" } : {}),
 			// Timezone and locale on server
 			TZ: serverSettings.timezone,
 			LC_ALL: serverSettings.locale,
@@ -155,5 +157,8 @@ export default defineConfig({
 		},
 		name: serverName,
 	},
-	globalSetup: path.resolve(localDir, "./global/setup.ts"),
+	globalSetup: [
+		path.resolve(localDir, "./global/browsers.ts"),
+		path.resolve(localDir, "./global/setup.ts"),
+	],
 });

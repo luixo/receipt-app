@@ -15,7 +15,7 @@
 		"deep-object-diff": "catalog:",
 		"i18next": "catalog:",
 		"kysely": "catalog:",
-		"testcontainers": "^12.1.0",
+		"testcontainers": "catalog:",
 		"timekeeper": "catalog:",
 		"zod": "catalog:"
 	}

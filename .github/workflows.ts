@@ -115,9 +115,8 @@ echo "coverage=$COVERAGE" >> $GITHUB_OUTPUT
 				},
 			],
 		}),
-		"frontend-test": {
+		"frontend-test": getCheckJob({
 			name: "Frontend tests",
-			"runs-on": DEFAULT_MACHINE,
 			needs: "build",
 			strategy: {
 				"fail-fast": false,
@@ -131,24 +130,7 @@ echo "coverage=$COVERAGE" >> $GITHUB_OUTPUT
 					shardTotal: [PLAYWRIGHT_SHARD_AMOUNT],
 				},
 			},
-			container: {
-				image: "mcr.microsoft.com/playwright:v1.66.0",
-				options: "--user pwuser",
-			},
 			steps: [
-				{ uses: "actions/checkout@v6" },
-				// Remove when https://github.com/oven-sh/setup-bun/issues/55 is solved.
-				{
-					name: "Install unzip",
-					run: `mkdir -p "$RUNNER_TEMP/apt/lists/partial" "$RUNNER_TEMP/apt/cache/archives/partial" "$RUNNER_TEMP/unzip"
-apt-get update -qq -o Dir::State::lists="$RUNNER_TEMP/apt/lists" -o Dir::Cache::archives="$RUNNER_TEMP/apt/cache/archives"
-cd "$RUNNER_TEMP/apt"
-apt-get download unzip -o Dir::State::lists="$RUNNER_TEMP/apt/lists" -o Dir::Cache::archives="$RUNNER_TEMP/apt/cache/archives"
-dpkg-deb -x unzip_*.deb "$RUNNER_TEMP/unzip"
-echo "$RUNNER_TEMP/unzip/usr/bin" >> "$GITHUB_PATH"
-`,
-				},
-				{ uses: "./.github/actions/setup-env" },
 				{
 					name: "Fetch web build",
 					uses: "actions/download-artifact@v8",
@@ -181,7 +163,7 @@ echo "$RUNNER_TEMP/unzip/usr/bin" >> "$GITHUB_PATH"
 					},
 				},
 			],
-		},
+		}),
 		"merge-frontend-reports": getCheckJob({
 			name: "Merge Playwright reports",
 			if: "${{ !cancelled() }}",

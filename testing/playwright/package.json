@@ -21,6 +21,7 @@
 		"lighthouse": "^13.0.1",
 		"playwright": "catalog:",
 		"playwright-core": "catalog:",
+		"testcontainers": "catalog:",
 		"timekeeper": "catalog:",
 		"uuid": "catalog:",
 		"zod": "catalog:"

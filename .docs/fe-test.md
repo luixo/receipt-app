@@ -14,17 +14,19 @@ No `.env` or app credentials are needed. Playwright sets `FRONTEND_TESTING=true`
 
 ## Visual tests routine
 
-- **Visual tests may be run and their snapshots updated directly on a Linux host (which is true for most agents)**
-- **On non-Linux machines, run and update snapshots via Docker only.** Local browsers render differently per OS/arch than CI image, so running or `--update-snapshots`-ing outside Linux produces diffs.
-- **The build itself stays on the host**, Docker (when needed) is only used to run/update the tests against that build.
-
-To run visual tests in the same Docker image as CI:
+Start Docker and run the tests from the repo root. The build, test runner, web server, snapshots and coverage stay on the host. Docker starts the Playwright browser server in the same versioned Linux image locally and in CI, then removes the container after the run. No local browser installation is needed.
 
 ```sh
-# Optionally add a single test file / grep for test case
-# Drop `--update-snapshots` to just verify snapshots match instead of regenerating them
-docker run --rm --init --ipc=host -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" -e HOME=/tmp --entrypoint /bin/bash "mcr.microsoft.com/playwright:v$(node -p "require('./package.json').catalog.playwright")" -c "npm install -g --prefix /tmp/npm-global \"bun@$(node -p "require('./package.json').packageManager.replace(/^bun@/,'').split('+')[0]")\" && export PATH=\"/tmp/npm-global/bin:\$PATH\" && PW_SERVER=true bun run frontend:test '\.visual\.spec\.ts' --update-snapshots"
+bun run frontend:test '\.visual\.spec\.ts'
+# Regenerate only the intended snapshots, e.g.:
+bun run frontend:test 'login-screen\.visual\.spec\.ts' --update-snapshots
 ```
+
+The browser connects to the host app over Playwright's WebSocket tunnel. `PORT` selects the app port (default `3000`); the browser server uses a separate, random loopback port. Set `PW_SERVER=true` to require a fresh web server instead of reusing a running one.
+
+For native debugging with locally installed browsers, set `PW_DOCKER=false`. Keep the default container setup when updating snapshots. CPU architecture can still affect rendering; CI uses Linux x64.
+
+If you already run a matching Playwright server, `PW_TEST_CONNECT_WS_ENDPOINT` skips container management. To let that server reach the host app, set `PW_TEST_CONNECT_EXPOSE_NETWORK='<loopback>:3000'` (adjust for `PORT`). Only expose the app to a trusted server.
 
 ## API mocking
 

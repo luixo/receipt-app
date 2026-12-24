@@ -69,15 +69,7 @@ Snapshots should preferably be used to verify DB diffs, but not call results.
 ## Frontend
 
 Frontend tests only cover the UI layer (all data is mocked).
-On completion, tests provide coverage report in `testing/playwright/coverage` directory.
-
-### Install playwright browsers
-
-To run tests locally you need to install Playwright browsers:
-
-```sh
-bunx playwright install
-```
+Set `COVERAGE=true` to generate a report in `testing/playwright/coverage`.
 
 ### Prebuild app locally
 
@@ -89,8 +81,7 @@ bun run web:build --mode test
 #### Testing in development with HMR
 
 Alternatively to prebuild, you can run tests against dev environment.
-There might be light discrepancy for functional tests.
-Visual regression tests will fail on screenshots (different platforms have significant difference in those).
+There might be light discrepancy for functional tests. Use a test build (`--mode test`) for visual regression tests.
 
 ```sh
 # Mode is needed to run test-specific code
@@ -107,45 +98,11 @@ bun run frontend:test --project functional
 
 ### Visual regression tests
 
-Visual regression tests are run in a docker image (to be consistent on CI environments).
-
-#### Step by step
-
-1. Run a Playwright docker image with host network exposed and current directory linked as `/work`
-
-NB: To expose host network on MacOS and Windows you [need](https://docs.docker.com/engine/network/tutorials/host/#prerequisites) to enable it manually in Docker settings.
-
 ```sh
-docker run --rm -v ${PWD}:/work/ -w /work/ -it --entrypoint /bin/bash "mcr.microsoft.com/playwright:v$(grep -m1 '"playwright":' package.json | sed -E 's/.*"([0-9.]+)".*/\1/')"
+bun run frontend:test '\.visual\.spec\.ts'
 ```
 
-2. (in Docker) Install runtime
-
-```sh
-npm install -g "bun@$(node -p "require('./package.json').packageManager.replace(/^bun@/,'').split('+')[0]")"
-```
-
-3a. (in Docker) Run tests
-
-```sh
-PW_SERVER=true bun run frontend:test
-```
-
-`PW_SERVER` env variable indicates Playwright should run web server itself.
-
-3b. (in Docker) Run tests and update snapshots with current results
-
-```sh
-PW_SERVER=true bun run frontend:test --update-snapshots
-```
-
-#### One-liner with snapshot updating
-
-Please, build an app on host machine inbefore (step 0 from above).
-
-```sh
-docker run --rm -v ${PWD}:/work/ -w /work/ -it --entrypoint /bin/bash "mcr.microsoft.com/playwright:v$(grep -m1 '"playwright":' package.json | sed -E 's/.*"([0-9.]+)".*/\1/')" -c "npm install -g "bun@$(node -p "require('./package.json').packageManager.replace(/^bun@/,'').split('+')[0]")" && PW_SERVER=true bun run frontend:test --update-snapshots"
-```
+Append `--update-snapshots` to regenerate baselines. See [Frontend tests](.docs/fe-test.md) for filtering, port settings and screenshot guidelines.
 
 ### Tests structure
 
@@ -157,6 +114,4 @@ Visual regression tests should verify against screenshots made with `expectScree
 
 ### Troubleshooting
 
-If you're running on ARM Mac, you might want to use `linux/aarch64` platform.
-
-To do that implicitly, you need to add `export DOCKER_DEFAULT_PLATFORM=linux/aarch64` in your rc file (`.zshrc` / `.bashrc`).
+For headed debugging, install local browsers with `bunx playwright install` and run `PW_DOCKER=false bun run frontend:test --project functional --headed`. Use the default container setup to update screenshots.

@@ -135,32 +135,9 @@ jobs:
       coverage: ${{ steps.coverage-percent.outputs.coverage }}
       report-url: ${{ steps.publish.outputs.deployment-url }}
   frontend-test:
-    name: Frontend tests
     runs-on: ubuntu-26.04
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        shardIndex:
-          - 1
-          - 2
-          - 3
-          - 4
-        shardTotal:
-          - 4
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.0
-      options: --user pwuser
     steps:
-      - uses: actions/checkout@v6
-      - name: Install unzip
-        run: |
-          mkdir -p "$RUNNER_TEMP/apt/lists/partial" "$RUNNER_TEMP/apt/cache/archives/partial" "$RUNNER_TEMP/unzip"
-          apt-get update -qq -o Dir::State::lists="$RUNNER_TEMP/apt/lists" -o Dir::Cache::archives="$RUNNER_TEMP/apt/cache/archives"
-          cd "$RUNNER_TEMP/apt"
-          apt-get download unzip -o Dir::State::lists="$RUNNER_TEMP/apt/lists" -o Dir::Cache::archives="$RUNNER_TEMP/apt/cache/archives"
-          dpkg-deb -x unzip_*.deb "$RUNNER_TEMP/unzip"
-          echo "$RUNNER_TEMP/unzip/usr/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
       - name: Fetch web build
         uses: actions/download-artifact@v8
@@ -186,6 +163,18 @@ jobs:
           path: testing/playwright/coverage/data
           retention-days: 1
           if-no-files-found: error
+    name: Frontend tests
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex:
+          - 1
+          - 2
+          - 3
+          - 4
+        shardTotal:
+          - 4
   merge-frontend-reports:
     runs-on: ubuntu-26.04
     steps:
