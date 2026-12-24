@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import colors from "colors";
+import { styleText } from "node:util";
 import { countBy, isNonNullish, map, pipe, unique } from "remeda";
 
 import { serverFixtures as test } from "./server";
@@ -112,7 +112,7 @@ export const consoleFixtures = test.extend<ConsoleFixtures>({
 						text,
 					);
 					if (ignoredIndex === -1) {
-						return `${colors.magenta(`[${kind}][${type}]`)} ${text}`;
+						return `${styleText("magenta", `[${kind}][${type}]`)} ${text}`;
 					}
 					// We might get an index in the default ignored array
 					if (localIgnored[ignoredIndex]) {

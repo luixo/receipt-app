@@ -1,8 +1,8 @@
 import { createHTTPServer } from "@trpc/server/adapters/standalone";
-import colors from "colors";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import path from "node:path";
+import { styleText } from "node:util";
 import { entries, isNonNullish } from "remeda";
 
 import type { NodeV8Coverage } from "~coverage/index";
@@ -55,7 +55,7 @@ const handleErrors = () => {
 		.map((entry) => {
 			const ignoredIndex = getIgnoredIndex(globalServerIgnored, entry.text);
 			if (ignoredIndex === -1) {
-				return `${colors.magenta(`[server-global][${entry.type}]`)} ${entry.text}${entry.text.length === entry.text.trim().length ? "" : " (trimmed length is different)"}`;
+				return `${styleText("magenta", `[server-global][${entry.type}]`)} ${entry.text}${entry.text.length === entry.text.trim().length ? "" : " (trimmed length is different)"}`;
 			}
 			// oxlint-disable-next-line typescript/no-non-null-assertion
 			globalServerIgnored[ignoredIndex]!.used = true;
@@ -65,9 +65,9 @@ const handleErrors = () => {
 	if (unknownErrors.length !== 0) {
 		throw new Error(
 			[
-				colors.red("Global server errors occurred"),
+				styleText("red", "Global server errors occurred"),
 				...unknownErrors,
-				colors.red("End of global server errors"),
+				styleText("red", "End of global server errors"),
 			].join("\n"),
 		);
 	}

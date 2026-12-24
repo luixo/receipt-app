@@ -1,6 +1,5 @@
 /* oxlint-disable class-methods-use-this */
 import type { Reporter, TestCase } from "@playwright/test/reporter";
-import colors from "colors";
 import { stripVTControlCharacters } from "node:util";
 
 import { serverName } from "~tests/frontend/consts";
@@ -13,8 +12,8 @@ class ServerMessagesReporter implements Reporter {
 		test: TestCase | undefined,
 		type: "error" | "info",
 	) {
-		const message = chunk.toString("utf8");
-		const prefix = colors.dim(`[${serverName}] `);
+		const message = stripVTControlCharacters(chunk.toString("utf8"));
+		const prefix = `[${serverName}] `;
 		if (!message.startsWith(prefix)) {
 			return;
 		}
@@ -32,7 +31,7 @@ class ServerMessagesReporter implements Reporter {
 		addTestServerError({
 			testId: testId ?? "unknown",
 			type,
-			text: stripVTControlCharacters(reportMessage),
+			text: reportMessage,
 		});
 	}
 

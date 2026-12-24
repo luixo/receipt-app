@@ -15,7 +15,6 @@
 		"@tanstack/react-query": "catalog:",
 		"@trpc/client": "catalog:",
 		"@trpc/server": "catalog:",
-		"colors": "^1.4.0",
 		"deep-object-diff": "catalog:",
 		"jimp": "catalog:",
 		"lighthouse": "^13.0.1",
