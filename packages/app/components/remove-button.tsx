@@ -66,6 +66,7 @@ export const RemoveDropdown: React.FC<
 				items={[
 					{
 						key: "remove",
+						textValue: label,
 						onPress: noConfirm ? props.onRemove : openModal,
 						children: (
 							<View className="flex-row items-center gap-1 text-danger">

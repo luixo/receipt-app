@@ -81,6 +81,18 @@ test("Email verification alert previews a resend without sending email", async (
 	});
 });
 
+test("Dropdown typeahead focuses the matching action", async ({
+	openShowcaseTab,
+	page,
+}) => {
+	await openShowcaseTab("dialog");
+	await page.getByRole("button", { name: "Open menu" }).press("Enter");
+	const edit = page.getByRole("menuitem", { name: "Edit" });
+	await expect(edit).toBeFocused();
+	await edit.press("s");
+	await expect(page.getByRole("menuitem", { name: "Share" })).toBeFocused();
+});
+
 test("A required selection keeps its final item", async ({
 	openShowcaseTab,
 	page,

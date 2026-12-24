@@ -4,6 +4,7 @@ import { Menu } from "heroui-native/menu";
 
 type DropdownItemProps = React.PropsWithChildren<{
 	key: string;
+	textValue?: string;
 	className?: string;
 	onPress?: () => void;
 }>;
@@ -24,8 +25,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
 			<Menu.Overlay />
 			<Menu.Content presentation="popover">
 				<Menu.Close />
-				{items.map(({ key, ...itemProps }) => (
-					<Menu.Item key={key} {...itemProps} />
+				{items.map(({ key, textValue, ...itemProps }) => (
+					<Menu.Item key={key} accessibilityLabel={textValue} {...itemProps} />
 				))}
 			</Menu.Content>
 		</Menu.Portal>
