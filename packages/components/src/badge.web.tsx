@@ -21,6 +21,7 @@ export const Badge: React.FC<Props> = ({
 	testID = "badge",
 	children,
 	className,
+	...triggerProps
 }) => {
 	const { slots, getBadgeProps } = useBadge({
 		color: color === "accent" ? "primary" : color,
@@ -34,7 +35,7 @@ export const Badge: React.FC<Props> = ({
 		<div className={slots.base()}>
 			{children}
 			{isInvisible ? null : (
-				<span {...getBadgeProps()} data-testid={testID}>
+				<span {...getBadgeProps()} {...triggerProps} data-testid={testID}>
 					{content}
 				</span>
 			)}
