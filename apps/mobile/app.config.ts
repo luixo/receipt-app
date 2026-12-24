@@ -3,6 +3,11 @@ import fs from "node:fs";
 
 // oxlint-disable-next-line node/no-sync
 const version = fs.readFileSync(new URL(".version", import.meta.url), "utf8");
+// oxlint-disable-next-line node/no-sync
+const boringAvatarsLicense = fs.readFileSync(
+	new URL("../web/public/boring-avatars-license.txt", import.meta.url),
+	"utf8",
+);
 
 const fonts = [
 	"100Thin",
@@ -21,6 +26,7 @@ const config: AppJSONConfig = {
 		name: "Checkalka",
 		slug: "checkalka-app",
 		version: version.trim(),
+		extra: { licenses: { "boring-avatars": boringAvatarsLicense } },
 		scheme: "me.luixo.receipt",
 		platforms: ["ios", "android"],
 		icon: "assets/app-icon.png",

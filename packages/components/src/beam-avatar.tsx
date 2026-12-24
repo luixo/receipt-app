@@ -1,3 +1,5 @@
+// Adapted from https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/components/avatar-beam.tsx
+// Copyright (c) 2021 boringdesigners. MIT license: apps/web/public/boring-avatars-license.txt
 import React from "react";
 
 import type * as svg from "react-native-svg";
@@ -12,11 +14,6 @@ const COLORS = Array.from(
 	{ length: SECTORS },
 	(_, index) => `#${hslToRgb(index * (DEGREES / SECTORS), 0.7, 0.5)}`,
 );
-
-/*
-	This is a universal more-or-less copy from
-	https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/components/avatar-beam.tsx
-*/
 
 const BASE_SIZE = 36;
 
@@ -55,14 +52,13 @@ type SvgComponents = {
 	Svg: React.ComponentType<
 		Pick<
 			React.ComponentProps<typeof svg.Svg>,
-			"viewBox" | "role" | "width" | "height" | "children"
+			| "viewBox"
+			| "preserveAspectRatio"
+			| "role"
+			| "width"
+			| "height"
+			| "children"
 		> & { fill?: string }
-	>;
-	Mask: React.ComponentType<
-		Pick<
-			React.ComponentProps<typeof svg.Mask>,
-			"id" | "maskUnits" | "x" | "y" | "width" | "height" | "children"
-		>
 	>;
 	Rect: React.ComponentType<
 		Pick<
@@ -71,7 +67,7 @@ type SvgComponents = {
 		> & { fill?: string; transform?: string; stroke?: string }
 	>;
 	G: React.ComponentType<
-		Pick<React.ComponentProps<typeof svg.G>, "mask" | "filter" | "children"> & {
+		Pick<React.ComponentProps<typeof svg.G>, "filter" | "children"> & {
 			transform?: string;
 		}
 	>;
@@ -94,18 +90,13 @@ type SvgComponents = {
 	>;
 };
 
-export const BeamAvatar = ({
-	components,
-	size,
-	name,
-	dimmed,
-}: {
+type Props = {
 	components: SvgComponents;
-	size: number;
 	name: string;
 	dimmed?: boolean;
-}) => {
-	const maskId = React.useId();
+};
+
+export const BeamAvatar: React.FC<Props> = ({ components, name, dimmed }) => {
 	const filterId = React.useId();
 	const nameHash = hashCode(name);
 	const preTranslateX = getUnit(nameHash, 10, 1);
@@ -138,11 +129,12 @@ export const BeamAvatar = ({
 		// There are a lot of false positives for `x` and `y`
 		<components.Svg
 			viewBox={`0 0 ${BASE_SIZE} ${BASE_SIZE}`}
+			preserveAspectRatio="xMidYMid slice"
 			fill="none"
 			// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
 			role="img"
-			width={size}
-			height={size}
+			width="100%"
+			height="100%"
 		>
 			{dimmed ? (
 				<components.Filter
@@ -160,25 +152,7 @@ export const BeamAvatar = ({
 					/>
 				</components.Filter>
 			) : undefined}
-			<components.Mask
-				id={maskId}
-				maskUnits="userSpaceOnUse"
-				x={0}
-				y={0}
-				width="100%"
-				height="100%"
-			>
-				<components.Rect
-					width={BASE_SIZE}
-					height={BASE_SIZE}
-					rx={BASE_SIZE * 2}
-					fill="#FFFFFF"
-				/>
-			</components.Mask>
-			<components.G
-				mask={`url(#${maskId})`}
-				filter={dimmed ? `url(#${filterId})` : undefined}
-			>
+			<components.G filter={dimmed ? `url(#${filterId})` : undefined}>
 				<components.Rect
 					width={BASE_SIZE}
 					height={BASE_SIZE}

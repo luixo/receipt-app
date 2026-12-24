@@ -19,7 +19,6 @@ const AvatarGroupProvider = React.createContext<{
 const avatarComponents: React.ComponentProps<typeof BeamAvatar>["components"] =
 	{
 		Svg: (props) => <svg.Svg {...props} />,
-		Mask: (props) => <svg.Mask {...props} />,
 		Rect: (props) => <svg.Rect {...props} />,
 		G: (props) => <svg.G {...props} />,
 		Path: (props) => <svg.Path {...props} />,
@@ -39,15 +38,7 @@ export const Avatar: React.FC<Props> = ({
 }) => {
 	const avatarGroupContext = React.use(AvatarGroupProvider);
 	const contextSize = avatarGroupContext?.size ?? size;
-	const ref = React.useRef<HTMLSpanElement>(null);
 	const [actualSize, setActualSize] = React.useState(0);
-	React.useEffect(() => {
-		if (!ref.current) {
-			return;
-		}
-		setActualSize(Math.max(ref.current.offsetHeight, ref.current.offsetWidth));
-		// oxlint-disable-next-line react/exhaustive-effect-dependencies
-	}, [contextSize]);
 	const imageElement = image ? (
 		<Image
 			source={{ uri: image.url }}
@@ -79,12 +70,11 @@ export const Avatar: React.FC<Props> = ({
 					{dimmed ? <Grayscale>{imageElement}</Grayscale> : imageElement}
 				</AvatarRaw.Image>
 			) : null}
-			<AvatarRaw.Fallback className={cn(dimmed ? "grayscale" : undefined)}>
+			<AvatarRaw.Fallback className={cn("rounded-none", dimmed && "grayscale")}>
 				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 				{fallback || (
 					<BeamAvatar
 						components={avatarComponents}
-						size={actualSize}
 						name={hashId || "unknown"}
 						dimmed={dimmed}
 					/>
