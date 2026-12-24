@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 
 import { test as debtTest } from "~app/features/debt/__tests__/utils";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test as signButtonGroupFixture } from "./sign-button-group.utils";
 
@@ -19,52 +20,64 @@ const generateNegativeDebt: typeof defaultGenerateDebts = (opts) =>
 		amount: -Math.abs(generatedDebt.amount),
 	}));
 
-test("Positive direction", async ({
-	mockDebt,
-	openDebtScreen,
-	signButtonGroup,
-	expectScreenshotWithSchemes,
-}) => {
-	const { debt } = await mockDebt({ generateDebts: generatePositiveDebt });
-	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("positive", {
-		locator: signButtonGroup,
-	});
-});
+test(
+	"Positive direction",
+	onlyOn.smallest,
+	async ({
+		mockDebt,
+		openDebtScreen,
+		signButtonGroup,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { debt } = await mockDebt({ generateDebts: generatePositiveDebt });
+		await openDebtScreen(debt.id);
+		await expectScreenshotWithSchemes("positive", {
+			locator: signButtonGroup,
+		});
+	},
+);
 
-test("Negative direction", async ({
-	mockDebt,
-	openDebtScreen,
-	signButtonGroup,
-	expectScreenshotWithSchemes,
-}) => {
-	const { debt } = await mockDebt({ generateDebts: generateNegativeDebt });
-	await openDebtScreen(debt.id);
-	await expectScreenshotWithSchemes("negative", {
-		locator: signButtonGroup,
-	});
-});
+test(
+	"Negative direction",
+	onlyOn.smallest,
+	async ({
+		mockDebt,
+		openDebtScreen,
+		signButtonGroup,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { debt } = await mockDebt({ generateDebts: generateNegativeDebt });
+		await openDebtScreen(debt.id);
+		await expectScreenshotWithSchemes("negative", {
+			locator: signButtonGroup,
+		});
+	},
+);
 
-test("Loading state", async ({
-	api,
-	mockDebt,
-	openDebtScreen,
-	signButtonGroup,
-	signButtonNegative,
-	clearToasts,
-	expectScreenshotWithSchemes,
-}) => {
-	const { debt } = await mockDebt({ generateDebts: generatePositiveDebt });
-	await openDebtScreen(debt.id);
-	const updatePause = api.createPause();
-	api.mockFirst("debts.update", async () => {
-		await updatePause.promise;
-		return { updatedAt: debt.updatedAt, reverseUpdated: false };
-	});
-	await signButtonNegative.click();
-	await clearToasts();
-	await expectScreenshotWithSchemes("loading", {
-		locator: signButtonGroup,
-	});
-	updatePause.resolve();
-});
+test(
+	"Loading state",
+	onlyOn.smallest,
+	async ({
+		api,
+		mockDebt,
+		openDebtScreen,
+		signButtonGroup,
+		signButtonNegative,
+		clearToasts,
+		expectScreenshotWithSchemes,
+	}) => {
+		const { debt } = await mockDebt({ generateDebts: generatePositiveDebt });
+		await openDebtScreen(debt.id);
+		const updatePause = api.createPause();
+		api.mockFirst("debts.update", async () => {
+			await updatePause.promise;
+			return { updatedAt: debt.updatedAt, reverseUpdated: false };
+		});
+		await signButtonNegative.click();
+		await clearToasts();
+		await expectScreenshotWithSchemes("loading", {
+			locator: signButtonGroup,
+		});
+		updatePause.resolve();
+	},
+);

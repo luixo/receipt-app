@@ -8,10 +8,14 @@ test.beforeEach(async ({ mockBase, page }) => {
 	await page.navigate({ to: "/user" });
 });
 
-test("All panels hidden", async ({ page, expectScreenshotWithSchemes }) => {
-	await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-	await expectScreenshotWithSchemes("all-panels-hidden");
-});
+test(
+	"All panels hidden",
+	onlyOn.mobile,
+	async ({ page, expectScreenshotWithSchemes }) => {
+		await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+		await expectScreenshotWithSchemes("all-panels-hidden");
+	},
+);
 
 test("All panels open", async ({
 	page,

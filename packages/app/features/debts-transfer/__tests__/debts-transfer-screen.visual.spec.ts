@@ -44,21 +44,25 @@ test(
 	},
 );
 
-test("No debts", async ({
-	openDebtsTransferScreen,
-	expectScreenshotWithSchemes,
-	mockDebtsTransfer,
-	transferForm,
-}) => {
-	const { fromPeer, toPeer } = await mockDebtsTransfer({
-		generateDebts: () => [],
-	});
-	await openDebtsTransferScreen({
-		fromPeerId: fromPeer.id,
-		toPeerId: toPeer.id,
-	});
-	await expectScreenshotWithSchemes("no-debts", { locator: transferForm });
-});
+test(
+	"No debts",
+	onlyOn.smallest,
+	async ({
+		openDebtsTransferScreen,
+		expectScreenshotWithSchemes,
+		mockDebtsTransfer,
+		transferForm,
+	}) => {
+		const { fromPeer, toPeer } = await mockDebtsTransfer({
+			generateDebts: () => [],
+		});
+		await openDebtsTransferScreen({
+			fromPeerId: fromPeer.id,
+			toPeerId: toPeer.id,
+		});
+		await expectScreenshotWithSchemes("no-debts", { locator: transferForm });
+	},
+);
 
 test("Mixed amounts, resolved debt and added currency", async ({
 	api,

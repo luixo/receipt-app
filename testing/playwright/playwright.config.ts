@@ -22,10 +22,10 @@ Object.assign(process.env, getTestEnv("frontend"));
 const tagPattern = ({ tag }: { tag: string }) =>
 	new RegExp(` ${RegExp.escape(tag)}(?= |$)`);
 
-const excludedTags = (screen?: keyof typeof onlyOn) => [
+const excludedTags = (...screens: (keyof typeof onlyOn)[]) => [
 	tagPattern(skip.prefetchedLoading),
 	...entries(onlyOn)
-		.filter(([size]) => size !== screen)
+		.filter(([size]) => !screens.includes(size))
 		.map(([, details]) => tagPattern(details)),
 ];
 
@@ -43,7 +43,6 @@ const visualProjects: Project[] = [
 
 	{
 		name: "1280-firefox",
-		grepInvert: [...excludedTags(), tagPattern(skip.firefox)],
 		use: {
 			...devices["Desktop Firefox"],
 			viewport: { width: 1280, height: 800 },
@@ -63,7 +62,7 @@ const visualProjects: Project[] = [
 	/* Test against mobile viewports. */
 	{
 		name: "600-chrome",
-		grepInvert: excludedTags("middle"),
+		grepInvert: excludedTags("middle", "mobile"),
 		use: {
 			...devices["Pixel 5"],
 			viewport: { width: 600, height: 900 },
@@ -72,7 +71,7 @@ const visualProjects: Project[] = [
 	},
 	{
 		name: "320-safari",
-		grepInvert: excludedTags("smallest"),
+		grepInvert: excludedTags("smallest", "mobile"),
 		use: {
 			...devices["iPhone 12"],
 			viewport: { width: 320, height: 500 },

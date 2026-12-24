@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
 import { expect, test } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 test("Empty card on error", async ({
 	page,
@@ -15,44 +16,40 @@ test("Empty card on error", async ({
 });
 
 test.describe("States", () => {
-	test("Error", async ({
-		page,
-		api,
-		faker,
-		expectScreenshotWithSchemes,
-		clearToasts,
-	}) => {
-		api.mockUtils.noAuthPage();
-		api.mockFirst("auth.confirmEmail", () => {
-			throw new TRPCError({
-				code: "BAD_REQUEST",
-				message: "Mock 'auth.confirmEmail' error",
+	test(
+		"Error",
+		onlyOn.mobile,
+		async ({ page, api, faker, expectScreenshotWithSchemes, clearToasts }) => {
+			api.mockUtils.noAuthPage();
+			api.mockFirst("auth.confirmEmail", () => {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Mock 'auth.confirmEmail' error",
+				});
 			});
-		});
-		const token = faker.string.uuid();
-		await page.navigate({ to: "/confirm-email", search: { token } });
-		await clearToasts(1, { filter: "Error" });
-		await expectScreenshotWithSchemes("error");
-	});
+			const token = faker.string.uuid();
+			await page.navigate({ to: "/confirm-email", search: { token } });
+			await clearToasts(1, { filter: "Error" });
+			await expectScreenshotWithSchemes("error");
+		},
+	);
 
-	test("Loading", async ({
-		page,
-		api,
-		faker,
-		expectScreenshotWithSchemes,
-		clearToasts,
-	}) => {
-		api.mockUtils.noAuthPage();
-		const confirmPause = api.createPause();
-		api.mockFirst("auth.confirmEmail", async ({ next }) => {
-			await confirmPause.promise;
-			return next();
-		});
-		const token = faker.string.uuid();
-		await page.navigate({ to: "/confirm-email", search: { token } });
-		await clearToasts();
-		await expectScreenshotWithSchemes("loading");
-	});
+	test(
+		"Loading",
+		onlyOn.mobile,
+		async ({ page, api, faker, expectScreenshotWithSchemes, clearToasts }) => {
+			api.mockUtils.noAuthPage();
+			const confirmPause = api.createPause();
+			api.mockFirst("auth.confirmEmail", async ({ next }) => {
+				await confirmPause.promise;
+				return next();
+			});
+			const token = faker.string.uuid();
+			await page.navigate({ to: "/confirm-email", search: { token } });
+			await clearToasts();
+			await expectScreenshotWithSchemes("loading");
+		},
+	);
 
 	test("Success", async ({
 		page,

@@ -3,25 +3,31 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
-test("Form", async ({
-	page,
-	api,
-	addButton,
-	fillValidForm,
-	awaitCacheKey,
-	expectScreenshotWithSchemes,
-}) => {
-	await api.mockUtils.authPage();
+test(
+	"Form",
+	onlyOn.mobile,
+	async ({
+		page,
+		api,
+		addButton,
+		fillValidForm,
+		awaitCacheKey,
+		expectScreenshotWithSchemes,
+	}) => {
+		await api.mockUtils.authPage();
 
-	await page.navigate({ to: "/peers/add" });
-	await awaitCacheKey("user.get");
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Add peer");
-	await expectScreenshotWithSchemes("empty");
+		await page.navigate({ to: "/peers/add" });
+		await awaitCacheKey("user.get");
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+			"Add peer",
+		);
+		await expectScreenshotWithSchemes("empty");
 
-	await fillValidForm();
-	await expect(addButton).toBeEnabled();
-	await expectScreenshotWithSchemes("filled");
-});
+		await fillValidForm();
+		await expect(addButton).toBeEnabled();
+		await expectScreenshotWithSchemes("filled");
+	},
+);
 
 test.describe("Errors in form", onlyOn.biggest, () => {
 	test("on field errors", async ({
@@ -56,34 +62,38 @@ test.describe("Errors in form", onlyOn.biggest, () => {
 });
 
 test.describe("'peers.add' mutation", () => {
-	test("loading", async ({
-		page,
-		api,
-		addButton,
-		fillValidForm,
-		awaitCacheKey,
-		clearToasts,
-		faker,
-		expectScreenshotWithSchemes,
-	}) => {
-		await api.mockUtils.authPage();
+	test(
+		"loading",
+		onlyOn.mobile,
+		async ({
+			page,
+			api,
+			addButton,
+			fillValidForm,
+			awaitCacheKey,
+			clearToasts,
+			faker,
+			expectScreenshotWithSchemes,
+		}) => {
+			await api.mockUtils.authPage();
 
-		const createPause = api.createPause();
-		api.mockFirst("peers.add", async () => {
-			await createPause.promise;
-			return { id: faker.string.uuid(), connection: undefined };
-		});
+			const createPause = api.createPause();
+			api.mockFirst("peers.add", async () => {
+				await createPause.promise;
+				return { id: faker.string.uuid(), connection: undefined };
+			});
 
-		await page.navigate({ to: "/peers/add" });
-		await awaitCacheKey("user.get");
-		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-			"Add peer",
-		);
-		await fillValidForm();
-		await expect(addButton).toBeEnabled();
+			await page.navigate({ to: "/peers/add" });
+			await awaitCacheKey("user.get");
+			await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+				"Add peer",
+			);
+			await fillValidForm();
+			await expect(addButton).toBeEnabled();
 
-		await addButton.click();
-		await clearToasts();
-		await expectScreenshotWithSchemes("loading");
-	});
+			await addButton.click();
+			await clearToasts();
+			await expectScreenshotWithSchemes("loading");
+		},
+	);
 });

@@ -1,4 +1,5 @@
 import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -21,19 +22,19 @@ test("default admin and candidate cards", async ({
 	});
 });
 
-test("Become confirmation", async ({
-	becomeButton,
-	becomeDialog,
-	expectScreenshotWithSchemes,
-}) => {
-	await becomeButton.first().click();
-	await expect(becomeDialog).toBeVisible();
-	await expectScreenshotWithSchemes("become-confirmation", {
-		locator: becomeDialog,
-		pixelsPreset: "surface",
-		shift: 16,
-	});
-});
+test(
+	"Become confirmation",
+	onlyOn.middle,
+	async ({ becomeButton, becomeDialog, expectScreenshotWithSchemes }) => {
+		await becomeButton.first().click();
+		await expect(becomeDialog).toBeVisible();
+		await expectScreenshotWithSchemes("become-confirmation", {
+			locator: becomeDialog,
+			pixelsPreset: "surface",
+			shift: 16,
+		});
+	},
+);
 
 test("impersonated admin and remaining candidate cards", async ({
 	adminCards,

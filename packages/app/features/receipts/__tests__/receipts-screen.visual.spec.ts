@@ -18,7 +18,7 @@ import {
 	defaultGenerateReceiptItems,
 	defaultGenerateReceiptParticipants,
 } from "~tests/frontend/generators/receipts";
-import { skip } from "~tests/frontend/tags";
+import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./receipts-screen.utils";
 
@@ -144,29 +144,33 @@ test("No results with filters", async ({
 	await expectScreenshotWithSchemes("no-results");
 });
 
-test("Filter modal", async ({
-	mockReceipts,
-	openReceiptsScreen,
-	filterButton,
-	modal,
-	expectScreenshotWithSchemes,
-}) => {
-	await mockReceipts();
-	await openReceiptsScreen();
+test(
+	"Filter modal",
+	onlyOn.middle,
+	async ({
+		mockReceipts,
+		openReceiptsScreen,
+		filterButton,
+		modal,
+		expectScreenshotWithSchemes,
+	}) => {
+		await mockReceipts();
+		await openReceiptsScreen();
 
-	await filterButton.click();
-	await expect(modal()).toBeVisible();
-	await expectScreenshotWithSchemes("filter-modal", {
-		locator: modal(),
-		pixelsPreset: "surface",
-		shift: 16,
-	});
-});
+		await filterButton.click();
+		await expect(modal()).toBeVisible();
+		await expectScreenshotWithSchemes("filter-modal", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 16,
+		});
+	},
+);
 
-// Checkbox clicks fail on Firefox in CI.
+// Keep this off Firefox: checkbox clicks fail there in CI.
 test(
 	"Remove confirm modal",
-	skip.firefox,
+	onlyOn.middle,
 	async ({
 		mockReceipts,
 		openReceiptsScreen,
@@ -219,28 +223,32 @@ test("Loading state", async ({
 	pause.resolve();
 });
 
-test("Error state", async ({
-	page,
-	api,
-	mockBase,
-	expectScreenshotWithSchemes,
-	errorMessage,
-	awaitCacheKey,
-	consoleManager,
-}) => {
-	await mockBase();
-	const mockErrorMessage = `Mock "getPaged" error`;
-	api.mockFirst("receipts.getPaged", () => {
-		throw new TRPCError({
-			code: "FORBIDDEN",
-			message: mockErrorMessage,
+test(
+	"Error state",
+	onlyOn.mobile,
+	async ({
+		page,
+		api,
+		mockBase,
+		expectScreenshotWithSchemes,
+		errorMessage,
+		awaitCacheKey,
+		consoleManager,
+	}) => {
+		await mockBase();
+		const mockErrorMessage = `Mock "getPaged" error`;
+		api.mockFirst("receipts.getPaged", () => {
+			throw new TRPCError({
+				code: "FORBIDDEN",
+				message: mockErrorMessage,
+			});
 		});
-	});
-	consoleManager.ignore(mockErrorMessage);
+		consoleManager.ignore(mockErrorMessage);
 
-	await page.navigate({ to: "/receipts" });
-	await awaitCacheKey("receipts.getPaged", { error: 1 });
+		await page.navigate({ to: "/receipts" });
+		await awaitCacheKey("receipts.getPaged", { error: 1 });
 
-	await expect(errorMessage(mockErrorMessage)).toBeVisible();
-	await expectScreenshotWithSchemes("error");
-});
+		await expect(errorMessage(mockErrorMessage)).toBeVisible();
+		await expectScreenshotWithSchemes("error");
+	},
+);

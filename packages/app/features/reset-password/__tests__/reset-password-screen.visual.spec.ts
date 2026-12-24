@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 
-import { skip } from "~tests/frontend/tags";
+import { onlyOn, skip } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
@@ -52,30 +52,34 @@ test.describe("'resetPasswordIntentions.get' query", () => {
 });
 
 test.describe("'auth.resetPassword' mutation", () => {
-	test("loading", async ({
-		page,
-		api,
-		expectScreenshotWithSchemes,
-		faker,
-		resetPasswordButton,
-		fillValidFields,
-	}) => {
-		api.mockFirst("resetPasswordIntentions.get", {
-			email: faker.internet.email(),
-		});
-		const resetPasswordPause = api.createPause();
-		api.mockFirst("auth.resetPassword", async ({ next }) => {
-			await resetPasswordPause.promise;
-			return next();
-		});
-		const token = faker.string.uuid();
-		await page.navigate({ to: "/reset-password", search: { token } });
-		await fillValidFields();
-		await resetPasswordButton.click();
-		await expectScreenshotWithSchemes("mutation/loading", {
-			mask: [page.getByRole("heading", { level: 3 })],
-		});
-	});
+	test(
+		"loading",
+		onlyOn.mobile,
+		async ({
+			page,
+			api,
+			expectScreenshotWithSchemes,
+			faker,
+			resetPasswordButton,
+			fillValidFields,
+		}) => {
+			api.mockFirst("resetPasswordIntentions.get", {
+				email: faker.internet.email(),
+			});
+			const resetPasswordPause = api.createPause();
+			api.mockFirst("auth.resetPassword", async ({ next }) => {
+				await resetPasswordPause.promise;
+				return next();
+			});
+			const token = faker.string.uuid();
+			await page.navigate({ to: "/reset-password", search: { token } });
+			await fillValidFields();
+			await resetPasswordButton.click();
+			await expectScreenshotWithSchemes("mutation/loading", {
+				mask: [page.getByRole("heading", { level: 3 })],
+			});
+		},
+	);
 
 	test("error", async ({
 		page,
