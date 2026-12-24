@@ -59,9 +59,11 @@ beforeAll(
 			return;
 		}
 		const { databaseName, connectionData } = await client.lockDatabase.mutate();
+		const connectionString = makeConnectionString(connectionData, databaseName);
 		const database = getDatabase({
 			logger,
-			connectionString: makeConnectionString(connectionData, databaseName),
+			connectionString,
+			max: 4,
 		});
 		if (filepath) {
 			// Metadata is not serializable though `file` reference stays on the run
@@ -70,6 +72,7 @@ beforeAll(
 			file.fileContext = {
 				logger,
 				database: {
+					connectionString,
 					instance: database,
 					dump: () => client.dumpDatabase.mutate({ databaseName }),
 					truncate: () => client.truncateDatabase.mutate({ databaseName }),

@@ -5,7 +5,7 @@ import type { StartedTestContainer } from "testcontainers";
 import { GenericContainer } from "testcontainers";
 import { z } from "zod";
 
-import { getDatabase, temporalParsers } from "~db/database";
+import { getDatabase } from "~db/database";
 import { migrate } from "~db/migration/index";
 import { transformer } from "~utils/transformer";
 
@@ -82,6 +82,7 @@ export const appRouter = router({
 
 			const cleanupManager = cleanupManagerFactory();
 			const database = getDatabase({
+				max: 1,
 				connectionString: makeConnectionString(
 					connectionData,
 					POSTGRES_TEMPLATE_DATABASE,
@@ -96,7 +97,6 @@ export const appRouter = router({
 					if ("error" in resultSet) {
 						throw resultSet.error;
 					}
-					await database.destroy();
 				},
 			);
 
@@ -152,12 +152,8 @@ export const appRouter = router({
 					input.databaseName,
 				),
 				// We want raw data in the snapshots
-				serialization: null,
-				getTypeParser: (oid) => {
-					if (oid in temporalParsers) {
-						return (localInput) => localInput;
-					}
-				},
+				raw: true,
+				max: 1,
 			});
 			const dump = await Promise.all(
 				keys(ORDERS).map(async (tableName) => {
@@ -192,6 +188,7 @@ export const appRouter = router({
 		.input(z.object({ databaseName: z.string() }))
 		.mutation(async ({ input, ctx: { instance } }) => {
 			const database = getDatabase({
+				max: 1,
 				connectionString: makeConnectionString(
 					instance.connectionData,
 					input.databaseName,

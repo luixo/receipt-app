@@ -1,4 +1,4 @@
-import type { LogEvent } from "kysely";
+import type { LogEvent, PostgresPool, PostgresPoolClient } from "kysely";
 import { Kysely, PostgresDialect } from "kysely";
 import type { Deserializer, Serializer } from "kysely-plugin-serialize";
 import {
@@ -6,8 +6,6 @@ import {
 	defaultDeserializer,
 	defaultSerializer,
 } from "kysely-plugin-serialize";
-import type { PoolConfig } from "pg";
-import { Pool, types } from "pg";
 import { entries, isPlainObject, mapValues } from "remeda";
 
 import type { DB } from "~db/types.gen";
@@ -28,36 +26,6 @@ const getLogger = (logger: Logger) => (logEvent: LogEvent) => {
 	}
 };
 
-type BuiltinType = Exclude<
-	(typeof types.builtins)[keyof typeof types.builtins],
-	string
->;
-type TypeParser = (input: string) => unknown;
-type TemporalBuiltinType =
-	| typeof types.TypeId.DATE
-	| typeof types.TypeId.TIMESTAMP
-	| typeof types.TypeId.TIMESTAMPTZ
-	| typeof types.TypeId.TIME
-	| typeof types.TypeId.TIMETZ;
-const temporalMapping = {
-	[types.builtins.DATE as typeof types.TypeId.DATE]: "plainDate",
-	[types.builtins.TIMESTAMP as typeof types.TypeId.TIMESTAMP]: "plainDateTime",
-	[types.builtins.TIMESTAMPTZ as typeof types.TypeId.TIMESTAMPTZ]:
-		"zonedDateTime",
-	[types.builtins.TIME as typeof types.TypeId.TIME]: "plainTime",
-	// This is incorrect, but we don't use timetz type
-	[types.builtins.TIMETZ as typeof types.TypeId.TIMETZ]: "plainTime",
-} satisfies Record<TemporalBuiltinType, keyof TemporalMapping>;
-export const temporalParsers = mapValues(
-	temporalMapping,
-	() => (input: string) => input,
-);
-const dbParsers: Partial<Record<BuiltinType, TypeParser>> = {
-	...temporalParsers,
-	[types.builtins.BOOL as typeof types.TypeId.BOOL]: (value) =>
-		value === "t" ? "true" : "false",
-	[types.builtins.INT8 as typeof types.TypeId.INT8]: Number,
-};
 const serializer: Serializer = (input) => {
 	if (
 		input instanceof Temporal.ZonedDateTime ||
@@ -80,34 +48,16 @@ const deserializeRegexes = {
 	zonedDateTime:
 		/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[ T](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|-0[1-9]|-1\d|-2[0-3]|-00:?(?:0[1-9]|[1-5]\d)|\+[01]\d|\+2[0-3])(?:|:?[0-5]\d)$/,
 } satisfies Record<keyof TemporalMapping, RegExp>;
-const databaseISOToCalendarISO = (input: string, addTimezone?: boolean) => {
-	const separatedInput = input.replace(" ", "T");
-	if (addTimezone) {
-		const match = /[-+]\d\d(?<shift>:\d\d)?$/.exec(input);
-		/* c8 ignore start */
-		if (match) {
-			const isUTC = match[0] === "+00" || match[0] === "+00:00";
-			// Removing this hack will create a mismatch between data from DB and expected results
-			// Data from DB will have `+00` timezone while expected timestamp will have `UTC` timezone
-			return `${separatedInput}[${isUTC ? "UTC" : match[0]}]`;
-		}
-		return `${separatedInput}[UTC]`;
-
-		/* c8 ignore stop */
-	}
-	return separatedInput;
-};
 const temporalFrom = {
-	/* c8 ignore start */
 	plainTime: (input: string) => Temporal.PlainTime.from(input),
 	plainDate: (input: string) => Temporal.PlainDate.from(input),
 	plainDateTime: (input: string) => Temporal.PlainDateTime.from(input),
-	zonedDateTime: (input: string) => Temporal.ZonedDateTime.from(input),
-	/* c8 ignore stop */
+	zonedDateTime: (input: string) =>
+		Temporal.Instant.from(input).toZonedDateTimeISO("UTC"),
 } satisfies Record<keyof TemporalMapping, (input: string) => unknown>;
 const deserializer: Deserializer = (input) => {
-	if (input === null) {
-		return null;
+	if (input === null || typeof input === "boolean") {
+		return input;
 	}
 	if (Array.isArray(input)) {
 		return input.map((element) => deserializer(element));
@@ -118,9 +68,7 @@ const deserializer: Deserializer = (input) => {
 		);
 		if (regexTypeMatch) {
 			const [type] = regexTypeMatch;
-			return temporalFrom[type](
-				databaseISOToCalendarISO(input, type.startsWith("zoned")),
-			);
+			return temporalFrom[type](input);
 		}
 	}
 	if (isPlainObject(input)) {
@@ -133,42 +81,81 @@ type DatabaseOptions = {
 	logger?: Logger;
 	connectionString: string;
 	sharedKey?: string;
-	getTypeParser?: GetTypeParser;
-	serialization?: {
-		serialize?: Serializer;
-		deserialize?: Deserializer;
-	} | null;
-} & Omit<PoolConfig, "connectionString">;
-type GetTypeParser = (oid: BuiltinType) => undefined | TypeParser;
-// @ts-expect-error Complicated function override types
-const getCustomTypes = (getTypeParser: GetTypeParser): typeof types => ({
-	getTypeParser: (oid, format) => {
-		const parser = getTypeParser(oid);
-		// oxlint-disable-next-line typescript/no-unsafe-return
-		return parser || types.getTypeParser(oid, format);
-	},
-});
-const customizedTypes: typeof types = getCustomTypes((oid) => dbParsers[oid]);
-const sharedPools = new Map<string, Pool>();
-export const getDatabase = ({
-	logger,
+	max?: number;
+	raw?: boolean;
+};
+
+// Bun returns Date for all three PostgreSQL date and timestamp types.
+const PG_DATE = 1082;
+const PG_TIMESTAMP = 1114;
+const normalizeValue = (value: unknown, type: number) => {
+	if (typeof value === "bigint") {
+		return Number(value);
+	}
+	if (!(value instanceof Date)) {
+		return value;
+	}
+	const iso = value.toISOString();
+	if (type === PG_DATE) {
+		return iso.slice(0, 10);
+	}
+	const offset = type === PG_TIMESTAMP ? "" : "+00";
+	return iso.replace("T", " ").replace(/\.?0{0,3}Z$/, offset);
+};
+
+const sharedPools = new Map<string, PostgresPool>();
+const createPool = ({
 	connectionString,
 	sharedKey,
-	getTypeParser: customGetTypeParser,
-	serialization,
-	...props
-}: DatabaseOptions) => {
+	max = 10,
+}: DatabaseOptions): PostgresPool => {
+	const options = { max, idleTimeout: 10, bigint: true };
+	const sql = new globalThis.Bun.SQL(connectionString, options);
+	return {
+		options,
+		connect: async () => {
+			const connection = await sql.reserve();
+			const query = async (text: string, parameters: readonly unknown[]) => {
+				const result = await connection.unsafe<Record<string, unknown>[]>(
+					text,
+					[...parameters],
+				);
+				// Multi-statement migrations return a list of results, with no shared row set.
+				if (!result.columns) {
+					return { rows: [] };
+				}
+				for (const { name, type } of result.columns) {
+					for (const row of result) {
+						row[name] = normalizeValue(row[name], type);
+					}
+				}
+				return {
+					command: result.command,
+					rowCount: result.count,
+					rows: [...result],
+				};
+			};
+			return {
+				// Kysely only calls the cursor overload when a cursor is configured.
+				query: query as PostgresPoolClient["query"],
+				release: (destroy) => {
+					void (destroy ? connection.close() : connection.release());
+				},
+			};
+		},
+		end: () => {
+			if (sharedKey) {
+				sharedPools.delete(sharedKey);
+			}
+			return sql.close();
+		},
+	};
+};
+export const getDatabase = (options: DatabaseOptions) => {
+	const { logger, sharedKey, raw } = options;
 	let pool = sharedKey ? sharedPools.get(sharedKey) : undefined;
-	if (!pool || pool.ending) {
-		pool = new Pool({
-			connectionString,
-			/* c8 ignore start */
-			types: customGetTypeParser
-				? getCustomTypes(customGetTypeParser)
-				: customizedTypes,
-			/* c8 ignore stop */
-			...props,
-		});
+	if (!pool) {
+		pool = createPool(options);
 		if (sharedKey) {
 			sharedPools.set(sharedKey, pool);
 		}
@@ -176,16 +163,6 @@ export const getDatabase = ({
 	return new Kysely<DB>({
 		dialect: new PostgresDialect({ pool }),
 		log: logger && getLogger(logger),
-		/* c8 ignore start */
-		plugins:
-			serialization === null
-				? undefined
-				: [
-						new SerializePlugin({
-							serializer: serialization?.serialize || serializer,
-							deserializer: serialization?.deserialize || deserializer,
-						}),
-					],
-		/* c8 ignore stop */
+		plugins: raw ? [] : [new SerializePlugin({ serializer, deserializer })],
 	});
 };

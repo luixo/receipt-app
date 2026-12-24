@@ -21,6 +21,7 @@ import { setSeed } from "~tests/utils/faker";
 type FileContext = {
 	logger: LoggerMock;
 	database?: {
+		connectionString: string;
 		instance: Database;
 		dump: () => Promise<inferProcedureOutput<AppRouter["dumpDatabase"]>>;
 		truncate: () => Promise<

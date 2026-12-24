@@ -68,10 +68,9 @@ export const databaseManagerFactory = (
 			return templateDatabaseManager.waitForDatabase(async () => {
 				const name = `public-${randomUUID()}`;
 				const database = getDatabase({
-					connectionString: makeConnectionString(
-						connectionData,
-						templateDatabaseName,
-					),
+					// PostgreSQL needs the template free of other pool connections.
+					connectionString: makeConnectionString(connectionData, "postgres"),
+					max: 1,
 				});
 				await cleanupManager.withCleanup(
 					() => database.destroy(),

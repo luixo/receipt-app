@@ -158,17 +158,6 @@ const config = defineConfig(({ mode }) => ({
 			configEnvironment: (name) =>
 				name === "client" ? undefined : { define: { global: "globalThis" } },
 		},
-		// `pg` lazily requires `pg-cloudflare`, which imports a Cloudflare
-		// Workers-only builtin that has no counterpart on node
-		{
-			name: "stub-cloudflare-sockets",
-			resolveId: (id) =>
-				id === "cloudflare:sockets" ? "\0cloudflare:sockets" : undefined,
-			load: (id) =>
-				id === "\0cloudflare:sockets"
-					? `export const connect = () => { throw new Error("'cloudflare:sockets' is not available outside Cloudflare Workers"); };`
-					: undefined,
-		},
 		{
 			...analyzer({
 				analyzerMode: "json",

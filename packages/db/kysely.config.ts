@@ -12,7 +12,7 @@ if (!databaseUrl) {
 export default defineConfig({
 	kysely: getDatabase({
 		connectionString: databaseUrl,
-		serialization: null,
+		raw: true,
 	}),
 	migrations: {
 		migrationFolder: "migration/migrations",
