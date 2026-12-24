@@ -1,3 +1,9 @@
 import { visualShowcase } from "./utils";
 
-visualShowcase("Styles");
+const { test, cases } = visualShowcase("Styles");
+
+for (const { name, details, group } of cases) {
+	test(name, details, ({ expectGroupScreenshot }) =>
+		expectGroupScreenshot(group),
+	);
+}

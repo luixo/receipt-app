@@ -267,6 +267,7 @@ export const config = getLintConfig({
 		assertFunctionNames: [
 			"expectScreenshotWithSchemes",
 			"expectBodyScreenshot",
+			"expectGroupScreenshot",
 			"snapshotQueries",
 			"expectUrl",
 			"page.expectUrl",

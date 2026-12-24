@@ -3,7 +3,13 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { visualShowcase } from "./utils";
 
-const test = visualShowcase("Overlays");
+const { test, cases } = visualShowcase("Overlays");
+
+for (const { name, details, group } of cases) {
+	test(name, details, ({ expectGroupScreenshot }) =>
+		expectGroupScreenshot(group),
+	);
+}
 
 test(
 	"Open modal",

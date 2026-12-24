@@ -3,7 +3,13 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { visualShowcase } from "./utils";
 
-const test = visualShowcase("Navigation");
+const { test, cases } = visualShowcase("Navigation");
+
+for (const { name, details, group } of cases) {
+	test(name, details, ({ expectGroupScreenshot }) =>
+		expectGroupScreenshot(group),
+	);
+}
 
 test(
 	"Keyboard focus on an overflowing tab",

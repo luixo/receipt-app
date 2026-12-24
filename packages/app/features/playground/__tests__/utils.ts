@@ -37,33 +37,43 @@ export const visualShowcase = <T extends ShowcaseTab>(
 		Record<Group<T>["title"], ("smallest" | "biggest")[]>
 	> = {},
 ) => {
-	const test = showcaseTest(tab);
+	const test = showcaseTest(tab).extend<{
+		expectGroupScreenshot: (group: Group<T>) => Promise<void>;
+	}>({
+		expectGroupScreenshot: (
+			{ showcaseGroup, expectScreenshotWithSchemes },
+			use,
+		) =>
+			use(async ({ title, sections }) => {
+				const group = showcaseGroup(title);
+				for (const name of sections) {
+					await expect(
+						group.getByRole("heading", { level: 3, name, exact: true }),
+					).toBeVisible();
+				}
+				await expectScreenshotWithSchemes(
+					title.toLowerCase().replaceAll(" ", "-"),
+					{
+						locator: group,
+						fullPage: true,
+						hideStickyMenu: true,
+					},
+				);
+			}),
+	});
+
 	const screensFor = (title: Group<T>["title"]) =>
 		["middle", ...(extraScreens[title] ?? [])] as const;
+	const groups: readonly Group<T>[] = showcases[tab];
 
-	for (const { title, sections } of showcases[tab]) {
-		for (const screen of screensFor(title)) {
-			test(
-				`${tab}: ${title} (${screen})`,
-				onlyOn[screen],
-				async ({ showcaseGroup, expectScreenshotWithSchemes }) => {
-					const group = showcaseGroup(title);
-					for (const name of sections) {
-						await expect(
-							group.getByRole("heading", { level: 3, name, exact: true }),
-						).toBeVisible();
-					}
-					await expectScreenshotWithSchemes(
-						title.toLowerCase().replaceAll(" ", "-"),
-						{
-							locator: group,
-							fullPage: true,
-							hideStickyMenu: true,
-						},
-					);
-				},
-			);
-		}
-	}
-	return test;
+	return {
+		test,
+		cases: groups.flatMap((group) =>
+			screensFor(group.title).map((screen) => ({
+				name: `${tab}: ${group.title}`,
+				details: onlyOn[screen],
+				group,
+			})),
+		),
+	};
 };

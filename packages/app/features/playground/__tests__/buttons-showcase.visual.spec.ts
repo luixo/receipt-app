@@ -2,7 +2,13 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { visualShowcase } from "./utils";
 
-const test = visualShowcase("Buttons");
+const { test, cases } = visualShowcase("Buttons");
+
+for (const { name, details, group } of cases) {
+	test(name, details, ({ expectGroupScreenshot }) =>
+		expectGroupScreenshot(group),
+	);
+}
 
 test(
 	"Button keyboard focus ring",

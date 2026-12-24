@@ -3,7 +3,13 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { visualShowcase } from "./utils";
 
-const test = visualShowcase("Layout");
+const { test, cases } = visualShowcase("Layout");
+
+for (const { name, details, group } of cases) {
+	test(name, details, ({ expectGroupScreenshot }) =>
+		expectGroupScreenshot(group),
+	);
+}
 
 test(
 	"Expanded accordion",

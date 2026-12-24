@@ -3,7 +3,13 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { visualShowcase } from "./utils";
 
-const test = visualShowcase("Controls", { Selection: ["biggest"] });
+const { test, cases } = visualShowcase("Controls", { Selection: ["biggest"] });
+
+for (const { name, details, group } of cases) {
+	test(name, details, ({ expectGroupScreenshot }) =>
+		expectGroupScreenshot(group),
+	);
+}
 
 test(
 	"Open multi-select",
