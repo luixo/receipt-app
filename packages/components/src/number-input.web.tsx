@@ -3,8 +3,9 @@ import React from "react";
 import { NumberInput as NumberInputRaw } from "@heroui/react";
 
 import type { InputHandler, Props as InputProps } from "~components/input";
+import { useMutationErrors } from "~components/input.base";
 import { InputWrapper, fieldVariants } from "~components/input.web";
-import { cn, getErrorState, getMutationLoading } from "~components/utils";
+import { cn } from "~components/utils";
 
 export type Props = {
 	ref?: React.RefObject<InputHandler>;
@@ -40,7 +41,7 @@ export const NumberInput: React.FC<Props> = ({
 	className,
 	fieldError,
 	mutation,
-	continuousMutations = false,
+	continuousMutations,
 	fractionDigits,
 	formatOptions,
 	ref,
@@ -57,10 +58,11 @@ export const NumberInput: React.FC<Props> = ({
 		}),
 		[],
 	);
-	const isMutationLoading = getMutationLoading(mutation);
-	const { isWarning, isError, errors } = getErrorState({
+	const { isDisabled, color, description, hasErrors } = useMutationErrors({
+		isDisabled: props.isDisabled,
 		mutation,
 		fieldError,
+		continuousMutations,
 	});
 	const isSSR = typeof window === "undefined";
 	return (
@@ -72,17 +74,15 @@ export const NumberInput: React.FC<Props> = ({
 			labelPlacement={
 				variant === "secondary" && !props.label ? "outside-left" : undefined
 			}
-			isDisabled={
-				(continuousMutations ? false : isMutationLoading) || props.isDisabled
-			}
-			color={isWarning ? "warning" : isError ? "danger" : undefined}
-			description={errors.join("\n")}
-			isInvalid={errors.length !== 0 || props.isInvalid}
+			isDisabled={isDisabled}
+			color={color}
+			description={description}
+			isInvalid={hasErrors || props.isInvalid}
 			classNames={{
 				base: className,
 				description: cn(
 					"whitespace-pre",
-					isWarning ? "text-warning" : undefined,
+					color === "warning" ? "text-warning" : undefined,
 				),
 			}}
 			step={10 ** -fractionDigits}

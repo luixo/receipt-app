@@ -101,6 +101,7 @@ export const useMutationErrors = ({
 	});
 	return {
 		isDisabled: isDisabled || (isMutationLoading && !continuousMutations),
+		hasErrors: errors.length !== 0,
 		description: errors.join("\n") || description,
 		color: isWarning
 			? ("warning" as const)
