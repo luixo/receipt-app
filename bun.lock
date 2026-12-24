@@ -322,6 +322,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@faker-js/faker": "catalog:",
+        "@trpc/server": "catalog:",
         "zod": "catalog:",
       },
     },

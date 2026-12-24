@@ -1,4 +1,3 @@
-import { createHTTPServer } from "@trpc/server/adapters/standalone";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import path from "node:path";
@@ -18,7 +17,7 @@ import {
 	urlSettings,
 } from "~tests/frontend/consts";
 import { getIgnoredIndex } from "~tests/frontend/fixtures/console";
-import { promisifyServer } from "~utils/server/promise";
+import { serveTestRouter } from "~tests/utils/server";
 import { baseLogger } from "~web/providers/server/logger";
 
 import {
@@ -121,14 +120,16 @@ const prepareCoverageEnv = async () => {
 
 const globalSetup = async () => {
 	await prepareCoverageEnv();
-	const httpServer = promisifyServer(createHTTPServer({ router: appRouter }));
-	const url = await httpServer.listen(0);
-	process.env.MANAGER_PORT = url.port;
+	const server = serveTestRouter({ router: appRouter });
+	process.env.MANAGER_PORT = server.url.port;
 	process.env.PLAYWRIGHT_RUN_ID = randomUUID();
 	return async () => {
-		handleErrors();
-		await handleCoverage();
-		await httpServer.close();
+		try {
+			handleErrors();
+			await handleCoverage();
+		} finally {
+			await server.stop(true);
+		}
 	};
 };
 

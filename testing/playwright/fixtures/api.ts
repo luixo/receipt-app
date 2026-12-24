@@ -5,7 +5,7 @@ import { TRPCError } from "@trpc/server";
 import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import type { JSONRPC2, TRPCErrorShape } from "@trpc/server/rpc";
 import { TRPC_ERROR_CODES_BY_KEY } from "@trpc/server/rpc";
-import http from "node:http";
+import { serve } from "bun";
 import { doNothing, fromEntries } from "remeda";
 
 import type {
@@ -23,8 +23,6 @@ import type { PeerId, UserId } from "~db/ids";
 import { urlSettings } from "~tests/frontend/consts";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { apiCookieNames } from "~utils/mocks";
-import { promisifyEvent } from "~utils/promise";
-import { promisifyServer } from "~utils/server/promise";
 import { transformer } from "~utils/transformer";
 import type { TransformerResult } from "~utils/transformer";
 import type { MaybePromise } from "~utils/types";
@@ -246,32 +244,17 @@ const handleRequest = async (
 
 const startManagerServer = () => {
 	const controllers: Record<string, Controller> = {};
-	const server = promisifyServer(
-		// oxlint-disable-next-line typescript/strict-void-return
-		http.createServer(async (req, res) => {
-			const jsonPromise = promisifyEvent<string>((listener, errorListener) => {
-				let body = "";
-				const dataListener = (chunk: string) => {
-					body += chunk;
-				};
-				const doneListener = () => listener(body);
-				req.on("data", dataListener);
-				req.on("error", errorListener);
-				req.on("end", doneListener);
-				return () => {
-					req.off("data", dataListener);
-					req.off("error", errorListener);
-					req.off("end", doneListener);
-				};
-			});
-			res.writeHead(200, {
-				"Content-Type": "application/json",
-			});
-			const url = new URL(req.url || "/", "http://localhost");
+	const server = serve({
+		hostname: "127.0.0.1",
+		port: 0,
+		// A mock can stay paused until the test releases it.
+		idleTimeout: 0,
+		async fetch(req) {
+			const url = new URL(req.url);
 			const headers = new Headers();
 			try {
 				const controllerId = getCookie(
-					req.headers.cookie || "",
+					req.headers.get("cookie") || "",
 					apiCookieNames.controllerId,
 				);
 				if (!controllerId || Array.isArray(controllerId)) {
@@ -295,31 +278,23 @@ const startManagerServer = () => {
 					"server",
 					url.searchParams.has("batch"),
 					url,
-					req.method || "GET",
-					() => jsonPromise,
+					req.method,
+					() => req.text(),
 					doNothing(),
 				);
-				if (!res.headersSent) {
-					res.setHeaders(headers);
-				}
-				res.end(JSON.stringify(response));
+				return Response.json(response, { headers });
 			} catch (error) {
 				if (error === CLEANUP_MARK) {
-					// oxlint-disable-next-line no-param-reassign
-					res.statusCode = 500;
-					res.end("Cleanup finished");
-					return;
+					return new Response("Cleanup finished", { status: 500 });
 				}
 				throw error;
 			}
-		}),
-	);
+		},
+	});
 
 	return {
-		start: async () => ({
-			cleanup: () => server.close(),
-			url: await server.listen(0),
-		}),
+		cleanup: () => server.stop(true),
+		url: server.url,
 		createController: (id: string) => {
 			const abortController = new AbortController();
 			const controller: Controller = {
@@ -566,10 +541,12 @@ export const apiFixtures = test.extend<ApiFixtures, ApiWorkerFixture>({
 	],
 	globalApiManager: [
 		async ({}, use) => {
-			const { start, createController } = startManagerServer();
-			const { cleanup, url } = await start();
-			await use({ createController, url });
-			await cleanup();
+			const { cleanup, ...manager } = startManagerServer();
+			try {
+				await use(manager);
+			} finally {
+				await cleanup();
+			}
 		},
 		{ auto: true, scope: "worker" },
 	],

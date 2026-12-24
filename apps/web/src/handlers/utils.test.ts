@@ -1,16 +1,14 @@
 import { faker } from "@faker-js/faker";
 import { createTRPCClient } from "@trpc/client";
 import type { AnyTRPCRouter } from "@trpc/server";
-import { createHTTPServer } from "@trpc/server/adapters/standalone";
-import { entries } from "remeda";
 
 import type { CurrencyCode } from "~app/utils/currency";
 import type { GetLinksOptions, SimpleHeaders } from "~app/utils/trpc";
 import { getLinks } from "~app/utils/trpc";
 import type { TestContext } from "~tests/backend/utils/test";
+import { serveTestRouter } from "~tests/utils/server";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { wait } from "~utils/promise";
-import { promisifyServer } from "~utils/server/promise";
 
 export const getRandomCurrencyCode = (): CurrencyCode =>
 	faker.helpers.arrayElement(CURRENCY_CODES);
@@ -48,27 +46,19 @@ export const withTestServer = async <R extends AnyTRPCRouter>(
 	router: R,
 	fn: (opts: { url: URL }) => Promise<void>,
 ) => {
-	const httpServer = promisifyServer(
-		createHTTPServer({
-			router,
-			createContext: (opts) => ({
-				...ctx,
-				// This context should not use database generally, so let's hope for the best
-				// oxlint-disable-next-line typescript/no-non-null-assertion
-				database: database!.instance,
-				reqHeaders: new Headers(
-					entries(opts.req.headers).filter(
-						(entry): entry is [string, string] => typeof entry[1] === "string",
-					),
-				),
-				resHeaders: new Headers(),
-			}),
+	const server = serveTestRouter({
+		router,
+		createContext: ({ req, resHeaders }) => ({
+			...ctx,
+			database: database?.instance,
+			reqHeaders: req.headers,
+			resHeaders,
 		}),
-	);
+	});
 	try {
-		await fn({ url: await httpServer.listen(0) });
+		await fn({ url: server.url });
 	} finally {
-		await httpServer.close();
+		await server.stop(true);
 	}
 };
 

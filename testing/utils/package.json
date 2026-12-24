@@ -5,6 +5,7 @@
 	"sideEffects": false,
 	"devDependencies": {
 		"@faker-js/faker": "catalog:",
+		"@trpc/server": "catalog:",
 		"zod": "catalog:"
 	}
 }
