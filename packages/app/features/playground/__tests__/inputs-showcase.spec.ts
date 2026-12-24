@@ -19,6 +19,31 @@ test("Date segments follow the selected language", async ({
 	await expect(firstSegment).toHaveAccessibleName(/^день/i);
 });
 
+test("Autocomplete suggestions close with the arrow or Escape after typing", async ({
+	page,
+	showcaseSection,
+}) => {
+	await showcaseSection("Autocomplete").scrollIntoViewIfNeeded();
+	const arrow = page.getByRole("button", {
+		name: "Show suggestions Fruit",
+		includeHidden: true,
+	});
+	const fruit = page.getByRole("combobox", { name: "Fruit" });
+	const listbox = page.getByRole("listbox");
+	await arrow.click();
+	await expect(page.getByRole("option", { name: "Apple" })).toBeVisible();
+	await page.keyboard.type("lem");
+	await expect(fruit).toHaveValue("lem");
+	await expect(page.getByRole("option")).toHaveText("Lemon");
+	await arrow.click();
+	await expect(listbox).toBeHidden();
+	await arrow.click();
+	await expect(listbox).toBeVisible();
+	await fruit.press("Escape");
+	await expect(listbox).toBeHidden();
+	await expect(fruit).toHaveValue("lem");
+});
+
 test("Autocomplete filters groups and selects a match", async ({
 	page,
 	showcaseSection,

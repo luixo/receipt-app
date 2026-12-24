@@ -67,7 +67,9 @@ export const Autocomplete: React.FC<Props> = ({
 	variant,
 }) => (
 	<ComboBox
-		defaultFilter={() => true}
+		// Callers already filter the sections; keep the same collection while typing.
+		items={children}
+		allowsCustomValue={selectedKey === null}
 		value={selectedKey}
 		onChange={(nextSelection) =>
 			onSelectionChange(
