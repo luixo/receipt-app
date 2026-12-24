@@ -22,7 +22,7 @@ export const Tabs = <T extends string>({
 			<ScrollView horizontal showsHorizontalScrollIndicator={false}>
 				<View
 					role="tablist"
-					className="flex-row gap-1 rounded-xl bg-default-100 p-1"
+					className="flex-row gap-1 rounded-xl bg-default p-1"
 				>
 					{tabs.map((tab) => (
 						<Pressable
@@ -32,13 +32,13 @@ export const Tabs = <T extends string>({
 							onPress={() => setSelectedTab(tab)}
 							className={cn(
 								"rounded-lg px-4 py-2",
-								selectedTab === tab && "bg-primary",
+								selectedTab === tab && "bg-accent",
 							)}
 						>
 							<Text
 								className={cn(
 									"truncate text-sm font-medium",
-									selectedTab === tab && "text-primary-foreground",
+									selectedTab === tab && "text-accent-foreground",
 								)}
 							>
 								{getTitle(tab)}

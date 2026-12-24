@@ -111,7 +111,7 @@
 		"pagination": {
 			"previous": "Previous page",
 			"next": "Next page",
-			"skip": "Skip pages",
+			"jump": "Go to page {{page}}",
 			"label": "Items per page",
 			"perPage": "{{limit}} / page"
 		},

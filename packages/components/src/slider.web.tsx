@@ -17,5 +17,10 @@ export const Slider: React.FC<Props> = ({ label, onChange, ...props }) => (
 		onChange={(value) =>
 			onChange?.(Array.isArray(value) ? (value[0] ?? 0) : value)
 		}
-	/>
+	>
+		<SliderRaw.Track>
+			<SliderRaw.Fill />
+			<SliderRaw.Thumb />
+		</SliderRaw.Track>
+	</SliderRaw>
 );

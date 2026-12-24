@@ -27,7 +27,7 @@ export const User: React.FC<Props> = ({
 				name
 			)}
 			{typeof description === "string" ? (
-				<Text className="text-xs text-foreground-400">{description}</Text>
+				<Text className="text-xs text-muted">{description}</Text>
 			) : (
 				description
 			)}

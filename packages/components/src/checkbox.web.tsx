@@ -6,40 +6,31 @@ import { cn } from "~components/utils";
 
 import type { Props } from "./checkbox.base";
 
-const getIcon = (
-	icon: Props["icon"],
-): React.ComponentProps<typeof CheckboxRaw>["icon"] =>
-	icon === undefined || icon === null
-		? undefined
-		: ({ className, ...state }) => (
-				<span
-					className={cn(className, "flex size-4 items-center justify-center")}
-				>
-					{typeof icon === "function" ? icon(state) : icon}
-				</span>
-			);
-
 export const Checkbox: React.FC<Props> = ({
 	children,
-	variant,
 	icon,
-	className,
+	onValueChange,
+	isSelected,
 	testID = "checkbox",
-	...props
+	isDisabled,
+	isIndeterminate,
+	variant,
+	className,
 }) => (
 	<CheckboxRaw
-		{...props}
-		color={variant}
-		icon={getIcon(icon)}
-		classNames={{
-			wrapper: cn(
-				!children && "me-0",
-				className && "after:bg-inherit",
-				className,
-			),
-		}}
-		data-testid={testID}
+		onChange={onValueChange}
+		isSelected={isSelected}
+		isDisabled={isDisabled}
+		isIndeterminate={isIndeterminate}
+		variant={variant}
 	>
-		{children}
+		<CheckboxRaw.Content data-testid={testID}>
+			<CheckboxRaw.Control
+				className={cn(className && "before:bg-inherit", className)}
+			>
+				<CheckboxRaw.Indicator>{icon}</CheckboxRaw.Indicator>
+			</CheckboxRaw.Control>
+			{children}
+		</CheckboxRaw.Content>
 	</CheckboxRaw>
 );

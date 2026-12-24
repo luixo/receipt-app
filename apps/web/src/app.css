@@ -4,18 +4,8 @@
 @import "../../../packages/app/global.css";
 @import "@fontsource-variable/inter/index.css";
 
-@plugin "../../../packages/app/heroui.ts";
-@source "../../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
+@import "@heroui/styles";
 @custom-variant dark (&:is(.dark *));
-
-@theme inline {
-	--color-accent: hsl(var(--heroui-primary));
-	--color-border: hsl(var(--heroui-default-200));
-}
-
-@utility bg-surface {
-	background-color: hsl(var(--heroui-content1));
-}
 
 /**
 	 * Building on the RNWeb reset:
@@ -90,6 +80,6 @@ body {
 	--font-weight-semibold: 700;
 	--font-weight-extrabold: 700;
 	--font-sans:
-		"Inter Variable", "ui-sans-serif", "system-ui", "sans-serif",
-		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+		"Inter Variable", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+		"Segoe UI Symbol", "Noto Color Emoji";
 }

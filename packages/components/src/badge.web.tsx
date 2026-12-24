@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { useBadge } from "@heroui/react";
+import { Badge as BadgeRaw } from "@heroui/react";
 
 import type { MaybeText } from "~components/text.web";
 import type { ViewReactNode } from "~components/view.web";
@@ -15,30 +15,18 @@ export type Props = {
 };
 
 export const Badge: React.FC<Props> = ({
-	color,
-	content = "",
+	content,
 	isInvisible,
-	testID = "badge",
 	children,
-	className,
-	...triggerProps
-}) => {
-	const { slots, getBadgeProps } = useBadge({
-		color: color === "accent" ? "primary" : color,
-		placement: "top-right",
-		size: "lg",
-		content,
-		children,
-		className,
-	});
-	return (
-		<div className={slots.base()}>
-			{children}
-			{isInvisible ? null : (
-				<span {...getBadgeProps()} {...triggerProps} data-testid={testID}>
-					{content}
-				</span>
-			)}
-		</div>
-	);
-};
+	testID = "badge",
+	...props
+}) => (
+	<BadgeRaw.Anchor>
+		{children}
+		{!isInvisible && (
+			<BadgeRaw size="sm" data-testid={testID} {...props}>
+				<BadgeRaw.Label>{content}</BadgeRaw.Label>
+			</BadgeRaw>
+		)}
+	</BadgeRaw.Anchor>
+);

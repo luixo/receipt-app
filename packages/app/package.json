@@ -3,7 +3,6 @@
 	"version": "0.0.0",
 	"type": "module",
 	"dependencies": {
-		"@heroui/theme": "catalog:",
 		"@oxiul/i18n": "catalog:",
 		"@oxiul/storage": "catalog:",
 		"@ra/components": "workspace:*",

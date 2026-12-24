@@ -25,7 +25,7 @@ const badge = tv({
 				badge: "bg-warning text-warning-foreground",
 			},
 			accent: {
-				badge: "bg-primary text-primary-foreground",
+				badge: "bg-accent text-accent-foreground",
 			},
 		},
 		chars: {

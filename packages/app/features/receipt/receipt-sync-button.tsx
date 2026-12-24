@@ -188,7 +188,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 				content={t("receipt.syncButton.emptyItemsWarning", {
 					count: emptyItemsAmount,
 				})}
-				placement="bottom-end"
+				placement="bottom end"
 				skipMobile
 			>
 				{button}

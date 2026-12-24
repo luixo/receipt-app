@@ -7,4 +7,6 @@ export type Props = {
 	className?: string;
 };
 
-export const Spinner: React.FC<Props> = (props) => <SpinnerRaw {...props} />;
+export const Spinner: React.FC<Props> = (props) => (
+	<SpinnerRaw color="current" {...props} />
+);

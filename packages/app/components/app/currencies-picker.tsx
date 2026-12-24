@@ -142,6 +142,7 @@ export const CurrenciesPicker: React.FC<WrapperProps> = ({
 			isOpen={modalOpen}
 			onOpenChange={switchModalOpen}
 			className="max-w-xl"
+			bodyClassName="flex flex-col"
 			testID="currencies-picker"
 			header={
 				<Text className="text-2xl font-medium">

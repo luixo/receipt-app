@@ -35,7 +35,7 @@ export const User: React.FC<Props> = ({
 				<div className="text-sm">{props.name}</div>
 				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
 				{props.description ? (
-					<div className="text-xs text-foreground-400">{props.description}</div>
+					<div className="text-xs text-muted">{props.description}</div>
 				) : null}
 			</div>
 		</Component>

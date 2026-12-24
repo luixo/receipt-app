@@ -1,13 +1,14 @@
 import type React from "react";
 
-import { button, card } from "@heroui/react";
+import { Card as CardRaw, buttonVariants } from "@heroui/react";
 import type { CreateLinkProps, LinkProps } from "@tanstack/react-router";
 import { createLink } from "@tanstack/react-router";
 
 import type { ButtonProps } from "~components/button.base";
-import { ButtonContent, useButtonAppearance } from "~components/button.web";
+import { ButtonContent } from "~components/button.web";
 import { CardContent } from "~components/card.web";
 import type { Props as CardProps } from "~components/card.web";
+import { InteractiveParentContext } from "~components/interactive-parent-context.web";
 import { cn } from "~components/utils";
 
 import type { RightJoinProps } from "./link.base";
@@ -38,7 +39,7 @@ const RawLink = ({
 			className,
 		)}
 	>
-		{children}
+		<InteractiveParentContext value>{children}</InteractiveParentContext>
 	</a>
 );
 export type Props = Omit<LinkProps, "children"> & {
@@ -68,10 +69,7 @@ export const ButtonLink = createLink(
 		...props
 	}: RightJoinProps<CreateLinkProps, Omit<ButtonProps, "form" | "type">> &
 		Pick<React.ComponentProps<"a">, "href" | "onClick">) => {
-		const { group, ...styles } = useButtonAppearance(variant, className);
-		const unavailable =
-			disabled || (isDisabled ?? group?.isDisabled) || isPending;
-		const buttonSize = size ?? group?.size;
+		const unavailable = disabled || isDisabled || isPending;
 		return (
 			<a
 				{...props}
@@ -84,38 +82,24 @@ export const ButtonLink = createLink(
 					props["aria-label"] ?? (isIconOnly ? props.title : undefined)
 				}
 				data-testid={testID}
-				className={button({
-					...styles,
-					size: buttonSize,
-					isIconOnly,
-					isDisabled: unavailable,
-					fullWidth: fullWidth ?? group?.fullWidth,
-					isInGroup: Boolean(group),
-					className: cn(
-						linkFocus,
-						"active:scale-[0.97]",
-						styles.variant === "light"
-							? "hover:bg-default/40"
-							: "hover:opacity-hover",
-						styles.className,
-					),
-				})}
+				className={cn(
+					buttonVariants({ variant, size, isIconOnly, fullWidth }),
+					isIconOnly && "shrink-0",
+					className,
+				)}
 			>
-				{startContent}
 				<ButtonContent
+					startContent={startContent}
+					endContent={endContent}
 					isPending={isPending}
 					isIconOnly={isIconOnly}
-					size={buttonSize}
 				>
 					{children}
 				</ButtonContent>
-				{endContent}
 			</a>
 		);
 	},
 );
-
-const cardStyles = card();
 
 export const CardLink = createLink(
 	({
@@ -133,23 +117,28 @@ export const CardLink = createLink(
 		...props
 	}: RightJoinProps<CreateLinkProps, Omit<CardProps, "onPress">> &
 		Pick<React.ComponentProps<"a">, "href" | "onClick">) => (
-		<a
+		<CardRaw<"a">
 			{...props}
+			render={({ children: content, ...anchorProps }) => (
+				<a {...anchorProps}>{content}</a>
+			)}
 			href={disabled ? undefined : href}
 			onClick={disabled ? undefined : onClick}
 			aria-disabled={disabled || undefined}
 			data-testid={testID}
-			className={cardStyles.base({ className: cn(linkFocus, className) })}
+			className={cn(linkFocus, className)}
 		>
-			<CardContent
-				header={header}
-				headerClassName={headerClassName}
-				footer={footer}
-				footerClassName={footerClassName}
-				bodyClassName={bodyClassName}
-			>
-				{children}
-			</CardContent>
-		</a>
+			<InteractiveParentContext value>
+				<CardContent
+					header={header}
+					headerClassName={headerClassName}
+					footer={footer}
+					footerClassName={footerClassName}
+					bodyClassName={bodyClassName}
+				>
+					{children}
+				</CardContent>
+			</InteractiveParentContext>
+		</CardRaw>
 	),
 );

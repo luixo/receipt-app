@@ -1,4 +1,4 @@
-import { Tabs as NativeTabs, Tab } from "@heroui/react";
+import { Tabs as TabsRaw } from "@heroui/react";
 import { identity } from "remeda";
 
 import type { Props } from "./tabs.base";
@@ -11,12 +11,22 @@ export function Tabs<T extends string>({
 	getTitle = identity(),
 }: Props<T>) {
 	return (
-		<NativeTabs aria-label="Options" classNames={{ tab: "whitespace-nowrap" }}>
+		<TabsRaw>
+			<TabsRaw.ListContainer>
+				<TabsRaw.List aria-label="Options">
+					{tabs.map((tab) => (
+						<TabsRaw.Tab key={tab} id={tab} className="whitespace-nowrap">
+							{getTitle(tab)}
+							<TabsRaw.Indicator />
+						</TabsRaw.Tab>
+					))}
+				</TabsRaw.List>
+			</TabsRaw.ListContainer>
 			{tabs.map((tab) => (
-				<Tab key={tab} title={getTitle(tab)}>
+				<TabsRaw.Panel key={tab} id={tab}>
 					{children(tab)}
-				</Tab>
+				</TabsRaw.Panel>
 			))}
-		</NativeTabs>
+		</TabsRaw>
 	);
 }

@@ -23,7 +23,6 @@ Run `bun run native:doctor` to verify native health. Run `bun run verify-routers
 
 ## Styling
 
-- CSS variables for colors are generated from `@heroui/theme` semantic colors via `generate-colors.ts`. Run `bun run --cwd apps/mobile css:prepare` after changing theme colors.
 - Safe area insets are fed into Uniwind via `SafeAreaListener` + `Uniwind.updateInsets`.
 
 ## Splash screen

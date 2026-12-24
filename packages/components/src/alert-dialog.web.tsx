@@ -1,9 +1,8 @@
 import React from "react";
 
-import { Modal, ModalBody, ModalContent, ModalFooter } from "@heroui/react";
+import { AlertDialog as AlertDialogRaw } from "@heroui/react";
 
 import { Icon } from "~components/icons";
-import { Text } from "~components/text";
 
 import type { Props } from "./alert-dialog.base";
 
@@ -24,7 +23,7 @@ export const AlertDialog: React.FC<Props> = ({
 				aria-label={label ?? heading}
 				aria-describedby={descriptionId}
 				data-testid={testID}
-				className="flex w-full min-w-0 flex-col gap-3 rounded-3xl bg-content1 p-6 shadow-medium"
+				className="flex w-full min-w-0 flex-col gap-3 rounded-3xl bg-surface p-6 shadow-md"
 			>
 				<div className="flex items-center gap-2">
 					<div className="flex size-10 items-center justify-center rounded-full bg-danger/10 text-danger">
@@ -34,7 +33,7 @@ export const AlertDialog: React.FC<Props> = ({
 				</div>
 				<div
 					id={descriptionId}
-					className="mt-2 flex flex-col wrap-anywhere text-default-600"
+					className="mt-2 flex flex-col wrap-anywhere text-muted"
 				>
 					{children}
 				</div>
@@ -45,20 +44,32 @@ export const AlertDialog: React.FC<Props> = ({
 		);
 	}
 	return (
-		<Modal isOpen={isOpen} onClose={onClose} scrollBehavior="inside">
-			<ModalContent
-				role="alertdialog"
-				aria-label={label ?? heading}
-				data-testid={testID}
+		<AlertDialogRaw>
+			<AlertDialogRaw.Backdrop
+				isOpen={isOpen}
+				onOpenChange={onClose}
+				isKeyboardDismissDisabled={false}
 			>
-				<Text variant="h3" className="px-6 pe-10 pt-4">
-					{heading}
-				</Text>
-				{children === undefined || children === null ? null : (
-					<ModalBody>{children}</ModalBody>
-				)}
-				{footer ? <ModalFooter>{footer}</ModalFooter> : null}
-			</ModalContent>
-		</Modal>
+				<AlertDialogRaw.Container>
+					<AlertDialogRaw.Dialog
+						aria-label={label ?? heading}
+						aria-describedby={descriptionId}
+						data-testid={testID}
+					>
+						<AlertDialogRaw.CloseTrigger />
+						<AlertDialogRaw.Header>
+							<AlertDialogRaw.Icon />
+							<AlertDialogRaw.Heading>{heading}</AlertDialogRaw.Heading>
+						</AlertDialogRaw.Header>
+						<AlertDialogRaw.Body id={descriptionId}>
+							{children}
+						</AlertDialogRaw.Body>
+						{footer ? (
+							<AlertDialogRaw.Footer>{footer}</AlertDialogRaw.Footer>
+						) : null}
+					</AlertDialogRaw.Dialog>
+				</AlertDialogRaw.Container>
+			</AlertDialogRaw.Backdrop>
+		</AlertDialogRaw>
 	);
 };
