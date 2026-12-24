@@ -1,4 +1,5 @@
 import path from "node:path";
+import { z } from "zod";
 
 export const serverSettings = {
 	// Changing timezone here, change it in `playwright/package.json` as well
@@ -21,5 +22,8 @@ export const urlSettings = {
 
 export const serverName = `PW:Server`;
 
-export const coverageEnabled = Boolean(process.env.COVERAGE);
+export const coverageEnabled = z
+	.stringbool()
+	.default(false)
+	.parse(process.env.COVERAGE);
 export const coverageDir = path.join(import.meta.dirname, "coverage");

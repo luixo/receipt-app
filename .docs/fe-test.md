@@ -2,7 +2,7 @@
 
 Before working on tests, you need to pre-build the server (`bun run web:build --mode test`). If you're only editing test files, the existing build stays valid — re-run tests directly.
 
-No `.env` or app credentials are needed. Playwright sets `FRONTEND_TESTING=true` and `BACKEND_TESTING=false` and provides dummy values from `testing/utils/src/env.ts`. Both the Bun test runner and the Node web server validate the web environment. Set `COVERAGE=true` to collect browser and server coverage.
+No `.env` or app credentials are needed. Playwright sets `FRONTEND_TESTING=true` and `BACKEND_TESTING=false` and provides dummy values from `testing/utils/src/env.ts`. Bun runs the tests, mock servers and web server by default. `COVERAGE=true` runs the web server on Node for V8 coverage and collects Chromium coverage.
 
 ## File conventions
 

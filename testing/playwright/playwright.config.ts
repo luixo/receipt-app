@@ -15,7 +15,7 @@ import {
 import { onlyOn, skip } from "~tests/frontend/tags";
 import { getTestEnv } from "~tests/utils/env";
 
-// Both the test workers and the Node web server inherit this environment.
+// Both the test workers and the web server inherit this environment.
 Object.assign(process.env, getTestEnv("frontend"));
 
 // Playwright matches grepInvert against the full title, including space-separated tags.
@@ -139,7 +139,7 @@ export default defineConfig({
 	/* Run your local dev server before starting the tests */
 	webServer: {
 		// Node writes NODE_V8_COVERAGE data; Bun does not support this format.
-		command: "bun run web:start:node",
+		command: coverageEnabled ? "bun run web:start:node" : "bun run web:start",
 		cwd: rootDir,
 		reuseExistingServer: !(process.env.CI || process.env.PW_SERVER),
 		url: `${urlSettings.baseUrl}api/ping`,
