@@ -1,0 +1,64 @@
+import { expect } from "~tests/frontend/fixtures";
+import { onlyOn } from "~tests/frontend/tags";
+
+import { visualShowcase } from "./utils";
+
+const test = visualShowcase("Controls", { Selection: ["biggest"] });
+
+test(
+	"Open multi-select",
+	onlyOn.middle,
+	async ({ page, modal, showcaseSection, expectScreenshotWithSchemes }) => {
+		await showcaseSection(
+			"Single and multiple selection",
+		).scrollIntoViewIfNeeded();
+		await page.getByText("Choose fruit").click();
+		await expect(page.getByRole("option", { name: "Banana" })).toBeDisabled();
+		await page.getByRole("option", { name: "Apple" }).click();
+		await expect(page.getByRole("option", { selected: true })).toHaveText(
+			"Apple",
+		);
+		await expectScreenshotWithSchemes("multi-select", {
+			locator: modal(),
+			pixelsPreset: "surface",
+			shift: 5,
+			hideStickyMenu: true,
+		});
+	},
+);
+
+for (const [role, name] of [
+	["checkbox", "Unchecked"],
+	["switch", "md switch"],
+] as const) {
+	test(
+		`${role} keyboard focus ring`,
+		onlyOn.biggest,
+		async ({ page, expectScreenshotWithSchemes }) => {
+			const control = page.getByRole(role, { name });
+			await control.focus();
+			await expectScreenshotWithSchemes(`${role}-focus`, {
+				locator: page.locator("label").filter({ has: control }),
+				expandPixels: 5,
+				hideStickyMenu: true,
+			});
+		},
+	);
+}
+
+test(
+	"Select keyboard focus ring",
+	onlyOn.biggest,
+	async ({ page, expectScreenshotWithSchemes }) => {
+		const select = page.getByRole("button", { name: "Choose fruit" });
+		await select.focus();
+		await expect(select).toBeFocused();
+		await expectScreenshotWithSchemes("select-focus", {
+			locator: select,
+			pixelsPreset: "input",
+			shift: 10,
+			expandPixels: 5,
+			hideStickyMenu: true,
+		});
+	},
+);

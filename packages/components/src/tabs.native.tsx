@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable } from "react-native";
+import { Pressable, View as RawView } from "react-native";
 
 import { identity } from "remeda";
 
@@ -18,7 +18,7 @@ export const Tabs = <T extends string>({
 	// oxlint-disable-next-line typescript/no-non-null-assertion
 	const [selectedTab, setSelectedTab] = React.useState<T>(tabs[0]!);
 	return (
-		<View role="tabpanel">
+		<View className="gap-3">
 			<ScrollView horizontal showsHorizontalScrollIndicator={false}>
 				<View
 					role="tablist"
@@ -46,8 +46,8 @@ export const Tabs = <T extends string>({
 						</Pressable>
 					))}
 				</View>
-				{children(selectedTab)}
 			</ScrollView>
+			<RawView role="tabpanel">{children(selectedTab)}</RawView>
 		</View>
 	);
 };

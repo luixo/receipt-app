@@ -1,58 +1,79 @@
-import React from "react";
+import type React from "react";
 
-import { useTranslation } from "react-i18next";
-import { capitalize, keys } from "remeda";
+import { keys } from "remeda";
 
 import { ColorModeSwitch } from "~app/components/color-mode-switch";
 import { Tabs } from "~components/tabs";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 
-import { ButtonShowcase } from "./button-showcase";
-import { ColorsShowcase } from "./colors-showcase";
-import type { ShowcaseTab } from "./consts";
-import { DialogShowcase } from "./dialog-showcase";
-import { IconsShowcase } from "./icons-showcase";
-import { InputsShowcase } from "./inputs-showcase";
-import { LinksShowcase } from "./links-showcase";
-import { MiscShowcase } from "./misc-showcase";
-import { NumbersShowcase } from "./numbers-showcase";
-import { SkeletonShowcase } from "./skeleton-showcase";
-import { TextShowcase } from "./text-showcase";
-import { TogglesShowcase } from "./toggles-showcase";
-import { UserShowcase } from "./user-showcase";
+import { buttons } from "./buttons-showcase";
+import { controls } from "./controls-showcase";
+import { feedback } from "./feedback-showcase";
+import { inputs } from "./inputs-showcase";
+import { layout } from "./layout-showcase";
+import { navigation } from "./navigation-showcase";
+import { overlays } from "./overlays-showcase";
+import { people } from "./people-showcase";
+import type { Examples, Group, Section, ShowcaseTab } from "./showcases";
+import { showcases } from "./showcases";
+import { styles } from "./styles-showcase";
 
-const showcases: Record<ShowcaseTab, React.ComponentType> = {
-	buttons: ButtonShowcase,
-	user: UserShowcase,
-	links: LinksShowcase,
-	inputs: InputsShowcase,
-	numbers: NumbersShowcase,
-	dialog: DialogShowcase,
-	skeleton: SkeletonShowcase,
-	toggles: TogglesShowcase,
-	text: TextShowcase,
-	colors: ColorsShowcase,
-	icons: IconsShowcase,
-	misc: MiscShowcase,
+const examples: { [T in ShowcaseTab]: Examples<T> } = {
+	Buttons: buttons,
+	Inputs: inputs,
+	Controls: controls,
+	Navigation: navigation,
+	Overlays: overlays,
+	Feedback: feedback,
+	Layout: layout,
+	People: people,
+	Styles: styles,
 };
 
-export const PlaygroundScreen = () => {
-	const { t } = useTranslation();
-	return (
-		<View>
-			<View className="sticky top-0 z-10 h-0 self-end">
-				<ColorModeSwitch className="absolute top-2 right-2" />
+const renderShowcase = <T extends ShowcaseTab>(tab: T) => {
+	const renderSection = (name: Section<T>) => {
+		const Example: React.ComponentType = examples[tab][name];
+		return (
+			<View
+				key={name}
+				testID={`showcase-section-${name}`}
+				className="min-w-0 shrink grow basis-64 gap-2"
+			>
+				<Text variant="h3" className="text-sm font-semibold text-default-600">
+					{name}
+				</Text>
+				<Example />
 			</View>
-			<View className="gap-4 p-4">
-				<Text variant="h1">{t("titles.index")}</Text>
-				<Tabs tabs={keys(showcases)} getTitle={capitalize}>
-					{(tab) => {
-						const Showcase = showcases[tab];
-						return <Showcase />;
-					}}
-				</Tabs>
+		);
+	};
+
+	const renderGroup = ({ title, sections }: Group<T>) => (
+		<View
+			key={title}
+			testID={`showcase-group-${title}`}
+			className="gap-4 rounded-2xl border border-border p-3 sm:p-4"
+		>
+			<Text variant="h2" className="text-xl">
+				{title}
+			</Text>
+			<View className="flex-row flex-wrap gap-5">
+				{sections.map(renderSection)}
 			</View>
 		</View>
 	);
+
+	return <View className="gap-5">{showcases[tab].map(renderGroup)}</View>;
 };
+
+export const PlaygroundScreen = () => (
+	<View className="gap-4">
+		<View className="sticky top-0 z-10 h-0 self-end">
+			<ColorModeSwitch className="absolute top-1 right-1 bg-background" />
+		</View>
+		<Text variant="h1" className="pr-14 text-3xl">
+			Playground
+		</Text>
+		<Tabs tabs={keys(showcases)}>{renderShowcase}</Tabs>
+	</View>
+);
