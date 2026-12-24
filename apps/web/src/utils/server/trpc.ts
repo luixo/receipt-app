@@ -6,7 +6,6 @@ import {
 import type { AnyRouter } from "@trpc/server/unstable-core-do-not-import";
 import * as crypto from "node:crypto";
 import { doNothing } from "remeda";
-import { v4 } from "uuid";
 
 import type { AppRouter } from "~app/trpc";
 import { getDatabase } from "~db/database";
@@ -54,7 +53,7 @@ export const createServerContext = (req: Request): UnauthorizedContext => {
 			],
 		},
 		getSalt: () => crypto.randomBytes(64).toString("hex"),
-		getUuid: () => v4(),
+		getUuid: () => crypto.randomUUID(),
 		reqHeaders: req.headers,
 		resHeaders: new Headers(),
 	};

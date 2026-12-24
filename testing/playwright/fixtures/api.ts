@@ -7,7 +7,6 @@ import type { JSONRPC2, TRPCErrorShape } from "@trpc/server/rpc";
 import { TRPC_ERROR_CODES_BY_KEY } from "@trpc/server/rpc";
 import http from "node:http";
 import { doNothing, fromEntries } from "remeda";
-import { v4 } from "uuid";
 
 import type {
 	TRPCKey,
@@ -354,7 +353,7 @@ const createApiManager = async (
 	{ createController, url: managerUrl }: WorkerManager,
 	context: BrowserContext,
 ): Promise<ApiManager & { cleanup: CleanupFn }> => {
-	const controllerId = v4();
+	const controllerId = crypto.randomUUID();
 	const { controller, cleanup } = createController(controllerId);
 	await context.route(`${API_PREFIX}**/*`, async (route) => {
 		const request = route.request();

@@ -23,7 +23,6 @@
 		"playwright-core": "catalog:",
 		"testcontainers": "catalog:",
 		"timekeeper": "catalog:",
-		"uuid": "catalog:",
 		"zod": "catalog:"
 	}
 }

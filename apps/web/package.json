@@ -49,7 +49,6 @@
 		"resend": "^6.45.0",
 		"tailwindcss": "catalog:",
 		"uniwind": "catalog:",
-		"uuid": "catalog:",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
