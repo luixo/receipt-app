@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { REGIONAL_FORMATS_STORE_NAME } from "~app/utils/store/regional-formats";
 import { DEFAULT_LIMIT, LIMITS } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
 import { expect } from "~tests/frontend/fixtures";
@@ -17,6 +18,35 @@ import { round } from "~utils/math";
 import { test } from "./receipts-screen.utils";
 
 test.describe("On load", () => {
+	test("SSR uses saved formats and hydration refreshes them for the browser", async ({
+		page,
+		baseURL,
+		mockReceipts,
+		receiptPreview,
+	}) => {
+		await mockReceipts({
+			amount: 1,
+			generateReceiptBase: (args) => ({
+				...defaultGenerateReceiptBase(args),
+				issued: Temporal.PlainDate.from("2026-04-23"),
+			}),
+		});
+		await page.context().addCookies([
+			{
+				name: REGIONAL_FORMATS_STORE_NAME,
+				value: encodeURIComponent(
+					JSON.stringify({ locale: "en-GB", timezone: "invalid" }),
+				),
+				url: baseURL,
+			},
+		]);
+		const first = await page.navigate({ to: "/receipts" });
+		expect(await first?.text()).toContain(">23 Apr 2026<");
+		await expect(receiptPreview).toContainText("Apr 23, 2026");
+		const second = await page.reload();
+		expect(await second?.text()).toContain(">Apr 23, 2026<");
+	});
+
 	test("with receipts", async ({
 		page,
 		mockReceipts,

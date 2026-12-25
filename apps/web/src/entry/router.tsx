@@ -24,7 +24,6 @@ import {
 import { OuterProvider } from "~app/providers/outer";
 import { configureI18nContext } from "~app/utils/i18n";
 import { i18nDomain } from "~app/utils/i18n-data";
-import { getStoreValuesFromInitialValues } from "~app/utils/store-data";
 import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
 import { PRETEND_USER_STORE_NAME } from "~app/utils/store/pretend-user";
 import { Spinner } from "~components/spinner";
@@ -36,6 +35,7 @@ import type { ExternalRouterContext } from "~web/pages/__root";
 import { decodeCookie } from "~web/utils/cookies";
 import { getLocalePath } from "~web/utils/i18n";
 import { HydrationBoundary } from "~web/utils/ssr";
+import { getInitialStoreValues } from "~web/utils/store";
 import { getServerHostUrl } from "~web/utils/url";
 
 import { routeTree } from "./routeTree.gen";
@@ -69,7 +69,10 @@ const getUniversalRequest = createIsomorphicFn()
 const getExternalContext = createIsomorphicFn()
 	.server(() => {
 		const cookies = getCookies();
-		const initialValues = getStoreValuesFromInitialValues(cookies);
+		const initialValues = getInitialStoreValues(
+			cookies,
+			getRequest().headers.get("accept-language") ?? "",
+		);
 		return {
 			initialValues,
 			isTest: Boolean(cookies[apiCookieNames.controllerId]),
@@ -85,7 +88,7 @@ const getExternalContext = createIsomorphicFn()
 				.filter(isNonNullish),
 		);
 		return {
-			initialValues: getStoreValuesFromInitialValues(cookies),
+			initialValues: getInitialStoreValues(cookies, navigator.language),
 			isTest: Boolean(cookies[apiCookieNames.controllerId]),
 		} satisfies ExternalRouterContext;
 	});

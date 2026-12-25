@@ -6,7 +6,7 @@ import {
 } from "~app/utils/store/color-modes";
 import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
 import { LIMIT_STORE_NAME } from "~app/utils/store/limit";
-import { LOCALE_STORE_NAME } from "~app/utils/store/locale";
+import { REGIONAL_FORMATS_STORE_NAME } from "~app/utils/store/regional-formats";
 import { SETTINGS_STORE_NAME } from "~app/utils/store/settings";
 import { expect } from "~tests/frontend/fixtures";
 
@@ -30,14 +30,21 @@ test.describe("Language", () => {
 		);
 		expect(await cookieManager.getCookie(LANGUAGE_STORE_NAME)).toBeUndefined();
 		await expect
-			.poll(() => cookieManager.getCookie(LOCALE_STORE_NAME))
+			.poll(() => cookieManager.getCookie(REGIONAL_FORMATS_STORE_NAME))
 			.toMatchObject({
-				value: "en-US",
 				httpOnly: false,
 				path: "/",
 				sameSite: "Strict",
 				secure: true,
 			});
+		const formats = await cookieManager.getCookie(REGIONAL_FORMATS_STORE_NAME);
+		expect(
+			JSON.parse(decodeURIComponent(formats?.value ?? "null")),
+		).toMatchObject({
+			locale: "en-US",
+			timezone: "America/Los_Angeles",
+			numberingSystem: "latn",
+		});
 
 		await languageSelectButton.click();
 		await page.getByRole("option", { name: "Русский", exact: true }).click();
@@ -53,13 +60,10 @@ test.describe("Language", () => {
 			sameSite: "Strict",
 			secure: true,
 		});
-		expect(await cookieManager.getCookie(LOCALE_STORE_NAME)).toMatchObject({
-			value: "en-US",
-			httpOnly: false,
-			path: "/",
-			sameSite: "Strict",
-			secure: true,
-		});
+		const afterChange = await cookieManager.getCookie(
+			REGIONAL_FORMATS_STORE_NAME,
+		);
+		expect(afterChange?.value).toBe(formats?.value);
 
 		await page.reload();
 		await expect(languageSelectButton).toHaveText("Русский");

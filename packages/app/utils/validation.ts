@@ -2,7 +2,6 @@ import { z } from "zod";
 import { zfd } from "zod-form-data";
 
 import type { CurrencyCode } from "~app/utils/currency";
-import { VALID_LOCALES, getValidLocale } from "~app/utils/locale";
 import type { PeerId, UserId } from "~db/ids";
 
 const constrainLength = (
@@ -185,19 +184,6 @@ export const userIdSchema = flavored<UserId>(z.uuid());
 export const fallback = <T>(getValue: () => T) => z.any().transform(getValue);
 
 export const avatarFormSchema = zfd.formData({ avatar: zfd.file().optional() });
-
-export const localeSchema = z.string().transform((value, ctx) => {
-	const validLocale = getValidLocale(value);
-	if (validLocale) {
-		return validLocale;
-	}
-	ctx.addIssue({
-		code: "invalid_value",
-		input: validLocale,
-		values: VALID_LOCALES,
-	});
-	return z.NEVER;
-});
 
 export const resetPasswordTokenSchema = z.uuid();
 export const confirmEmailTokenSchema = z.uuid();
