@@ -15,9 +15,22 @@ export const getNativeRegionalFormats = (
 			? new Intl.Locale(language, { region: device.regionCode }).toString()
 			: language;
 	const defaults = getRegionalFormats(locale);
+	const { firstWeekday, uses24hourClock } = calendar;
 	return {
 		...defaults,
 		regionCode: device.regionCode ?? defaults.regionCode,
 		timezone: calendar.timeZone ?? runtime.timeZone,
+		calendar: calendar.calendar ?? defaults.calendar,
+		hourCycle:
+			uses24hourClock === null
+				? defaults.hourCycle
+				: uses24hourClock
+					? "h23"
+					: "h12",
+		// Expo uses Sunday = 1, unlike Intl.Locale.
+		firstWeekday:
+			firstWeekday === null
+				? defaults.firstWeekday
+				: ((firstWeekday + 5) % 7) + 1,
 	};
 };

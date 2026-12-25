@@ -43,6 +43,10 @@ test.describe("Language", () => {
 		).toMatchObject({
 			locale: "en-US",
 			timezone: "America/Los_Angeles",
+			hourCycle: "h12",
+			firstWeekday: 7,
+			dateOrder: "MDY",
+			dateSeparator: "/",
 			numberingSystem: "latn",
 		});
 

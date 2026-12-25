@@ -12,6 +12,10 @@ test("SSR fills missing fields from the best acceptable locale", () => {
 		locale: "ru-RU",
 		regionCode: "RU",
 		timezone: "UTC",
+		dateOrder: "DMY",
+		dateSeparator: ".",
+		firstWeekday: 1,
+		hourCycle: "h23",
 	});
 });
 
@@ -22,6 +26,8 @@ test("SSR keeps valid cookie fields and migrates legacy locale and timezone", ()
 			"ssrContext:timezone": "Europe/London",
 			[REGIONAL_FORMATS_STORE_NAME]: JSON.stringify({
 				locale: "invalid_tag",
+				hourCycle: "h12",
+				firstWeekday: 42,
 				numberingSystem: "arab",
 			}),
 		},
@@ -30,6 +36,9 @@ test("SSR keeps valid cookie fields and migrates legacy locale and timezone", ()
 	expect(values[REGIONAL_FORMATS_STORE_NAME]).toMatchObject({
 		locale: "en-GB",
 		timezone: "Europe/London",
+		dateOrder: "DMY",
+		firstWeekday: 1,
+		hourCycle: "h12",
 		numberingSystem: "arab",
 	});
 });
@@ -61,5 +70,12 @@ test("Expo preferences take precedence over language defaults", () => {
 		locale: "en-DE",
 		regionCode: "DE",
 		timezone: "Europe/Berlin",
+		calendar: "gregory",
+		firstWeekday: 1,
+		hourCycle: "h23",
 	});
+	expect(
+		getNativeRegionalFormats(device, { ...calendar, firstWeekday: 1 })
+			.firstWeekday,
+	).toBe(7);
 });
