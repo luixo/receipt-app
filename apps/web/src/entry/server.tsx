@@ -20,10 +20,17 @@ import { encryptTag } from "~utils/server/tag";
 import { env } from "~web/utils/env";
 
 import type { TreeRouter } from "./router";
+import { ignoreOutgoingRequests } from "./sentry";
 
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
 if (sentryDsn) {
-	Sentry.init({ dsn: sentryDsn, tracesSampleRate: 1 });
+	Sentry.init({
+		dsn: sentryDsn,
+		tracesSampleRate: 1,
+		integrations: [
+			Sentry.nativeNodeFetchIntegration({ ignoreOutgoingRequests }),
+		],
+	});
 }
 
 /* oxlint-disable no-console */
