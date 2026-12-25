@@ -26,6 +26,8 @@ Run via `bun run web:dev`.
 
 Language is resolved from cookie → `Accept-Language` header → base locale. Locale files are JSON under `public/locales/<lang>/<namespace>.json`. Loaded in route loaders: read from the filesystem on SSR, fetched via `fetch` on CSR.
 
+`useRegionalFormats()` reads formatting preferences independently of the UI language. SSR uses the `ssrContext:regionalFormats` cookie, with support for the old locale and timezone cookies. Missing formats come from the saved locale or `Accept-Language`, with UTC until the browser supplies a time zone. The root loader carries the result through hydration. The browser refreshes it on mount, language changes and returning to the tab.
+
 ## Providers
 
 `src/providers/` holds singleton server-side provider instances (logger via logtape, cache-db, s3, exchange-rate, email). Import the typed instance, not the raw library.

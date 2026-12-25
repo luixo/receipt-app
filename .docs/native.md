@@ -33,6 +33,8 @@ Run `bun run native:doctor` to verify native health. Run `bun run verify-routers
 
 Translation JSON files live under `apps/web/public/locales/` and are imported by `~mobile/utils/i18n.ts`. No separate translation files exist for mobile. Language is detected once at startup from `expo-localization`; changing it requires an app restart.
 
+`useRegionalFormats()` starts with the current Expo locale and calendar, using `Intl` for missing conventions such as numeric date order. `RegionalFormatsSync` refreshes the store on device preference changes and when the app returns to the foreground. The shared store uses ISO weekdays (Monday = 1); Expo uses Sunday = 1.
+
 ## Environment variables
 
 All public env vars use the `EXPO_PUBLIC_` prefix (`EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_SENTRY_DSN`). Copy `.env.example` to `.env` in `apps/mobile/`. `EXPO_PUBLIC_API_BASE_URL` must point to the deployed backend; missing it causes all queries to fail at runtime.

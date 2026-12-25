@@ -24,6 +24,7 @@ import { createI18nContext } from "~app/utils/i18n";
 import { baseLanguage, isLanguage } from "~app/utils/i18n-data";
 import { ToastProvider } from "~components/toast";
 import { View } from "~components/view";
+import { RegionalFormatsSync } from "~mobile/components/regional-formats-sync";
 import { SplashScreenManager } from "~mobile/components/splash-screen-manager";
 import { Stack } from "~mobile/components/stack";
 import { useBaseUrl } from "~mobile/hooks/use-base-url";
@@ -140,6 +141,7 @@ const ClientProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
 					applyColorMode={(colorMode) => Uniwind.setTheme(colorMode)}
 					appVersion={appVersion}
 				>
+					<RegionalFormatsSync />
 					<SplashScreenManager timeout={2000} />
 					{children}
 				</InnerProvider>
