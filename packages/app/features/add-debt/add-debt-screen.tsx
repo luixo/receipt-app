@@ -11,6 +11,7 @@ import type { Direction } from "~app/components/app/sign-button-group";
 import { PageHeader } from "~app/components/page-header";
 import { EmailVerificationCard } from "~app/features/email-verification/email-verification-card";
 import { getPathHooks, useNavigate } from "~app/hooks/navigation";
+import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
@@ -45,6 +46,7 @@ export const AddDebtScreen = () => {
 	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
 	const navigate = useNavigate();
+	const ssrNow = useSsrNow();
 
 	const addMutation = useMutation(
 		trpc.debts.add.mutationOptions(
@@ -161,7 +163,7 @@ export const AddDebtScreen = () => {
 					<form.AppField name="timestamp">
 						{(field) => (
 							<DateInput
-								value={field.state.value}
+								value={ssrNow?.toPlainDate() ?? field.state.value}
 								onValueChange={field.setValue}
 								mutation={addMutation}
 							/>

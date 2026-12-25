@@ -3,6 +3,11 @@ import * as React from "react";
 import type { StoreValues } from "~app/utils/store-data";
 import { StoreDataContext, defaultGetters } from "~app/utils/store-data";
 
+export const useSsrNow = () => {
+	const { isFirstRender, extra } = React.use(StoreDataContext);
+	return isFirstRender ? extra.nowTimestamp : undefined;
+};
+
 export const useSsrValue = <K extends keyof StoreValues>(
 	key: K,
 ): [StoreValues[K], StoreValues[K]] => {

@@ -28,6 +28,7 @@ import { ReceiptParticipants } from "~app/features/receipt-components/receipt-pa
 import type { Payer } from "~app/features/receipt-components/state";
 import { useNavigate } from "~app/hooks/navigation";
 import { useParticipants } from "~app/hooks/use-participants";
+import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm, useTypedValues } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
@@ -120,6 +121,7 @@ export const AddReceipt = () => {
 	const { t } = useTranslation("receipts");
 	const trpc = useTRPC();
 	const navigate = useNavigate();
+	const ssrNow = useSsrNow();
 
 	const queryClient = useQueryClient();
 	const optimisticUser = queryClient.getQueryData(
@@ -223,7 +225,7 @@ export const AddReceipt = () => {
 						<DateInput
 							label={t("receipt.form.issued.label")}
 							name="issued-date"
-							value={field.state.value}
+							value={ssrNow?.toPlainDate() ?? field.state.value}
 							onValueChange={field.setValue}
 							mutation={addReceiptMutation}
 						/>
