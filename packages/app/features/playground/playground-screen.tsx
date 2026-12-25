@@ -57,23 +57,23 @@ const renderShowcase = <T extends ShowcaseTab>(tab: T) => {
 			<Text variant="h2" className="text-xl">
 				{title}
 			</Text>
-			<View className="flex-row flex-wrap gap-5">
+			<View className="flex-row flex-wrap gap-4">
 				{sections.map(renderSection)}
 			</View>
 		</View>
 	);
 
-	return <View className="gap-5">{showcases[tab].map(renderGroup)}</View>;
+	return <View className="gap-6">{showcases[tab].map(renderGroup)}</View>;
 };
 
 export const PlaygroundScreen = () => (
 	<View className="gap-4">
-		<View className="sticky top-0 z-10 h-0 self-end">
-			<ColorModeSwitch className="absolute top-1 right-1 bg-background" />
+		<View className="flex-row items-center justify-between gap-4">
+			<Text variant="h1" className="shrink text-3xl">
+				Playground
+			</Text>
+			<ColorModeSwitch />
 		</View>
-		<Text variant="h1" className="pr-14 text-3xl">
-			Playground
-		</Text>
 		<Tabs tabs={keys(showcases)}>{renderShowcase}</Tabs>
 	</View>
 );

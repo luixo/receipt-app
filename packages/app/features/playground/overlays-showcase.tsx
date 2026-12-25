@@ -62,7 +62,7 @@ const ModalExample = () => {
 const OverlayExample = () => {
 	const [loading, setLoading] = React.useState(false);
 	return (
-		<View className="gap-5">
+		<View className="gap-4">
 			<Overlay overlay={loading ? <Spinner size="lg" /> : null}>
 				<Card>
 					<Text>Overlay target</Text>
