@@ -44,6 +44,8 @@ test.describe("Language", () => {
 			locale: "en-US",
 			timezone: "America/Los_Angeles",
 			numberingSystem: "latn",
+			decimalSeparator: ".",
+			groupingSeparator: ",",
 		});
 
 		await languageSelectButton.click();

@@ -17,6 +17,9 @@ export const getNativeRegionalFormats = (
 	const defaults = getRegionalFormats(locale);
 	return {
 		...defaults,
+		decimalSeparator: device.decimalSeparator ?? defaults.decimalSeparator,
+		groupingSeparator:
+			device.digitGroupingSeparator ?? defaults.groupingSeparator,
 		regionCode: device.regionCode ?? defaults.regionCode,
 		timezone: calendar.timeZone ?? runtime.timeZone,
 	};

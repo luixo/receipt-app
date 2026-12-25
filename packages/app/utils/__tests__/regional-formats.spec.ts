@@ -1,4 +1,8 @@
-import { REGIONAL_FORMATS_STORE_NAME } from "~app/utils/store/regional-formats";
+import {
+	REGIONAL_FORMATS_STORE_NAME,
+	getRegionalFormats,
+} from "~app/utils/store/regional-formats";
+import { getNumberInputFormat } from "~components/number-input-format";
 import { getNativeRegionalFormats } from "~mobile/utils/regional-formats";
 import { expect, test } from "~tests/frontend/fixtures";
 import { getInitialStoreValues } from "~web/utils/store";
@@ -10,6 +14,7 @@ test("SSR fills missing fields from the best acceptable locale", () => {
 	);
 	expect(values[REGIONAL_FORMATS_STORE_NAME]).toMatchObject({
 		locale: "ru-RU",
+		decimalSeparator: ",",
 		regionCode: "RU",
 		timezone: "UTC",
 	});
@@ -32,6 +37,22 @@ test("SSR keeps valid cookie fields and migrates legacy locale and timezone", ()
 		timezone: "Europe/London",
 		numberingSystem: "arab",
 	});
+});
+
+test("Native input respects custom separators and accepts an alternate decimal", () => {
+	const { format, parse } = getNumberInputFormat(
+		{
+			...getRegionalFormats("en-US"),
+			decimalSeparator: ",",
+			groupingSeparator: ".",
+		},
+		{ maximumFractionDigits: 3 },
+	);
+	expect(format(1234.56)).toBe("1.234,56");
+	expect(parse("1.234,56")).toBe(1234.56);
+	expect(parse("1.234")).toBe(1234);
+	expect(parse("12.34")).toBe(12.34);
+	expect(parse("1.2,34")).toBeNaN();
 });
 
 test("Expo preferences take precedence over language defaults", () => {
@@ -59,6 +80,8 @@ test("Expo preferences take precedence over language defaults", () => {
 	} as const;
 	expect(getNativeRegionalFormats(device, calendar)).toMatchObject({
 		locale: "en-DE",
+		decimalSeparator: ",",
+		groupingSeparator: ".",
 		regionCode: "DE",
 		timezone: "Europe/Berlin",
 	});

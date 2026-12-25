@@ -1,15 +1,21 @@
 import React from "react";
 
 import { FieldError as FieldErrorRaw, Label, NumberField } from "@heroui/react";
+import { I18nProvider } from "react-aria-components";
 import { ButtonContext } from "react-aria-components/Button";
 
+import { useRegionalFormats } from "~app/hooks/use-locale";
 import type { InputHandler, Props as InputProps } from "~components/input";
 import { useMutationErrors } from "~components/input.base";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 
 // React Aria validates beforeinput and commits full-field pastes directly.
-const normalizeDecimal = (event: InputEvent | ClipboardEvent) => {
+const normalizeDecimal = (
+	event: InputEvent | ClipboardEvent,
+	locale: string,
+	decimal: string,
+) => {
 	const input = event.currentTarget;
 	if (
 		!(input instanceof HTMLInputElement) ||
@@ -25,15 +31,12 @@ const normalizeDecimal = (event: InputEvent | ClipboardEvent) => {
 	if (!text || !/^[+-]?\d*[.,]\d*$/.test(text)) {
 		return;
 	}
-	const formatter = new Intl.NumberFormat(navigator.language);
-	const decimal = formatter
-		.formatToParts(1.1)
-		.find((part) => part.type === "decimal")?.value;
-	if (!decimal || text.includes(decimal)) {
+	if (text.includes(decimal)) {
 		return;
 	}
 	// Prefer an exact locale grouping match on paste, e.g. "1,234" in en-US.
 	if (text.length > 1) {
+		const formatter = new Intl.NumberFormat(locale);
 		const unsigned = text.replace(/^[+-]/, "");
 		if (formatter.format(Number(unsigned.replace(/[.,]/, ""))) === unsigned) {
 			return;
@@ -93,15 +96,18 @@ export const NumberInput: React.FC<Props> = ({
 	...props
 }) => {
 	const innerRef = React.useRef<HTMLInputElement>(null);
+	const { locale, decimalSeparator } = useRegionalFormats();
 	React.useEffect(() => {
 		const input = innerRef.current;
-		input?.addEventListener("beforeinput", normalizeDecimal, true);
-		input?.addEventListener("paste", normalizeDecimal, true);
+		const normalize = (event: InputEvent | ClipboardEvent) =>
+			normalizeDecimal(event, locale, decimalSeparator);
+		input?.addEventListener("beforeinput", normalize, true);
+		input?.addEventListener("paste", normalize, true);
 		return () => {
-			input?.removeEventListener("beforeinput", normalizeDecimal, true);
-			input?.removeEventListener("paste", normalizeDecimal, true);
+			input?.removeEventListener("beforeinput", normalize, true);
+			input?.removeEventListener("paste", normalize, true);
 		};
-	}, []);
+	}, [locale, decimalSeparator]);
 	React.useImperativeHandle(
 		ref,
 		() => ({
@@ -119,57 +125,61 @@ export const NumberInput: React.FC<Props> = ({
 		});
 	const isSSR = typeof window === "undefined";
 	return (
-		<NumberField
-			data-testid="input-wrapper"
-			value={props.value}
-			defaultValue={props.defaultValue}
-			onChange={props.onValueChange}
-			name={props.name}
-			minValue={props.minValue}
-			maxValue={props.maxValue}
-			isRequired={props.isRequired}
-			isReadOnly={props.isReadOnly}
-			aria-label={props["aria-label"]}
-			isDisabled={isDisabled}
-			isInvalid={hasErrors || props.isInvalid || Boolean(props.errorMessage)}
-			className={cn("max-w-full min-w-0", className)}
-			step={10 ** -fractionDigits}
-			variant={variant}
-			formatOptions={
-				isSSR
-					? // iPhone make some format options mismatch on hydration
-						// see https://github.com/adobe/react-spectrum/issues/8503
-						{ maximumFractionDigits: 0, ...formatOptions }
-					: { maximumFractionDigits: fractionDigits, ...formatOptions }
-			}
-		>
-			{props.label ? <Label>{props.label}</Label> : null}
-			{/* Our field actions aren't increment/decrement buttons. */}
-			<ButtonContext value={null}>
-				<NumberField.Group className="flex flex-row">
-					{props.startContent ? (
-						<View className="flex-row items-center gap-xs px-inset-xs">
-							{props.startContent}
-						</View>
-					) : null}
-					<NumberField.Input
-						ref={innerRef}
-						className="flex-1"
-						onBlur={props.onBlur}
-						onKeyDown={(e) => onKeyPress?.(e.key)}
-					/>
-					{props.endContent ? (
-						<View className="flex-row items-center gap-xs px-inset-xs">
-							{props.endContent}
-						</View>
-					) : null}
-				</NumberField.Group>
-			</ButtonContext>
-			{!hasErrors && !props.errorMessage ? null : (
-				<FieldErrorRaw className={cn("whitespace-pre-wrap", messageClassName)}>
-					{description || props.errorMessage}
-				</FieldErrorRaw>
-			)}
-		</NumberField>
+		<I18nProvider locale={locale}>
+			<NumberField
+				data-testid="input-wrapper"
+				value={props.value}
+				defaultValue={props.defaultValue}
+				onChange={props.onValueChange}
+				name={props.name}
+				minValue={props.minValue}
+				maxValue={props.maxValue}
+				isRequired={props.isRequired}
+				isReadOnly={props.isReadOnly}
+				aria-label={props["aria-label"]}
+				isDisabled={isDisabled}
+				isInvalid={hasErrors || props.isInvalid || Boolean(props.errorMessage)}
+				className={cn("max-w-full min-w-0", className)}
+				step={10 ** -fractionDigits}
+				variant={variant}
+				formatOptions={
+					isSSR
+						? // iPhone make some format options mismatch on hydration
+							// see https://github.com/adobe/react-spectrum/issues/8503
+							{ maximumFractionDigits: 0, ...formatOptions }
+						: { maximumFractionDigits: fractionDigits, ...formatOptions }
+				}
+			>
+				{props.label ? <Label>{props.label}</Label> : null}
+				{/* Our field actions aren't increment/decrement buttons. */}
+				<ButtonContext value={null}>
+					<NumberField.Group className="flex flex-row">
+						{props.startContent ? (
+							<View className="flex-row items-center gap-xs px-inset-xs">
+								{props.startContent}
+							</View>
+						) : null}
+						<NumberField.Input
+							ref={innerRef}
+							className="flex-1"
+							onBlur={props.onBlur}
+							onKeyDown={(e) => onKeyPress?.(e.key)}
+						/>
+						{props.endContent ? (
+							<View className="flex-row items-center gap-xs px-inset-xs">
+								{props.endContent}
+							</View>
+						) : null}
+					</NumberField.Group>
+				</ButtonContext>
+				{!hasErrors && !props.errorMessage ? null : (
+					<FieldErrorRaw
+						className={cn("whitespace-pre-wrap", messageClassName)}
+					>
+						{description || props.errorMessage}
+					</FieldErrorRaw>
+				)}
+			</NumberField>
+		</I18nProvider>
 	);
 };
