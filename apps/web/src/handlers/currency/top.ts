@@ -35,7 +35,7 @@ export const procedure = authProcedure
 						.selectFrom("debts")
 						.select([
 							"currencyCode",
-							ctx.database.fn.count<number>("id").as("count"),
+							(eb) => eb.cast<number>(eb.fn.count("id"), "integer").as("count"),
 						])
 						.where((eb) =>
 							eb("timestamp", ">", minimalTimestamp).and(
@@ -57,14 +57,14 @@ export const procedure = authProcedure
 						)
 							.select([
 								"receipts.currencyCode",
-								ctx.database.fn.count<number>("receipts.id").as("count"),
+								ctx.database.fn.count<bigint>("receipts.id").as("count"),
 							])
 							.where("issued", ">", minimalTimestamp)
 							.groupBy("receipts.currencyCode");
 						const ownerReceipts = getOwnReceipts(ctx.database, ctx.auth.userId)
 							.select([
 								"receipts.currencyCode",
-								ctx.database.fn.count<number>("receipts.id").as("count"),
+								ctx.database.fn.count<bigint>("receipts.id").as("count"),
 							])
 							.where("issued", ">", minimalTimestamp)
 							.groupBy("receipts.currencyCode");

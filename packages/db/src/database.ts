@@ -89,9 +89,6 @@ type DatabaseOptions = {
 const PG_DATE = 1082;
 const PG_TIMESTAMP = 1114;
 const normalizeValue = (value: unknown, type: number) => {
-	if (typeof value === "bigint") {
-		return Number(value);
-	}
 	if (!(value instanceof Date)) {
 		return value;
 	}

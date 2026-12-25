@@ -37,12 +37,12 @@ const fetchPage = async (
 			.limit(input.limit)
 			.execute(),
 		userPeers
-			.select(database.fn.count<number>("id").as("amount"))
+			.select(database.fn.count<bigint>("id").as("amount"))
 			.executeTakeFirstOrThrow(),
 	]);
 
 	return {
-		count: peersCount.amount,
+		count: Number(peersCount.amount),
 		cursor: input.cursor,
 		items: peers.map(({ id }) => id),
 	};

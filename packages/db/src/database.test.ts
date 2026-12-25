@@ -95,7 +95,7 @@ describe("database", () => {
 				),
 				sql<Temporal.PlainTime>`${timestamp.toPlainTime()}::time`.as("time"),
 				sql<boolean>`false`.as("flag"),
-				sql<number>`42::int8`.as("count"),
+				sql<bigint>`9007199254740993::int8`.as("minor"),
 				sql<string>`1.23450::numeric`.as("amount"),
 				sql<null>`null::text`.as("missing"),
 			])
@@ -106,7 +106,7 @@ describe("database", () => {
 		expect(row.time.equals(timestamp.toPlainTime())).toBe(true);
 		expect(row).toMatchObject({
 			flag: false,
-			count: 42,
+			minor: 9_007_199_254_740_993n,
 			amount: "1.23450",
 			missing: null,
 		});

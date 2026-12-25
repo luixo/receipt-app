@@ -114,11 +114,11 @@ const fetchPage = async (
 			.limit(input.limit)
 			.execute(),
 		fuzzyMatchedPeersExpression
-			.select([(eb) => eb.fn.count<number>("peers.id").as("count")])
+			.select([(eb) => eb.fn.count<bigint>("peers.id").as("count")])
 			.executeTakeFirstOrThrow(),
 	]);
 	return {
-		count: totalCountPeers.count,
+		count: Number(totalCountPeers.count),
 		cursor,
 		items: fuzzyMatchedPeers.map(({ id }) => id),
 	};

@@ -122,7 +122,11 @@ export const queriesFixtures = test.extend<
 							`${JSON.stringify(
 								diff,
 								(_, value: unknown) =>
-									value === undefined ? "<undefined>" : value,
+									value === undefined
+										? "<undefined>"
+										: typeof value === "bigint"
+											? `${value}n`
+											: value,
 								"\t",
 							)}\n`,
 						)
@@ -139,7 +143,8 @@ export const queriesFixtures = test.extend<
 						.soft(
 							`${JSON.stringify(
 								remapActions(actions, keysLists),
-								null,
+								(_, value: unknown) =>
+									typeof value === "bigint" ? `${value}n` : value,
 								"\t",
 							)}\n`,
 						)

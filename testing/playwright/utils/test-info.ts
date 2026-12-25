@@ -3,7 +3,11 @@ import { toKebabCase } from "remeda";
 
 export const addAttachment = (testInfo: TestInfo, name: string, data: object) =>
 	testInfo.attach(name, {
-		body: JSON.stringify(data, null, "\t"),
+		body: JSON.stringify(
+			data,
+			(_, value: unknown) => (typeof value === "bigint" ? `${value}n` : value),
+			"\t",
+		),
 		contentType: "application/json",
 	});
 

@@ -2,10 +2,15 @@ import React from "react";
 
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { useQueryClient } from "@tanstack/react-query";
-import type { AsyncStorage } from "@tanstack/react-query-persist-client";
+import type {
+	AsyncStorage,
+	PersistedClient,
+} from "@tanstack/react-query-persist-client";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 
 import type { TRPCQuery, TRPCQueryKey, TRPCSplitQueryKey } from "~app/trpc";
+import { transformer } from "~utils/transformer";
+import type { TransformerResult } from "~utils/transformer";
 
 const isKeyEqual = <
 	T1 extends TRPCQueryKey,
@@ -35,7 +40,15 @@ export const PersisterProvider: React.FC<Props> = ({ storage, children }) => {
 		React.ComponentProps<typeof PersistQueryClientProvider>["persistOptions"]
 	>(
 		() => ({
-			persister: createAsyncStoragePersister({ storage }),
+			buster: "transformed",
+			persister: createAsyncStoragePersister({
+				storage,
+				serialize: (client) => JSON.stringify(transformer.serialize(client)),
+				deserialize: (text) =>
+					transformer.deserialize<PersistedClient>(
+						JSON.parse(text) as TransformerResult,
+					),
+			}),
 			maxAge: Temporal.Duration.from({ months: 1 }).total({
 				unit: "milliseconds",
 				relativeTo: Temporal.Now.plainDateISO(),

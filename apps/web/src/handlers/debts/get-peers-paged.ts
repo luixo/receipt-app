@@ -66,12 +66,12 @@ const fetchPage = async (
 			.execute(),
 		database
 			.selectFrom(peers.select("peerId").groupBy("peerId").as("groupedPeers"))
-			.select((eb) => eb.fn.count<number>("peerId").as("count"))
+			.select((eb) => eb.fn.count<bigint>("peerId").as("count"))
 			.executeTakeFirstOrThrow(),
 	]);
 
 	return {
-		count: totalCount.count,
+		count: Number(totalCount.count),
 		cursor: input.cursor,
 		items: paginatedPeers.map(({ peerId }) => peerId),
 	};

@@ -195,7 +195,7 @@ const fetchPage = async (
 			.limit(input.limit)
 			.execute(),
 		mergedReceipts
-			.select((eb) => eb.fn.count<number>("mergedReceipts.id").as("amount"))
+			.select((eb) => eb.fn.count<bigint>("mergedReceipts.id").as("amount"))
 			.executeTakeFirstOrThrow(
 				/* c8 ignore start */
 				() =>
@@ -208,7 +208,7 @@ const fetchPage = async (
 	]);
 
 	return {
-		count: receiptsCount.amount,
+		count: Number(receiptsCount.amount),
 		cursor: input.cursor,
 		items: receipts.map(({ id, name, matchedItems }) => ({
 			id,

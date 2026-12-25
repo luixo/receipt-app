@@ -93,7 +93,7 @@ export const procedure = authProcedure
 						.distinctOn(["peers.id"])
 						.select([
 							"peers.id",
-							database.fn.count<number>("receipts.id").as("latestCount"),
+							database.fn.count<bigint>("receipts.id").as("latestCount"),
 						])
 						.groupBy("peers.id")
 						.orderBy("peers.id"),
@@ -127,7 +127,7 @@ export const procedure = authProcedure
 				)
 				.select([
 					"peers.id",
-					database.fn.count<number>("debts.id").as("latestCount"),
+					database.fn.count<bigint>("debts.id").as("latestCount"),
 				])
 				.groupBy(["peers.id"])
 				.orderBy("latestCount", "desc")
@@ -155,7 +155,7 @@ export const procedure = authProcedure
 			)
 			.select([
 				"peers.id",
-				database.fn.count<number>("debts.id").as("latestCount"),
+				database.fn.count<bigint>("debts.id").as("latestCount"),
 			])
 			.groupBy("peers.id")
 			.orderBy("latestCount", "desc")

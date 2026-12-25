@@ -9,6 +9,7 @@ import { entries, fromEntries, mapValues } from "remeda";
 import type { DB } from "~db/types.gen";
 
 const typeMapping = {
+	int8: "bigint",
 	date: "Temporal.PlainDate",
 	time: "Temporal.PlainTime",
 	timetz: "Temporal.ZonedTime",
