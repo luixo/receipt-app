@@ -5,6 +5,16 @@ import { getValidLocale } from "~app/utils/locale";
 
 export const REGIONAL_FORMATS_STORE_NAME = "ssrContext:regionalFormats";
 
+// Unicode CLDR supplemental measurementData defaults all other regions to metric.
+const measurementSystems: Partial<
+	Record<string, RegionalFormats["measurementSystem"]>
+> = {
+	GB: "uk",
+	MM: "uk",
+	US: "us",
+	LR: "us",
+};
+
 const timezoneSchema = z
 	.string()
 	.max(64)
@@ -26,6 +36,12 @@ const formats = z.object({
 		.string()
 		.regex(/^(?:[A-Z]{2}|\d{3})$/)
 		.nullable(),
+	currencyPosition: z.enum(["before", "after"]),
+	currencyCode: z
+		.string()
+		.regex(/^[A-Z]{3}$/)
+		.nullable(),
+	measurementSystem: z.enum(["metric", "us", "uk"]),
 	timezone: timezoneSchema,
 	numberingSystem: unicodeTypeSchema,
 });
@@ -35,12 +51,24 @@ export const getRegionalFormats = (
 	locale: string,
 	timezone = "UTC",
 ): RegionalFormats => {
+	// Probe symbol placement without assuming the receipt's currency.
+	const currency = new Intl.NumberFormat(locale, {
+		style: "currency",
+		currency: "USD",
+	}).formatToParts(1);
 	const tag = new Intl.Locale(locale);
 	const regionCode = tag.region ?? tag.maximize().region ?? null;
 	const numbers = new Intl.NumberFormat(locale);
 	return {
 		locale,
 		regionCode,
+		currencyPosition:
+			currency.find(({ type }) => type === "currency" || type === "integer")
+				?.type === "currency"
+				? "before"
+				: "after",
+		currencyCode: null,
+		measurementSystem: measurementSystems[regionCode ?? ""] ?? "metric",
 		timezone,
 		numberingSystem: numbers.resolvedOptions().numberingSystem,
 	};

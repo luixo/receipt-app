@@ -11,6 +11,8 @@ test("SSR fills missing fields from the best acceptable locale", () => {
 	expect(values[REGIONAL_FORMATS_STORE_NAME]).toMatchObject({
 		locale: "ru-RU",
 		regionCode: "RU",
+		currencyPosition: "after",
+		measurementSystem: "metric",
 		timezone: "UTC",
 	});
 });
@@ -29,6 +31,7 @@ test("SSR keeps valid cookie fields and migrates legacy locale and timezone", ()
 	);
 	expect(values[REGIONAL_FORMATS_STORE_NAME]).toMatchObject({
 		locale: "en-GB",
+		measurementSystem: "uk",
 		timezone: "Europe/London",
 		numberingSystem: "arab",
 	});
@@ -60,6 +63,8 @@ test("Expo preferences take precedence over language defaults", () => {
 	expect(getNativeRegionalFormats(device, calendar)).toMatchObject({
 		locale: "en-DE",
 		regionCode: "DE",
+		currencyCode: "EUR",
+		measurementSystem: "metric",
 		timezone: "Europe/Berlin",
 	});
 });

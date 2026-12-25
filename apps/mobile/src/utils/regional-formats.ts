@@ -18,6 +18,8 @@ export const getNativeRegionalFormats = (
 	return {
 		...defaults,
 		regionCode: device.regionCode ?? defaults.regionCode,
+		currencyCode: device.currencyCode,
+		measurementSystem: device.measurementSystem ?? defaults.measurementSystem,
 		timezone: calendar.timeZone ?? runtime.timeZone,
 	};
 };
