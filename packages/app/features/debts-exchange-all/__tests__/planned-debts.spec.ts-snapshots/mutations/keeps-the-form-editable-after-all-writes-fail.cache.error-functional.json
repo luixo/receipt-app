@@ -11,7 +11,7 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to ₩23",
+						"note": "Converted to ₩23.31",
 						"currencyCode": "BWP",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
 						"amount": 7778.91,
@@ -29,7 +29,7 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -₩47",
+						"note": "Converted to -₩46.78",
 						"currencyCode": "BEL",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
 						"amount": -4495.79,
@@ -47,7 +47,7 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -₩2",
+						"note": "Converted to -₩1.61",
 						"currencyCode": "FRF",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
 						"amount": -1054.83,

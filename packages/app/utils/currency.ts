@@ -14,6 +14,8 @@ export const formatCurrency = (
 	new Intl.NumberFormat(locale, {
 		style: "currency",
 		currency: currencyCode,
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
 	}).format(value);
 
 export const getCurrencySymbol = (

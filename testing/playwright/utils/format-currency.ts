@@ -10,8 +10,11 @@ export const formatBrowserCurrency = (
 ) =>
 	page.evaluate(
 		({ locale, currency, value }) =>
-			new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-				value,
-			),
+			new Intl.NumberFormat(locale, {
+				style: "currency",
+				currency,
+				minimumFractionDigits: 2,
+				maximumFractionDigits: 2,
+			}).format(value),
 		{ locale: localSettings.locale, currency: currencyCode, value: amount },
 	);
