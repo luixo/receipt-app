@@ -99,7 +99,7 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 							isIconOnly
 							onPress={() => cancelRequest(outboundConnectionIntention.user.id)}
 						>
-							<Icon name="trash" className="size-6" />
+							<Icon name="trash" className="size-icon" />
 						</Button>
 					}
 				/>
@@ -140,7 +140,7 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 											isIconOnly
 											onPress={unlinkPeer}
 										>
-											<Icon name="unlink" className="size-6" />
+											<Icon name="unlink" className="size-icon" />
 										</Button>
 									) : (
 										<Button
@@ -153,7 +153,7 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 											}}
 											isIconOnly
 										>
-											<Icon name="link" className="size-6" />
+											<Icon name="link" className="size-icon" />
 										</Button>
 									)
 								}

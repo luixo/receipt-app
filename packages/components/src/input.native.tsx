@@ -22,14 +22,14 @@ import type { Props } from "./input";
 
 const input = tv({
 	slots: {
-		outer: "min-w-[320px]",
+		outer: "min-w-80",
 		base: "",
 		input:
-			"flex-1 border-transparent bg-transparent p-0 text-base leading-[20px] shadow-none",
+			"flex-1 border-transparent bg-transparent p-0 text-base/5 shadow-none",
 		wrapper:
-			"h-12 justify-center rounded-field border-2 border-field-border bg-field px-3 py-2",
+			"h-12 justify-center rounded-field border-(length:--stroke-strong) border-field-border bg-field px-inset-sm py-inset-xs",
 		innerWrapper: "flex-row items-center justify-center",
-		sideContent: "max-h-6 flex-row items-center justify-center gap-2",
+		sideContent: "max-h-icon flex-row items-center justify-center gap-xs",
 		label: "text-base",
 		description: "",
 	},
@@ -170,7 +170,9 @@ const InnerInput = ({
 					<View className={slots.wrapper()}>
 						<View className={slots.innerWrapper()}>
 							{startContent ? (
-								<View className={slots.sideContent({ className: "pr-1.5" })}>
+								<View
+									className={slots.sideContent({ className: "pr-inset-xs" })}
+								>
 									{startContent}
 								</View>
 							) : null}
@@ -197,12 +199,14 @@ const InnerInput = ({
 								{...(type === undefined ? {} : keyboardTypeMapping[type])}
 							/>
 							{endContent || shouldRenderClearable ? (
-								<View className={slots.sideContent({ className: "pl-1.5" })}>
+								<View
+									className={slots.sideContent({ className: "pl-inset-xs" })}
+								>
 									{shouldRenderClearable ? (
 										<Icon
 											name="close"
 											aria-label={t("components.clearInput")}
-											className="size-6"
+											className="size-icon"
 											onClick={() => onValueChange?.("")}
 										/>
 									) : null}

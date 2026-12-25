@@ -44,7 +44,7 @@ const BecomeModal: React.FC<ModalProps> = ({
 			onOpenChange={closeModal}
 			label={t("pretend.modal.label")}
 			header={<Text variant="h3">{t("pretend.modal.title", { email })}</Text>}
-			bodyClassName="flex-row gap-4 p-4"
+			bodyClassName="flex-row gap-md p-inset-md"
 		>
 			<Button variant="danger-soft" onPress={becomeUser} className="flex-1">
 				{t("pretend.modal.yes")}
@@ -125,7 +125,7 @@ const AdminScreenInner = suspendedFallback(
 			? users.items.find((element) => element.user.email === pretendUser.email)
 			: null;
 		return (
-			<View testID="admin-cards" className="flex flex-col items-stretch gap-2">
+			<View testID="admin-cards" className="flex flex-col items-stretch gap-xs">
 				{pretendUserUser ? (
 					<>
 						<AdminUserCard {...pretendUserUser} />
@@ -163,7 +163,7 @@ const AdminScreenInner = suspendedFallback(
 			</View>
 		);
 	},
-	<View className="flex flex-col items-stretch gap-2 px-1 py-3">
+	<View className="flex flex-col items-stretch gap-xs px-inset-2xs py-inset-sm">
 		<SkeletonAdminUserCard />
 		<Divider />
 		<SkeletonAdminUserCard />

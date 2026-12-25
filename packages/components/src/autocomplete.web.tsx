@@ -93,7 +93,7 @@ export const Autocomplete: React.FC<Props> = ({
 		{label ? <Label>{label}</Label> : null}
 		<InputGroup variant={variant}>
 			<InputGroup.Input placeholder={placeholder} />
-			<InputGroup.Suffix className="gap-2">
+			<InputGroup.Suffix className="gap-xs">
 				<ButtonContext value={null}>{endContent}</ButtonContext>
 				<ComboBox.Trigger className="static size-8 translate-0 p-0" />
 				{isClearable && !isDisabled ? <ClearSelection /> : null}

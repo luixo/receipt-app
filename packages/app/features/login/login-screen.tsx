@@ -74,7 +74,7 @@ export const LoginScreen = () => {
 				/>
 			) : null}
 			<form.AppForm>
-				<form.Form className="flex flex-col gap-4">
+				<form.Form className="flex flex-col gap-md">
 					<form.AppField name="email">
 						{(field) => (
 							<Input
@@ -107,7 +107,7 @@ export const LoginScreen = () => {
 					<form.Subscribe selector={(state) => state.canSubmit}>
 						{(canSubmit) => (
 							<Button
-								className="mt-4"
+								className="mt-md"
 								fullWidth
 								isDisabled={!canSubmit || loginMutation.isPending}
 								isPending={loginMutation.isPending}

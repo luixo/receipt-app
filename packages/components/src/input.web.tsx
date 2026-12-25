@@ -49,7 +49,7 @@ export const ClearInputButton = ({
 	return (
 		<Icon
 			name="close"
-			className="size-4 transition-opacity hover:opacity-80"
+			className="size-icon-sm transition-opacity hover:opacity-80"
 			aria-label={t("components.clearInput")}
 			onClick={isDisabled ? undefined : onPress}
 		/>
@@ -147,7 +147,7 @@ export const Input: React.FC<Props> = ({
 				<Label className={messageClassName}>{label}</Label>
 			) : null}
 			{multiline ? (
-				<div className="flex items-start gap-2">
+				<div className="flex items-start gap-xs">
 					<TextArea {...inputProps} className={cn(inputClassName, "flex-1")} />
 					{endContent}
 				</div>
@@ -157,7 +157,7 @@ export const Input: React.FC<Props> = ({
 						<InputGroup.Prefix>{startContent}</InputGroup.Prefix>
 					) : null}
 					<InputGroup.Input {...inputProps} />
-					<InputGroup.Suffix className={cn("gap-2")}>
+					<InputGroup.Suffix className={cn("gap-xs")}>
 						{endContent}
 						{fieldProps.value && isClearable && !isReadOnly ? (
 							<ClearInputButton

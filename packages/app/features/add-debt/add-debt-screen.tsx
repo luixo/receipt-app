@@ -94,7 +94,7 @@ export const AddDebtScreen = () => {
 			</PageHeader>
 			<EmailVerificationCard />
 			<form.AppForm>
-				<form.Form className="flex flex-col gap-4">
+				<form.Form className="flex flex-col gap-md">
 					<form.Subscribe selector={(state) => state.values.direction}>
 						{(direction) => (
 							<SignButtonGroup
@@ -188,7 +188,7 @@ export const AddDebtScreen = () => {
 					<form.Subscribe selector={(state) => state.canSubmit}>
 						{(canSubmit) => (
 							<Button
-								className="mt-4"
+								className="mt-md"
 								isDisabled={!canSubmit || addMutation.isPending}
 								isPending={addMutation.isPending}
 								type="submit"

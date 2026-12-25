@@ -34,7 +34,7 @@ const AlertExample = () => {
 };
 
 const BadgeExample = () => (
-	<View className="flex flex-row flex-wrap gap-6">
+	<View className="flex flex-row flex-wrap gap-lg">
 		{(["accent", "default", "success", "warning", "danger"] as const).map(
 			(color, index) => (
 				<Badge
@@ -50,10 +50,10 @@ const BadgeExample = () => (
 	</View>
 );
 const AmountBadgeExample = () => (
-	<View className="flex-row flex-wrap gap-8 pt-3">
+	<View className="flex-row flex-wrap gap-xl pt-inset-sm">
 		{[0, 1, 42, 123].map((amount) => (
 			<AmountBadge key={amount} amount={amount}>
-				<Icon name="inbox" className="size-8" />
+				<Icon name="inbox" className="size-icon-lg" />
 			</AmountBadge>
 		))}
 	</View>
@@ -106,7 +106,7 @@ const ToastExample = () => {
 		}
 	};
 	return (
-		<View className="flex-row flex-wrap gap-2">
+		<View className="flex-row flex-wrap gap-xs">
 			{toasts.map((toast) => (
 				<Button
 					key={toast.color}
@@ -140,12 +140,10 @@ const DebtSyncStatusExample = () => {
 			{(
 				[
 					["Synced", debt, debt],
-					["Incoming", debt, incoming],
-					["Outgoing", incoming, debt],
-					["Not shared yet", debt, undefined],
+					["Unsynced", debt, incoming],
 				] as const
 			).map(([label, ours, theirs]) => (
-				<View key={label} className="flex-row items-center gap-8">
+				<View key={label} className="flex-row items-center gap-xl">
 					<DebtSyncStatus debt={ours} theirDebt={theirs} />
 					<DebtSyncStatus debt={ours} theirDebt={theirs} size="lg" />
 					<Text>{label}</Text>
@@ -160,7 +158,7 @@ type Props = {
 };
 
 const Pair: React.FC<Props> = ({ children: [loading, loaded] }) => (
-	<View className="flex-row items-start gap-3">
+	<View className="flex-row items-start gap-sm">
 		<View className="min-w-0 flex-1">{loading}</View>
 		<View className="min-w-0 flex-1">{loaded}</View>
 	</View>

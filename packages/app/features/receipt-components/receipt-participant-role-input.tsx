@@ -64,10 +64,10 @@ export const ReceiptParticipantRoleInput: React.FC<Props> = ({
 				participant.role === "owner" ||
 				removeParticipantMutationState?.status === "pending"
 			}
-			className="min-w-[160px]"
+			className="min-w-40"
 			renderValue={() => (
-				<View className="flex flex-row gap-2">
-					<Icon className="size-6" name={participant.role} />
+				<View className="flex flex-row gap-xs">
+					<Icon className="size-icon" name={participant.role} />
 					<Text>{roleTexts[participant.role]}</Text>
 				</View>
 			)}

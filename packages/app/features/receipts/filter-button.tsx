@@ -63,7 +63,7 @@ export const FilterButton: React.FC<Props> = ({
 	return (
 		<>
 			<Button isIconOnly onPress={switchFilterModal}>
-				<Icon name="filter" className="size-6" />
+				<Icon name="filter" className="size-icon" />
 			</Button>
 			<Modal
 				isOpen={filterModalOpen}
@@ -73,7 +73,7 @@ export const FilterButton: React.FC<Props> = ({
 				<Button
 					variant="outline"
 					onPress={sortSelectOnPress}
-					startContent={<Icon name={sortIconName} className="size-6" />}
+					startContent={<Icon name={sortIconName} className="size-icon" />}
 				>
 					{sort === "date-desc"
 						? t("list.sorting.newestFirst")

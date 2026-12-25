@@ -27,7 +27,7 @@ export const AccordionItem = ({
 	<AccordionRaw.Item id={textValue} aria-label={textValue}>
 		<div className="flex items-center">
 			<AccordionRaw.Heading className="min-w-0 flex-1">
-				<AccordionRaw.Trigger className="min-w-0 gap-2">
+				<AccordionRaw.Trigger className="min-w-0 gap-xs">
 					<InteractiveParentContext value>{title}</InteractiveParentContext>
 					<AccordionRaw.Indicator />
 				</AccordionRaw.Trigger>

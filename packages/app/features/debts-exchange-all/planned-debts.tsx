@@ -171,7 +171,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 		);
 		return (
 			<form.AppForm>
-				<form.Form className="flex flex-col gap-4" testID="planned-debts-form">
+				<form.Form className="flex flex-col gap-md" testID="planned-debts-form">
 					{allCurrencyCodes.map((currencyCode) => {
 						const selected = selectedCurrencyCode === currencyCode;
 						const debt = getDebt(
@@ -183,8 +183,8 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							locale,
 						);
 						return (
-							<View className="gap-1" key={currencyCode}>
-								<View className="flex-row gap-4">
+							<View className="gap-2xs" key={currencyCode}>
+								<View className="flex-row gap-md">
 									<Text
 										className={`flex-1 self-center ${
 											debt.amount >= 0 ? "text-success" : "text-danger"
@@ -256,13 +256,13 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 		const { t } = useTranslation("debts");
 		return (
 			<View
-				className="flex flex-col gap-4"
+				className="flex flex-col gap-md"
 				testID="planned-debts-form-skeleton"
 			>
 				{Array.from({ length: 3 }).map((_, index) => (
 					// oxlint-disable-next-line react/no-array-index-key
-					<View className="gap-1" key={index}>
-						<View className="flex-row gap-4">
+					<View className="gap-2xs" key={index}>
+						<View className="flex-row gap-md">
 							<View className="flex-1 self-center">
 								<Skeleton className="h-6 w-20 rounded-md" />
 							</View>

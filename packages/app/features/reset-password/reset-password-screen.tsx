@@ -74,7 +74,7 @@ const ResetPassword: React.FC<Props> = ({ token }) => {
 		<>
 			<ResetPasswordHeader token={token} />
 			<form.AppForm>
-				<form.Form className="flex flex-col gap-4">
+				<form.Form className="flex flex-col gap-md">
 					<Input
 						value={token}
 						label={t("form.token.label")}
@@ -119,7 +119,7 @@ const ResetPassword: React.FC<Props> = ({ token }) => {
 					<form.Subscribe selector={(state) => state.canSubmit}>
 						{(canSubmit) => (
 							<Button
-								className="mt-4"
+								className="mt-md"
 								isDisabled={!canSubmit || changePasswordMutation.isPending}
 								isPending={changePasswordMutation.isPending}
 								type="submit"

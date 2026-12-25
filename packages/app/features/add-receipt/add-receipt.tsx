@@ -193,7 +193,7 @@ export const AddReceipt = () => {
 
 	return (
 		<form.AppForm>
-			<form.Form id={formId} className="flex flex-col gap-4">
+			<form.Form id={formId} className="flex flex-col gap-md">
 				<form.AppField name="name">
 					{(field) => (
 						<field.TextField
@@ -242,7 +242,7 @@ export const AddReceipt = () => {
 			<form.Subscribe selector={(state) => state.canSubmit}>
 				{(canSubmit) => (
 					<Button
-						className="mt-4"
+						className="mt-md"
 						isDisabled={!canSubmit || addReceiptMutation.isPending}
 						isPending={addReceiptMutation.isPending}
 						type="submit"

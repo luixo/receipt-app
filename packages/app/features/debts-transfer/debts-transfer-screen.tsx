@@ -181,15 +181,15 @@ const DebtsListForm = suspendedFallback<{
 			<>
 				<form.AppForm>
 					<form.Form
-						className="flex flex-col gap-4"
+						className="flex flex-col gap-md"
 						testID="debts-transfer-form"
 					>
-						<View className="flex gap-2">
+						<View className="flex gap-xs">
 							{allCurrenciesWithSums.length === 0 ? (
 								<Text>{t("transfer.form.noDebts")}</Text>
 							) : (
 								<>
-									<View className="flex-row gap-4 self-end">
+									<View className="flex-row gap-md self-end">
 										{fromPeerData.items.length ===
 										nonResolvedDebts.length ? null : (
 											<ShowResolvedDebtsOption isDisabled={isDisabled} />
@@ -215,7 +215,7 @@ const DebtsListForm = suspendedFallback<{
 												return (
 													<View
 														testID={`debts-transfer-amount-${currencyCode}`}
-														className="flex items-center gap-2 sm:flex-row"
+														className="flex items-center gap-xs sm:flex-row"
 													>
 														<Text className="flex-2">{currencySymbol}</Text>
 														<field.NumberField
@@ -232,7 +232,7 @@ const DebtsListForm = suspendedFallback<{
 																	: undefined
 															}
 															className={cn(
-																"flex-6 rounded-xl border-2",
+																"flex-6 rounded-xl border-(length:--stroke-strong)",
 																field.state.value
 																	? field.state.value > 0
 																		? "border-credit"
@@ -252,7 +252,7 @@ const DebtsListForm = suspendedFallback<{
 																			: undefined
 																	}
 																	className={cn(
-																		"size-4 rounded-sm",
+																		"size-icon-sm rounded-sm",
 																		field.state.value
 																			? field.state.value > 0
 																				? "bg-credit"
@@ -271,7 +271,7 @@ const DebtsListForm = suspendedFallback<{
 																		isDisabled={isDisabled}
 																		isIconOnly
 																	>
-																		<Icon className="size-6" name="trash" />
+																		<Icon className="size-icon" name="trash" />
 																	</Button>
 																) : (
 																	<View
@@ -336,18 +336,23 @@ const DebtsListForm = suspendedFallback<{
 	() => {
 		const { t } = useTranslation("debts");
 		return (
-			<View className="flex flex-col gap-4">
-				<View className="flex gap-2">
+			<View className="flex flex-col gap-md">
+				<View className="flex gap-xs">
 					<Button variant="secondary" className="self-end">
 						{t("transfer.form.allMax")}
 					</Button>
 					{Array.from({ length: 3 }).map((_, index) => (
-						// oxlint-disable-next-line react/no-array-index-key
-						<View className="flex items-center gap-2 sm:flex-row" key={index}>
+						<View
+							className="flex items-center gap-xs sm:flex-row"
+							// oxlint-disable-next-line react/no-array-index-key
+							key={index}
+						>
 							<Skeleton className="h-6 w-8 flex-2 rounded-md" />
 							<SkeletonNumberInput
 								className="flex-6"
-								startContent={<View className="size-4 rounded-sm bg-default" />}
+								startContent={
+									<View className="size-icon-sm rounded-sm bg-default" />
+								}
 								defaultValue={0}
 								endContent={
 									<View className="cursor-pointer">
@@ -402,13 +407,13 @@ export const DebtsTransferScreen = () => {
 				{t("transfer.title")}
 			</PageHeader>
 			<Overlay
-				className="gap-4"
+				className="gap-md"
 				testID={isDisabled ? "suspended-overlay" : undefined}
 				overlay={
 					isPending ? <Spinner size="lg" /> : isPartial ? <View /> : null
 				}
 			>
-				<View className="flex-row gap-2 self-center">
+				<View className="flex-row gap-xs self-center">
 					<PeersSuggest
 						label={t("transfer.form.from.label")}
 						selected={fromId}
@@ -416,9 +421,11 @@ export const DebtsTransferScreen = () => {
 						onPeerClick={onFromClick}
 						closeOnSelect
 						setPeerNameToInput
-						selectedProps={{ className: "flex flex-row gap-2 items-center" }}
+						selectedProps={{
+							className: "flex flex-row gap-xs items-center",
+						}}
 					/>
-					<Icon className="size-10" name="arrow-right" />
+					<Icon className="size-icon-2xl" name="arrow-right" />
 					<PeersSuggest
 						label={t("transfer.form.to.label")}
 						selected={toId}
@@ -426,7 +433,9 @@ export const DebtsTransferScreen = () => {
 						onPeerClick={onToClick}
 						closeOnSelect
 						setPeerNameToInput
-						selectedProps={{ className: "flex flex-row gap-2 items-center" }}
+						selectedProps={{
+							className: "flex flex-row gap-xs items-center",
+						}}
 					/>
 				</View>
 				{fromId ? (

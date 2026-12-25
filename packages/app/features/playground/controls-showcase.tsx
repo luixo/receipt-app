@@ -21,7 +21,7 @@ const CheckboxExample = () => {
 		custom: true,
 	});
 	return (
-		<View className="flex flex-row flex-wrap gap-3">
+		<View className="flex flex-row flex-wrap gap-sm">
 			{(["primary", "secondary"] as const).map((variant) => (
 				<Checkbox
 					key={variant}
@@ -47,7 +47,7 @@ const CheckboxExample = () => {
 				}
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				icon={({ isSelected }) => (
-					<Icon name={isSelected ? "moon" : "sun"} className="size-3" />
+					<Icon name={isSelected ? "moon" : "sun"} className="size-icon-xs" />
 				)}
 			>
 				Custom icon
@@ -61,9 +61,9 @@ const SwitchExample = () => {
 		md: true,
 	});
 	return (
-		<View className="flex flex-row flex-wrap items-center gap-3">
+		<View className="flex flex-row flex-wrap items-center gap-sm">
 			{(["sm", "md", "lg"] as const).map((size) => (
-				<View key={size} className="flex items-center gap-1">
+				<View key={size} className="flex items-center gap-2xs">
 					<Switch
 						aria-label={`${size} switch`}
 						size={size}
@@ -75,22 +75,22 @@ const SwitchExample = () => {
 					<Text>{size} size</Text>
 				</View>
 			))}
-			<View className="flex items-center gap-1">
+			<View className="flex items-center gap-2xs">
 				<Switch
 					aria-label="Switch with icon"
 					isSelected={Boolean(selected.icon)}
-					thumbIcon={<Icon name="sun" className="size-4" />}
+					thumbIcon={<Icon name="sun" className="size-icon-sm" />}
 					onValueChange={(value) =>
 						setSelected((previous) => ({ ...previous, icon: value }))
 					}
 				/>
 				<Text>With thumb icon</Text>
 			</View>
-			<View className="flex items-center gap-1">
+			<View className="flex items-center gap-2xs">
 				<Switch aria-label="Disabled switch" isSelected isDisabled />
 				<Text>Disabled</Text>
 			</View>
-			<View className="flex items-center gap-1">
+			<View className="flex items-center gap-2xs">
 				<Switch aria-label="Read-only switch" isSelected isReadOnly />
 				<Text>Read-only</Text>
 			</View>
@@ -139,7 +139,7 @@ type Props = {
 const FruitSelect: React.FC<Props> = ({ label, initial, multiple }) => {
 	const [selectedKeys, setSelectedKeys] = React.useState(initial);
 	return (
-		<View className="gap-1">
+		<View className="gap-2xs">
 			<Select
 				label={label}
 				placeholder="Choose fruit"
@@ -154,7 +154,7 @@ const FruitSelect: React.FC<Props> = ({ label, initial, multiple }) => {
 				renderValue={(items) => items.map(({ item }) => item).join(", ")}
 			>
 				{({ item }) => (
-					<View key={item} className="flex flex-row items-center gap-2">
+					<View key={item} className="flex flex-row items-center gap-xs">
 						<Avatar hashId={item} size="sm" />
 						<Text>{item}</Text>
 					</View>
@@ -248,7 +248,7 @@ const SliderExample = () => {
 			<Text>Value: {value}</Text>
 			<Slider label="Limit" maxValue={10} value={limit} onChange={setLimit} />
 			<Text>Limit: {limit}</Text>
-			<View className="h-40 flex-row items-center gap-4">
+			<View className="h-40 flex-row items-center gap-md">
 				<Slider
 					label="Zoom"
 					orientation="vertical"

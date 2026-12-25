@@ -81,7 +81,7 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 							isIconOnly
 							testID="sync-button"
 						>
-							<Icon name="sync" className="size-6" />
+							<Icon name="sync" className="size-icon" />
 						</Button>
 					)}
 				</ConfirmDialog>

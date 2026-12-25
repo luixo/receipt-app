@@ -49,7 +49,7 @@ export const ReceiptItemNameInput: React.FC<Props> = ({
 
 	if (!canEdit) {
 		return (
-			<View className="flex-row items-center gap-1">
+			<View className="flex-row items-center gap-2xs">
 				<Text className="text-xl">{item.name}</Text>
 			</View>
 		);

@@ -35,7 +35,7 @@ export const EmailVerificationAlert: React.FC<Props> = ({
 		>
 			{sentTo ? null : (
 				<Button
-					className="mt-2 self-start"
+					className="mt-xs self-start"
 					onPress={onResend}
 					isPending={isPending}
 				>

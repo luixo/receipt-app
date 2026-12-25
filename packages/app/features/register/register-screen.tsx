@@ -58,7 +58,7 @@ export const RegisterScreen = () => {
 		<>
 			<PageHeader>{t("header")}</PageHeader>
 			<form.AppForm>
-				<form.Form className="flex flex-col gap-4">
+				<form.Form className="flex flex-col gap-md">
 					<form.AppField name="email">
 						{(field) => (
 							<field.TextField
@@ -129,7 +129,7 @@ export const RegisterScreen = () => {
 					<form.Subscribe selector={(state) => state.canSubmit}>
 						{(canSubmit) => (
 							<Button
-								className="mt-4"
+								className="mt-md"
 								isDisabled={!canSubmit || registerMutation.isPending}
 								isPending={registerMutation.isPending}
 								fullWidth

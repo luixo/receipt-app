@@ -15,17 +15,17 @@ import { View } from "~components/view";
 export const SkeletonDebtIntention: React.FC<{ children?: ViewReactNode }> = ({
 	children,
 }) => (
-	<Card bodyClassName="gap-4">
-		<View className="flex-row gap-2">
+	<Card bodyClassName="gap-md">
+		<View className="flex-row gap-xs">
 			<Skeleton className="h-6 w-20 rounded-md" />
 			<Skeleton className="h-6 w-28 rounded-md" />
 		</View>
-		<View className="flex-row items-center gap-2">
+		<View className="flex-row items-center gap-xs">
 			<Skeleton className="h-6 w-20 rounded-md" />
 		</View>
 		<View className="flex-row justify-between">
-			<View className="flex-row gap-1">
-				<Icon name="sync" className="size-6" />
+			<View className="flex-row gap-2xs">
+				<Icon name="sync" className="size-icon" />
 				<Skeleton className="h-6 w-32 rounded-md" />
 			</View>
 			<View className="hidden md:flex">{children}</View>
@@ -48,7 +48,7 @@ export const DebtIntention: React.FC<Props> = ({
 	const { formatPlainDate, formatZonedDateTime } = useFormat();
 	const locale = useLocale();
 	const intentionDataComponent = (
-		<View className="flex-row gap-2">
+		<View className="flex-row gap-xs">
 			<Text className={intention.amount >= 0 ? "text-success" : "text-danger"}>
 				{formatCurrency(
 					locale,
@@ -60,10 +60,10 @@ export const DebtIntention: React.FC<Props> = ({
 		</View>
 	);
 	return (
-		<Card bodyClassName="gap-4" testID={testID}>
+		<Card bodyClassName="gap-md" testID={testID}>
 			{intention.current ? (
-				<View className="flex-col gap-2 sm:flex-row sm:flex-wrap">
-					<View className="flex-row gap-2">
+				<View className="flex-col gap-xs sm:flex-row sm:flex-wrap">
+					<View className="flex-row gap-xs">
 						<Text
 							className={
 								intention.current.amount >= 0 ? "text-success" : "text-danger"
@@ -77,13 +77,13 @@ export const DebtIntention: React.FC<Props> = ({
 						</Text>
 						<Text>{formatPlainDate(intention.current.timestamp)}</Text>
 					</View>
-					<Icon name="arrow-right" className="size-6" />
+					<Icon name="arrow-right" className="size-icon" />
 					{intentionDataComponent}
 				</View>
 			) : (
 				intentionDataComponent
 			)}
-			<View className="flex-row items-center gap-2">
+			<View className="flex-row items-center gap-xs">
 				{intention.receiptId ? (
 					<ButtonLink
 						to="/receipts/$id"
@@ -92,14 +92,14 @@ export const DebtIntention: React.FC<Props> = ({
 						isIconOnly
 						size="sm"
 					>
-						<Icon name="receipt" className="size-5" />
+						<Icon name="receipt" className="size-icon-md" />
 					</ButtonLink>
 				) : null}
 				<Text>{intention.note}</Text>
 			</View>
 			<View className="flex-row justify-between">
-				<View className="flex-row gap-1">
-					<Icon name="sync" className="size-6" />
+				<View className="flex-row gap-2xs">
+					<Icon name="sync" className="size-icon" />
 					<Text>{formatZonedDateTime(intention.updatedAt)}</Text>
 				</View>
 				<View className="hidden md:flex">{children}</View>

@@ -22,7 +22,7 @@ export const EmptyCard: React.FC<Props> = ({
 }) => (
 	<View
 		{...props}
-		className={cn("m-2 gap-4 self-center sm:m-10 md:max-w-lg", className)}
+		className={cn("m-xs gap-md self-center sm:m-xl md:max-w-lg", className)}
 		testID="empty-card"
 	>
 		{startContent}

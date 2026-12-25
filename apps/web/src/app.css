@@ -1,11 +1,15 @@
 /* see https://github.com/tailwindlabs/tailwindcss/discussions/17127 */
 @import "tailwindcss";
 @import "uniwind";
-@import "../../../packages/app/global.css";
 @import "@fontsource-variable/inter/index.css";
 
 @import "@heroui/styles";
+@import "../../../packages/app/global.css";
 @custom-variant dark (&:is(.dark *));
+
+html[data-density="compact"] {
+	--density: 0.875;
+}
 
 /**
 	 * Building on the RNWeb reset:

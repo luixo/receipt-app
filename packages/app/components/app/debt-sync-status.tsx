@@ -44,7 +44,7 @@ export const DebtSyncStatus: React.FC<Props> = ({
 	theirDebt,
 }) => {
 	const { t } = useTranslation("default");
-	const iconClassName = size === "md" ? "size-6" : "size-9";
+	const iconClassName = size === "md" ? "size-icon" : "size-icon-xl";
 
 	const synced = theirDebt ? areDebtsSynced(debt, theirDebt) : false;
 	const theirUpdateIsNewer = theirDebt
@@ -64,17 +64,6 @@ export const DebtSyncStatus: React.FC<Props> = ({
 				) : (
 					<Icon name="unsync" className={iconClassName} />
 				)}
-				<View
-					className={`absolute ${
-						size === "md" ? "left-[13px]" : "left-[20px]"
-					} top-0`}
-				>
-					{synced ? null : theirUpdateIsNewer ? (
-						<Icon name="incoming" className={iconClassName} />
-					) : (
-						<Icon name="outcoming" className={iconClassName} />
-					)}
-				</View>
 			</View>
 		</Tooltip>
 	);

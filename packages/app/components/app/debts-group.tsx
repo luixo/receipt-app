@@ -61,7 +61,7 @@ export const DebtsGroupSkeleton: React.FC<{
 	return (
 		<View
 			className={cn(
-				"shrink flex-row flex-wrap items-center justify-center gap-2",
+				"shrink flex-row flex-wrap items-center justify-center gap-xs",
 				className,
 			)}
 		>
@@ -87,7 +87,7 @@ export const DebtsGroup: React.FC<Props> = ({ debts, className, ...props }) => {
 	return (
 		<View
 			className={cn(
-				"shrink flex-row flex-wrap items-center justify-center gap-2",
+				"shrink flex-row flex-wrap items-center justify-center gap-xs",
 				className,
 			)}
 			testID="debts-group"

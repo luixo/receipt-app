@@ -12,7 +12,7 @@ export const ColorSwatch: React.FC<Props> = ({ color, colorName, testID }) => {
 		<View
 			role="img"
 			aria-label={colorName}
-			className="size-8 rounded-2xl border border-border"
+			className="size-icon-lg rounded-2xl border-(length:--border-width) border-border"
 			style={{
 				backgroundColor:
 					typeof backgroundColor === "string" ? backgroundColor : undefined,

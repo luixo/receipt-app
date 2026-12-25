@@ -72,7 +72,7 @@ export const DebtsExchangeAllScreen = () => {
 				endContent={<LoadablePeer id={peerId} />}
 			/>
 			<Overlay
-				className="gap-4"
+				className="gap-md"
 				testID={isDisabled ? "suspended-overlay" : undefined}
 				overlay={
 					isPending ? <Spinner size="lg" /> : isPartial ? <View /> : null

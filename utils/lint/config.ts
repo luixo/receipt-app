@@ -1,4 +1,5 @@
 import { getLintConfig } from "@oxiul/configs";
+import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/defaults";
 import htmlTags from "html-tags";
 import type { DummyRule } from "oxlint";
 import { omit } from "remeda";
@@ -254,6 +255,9 @@ const restrictedSyntaxRules: [string[], RestrictedTag[]][] = [
 	],
 ];
 
+const fixedSize = String.raw`(?:[1-9]\d*(?:\.\d+)?|0\.\d+|px|\[-?(?:\d*\.)?\d+(?:px|r?em)\])`;
+const spacingUtilities = "(?:scroll-)?[mp][xysetrbl]?|gap(?:-[xy])?|space-[xy]";
+
 export const config = getLintConfig({
 	tailwind: {
 		entryPoint: "apps/web/src/app.css",
@@ -382,6 +386,32 @@ export const config = getLintConfig({
 		"@tanstack/router/create-route-property-order": "off",
 		// Migrate later, we don't have RTL right now
 		"better-tailwindcss/enforce-logical-properties": "off",
+		"better-tailwindcss/no-restricted-classes": [
+			"error",
+			{
+				selectors: [
+					...getDefaultSelectors(),
+					{ kind: "attribute", name: "^.+ClassNames?$" },
+					{
+						kind: "attribute",
+						name: "^.+ClassNames?$",
+						match: [{ type: "strings" }],
+					},
+					{
+						kind: "variable",
+						name: "^.+ClassNames?$",
+						match: [{ type: "strings" }],
+					},
+				],
+				restrict: [
+					{
+						pattern: `(?:^|:)!?-?(?:${spacingUtilities})-${fixedSize}!?$`,
+						message:
+							"Use the gap or inset scale from packages/app/global.css (see .docs/frontend.md).",
+					},
+				],
+			},
+		],
 		// There are too many magic numbers in the project
 		"eslint/no-magic-numbers": "off",
 		// That's too many keys to sort right now
@@ -424,6 +454,7 @@ export const config = getLintConfig({
 			rules: {
 				// Email uses react-email which uses a different set of classes (for now)
 				"better-tailwindcss/no-unknown-classes": "off",
+				"better-tailwindcss/no-restricted-classes": "off",
 			},
 		},
 		{

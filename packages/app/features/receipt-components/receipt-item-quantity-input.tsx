@@ -52,7 +52,7 @@ export const ReceiptItemQuantityInput: React.FC<Props> = ({
 
 	if (!canEdit) {
 		return (
-			<View className="flex-row items-center gap-1">
+			<View className="flex-row items-center gap-2xs">
 				<Text>{t("item.quantity", { quantity: item.quantity })}</Text>
 			</View>
 		);
@@ -81,7 +81,7 @@ export const ReceiptItemQuantityInput: React.FC<Props> = ({
 					isDisabled={isDisabled}
 					className={cn("shrink-0 basis-40", className)}
 					endContent={
-						<View className="flex-row gap-2">
+						<View className="flex-row gap-xs">
 							{updateMutationState?.status === "pending" ? (
 								<Spinner size="sm" />
 							) : null}

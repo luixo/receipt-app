@@ -49,7 +49,7 @@ export const AddPeerForm: React.FC<Props> = ({ initialValue, onSuccess }) => {
 
 	return (
 		<form.AppForm>
-			<form.Form className="flex flex-col gap-4">
+			<form.Form className="flex flex-col gap-md">
 				<form.AppField name="name">
 					{(field) => (
 						<field.TextField

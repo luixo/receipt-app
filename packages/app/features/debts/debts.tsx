@@ -31,10 +31,10 @@ import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
 
 const cardClassName =
-	"flex flex-row flex-wrap items-end justify-between gap-4 md:flex-row md:items-center";
+	"flex flex-row flex-wrap items-end justify-between gap-md md:flex-row md:items-center";
 
 const DebtsWrapper: React.FC<{ children: ViewReactNode }> = ({ children }) => (
-	<View className="gap-2">{children}</View>
+	<View className="gap-xs">{children}</View>
 );
 
 const PeerDebtsCard: React.FC<{ peerId: PeerId }> = ({ peerId }) => {
@@ -57,7 +57,7 @@ const PeerDebtsCard: React.FC<{ peerId: PeerId }> = ({ peerId }) => {
 			testID="peer-debts-preview"
 		>
 			<LoadablePeer id={peerId} />
-			<View className="flex flex-row items-center justify-center gap-2">
+			<View className="flex flex-row items-center justify-center gap-xs">
 				<PeerDebtsGroup peerId={peerId} className="shrink-0" />
 			</View>
 		</CardLink>
@@ -92,7 +92,7 @@ export const Debts = suspendedFallback<Props>(
 			}
 			return (
 				<EmptyCard title={t("list.empty.title")}>
-					<View className="items-center gap-4">
+					<View className="items-center gap-md">
 						<View className="flex-row items-center">
 							<Trans
 								t={t}
@@ -105,9 +105,9 @@ export const Debts = suspendedFallback<Props>(
 											title={t("list.buttons.add")}
 											variant="outline"
 											isIconOnly
-											className="mx-2"
+											className="mx-xs"
 										>
-											<Icon name="add" className="size-6" />
+											<Icon name="add" className="size-icon" />
 										</ButtonLink>
 									),
 								}}
@@ -149,7 +149,7 @@ export const Debts = suspendedFallback<Props>(
 							bodyClassName={cardClassName}
 						>
 							<SkeletonPeer />
-							<View className="flex flex-row items-center justify-center gap-2">
+							<View className="flex flex-row items-center justify-center gap-xs">
 								<DebtsGroupSkeleton className="shrink-0" amount={3} />
 							</View>
 						</Card>

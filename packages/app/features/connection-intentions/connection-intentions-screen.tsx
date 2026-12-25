@@ -28,7 +28,7 @@ const ConnectionsWrapper: React.FC<{
 }> = ({ type, children }) => {
 	const { t } = useTranslation("peers");
 	return (
-		<View className="flex flex-col gap-4">
+		<View className="flex flex-col gap-md">
 			<Text variant="h3">
 				{t(
 					type === "inbound"
@@ -36,7 +36,7 @@ const ConnectionsWrapper: React.FC<{
 						: "intentions.outboundTitle",
 				)}
 			</Text>
-			<View className="flex flex-col gap-12">{children}</View>
+			<View className="flex flex-col gap-2xl">{children}</View>
 		</View>
 	);
 };
@@ -52,7 +52,7 @@ const ConnectionIntentions: React.FC = suspendedFallback(
 			return <EmptyCard title={t("intentions.emptyTitle")} />;
 		}
 		return (
-			<View className="flex flex-col gap-12">
+			<View className="flex flex-col gap-2xl">
 				{data.inbound.length === 0 ? null : (
 					<ConnectionsWrapper type="inbound">
 						{data.inbound.map((intention) => (
@@ -76,7 +76,7 @@ const ConnectionIntentions: React.FC = suspendedFallback(
 			</View>
 		);
 	},
-	<View className="flex flex-col gap-12">
+	<View className="flex flex-col gap-2xl">
 		<ConnectionsWrapper type="inbound">
 			<SkeletonInboundConnectionIntention />
 		</ConnectionsWrapper>

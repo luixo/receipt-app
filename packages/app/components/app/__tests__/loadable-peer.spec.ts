@@ -62,8 +62,8 @@ test("Renders the loaded peer", async ({
 }) => {
 	const {
 		peers: [firstPeer],
-	} = await mockDebts();
+	} = await mockDebts({ generateDebts: () => [] });
 	assert.ok(firstPeer);
-	await openPeerDebtsScreen(firstPeer.id);
-	await expect(peer.filter({ hasText: firstPeer.name })).toBeVisible();
+	await openPeerDebtsScreen(firstPeer.id, { awaitCache: false });
+	await expect(peer.getByText(firstPeer.name, { exact: true })).toBeVisible();
 });

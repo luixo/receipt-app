@@ -17,14 +17,14 @@ const WithDescription: React.FC<{
 	title: string;
 	children: ViewReactNode;
 }> = ({ children, title }) => (
-	<View className="w-16 items-center justify-end gap-1">
+	<View className="w-16 items-center justify-end gap-2xs">
 		{children}
 		<Text variant="body-sm">{title}</Text>
 	</View>
 );
 
 const AvatarExample = () => (
-	<View className="flex-row flex-wrap gap-4">
+	<View className="flex-row flex-wrap gap-md">
 		{(["sm", "md", "lg"] as const).map((size) => (
 			<WithDescription title={size} key={size}>
 				<Avatar hashId={size} size={size} />

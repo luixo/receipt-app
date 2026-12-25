@@ -160,9 +160,9 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 					isIconOnly
 				>
 					{hasDesyncedParticipants ? (
-						<Icon name="sync" className="size-6" />
+						<Icon name="sync" className="size-icon" />
 					) : (
-						<Icon name="send" className="size-6" />
+						<Icon name="send" className="size-icon" />
 					)}
 				</Button>
 			) : (
@@ -173,9 +173,9 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 					isIconOnly
 				>
 					{emptyItemsAmount === 0 ? (
-						<Icon name="sync" className="size-6" />
+						<Icon name="sync" className="size-icon" />
 					) : (
-						<Icon name="unsync" className="size-6" />
+						<Icon name="unsync" className="size-icon" />
 					)}
 				</Button>
 			);
@@ -196,6 +196,6 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		);
 	},
 	<Button variant="outline" isDisabled isIconOnly>
-		<Icon name="sync" className="size-6" />
+		<Icon name="sync" className="size-icon" />
 	</Button>,
 );

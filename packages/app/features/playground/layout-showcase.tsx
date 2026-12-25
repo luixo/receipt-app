@@ -52,7 +52,7 @@ const DividerExample = () => (
 );
 
 const ScrollViewExample = () => (
-	<ScrollView className="h-28 rounded-md border p-2">
+	<ScrollView className="h-28 rounded-md border-(length:--border-width) p-inset-xs">
 		{Array.from({ length: 12 }, (_, index) => (
 			<Text key={index}>Scrollable row {index + 1}</Text>
 		))}
@@ -60,7 +60,7 @@ const ScrollViewExample = () => (
 );
 
 const ViewExample = () => (
-	<View className="rounded-md bg-blue-500 p-3">
+	<View testID="styled-container" className="rounded-md bg-blue-500 p-inset-sm">
 		<Text>Styled container</Text>
 	</View>
 );
@@ -70,7 +70,7 @@ const EmptyCardExample = () => {
 	return (
 		<EmptyCard
 			title={filtered ? "No matching receipts" : "No receipts yet"}
-			startContent={<Icon name="inbox" className="size-10 self-center" />}
+			startContent={<Icon name="inbox" className="size-icon-2xl self-center" />}
 			endContent={
 				<Button
 					variant="outline"

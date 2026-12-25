@@ -42,14 +42,14 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 			<PageHeader
 				startContent={<BackLink to="/debts" />}
 				aside={
-					<View className="flex flex-row gap-2">
+					<View className="flex flex-row gap-xs">
 						<Button
 							isIconOnly
 							variant="secondary"
 							onPress={openEditModal}
 							aria-label="Edit peer"
 						>
-							<Icon name="pencil" className="size-6" />
+							<Icon name="pencil" className="size-icon" />
 						</Button>
 						<ButtonLink
 							to="/debts/transfer"
@@ -58,7 +58,7 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 							variant="outline"
 							isIconOnly
 						>
-							<Icon name="transfer" className="size-6" />
+							<Icon name="transfer" className="size-icon" />
 						</ButtonLink>
 						<ButtonLink
 							to="/debts/add"
@@ -67,7 +67,7 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 							variant="outline"
 							isIconOnly
 						>
-							<Icon name="add" className="size-6" />
+							<Icon name="add" className="size-icon" />
 						</ButtonLink>
 					</View>
 				}
@@ -78,7 +78,7 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 				isOpen={editModalOpen}
 				onOpenChange={closeEditModal}
 				header={<Text className="text-xl">{t("peer.modal.editTitle")}</Text>}
-				bodyClassName="flex flex-col gap-4 py-6"
+				bodyClassName="flex flex-col gap-md py-inset-lg"
 				label={t("peer.modal.editTitle")}
 			>
 				<Peer id={peerId} onRemove={onPeerRemove} />
@@ -98,7 +98,7 @@ const PeerDebtsGroupWithButtons = suspendedFallback<{
 		const nonResolvedDebts = debts.items.filter((element) => element.sum !== 0);
 		const hasResolvedDebts = nonResolvedDebts.length < debts.items.length;
 		return (
-			<View className="flex-row items-center justify-center gap-4">
+			<View className="flex-row items-center justify-center gap-md">
 				{hasResolvedDebts ? <View className="flex-1" /> : null}
 				<PeerDebtsGroup peerId={peerId} />
 				{nonResolvedDebts.length === 0 ? null : (

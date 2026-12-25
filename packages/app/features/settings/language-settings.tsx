@@ -30,7 +30,7 @@ export const LanguageSettings: React.FC = () => {
 		[currentLanguage, i18n, setLanguage],
 	);
 	return (
-		<View className="flex-row items-center gap-4">
+		<View className="flex-row items-center gap-md">
 			<Text className="text-xl">{t("languages.header")}</Text>
 			<Select
 				items={entries(LANGUAGE_TEXT).map(([language, text]) => ({

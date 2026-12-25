@@ -40,14 +40,14 @@ const ReceiptsWrapper: React.FC<{ children: ViewReactNode }> = ({
 	const { t } = useTranslation("receipts");
 	return (
 		<>
-			<View className="flex-row gap-2">
-				<View className="flex-8 p-2">
+			<View className="flex-row gap-xs">
+				<View className="flex-8 p-inset-xs">
 					<Text>{t("list.table.receipt")}</Text>
 				</View>
-				<View className="flex-2 p-2">
+				<View className="flex-2 p-inset-xs">
 					<Text className="self-end">{t("list.table.sum")}</Text>
 				</View>
-				<View className="hidden flex-1 p-2 sm:flex" />
+				<View className="hidden flex-1 p-inset-xs sm:flex" />
 			</View>
 			<Divider />
 			<View>{children}</View>
@@ -150,10 +150,10 @@ export const Receipts = suspendedFallback<Props>(
 									to="/receipts/add"
 									title={t("list.addButton")}
 									variant="outline"
-									className="mx-2"
+									className="mx-xs"
 									isIconOnly
 								>
-									<Icon name="add" className="size-6" />
+									<Icon name="add" className="size-icon" />
 								</ButtonLink>
 							),
 						}}

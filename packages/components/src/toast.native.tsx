@@ -56,10 +56,10 @@ const icons: Record<NonNullable<AddProps["color"]>, IconName> = {
 };
 
 const iconClasses = {
-	default: "size-5 text-overlay-foreground",
-	success: "size-5 text-success",
-	warning: "size-5 text-warning",
-	danger: "size-5 text-danger",
+	default: "size-icon-md text-overlay-foreground",
+	success: "size-icon-md text-success",
+	warning: "size-icon-md text-warning",
+	danger: "size-icon-md text-danger",
 };
 
 export const addToast = ({
@@ -79,7 +79,7 @@ export const addToast = ({
 				<Toast
 					variant={color}
 					placement="top"
-					className="flex-row items-center gap-4 bg-overlay"
+					className="flex-row items-center gap-md bg-overlay"
 					{...props}
 				>
 					<Icon name={icons[color]} className={iconClasses[color]} />
@@ -91,8 +91,11 @@ export const addToast = ({
 							{description}
 						</Toast.Description>
 					</View>
-					<View className="p-4" onPress={close}>
-						<Icon name="close" className="size-5 text-overlay-foreground" />
+					<View className="p-inset-md" onPress={close}>
+						<Icon
+							name="close"
+							className="size-icon-md text-overlay-foreground"
+						/>
 					</View>
 				</Toast>
 			);

@@ -153,9 +153,9 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 
 	return (
 		<form.AppForm>
-			<form.Form className="flex flex-row gap-4" testID="avatar-form">
+			<form.Form className="flex flex-row gap-md" testID="avatar-form">
 				{isAvatarEditorOpen ? (
-					<View className="h-80 flex-1 flex-row justify-between gap-4">
+					<View className="h-80 flex-1 flex-row justify-between gap-md">
 						<Slider
 							className="z-10 h-full"
 							label={t("avatar.slider.label")}
@@ -191,7 +191,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 										bodyClassName="cursor-pointer items-center justify-center"
 										onPress={onInputButtonClick}
 									>
-										<View className="absolute top-0 left-0 m-4 opacity-30">
+										<View className="absolute top-0 left-0 m-md opacity-30">
 											{avatar}
 										</View>
 										<Text>{t("avatar.uploadImage.text")}</Text>
@@ -199,7 +199,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 								)
 							}
 						</form.Subscribe>
-						<View className="gap-4">
+						<View className="gap-md">
 							<Button
 								variant="ghost"
 								isDisabled={
@@ -210,7 +210,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 								isIconOnly
 								aria-label={t("avatar.closeEditor")}
 							>
-								<Icon name="close" className="size-6" />
+								<Icon name="close" className="size-icon" />
 							</Button>
 							<ConfirmDialog
 								onConfirm={resetAvatar}
@@ -231,7 +231,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 										isIconOnly
 										aria-label={t("avatar.remove.title")}
 									>
-										<Icon name="trash" className="size-6" />
+										<Icon name="trash" className="size-icon" />
 									</OnlyAvatarButton>
 								)}
 							</ConfirmDialog>
@@ -249,7 +249,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 											isIconOnly
 											aria-label={t("avatar.resetAvatar")}
 										>
-											<Icon name="sync" className="size-6" />
+											<Icon name="sync" className="size-icon" />
 										</Button>
 										<Button
 											variant="primary"
@@ -263,7 +263,7 @@ export const UserAvatarInput: React.FC<Props> = ({ children }) => {
 											isIconOnly
 											aria-label={t("avatar.saveAvatar")}
 										>
-											<Icon name="check" className="size-6" />
+											<Icon name="check" className="size-icon" />
 										</Button>
 									</>
 								)}

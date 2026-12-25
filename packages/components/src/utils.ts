@@ -1,9 +1,27 @@
 import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
 import { isNonNullish } from "remeda";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 
 import type { TRPCMutationResult, TRPCMutationState } from "~app/trpc";
+
+// Recognize the sizing families in global.css when callers override defaults.
+const twMerge = extendTailwindMerge({
+	extend: {
+		theme: {
+			spacing: [
+				"2xs",
+				"xs",
+				"sm",
+				"md",
+				"lg",
+				"xl",
+				"2xl",
+				(value: string) => /^(?:inset|icon)(?:-|$)/.test(value),
+			],
+		},
+	},
+});
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 

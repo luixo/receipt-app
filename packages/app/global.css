@@ -81,10 +81,38 @@
 }
 
 :root {
+	--density: 1;
+	--spacing: calc(0.25rem * var(--density));
 	--radius: 0.5rem;
+	--border-width: calc(1px * var(--density));
 }
 
 @theme {
+	--gap-2xs: var(--spacing);
+	--gap-xs: calc(var(--spacing) * 2);
+	--gap-sm: calc(var(--spacing) * 3);
+	--gap-md: calc(var(--spacing) * 4);
+	--gap-lg: calc(var(--spacing) * 6);
+	--gap-xl: calc(var(--spacing) * 8);
+	--gap-2xl: calc(var(--spacing) * 12);
+
+	--spacing-inset-2xs: var(--spacing);
+	--spacing-inset-xs: calc(var(--spacing) * 2);
+	--spacing-inset-sm: calc(var(--spacing) * 3);
+	--spacing-inset-md: calc(var(--spacing) * 4);
+	--spacing-inset-lg: calc(var(--spacing) * 6);
+	--spacing-inset-xl: calc(var(--spacing) * 8);
+	--spacing-inset-2xl: calc(var(--spacing) * 12);
+
+	--spacing-icon-xs: calc(var(--spacing) * 3);
+	--spacing-icon-sm: calc(var(--spacing) * 4);
+	--spacing-icon-md: calc(var(--spacing) * 5);
+	--spacing-icon: calc(var(--spacing) * 6);
+	--spacing-icon-lg: calc(var(--spacing) * 8);
+	--spacing-icon-xl: calc(var(--spacing) * 9);
+	--spacing-icon-2xl: calc(var(--spacing) * 10);
+	--stroke-strong: calc(var(--border-width) * 2);
+
 	--color-credit: oklch(73.29% 0.1939 151.32);
 	--color-credit-foreground: oklch(21.03% 0.0059 151.32);
 	--color-debit: oklch(57% 0.195 26.25);
@@ -96,4 +124,15 @@
 	--breakpoint-md: 768px;
 	--breakpoint-lg: 1024px;
 	--breakpoint-xl: 1240px;
+}
+
+/* Margins follow the gap scale without overriding Tailwind container sizes. */
+@theme inline {
+	--margin-2xs: var(--gap-2xs);
+	--margin-xs: var(--gap-xs);
+	--margin-sm: var(--gap-sm);
+	--margin-md: var(--gap-md);
+	--margin-lg: var(--gap-lg);
+	--margin-xl: var(--gap-xl);
+	--margin-2xl: var(--gap-2xl);
 }

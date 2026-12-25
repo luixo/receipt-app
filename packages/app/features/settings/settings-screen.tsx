@@ -23,20 +23,20 @@ export const SettingsScreen = () => {
 			<PageHeader>{t("header")}</PageHeader>
 			<LanguageSettings />
 			<Divider />
-			<View className="flex-row items-center gap-4">
+			<View className="flex-row items-center gap-md">
 				<Text className="text-xl">{t("colorMode.header")}</Text>
 				<ColorModeSwitch />
 			</View>
 			<Divider />
-			<View className="flex-row gap-2">
+			<View className="flex-row gap-xs">
 				<Text>{t("showResolvedDebts.header")}</Text>
 				<ShowResolvedDebtsOption />
 			</View>
-			<View className="flex-row gap-2">
+			<View className="flex-row gap-xs">
 				<Text>{t("manuallyAcceptDebts.header")}</Text>
 				<ManualAcceptDebtsOption />
 			</View>
-			<View className="flex gap-2">
+			<View className="flex gap-xs">
 				<Text>{t("defaultLimit.header")}</Text>
 				<LimitOption
 					limit={defaultLimit}
@@ -47,7 +47,7 @@ export const SettingsScreen = () => {
 			</View>
 			<Divider />
 			<RefreshSettings />
-			<View className="absolute right-0 bottom-0 translate-y-full py-2">
+			<View className="absolute right-0 bottom-0 translate-y-full py-inset-xs">
 				<AppVersion textProps={{ className: "text-default text-sm" }} />
 			</View>
 		</>

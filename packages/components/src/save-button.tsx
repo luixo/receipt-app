@@ -11,6 +11,6 @@ export type Props = React.ComponentProps<typeof Button> & {
 
 export const SaveButton: React.FC<Props> = (props) => (
 	<Button variant="ghost" isIconOnly {...props}>
-		<Icon name="check" className="size-6" />
+		<Icon name="check" className="size-icon" />
 	</Button>
 );

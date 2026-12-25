@@ -63,16 +63,16 @@ function PaginationBlockShape<T>({
 		<>
 			<View
 				className={cn(
-					"flex flex-col-reverse items-end gap-4 sm:flex-row sm:justify-end",
+					"flex flex-col-reverse items-end gap-md sm:flex-row sm:justify-end",
 					{
 						"sm:justify-between": totalCount > limit,
 					},
 				)}
 				testID="pagination-block"
 			>
-				<View className="flex w-full flex-row items-center justify-between gap-2 sm:w-auto">
+				<View className="flex w-full flex-row items-center justify-between gap-xs sm:w-auto">
 					{selection ? (
-						<View className="flex items-center justify-center p-2">
+						<View className="flex items-center justify-center p-inset-xs">
 							<Checkbox
 								isSelected={selectedStatus !== "empty"}
 								isIndeterminate={selectedStatus === "selected-partial"}
@@ -97,7 +97,7 @@ function PaginationBlockShape<T>({
 						<View className="block sm:hidden">{searchBar}</View>
 					) : null}
 				</View>
-				<View className="flex flex-1 flex-row items-center justify-end gap-2">
+				<View className="flex flex-1 flex-row items-center justify-end gap-xs">
 					{searchBar ? (
 						<View
 							className={cn(

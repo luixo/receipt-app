@@ -28,7 +28,7 @@ export const User: React.FC<Props> = ({
 			}
 			onClick={onPress}
 			data-testid={testID}
-			className={cn("relative flex items-center gap-2", props.className)}
+			className={cn("relative flex items-center gap-xs", props.className)}
 		>
 			<Avatar {...avatarProps} aria-hidden={!avatarProps?.onPress} />
 			<div className="min-w-0 wrap-anywhere">

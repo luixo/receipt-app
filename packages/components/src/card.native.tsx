@@ -11,9 +11,9 @@ import type { Props } from "./card";
 const toast = tv({
 	slots: {
 		wrapper: "p-0 outline-1 outline-surface-tertiary",
-		body: "p-3",
-		header: "p-3",
-		footer: "p-3",
+		body: "p-inset-sm",
+		header: "p-inset-sm",
+		footer: "p-inset-sm",
 	},
 });
 

@@ -10,8 +10,8 @@ import type { Props } from "./modal";
 
 const modal = tv({
 	slots: {
-		content: "gap-8",
-		closeButton: "absolute top-0 right-0 z-10 px-4",
+		content: "gap-xl",
+		closeButton: "absolute top-0 right-0 z-10 px-inset-md",
 	},
 });
 
@@ -42,7 +42,7 @@ export const Modal: React.FC<Props> = ({
 					{closeButton ? (
 						<View className={slots.closeButton()}>
 							<BottomSheet.Close>
-								<Icon name="close" className="size-5" />
+								<Icon name="close" className="size-icon-md" />
 							</BottomSheet.Close>
 						</View>
 					) : null}

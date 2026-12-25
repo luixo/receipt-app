@@ -18,7 +18,7 @@ export const PartButtons: React.FC<Props> = ({
 	upDisabled,
 	children,
 }) => (
-	<View className="flex-row items-center gap-2" testID="part-buttons">
+	<View className="flex-row items-center gap-xs" testID="part-buttons">
 		<Button
 			testID="part-buttons-down"
 			variant="outline"
@@ -26,7 +26,7 @@ export const PartButtons: React.FC<Props> = ({
 			isDisabled={downDisabled}
 			isIconOnly
 		>
-			<Icon name="minus" className="size-6" />
+			<Icon name="minus" className="size-icon" />
 		</Button>
 		{children}
 		<Button
@@ -36,7 +36,7 @@ export const PartButtons: React.FC<Props> = ({
 			isDisabled={upDisabled}
 			isIconOnly
 		>
-			<Icon name="plus" className="size-6" />
+			<Icon name="plus" className="size-icon" />
 		</Button>
 	</View>
 );

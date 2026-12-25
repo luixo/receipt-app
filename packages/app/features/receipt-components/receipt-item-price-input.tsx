@@ -55,7 +55,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 
 	if (!canEdit) {
 		return (
-			<View className="flex-row items-center gap-1">
+			<View className="flex-row items-center gap-2xs">
 				<Text>{formatCurrency(locale, currencyCode, item.price)}</Text>
 			</View>
 		);

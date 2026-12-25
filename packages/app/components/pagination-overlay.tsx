@@ -11,7 +11,7 @@ type Props = {
 
 export const SuspendedOverlay: React.FC<Props> = ({ isPending, children }) => (
 	<Overlay
-		className="gap-2"
+		className="gap-xs"
 		overlay={isPending ? <Spinner size="lg" /> : undefined}
 		testID="suspended-overlay"
 	>

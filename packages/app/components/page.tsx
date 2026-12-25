@@ -64,7 +64,7 @@ const MenuItemComponent: React.FC<MenuElement & { selected: boolean }> = ({
 		)}
 	>
 		<Badge>
-			<Icon name={iconName} className="size-6" />
+			<Icon name={iconName} className="size-icon" />
 		</Badge>
 		<Text className="text-sm/8">{text}</Text>
 	</Link>
@@ -89,11 +89,11 @@ export const Page: React.FC<Props> = ({ children, elements }) => {
 			<PageWrapper wrapper={Wrapper}>{children}</PageWrapper>
 			{bot ? null : (
 				<View
-					className="z-20 shrink-0 flex-row bg-surface p-2 shadow-lg"
+					className="z-20 shrink-0 flex-row bg-surface p-inset-xs shadow-lg"
 					testID="sticky-menu"
 				>
 					<View
-						className="absolute inset-x-0 top-0 h-px bg-border"
+						className="absolute inset-x-0 top-0 h-(--border-width) bg-border"
 						testID="navigation-divider"
 					/>
 					<View className="mx-auto max-w-screen-sm flex-1 flex-row">

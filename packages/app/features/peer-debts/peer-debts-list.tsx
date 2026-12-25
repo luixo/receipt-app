@@ -238,7 +238,7 @@ const PeerDebtsPreviews: React.FC<{
 						<>
 							<Divider />
 							<EvenDebtsDivider
-								className="py-2"
+								className="py-inset-xs"
 								currencyCode={dividers[debtId]}
 							/>
 						</>

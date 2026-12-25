@@ -25,7 +25,7 @@ export const SkeletonOutboundConnectionIntention: React.FC = () => {
 					isIconOnly
 					isDisabled
 				>
-					<Icon name="unlink" className="size-6" />
+					<Icon name="unlink" className="size-icon" />
 				</Button>
 			}
 		/>
@@ -65,7 +65,7 @@ export const OutboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 						isIconOnly
 						onPress={removeConnection}
 					>
-						<Icon name="unlink" className="size-6" />
+						<Icon name="unlink" className="size-icon" />
 					</Button>
 				}
 			/>

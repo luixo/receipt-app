@@ -22,19 +22,19 @@ export const AlertDialog: React.FC<Props> = ({
 			<View
 				role="alert"
 				testID={testID}
-				className="w-full rounded-3xl bg-surface p-6 shadow-md"
+				className="w-full rounded-3xl bg-surface p-inset-lg shadow-md"
 			>
-				<View className="mb-3 size-10 items-center justify-center rounded-full bg-danger/10">
-					<Icon name="warning" className="size-5 text-danger" />
+				<View className="mb-sm size-10 items-center justify-center rounded-full bg-danger/10">
+					<Icon name="warning" className="size-icon-md text-danger" />
 				</View>
 				<Text variant="h3" className="text-base font-medium">
 					{heading}
 				</Text>
-				<View className="mt-2 text-muted">
+				<View className="mt-xs text-muted">
 					<>{children}</>
 				</View>
 				{footer ? (
-					<View className="mt-5 flex-row flex-wrap justify-end gap-2">
+					<View className="mt-lg flex-row flex-wrap justify-end gap-xs">
 						{footer}
 					</View>
 				) : null}
@@ -46,14 +46,14 @@ export const AlertDialog: React.FC<Props> = ({
 			<Dialog.Portal>
 				<Dialog.Overlay />
 				<Dialog.Content
-					className="gap-3"
+					className="gap-sm"
 					aria-label={label ?? heading}
 					testID={testID}
 				>
 					<Dialog.Title>{heading}</Dialog.Title>
 					{children}
 					{footer ? (
-						<View className="flex-row justify-end gap-2">{footer}</View>
+						<View className="flex-row justify-end gap-xs">{footer}</View>
 					) : null}
 				</Dialog.Content>
 			</Dialog.Portal>

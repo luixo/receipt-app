@@ -71,14 +71,14 @@ export const Autocomplete: React.FC<Props> = ({
 					<Popover.Overlay />
 					<Popover.Content
 						presentation="popover"
-						className="w-full gap-1 p-2"
+						className="w-full gap-2xs p-inset-xs"
 						width="trigger"
 					>
 						<ScrollView className="max-h-50" onScroll={onScroll}>
 							{children.length === 0
 								? emptyMessage
 								: children.map(({ key, title, items }) => (
-										<View key={key} className="flex-1 flex-col gap-1">
+										<View key={key} className="flex-1 flex-col gap-2xs">
 											{title ? (
 												<Text className="text-xs text-muted">{title}</Text>
 											) : null}
@@ -92,7 +92,7 @@ export const Autocomplete: React.FC<Props> = ({
 													<View
 														key={itemKey}
 														className={cn(
-															"flex-1 flex-row items-center justify-between p-1",
+															"flex-1 flex-row items-center justify-between p-inset-2xs",
 															itemClassName,
 														)}
 														onPress={() =>
@@ -103,7 +103,7 @@ export const Autocomplete: React.FC<Props> = ({
 													>
 														{itemChildren}
 														{selectedKey === textValue ? (
-															<Icon name="check" className="size-4" />
+															<Icon name="check" className="size-icon-sm" />
 														) : null}
 													</View>
 												),

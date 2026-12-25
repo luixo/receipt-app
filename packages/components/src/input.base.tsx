@@ -62,7 +62,7 @@ export const usePasswordVisibility = ({
 	const { t } = useTranslation("default");
 	return {
 		endContent: (
-			<View className="flex-row gap-2">
+			<View className="flex-row gap-xs">
 				{endContent}
 				{type === "password" ? (
 					<Icon
@@ -70,7 +70,7 @@ export const usePasswordVisibility = ({
 						aria-label={t(
 							visible ? "components.hidePassword" : "components.showPassword",
 						)}
-						className="size-6 transition-opacity hover:opacity-80"
+						className="size-icon transition-opacity hover:opacity-80"
 						onClick={switchVisible}
 					/>
 				) : null}
