@@ -5,6 +5,11 @@ import type { RichBlockNode } from "telegram-md-entities";
 import { richBlocksToMarkdown } from "telegram-md-entities";
 
 import { documentAdapter, transcriptionAdapter } from "./adapter";
+import {
+	MAX_ATTACHMENT_BYTES,
+	prepareImage,
+	readAttachment,
+} from "./attachments";
 import { env } from "./env";
 import type { Usage } from "./usage";
 
@@ -145,8 +150,8 @@ const downloadFile = async (
 	if (usage.exhausted) {
 		return undefined;
 	}
-	const { path } = await getFile(fileId);
-	if (!path) {
+	const { path, size } = await getFile(fileId);
+	if (!path || (size !== undefined && size > MAX_ATTACHMENT_BYTES)) {
 		return undefined;
 	}
 	const response = await fetch(
@@ -156,8 +161,7 @@ const downloadFile = async (
 	if (!response.ok) {
 		throw new Error(`Telegram download failed: ${response.status}`);
 	}
-	const bytes = Buffer.from(await response.arrayBuffer());
-	return bytes.length === 0 ? undefined : bytes;
+	return readAttachment(response);
 };
 
 const getFileDescription = async (
@@ -169,17 +173,24 @@ const getFileDescription = async (
 		return;
 	}
 	const { file, format } = attachment;
+	if (file.file_size !== undefined && file.file_size > MAX_ATTACHMENT_BYTES) {
+		return;
+	}
 	const bytes = await downloadFile(file.file_id, ctx);
 	if (!bytes) {
 		return;
 	}
 	if (format.startsWith("image/")) {
+		const image = await prepareImage(bytes);
+		if (!image) {
+			return;
+		}
 		return {
 			type: "image" as const,
 			source: {
 				type: "data" as const,
-				mimeType: format,
-				value: bytes.toString("base64"),
+				mimeType: image.mimeType,
+				value: image.bytes.toString("base64"),
 			},
 		};
 	}
@@ -213,11 +224,16 @@ export const getMessageContent = async (
 				mediaPlaceholder: (kind, caption) => `[${kind}] ${caption}`,
 			}).trim()
 		: message.caption;
+	const hasAttachment = message.photo || message.document || message.voice;
+	const attachment = hasAttachment
+		? await getFileDescription(message, ctx)
+		: undefined;
+	if (hasAttachment && !attachment) {
+		return;
+	}
 	const content = [
 		text ? { type: "text" as const, content: text } : undefined,
-		message.photo || message.document || message.voice
-			? await getFileDescription(message, ctx)
-			: undefined,
+		attachment,
 	].filter(isNonNullish);
 	if (
 		content.reduce(
