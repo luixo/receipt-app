@@ -21,8 +21,6 @@ export const glyphMapping = {
 	refresh: "refresh-cw",
 	sync: "refresh-cw",
 	unsync: "refresh-cw-off",
-	incoming: "arrow-left-from-line",
-	outcoming: "arrow-right-from-line",
 	debts: "hand-coins",
 	add: "plus",
 	link: "link",

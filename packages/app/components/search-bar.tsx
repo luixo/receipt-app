@@ -16,7 +16,7 @@ export const SearchBar: React.FC<
 		<Input
 			startContent={
 				<>
-					<Icon name="search" className="size-5" />
+					<Icon name="search" className="size-icon-md" />
 					{startContent}
 				</>
 			}

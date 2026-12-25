@@ -23,22 +23,24 @@ export const AlertDialog: React.FC<Props> = ({
 				aria-label={label ?? heading}
 				aria-describedby={descriptionId}
 				data-testid={testID}
-				className="flex w-full min-w-0 flex-col gap-3 rounded-3xl bg-surface p-6 shadow-md"
+				className="flex w-full min-w-0 flex-col gap-sm rounded-3xl bg-surface p-inset-lg shadow-md"
 			>
-				<div className="flex items-center gap-2">
+				<div className="flex items-center gap-xs">
 					<div className="flex size-10 items-center justify-center rounded-full bg-danger/10 text-danger">
-						<Icon name="warning" className="size-5" />
+						<Icon name="warning" className="size-icon-md" />
 					</div>
 					<h3 className="text-xl font-medium">{heading}</h3>
 				</div>
 				<div
 					id={descriptionId}
-					className="mt-2 flex flex-col wrap-anywhere text-muted"
+					className="mt-xs flex flex-col wrap-anywhere text-muted"
 				>
 					{children}
 				</div>
 				{footer ? (
-					<div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div>
+					<div className="mt-lg flex flex-wrap justify-end gap-xs">
+						{footer}
+					</div>
 				) : null}
 			</section>
 		);

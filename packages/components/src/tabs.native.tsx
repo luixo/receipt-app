@@ -18,11 +18,11 @@ export const Tabs = <T extends string>({
 	// oxlint-disable-next-line typescript/no-non-null-assertion
 	const [selectedTab, setSelectedTab] = React.useState<T>(tabs[0]!);
 	return (
-		<View className="gap-3">
+		<View className="gap-sm">
 			<ScrollView horizontal showsHorizontalScrollIndicator={false}>
 				<View
 					role="tablist"
-					className="flex-row gap-1 rounded-xl bg-default p-1"
+					className="flex-row gap-2xs rounded-xl bg-default p-inset-2xs"
 				>
 					{tabs.map((tab) => (
 						<Pressable
@@ -31,7 +31,7 @@ export const Tabs = <T extends string>({
 							aria-selected={selectedTab === tab}
 							onPress={() => setSelectedTab(tab)}
 							className={cn(
-								"rounded-lg px-4 py-2",
+								"rounded-lg px-inset-md py-inset-xs",
 								selectedTab === tab && "bg-accent",
 							)}
 						>

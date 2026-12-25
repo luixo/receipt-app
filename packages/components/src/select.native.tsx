@@ -86,7 +86,7 @@ export const Select = <T extends object, K extends string>({
 			<SelectRaw.Portal>
 				<TextClassContext value={textContext}>
 					<SelectRaw.Overlay />
-					<SelectRaw.Content presentation="popover" className="p-2">
+					<SelectRaw.Content presentation="popover" className="p-inset-xs">
 						{items.map((item) => {
 							const key = getKey(item);
 							const label = getTextValue(item);
@@ -99,7 +99,7 @@ export const Select = <T extends object, K extends string>({
 									value={key}
 									label={label}
 									className={cn(
-										"min-w-40 p-2",
+										"min-w-40 p-inset-xs",
 										isItemDisabled ? "opacity-50" : undefined,
 									)}
 								>

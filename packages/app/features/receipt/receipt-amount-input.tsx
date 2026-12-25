@@ -53,7 +53,7 @@ export const ReceiptAmountInput: React.FC<Props> = ({ receipt, isLoading }) => {
 	const sum = getReceiptTotal(receipt.items);
 
 	return (
-		<View className="flex flex-row gap-2">
+		<View className="flex flex-row gap-xs">
 			<Text className="text-2xl/9">{sum}</Text>
 			<View onPress={disabled ? undefined : openModal}>
 				<Text className="text-2xl/9">

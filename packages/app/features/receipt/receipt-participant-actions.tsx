@@ -59,7 +59,7 @@ const ReceiptParticipantNoDebtAction: React.FC<
 			isIconOnly
 			onPress={addDebt}
 		>
-			<Icon name="send" className="size-6" />
+			<Icon name="send" className="size-icon" />
 		</Button>
 	);
 };
@@ -121,7 +121,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 		);
 
 		return (
-			<View className="flex flex-row items-center gap-3 empty:hidden">
+			<View className="flex flex-row items-center gap-sm empty:hidden">
 				{areDebtsSynced(expectedDebt, participantDebt) ? (
 					<DebtSyncStatus
 						debt={expectedDebt}
@@ -136,13 +136,13 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 						isIconOnly
 						onPress={() => updateDebt(participantDebt)}
 					>
-						<Icon name="sync" className="size-6" />
+						<Icon name="sync" className="size-icon" />
 					</Button>
 				)}
 			</View>
 		);
 	},
-	<Icon name="sync" className="size-9" />,
+	<Icon name="sync" className="size-icon-xl" />,
 );
 
 export const ReceiptParticipantActions: React.FC<Props> = ({
@@ -152,7 +152,7 @@ export const ReceiptParticipantActions: React.FC<Props> = ({
 }) => (
 	<>
 		{participant.balance === 0 ? (
-			<Icon name="zero" className="size-9" />
+			<Icon name="zero" className="size-icon-xl" />
 		) : outcomingDebtId ? (
 			<ReceiptParticipantDebtActions
 				receipt={receipt}

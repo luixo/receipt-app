@@ -21,7 +21,7 @@ export const ReceiptGuestControlButton: React.FC<Props> = ({ receipt }) => {
 	}
 
 	const commonProps = {
-		children: <Icon name="money" className="size-6" />,
+		children: <Icon name="money" className="size-icon" />,
 		title: t("receipt.controlButton.incomingDebt"),
 		variant: "outline",
 		isIconOnly: true,

@@ -41,12 +41,12 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 	return (
 		<Button
 			variant="ghost"
-			className="h-auto flex-col gap-2 p-0 text-left font-normal whitespace-normal xs:flex-row"
+			className="h-auto flex-col gap-xs p-0 text-left font-normal whitespace-normal xs:flex-row"
 			aria-label={t("participants.picker.label")}
 			onPress={switchModal}
 			testID="participants-preview"
 		>
-			<View className="flex flex-row items-center gap-2">
+			<View className="flex flex-row items-center gap-xs">
 				<Trans
 					t={t}
 					i18nKey="participants.payedBy"
@@ -68,7 +68,7 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 				/>
 			</View>
 			{debtParticipants.length === 0 ? null : (
-				<View className="flex flex-row items-center gap-2">
+				<View className="flex flex-row items-center gap-xs">
 					<Trans
 						t={t}
 						i18nKey="participants.payedFor"
@@ -98,8 +98,8 @@ const skeletonParticipants = Array.from({ length: 3 }, (_, index) => index);
 export const ReceiptParticipantsPreviewSkeleton: React.FC = () => {
 	const { t } = useTranslation("receipts");
 	return (
-		<View className="flex cursor-pointer flex-col gap-2 xs:flex-row">
-			<View className="flex flex-row gap-2">
+		<View className="flex cursor-pointer flex-col gap-xs xs:flex-row">
+			<View className="flex flex-row gap-xs">
 				<Trans
 					t={t}
 					i18nKey="participants.payedBy"
@@ -113,7 +113,7 @@ export const ReceiptParticipantsPreviewSkeleton: React.FC = () => {
 					}}
 				/>
 			</View>
-			<View className="flex flex-row gap-2">
+			<View className="flex flex-row gap-xs">
 				<Trans
 					t={t}
 					i18nKey="participants.payedFor"
@@ -171,16 +171,16 @@ export const ReceiptParticipants: React.FC<{
 				className="max-w-xl"
 				testID="participants-picker"
 				header={
-					<View className="flex-row gap-2">
-						<Icon name="user" className="size-6" />
+					<View className="flex-row gap-xs">
+						<Icon name="user" className="size-icon" />
 						<Text className="text-xl">{t("participants.picker.title")}</Text>
 					</View>
 				}
-				bodyClassName="flex flex-col gap-4 py-6"
+				bodyClassName="flex flex-col gap-md py-inset-lg"
 			>
 				{participants.length === 0 ? null : (
 					<>
-						<View className="flex flex-col gap-4 sm:gap-2">
+						<View className="flex flex-col gap-md sm:gap-xs">
 							{participants.map((participant) => (
 								<ReceiptParticipant
 									key={participant.peerId}

@@ -45,7 +45,7 @@ export const RequestPasswordReset: React.FC<{
 	}
 	return (
 		<form.AppForm>
-			<form.Form className="flex flex-col gap-4">
+			<form.Form className="flex flex-col gap-md">
 				{required ? <Text>{t("resetRequired.description")}</Text> : null}
 				<form.AppField name="email">
 					{(field) => (

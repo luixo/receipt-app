@@ -76,10 +76,10 @@ export const Peers: React.FC<Props> = suspendedFallback(
 									to="/peers/add"
 									title={t("list.addPeer.button")}
 									variant="outline"
-									className="mx-2"
+									className="mx-xs"
 									isIconOnly
 								>
-									<Icon name="add" className="size-6" />
+									<Icon name="add" className="size-icon" />
 								</ButtonLink>
 							),
 						}}

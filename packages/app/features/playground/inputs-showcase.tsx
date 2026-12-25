@@ -205,8 +205,8 @@ const Content = () => (
 		<Input label="Password type" type="password" defaultValue="Example123" />
 		<Input
 			label="With start and end content"
-			startContent={<Icon name="admin" className="size-6" />}
-			endContent={<Icon name="login" className="size-6" />}
+			startContent={<Icon name="admin" className="size-icon" />}
+			endContent={<Icon name="login" className="size-icon" />}
 		/>
 	</>
 );

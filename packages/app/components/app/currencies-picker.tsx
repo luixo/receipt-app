@@ -90,11 +90,11 @@ const CurrenciesPickerLoader = suspendedFallback<LoaderProps>(
 			description: getCurrencyDescription(locale, currencyCode),
 		}));
 		return (
-			<View className="flex-row flex-wrap gap-2">
+			<View className="flex-row flex-wrap gap-xs">
 				{formattedCurrencies.map(({ code, description }, index) => (
 					<React.Fragment key={code}>
 						{index === topCurrencies.items.length && index !== 0 ? (
-							<Divider className="my-2" />
+							<Divider className="my-xs" />
 						) : null}
 						<Button
 							onPress={() => onChange(code)}
@@ -110,12 +110,12 @@ const CurrenciesPickerLoader = suspendedFallback<LoaderProps>(
 		);
 	},
 	() => (
-		<View className="flex-row flex-wrap gap-2">
+		<View className="flex-row flex-wrap gap-xs">
 			{Array.from({ length: 3 }).map((_, index) => (
 				// oxlint-disable-next-line react/no-array-index-key
 				<SkeletonCurrencyButton key={index} />
 			))}
-			<Divider className="my-2" />
+			<Divider className="my-xs" />
 			{Array.from({ length: 10 }).map((_, index) => (
 				// oxlint-disable-next-line react/no-array-index-key
 				<SkeletonCurrencyButton key={index} />

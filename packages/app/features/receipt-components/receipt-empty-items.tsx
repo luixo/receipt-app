@@ -37,7 +37,7 @@ export const ReceiptEmptyItems: React.FC<InnerProps> = ({ itemsRef }) => {
 		return;
 	}
 	return (
-		<View className="gap-2" testID="receipt-empty-items">
+		<View className="gap-xs" testID="receipt-empty-items">
 			<Text variant="h4">{t("item.noParticipantsItemsSection.label")}</Text>
 			{emptyItems.map((item) => (
 				<Checkbox
@@ -46,7 +46,7 @@ export const ReceiptEmptyItems: React.FC<InnerProps> = ({ itemsRef }) => {
 					className="bg-warning text-warning-foreground"
 					isSelected
 					onValueChange={() => onEmptyItemClick(item.id)}
-					icon={<Icon name="arrow-down" className="size-4" />}
+					icon={<Icon name="arrow-down" className="size-icon-sm" />}
 				>
 					{t("item.noParticipantsItemsSection.itemLabel", {
 						name: item.name,

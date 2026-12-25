@@ -71,7 +71,6 @@ export const config = getKnipConfig({
 			// Loaded by specifier in config.ts
 			ignoreDependencies: [
 				"@tanstack/eslint-plugin-router",
-				"eslint-plugin-better-tailwindcss",
 				"eslint-plugin-package-json",
 				"eslint-plugin-playwright",
 			],

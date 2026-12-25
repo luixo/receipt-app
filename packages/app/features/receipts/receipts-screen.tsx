@@ -23,7 +23,7 @@ export const ReceiptsScreen = () => {
 	return (
 		<>
 			<PageHeader
-				startContent={<Icon name="receipt" className="size-9" />}
+				startContent={<Icon name="receipt" className="size-icon-xl" />}
 				aside={
 					<>
 						<FilterButton filtersState={filtersState} sortState={sortState} />
@@ -33,7 +33,7 @@ export const ReceiptsScreen = () => {
 							variant="outline"
 							isIconOnly
 						>
-							<Icon name="add" className="size-6" />
+							<Icon name="add" className="size-icon" />
 						</ButtonLink>
 					</>
 				}

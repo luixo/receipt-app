@@ -24,13 +24,13 @@ export const EvenDebtsDivider: React.FC<Props> = ({
 	return (
 		<View
 			className={cn(
-				"flex flex-row items-center justify-center gap-2",
+				"flex flex-row items-center justify-center gap-xs",
 				className,
 			)}
 			testID="even-debts-divider"
 			{...props}
 		>
-			<Icon name="check" className="size-6 text-success" />
+			<Icon name="check" className="size-icon text-success" />
 			<Text>
 				{t("peer.even", { currency: getCurrencySymbol(locale, currencyCode) })}
 			</Text>

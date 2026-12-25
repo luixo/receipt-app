@@ -37,7 +37,7 @@ test("No their debt - shows an out-of-sync push status", async ({
 	).toBeVisible();
 	await expect(
 		debtSyncStatus.filter({
-			has: icon("outcoming"),
+			has: icon("arrow-right"),
 		}),
 	).toBeVisible();
 
@@ -67,12 +67,12 @@ test("Their debt in sync - shows an in-sync status", async ({
 	).toBeVisible();
 	await expect(
 		debtSyncStatus.filter({
-			has: icon("incoming"),
+			has: icon("arrow-left"),
 		}),
 	).not.toBeAttached();
 	await expect(
 		debtSyncStatus.filter({
-			has: icon("outcoming"),
+			has: icon("arrow-right"),
 		}),
 	).not.toBeAttached();
 
@@ -102,7 +102,7 @@ test("Desynced, their update is more recent - shows an incoming icon", async ({
 	).toBeVisible();
 	await expect(
 		debtSyncStatus.filter({
-			has: icon("incoming"),
+			has: icon("arrow-left"),
 		}),
 	).toBeVisible();
 
@@ -140,7 +140,7 @@ test("Desynced, our update is more recent - shows an outgoing icon", async ({
 	).toBeVisible();
 	await expect(
 		debtSyncStatus.filter({
-			has: icon("outcoming"),
+			has: icon("arrow-right"),
 		}),
 	).toBeVisible();
 
@@ -171,7 +171,7 @@ test("Desynced with tied updates - defaults to outgoing", async ({
 	await openDebtScreen(debt.id);
 	await expect(
 		debtSyncStatus.filter({
-			has: icon("outcoming"),
+			has: icon("arrow-right"),
 		}),
 	).toBeVisible();
 	await expectTooltip(debtSyncStatus, "Out of sync, we intend to sync");

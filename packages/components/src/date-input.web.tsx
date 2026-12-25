@@ -24,7 +24,7 @@ const renderPicker = ({
 		aria-label={label}
 		value={value}
 		onChange={(event) => onChange(Number(event.currentTarget.value))}
-		className="cursor-pointer rounded-md bg-overlay py-1 text-sm font-medium text-overlay-foreground"
+		className="cursor-pointer rounded-md bg-overlay py-inset-2xs text-sm font-medium text-overlay-foreground"
 	>
 		{items.map(({ id, formatted }) => (
 			<option key={id} value={id}>
@@ -104,7 +104,7 @@ export const DateInput: React.FC<Props> = ({
 				) : null}
 				<DatePicker.Popover aria-label={dateLabel}>
 					<Calendar aria-label={dateLabel}>
-						<Calendar.Header className="gap-2">
+						<Calendar.Header className="gap-xs">
 							<Calendar.NavButton slot="previous" />
 							<CalendarMonthPicker format="long">
 								{renderPicker}

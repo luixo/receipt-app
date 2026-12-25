@@ -175,7 +175,7 @@ const DebtAmountInput = suspendedFallback<{
 						minValue={0}
 						fractionDigits={debtAmountSchemaDecimal}
 						endContent={
-							<View className="flex flex-row gap-2">
+							<View className="flex flex-row gap-xs">
 								<DebtCurrencyInput debtId={debtId} isLoading={isLoading} />
 								{absoluteAmount === field.state.value ? null : (
 									<form.Subscribe selector={(state) => state.canSubmit}>
@@ -451,7 +451,7 @@ const DebtHeader = suspendedFallback<{ debtId: DebtId }>(
 								variant="outline"
 								isIconOnly
 							>
-								<Icon name="receipt" className="size-6" />
+								<Icon name="receipt" className="size-icon" />
 							</ButtonLink>
 						) : null}
 					</>

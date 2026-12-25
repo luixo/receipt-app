@@ -18,7 +18,7 @@ export const SkeletonRemoveButton: React.FC<
 	<Button
 		{...props}
 		variant="danger"
-		startContent={<Icon className="size-6" name="trash" />}
+		startContent={<Icon className="size-icon" name="trash" />}
 		// oxlint-disable-next-line typescript/strict-boolean-expressions
 		isIconOnly={!children}
 	>
@@ -69,8 +69,8 @@ export const RemoveDropdown: React.FC<
 						textValue: label,
 						onPress: noConfirm ? props.onRemove : openModal,
 						children: (
-							<View className="flex-row items-center gap-1 text-danger">
-								<Icon name="trash" className="m-1 size-4" />
+							<View className="flex-row items-center gap-2xs text-danger">
+								<Icon name="trash" className="m-2xs size-icon-sm" />
 								<Text>{label}</Text>
 							</View>
 						),
@@ -84,7 +84,7 @@ export const RemoveDropdown: React.FC<
 					isDisabled={props.mutation.isPending}
 					testID={testID}
 				>
-					<Icon name="ellipsis" className="size-4" />
+					<Icon name="ellipsis" className="size-icon-sm" />
 				</Button>
 			</Dropdown>
 		)}
@@ -118,7 +118,9 @@ export const RemoveButton: React.FC<Props> = ({
 				isDisabled={props.isDisabled || mutation.isPending}
 				isPending={props.isPending || mutation.isPending}
 				startContent={
-					mutation.isPending ? null : <Icon className="size-6" name="trash" />
+					mutation.isPending ? null : (
+						<Icon className="size-icon" name="trash" />
+					)
 				}
 			>
 				{children}
@@ -134,7 +136,7 @@ export const RemoveButtonSkeleton: React.FC<
 		variant="danger"
 		{...props}
 		isDisabled
-		startContent={<Icon name="trash" className="size-6" />}
+		startContent={<Icon name="trash" className="size-icon" />}
 	>
 		{children}
 	</Button>

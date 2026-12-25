@@ -44,7 +44,7 @@ const Header: React.FC<HeaderProps> = ({ startContent, ...props }) => (
 		startContent={
 			<>
 				<BackLink to="/receipts" />
-				<Icon name="receipt" className="size-9" />
+				<Icon name="receipt" className="size-icon-xl" />
 				{startContent}
 			</>
 		}
@@ -110,7 +110,7 @@ export const ReceiptScreen = suspendedFallback(
 							<Icon
 								name="pencil"
 								aria-label={t("receipt.form.name.editButton")}
-								className="size-6"
+								className="size-icon"
 								onClick={setEditing}
 							/>
 						)
@@ -121,10 +121,10 @@ export const ReceiptScreen = suspendedFallback(
 
 				<ReceiptContext value={getReceiptContext}>
 					<ActionsHooksContext value={actionsHooks}>
-						<View className="items-start gap-2">
-							<View className="flex w-full flex-row items-start justify-between gap-2">
+						<View className="items-start gap-xs">
+							<View className="flex w-full flex-row items-start justify-between gap-xs">
 								<ReceiptDateInput receipt={receipt} isLoading={deleteLoading} />
-								<View className="flex flex-row gap-2">
+								<View className="flex flex-row gap-xs">
 									<LoadablePeerAvatar id={receipt.ownerPeerId} />
 									{isOwner ? (
 										<ReceiptSyncButton
@@ -136,7 +136,7 @@ export const ReceiptScreen = suspendedFallback(
 									)}
 								</View>
 							</View>
-							<View className="flex flex-col items-start justify-center gap-2 sm:flex-row sm:items-center">
+							<View className="flex flex-col items-start justify-center gap-xs sm:flex-row sm:items-center">
 								<ReceiptAmountInput
 									receipt={receipt}
 									isLoading={deleteLoading}
@@ -155,12 +155,12 @@ export const ReceiptScreen = suspendedFallback(
 		return (
 			<>
 				<Header>{t("receipt.loading")}</Header>
-				<View className="items-start gap-2">
-					<View className="flex w-full flex-row items-start justify-between gap-2">
+				<View className="items-start gap-xs">
+					<View className="flex w-full flex-row items-start justify-between gap-xs">
 						<SkeletonDateInput />
 						<SkeletonAvatar />
 					</View>
-					<View className="flex flex-col justify-center gap-2 sm:flex-row">
+					<View className="flex flex-col justify-center gap-xs sm:flex-row">
 						<Skeleton className="h-7 w-12 self-center rounded-md" />
 						<ReceiptParticipantsPreviewSkeleton />
 					</View>

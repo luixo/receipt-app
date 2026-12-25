@@ -24,9 +24,9 @@ export const Tooltip: React.FC<Props> = ({
 	return (
 		<Popover isDisabled={isDisabled}>
 			<Popover.Trigger asChild isDisabled={isDisabled}>
-				<View className="flex-row items-center gap-1">
+				<View className="flex-row items-center gap-2xs">
 					{children}
-					{isDisabled ? null : <Icon name="info" className="size-4" />}
+					{isDisabled ? null : <Icon name="info" className="size-icon-sm" />}
 				</View>
 			</Popover.Trigger>
 			<Popover.Portal>
@@ -34,7 +34,7 @@ export const Tooltip: React.FC<Props> = ({
 					<Popover.Overlay />
 					<Popover.Content
 						presentation="popover"
-						className={cn("px-2.5 py-1", className)}
+						className={cn("px-inset-sm py-inset-2xs", className)}
 					>
 						{typeof content === "string" ? <Text>{content}</Text> : content}
 					</Popover.Content>

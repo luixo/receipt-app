@@ -92,12 +92,14 @@ const UserHeader: React.FC = suspendedFallback(
 		const trpc = useTRPC();
 		const { data: user } = useSuspenseQuery(trpc.user.get.queryOptions());
 		return (
-			<PageHeader startContent={<Icon name="user" className="size-9" />}>
+			<PageHeader startContent={<Icon name="user" className="size-icon-xl" />}>
 				{user.peer.name}
 			</PageHeader>
 		);
 	},
-	<SkeletonPageHeader startContent={<Icon name="user" className="size-9" />} />,
+	<SkeletonPageHeader
+		startContent={<Icon name="user" className="size-icon-xl" />}
+	/>,
 );
 
 export const UserScreen = () => {
@@ -129,7 +131,7 @@ export const UserScreen = () => {
 				<UserNameInput />
 			</UserAvatarInput>
 			<ChangePasswordScreen />
-			<View className="flex items-end pt-4">
+			<View className="flex items-end pt-inset-md">
 				<Button
 					isDisabled={logoutMutation.isPending}
 					onPress={logout}

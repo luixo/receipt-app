@@ -23,7 +23,7 @@ import {
 type IntentionsQuery = TRPCQuerySuccessResult<"debtIntentions.getAll">;
 
 const AggregatedIntentionGroup: React.FC<{ amount: number }> = ({ amount }) => (
-	<View className="gap-4">
+	<View className="gap-md">
 		<SkeletonPeer className="self-start" />
 		{Array.from({ length: amount }).map((_, index) => (
 			// oxlint-disable-next-line react/no-array-index-key
@@ -77,12 +77,12 @@ export const DebtIntentions: React.FC = suspendedFallback(
 			return <EmptyCard title={t("intentions.empty.title")} />;
 		}
 		return (
-			<View className="flex gap-8">
+			<View className="flex gap-xl">
 				{intentions.items.length === 1 ? null : (
 					<AcceptAllIntentionsButton intentions={intentions.items} />
 				)}
 				{aggregatedIntentions.map(([peerId, peerIntentions]) => (
-					<View className="gap-4" key={peerId}>
+					<View className="gap-md" key={peerId}>
 						<LoadablePeer className="self-start" id={peerId} />
 						{peerIntentions.map((intention) => (
 							<InboundDebtIntention key={intention.id} intention={intention} />
@@ -95,7 +95,7 @@ export const DebtIntentions: React.FC = suspendedFallback(
 	() => {
 		const { t } = useTranslation("debts");
 		return (
-			<View className="flex gap-8">
+			<View className="flex gap-xl">
 				<Button>{t("intentions.acceptAllButton")}</Button>
 				{Array.from({ length: 2 }).map((_, index) => (
 					// oxlint-disable-next-line react/no-array-index-key

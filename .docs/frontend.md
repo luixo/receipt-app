@@ -46,7 +46,7 @@ The second argument to `suspendedFallback` must be a structural skeleton — not
 ## Styling
 
 - Styling is done via Tailwind (through Uniwind to apply to both web and native).
-- Breakpoints are non-standard: `xs=320`, `sm=480`, `md=768`, `lg=1024`, `xl=1240` (defined in `global.css`). Prefer using responsive prefixes in `className`; reach for `useMediaSize` only when programmatic logic is needed.
+- For sizes use only spacing tokens you can find in `packages/app/global.css`, if want to use hard-coded value - ask user to validate.
 
 ## i18n
 

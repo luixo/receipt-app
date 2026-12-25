@@ -42,27 +42,27 @@ const PeerDebtPreviewShape: React.FC<
 		testID="peer-debt-preview"
 		{...props}
 	>
-		<View className="flex-1 flex-row gap-2 p-3 sm:p-2">
+		<View className="flex-1 flex-row gap-xs p-inset-sm sm:p-inset-xs">
 			{startContent}
 			<View className="flex-2">{amount}</View>
 			<View className="flex-2">{timestamp}</View>
 			<View className="flex-1 empty:hidden">{synced}</View>
 			<View className="hidden flex-3 sm:flex">{note}</View>
 		</View>
-		<View className="p-3 pb-5 sm:hidden">{note}</View>
+		<View className="p-inset-sm pb-inset-md sm:hidden">{note}</View>
 	</View>
 );
 
 export const PeerDebtPreviewSkeleton = () => (
 	<PeerDebtPreviewShape
 		startContent={
-			<View className="size-6 shrink-0">
+			<View className="size-icon shrink-0">
 				<Checkbox isDisabled variant="secondary" />
 			</View>
 		}
 		amount={<Skeleton className="h-6 w-16 rounded-sm" />}
 		timestamp={<Skeleton className="h-6 w-24 rounded-sm" />}
-		synced={<Skeleton className="size-6 rounded-sm" />}
+		synced={<Skeleton className="size-icon rounded-sm" />}
 		note={<Skeleton className="h-6 w-32 rounded-sm" />}
 	/>
 );
@@ -103,13 +103,13 @@ export const PeerDebtPreview = suspendedFallback<{
 				to="/debts/$id"
 				params={{ id: debt.id }}
 				className={cn(
-					"overflow-hidden py-2 text-foreground first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
+					"overflow-hidden py-inset-xs text-foreground first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
 					isSelected ? "bg-accent/20" : "",
 				)}
 			>
 				<PeerDebtPreviewShape
 					startContent={
-						<View className="size-6 shrink-0">
+						<View className="size-icon shrink-0">
 							<Checkbox
 								isSelected={isSelected}
 								onValueChange={isRemoving ? undefined : onValueChange}

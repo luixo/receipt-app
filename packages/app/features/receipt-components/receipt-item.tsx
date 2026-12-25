@@ -77,11 +77,11 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 	return (
 		<View ref={ref} testID="receipt-item">
 			<Card
-				headerClassName="flex flex-col items-start justify-between gap-2"
+				headerClassName="flex flex-col items-start justify-between gap-xs"
 				header={
 					<>
-						<View className="flex w-full flex-row justify-between gap-4">
-							<View className="flex flex-row items-center gap-4">
+						<View className="flex w-full flex-row justify-between gap-md">
+							<View className="flex flex-row items-center gap-md">
 								<ReceiptItemNameInput
 									item={item}
 									isDisabled={isRemovalPending}
@@ -107,7 +107,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 								/>
 							) : null}
 						</View>
-						<View className="flex-row flex-wrap items-center gap-2">
+						<View className="flex-row flex-wrap items-center gap-xs">
 							<ReceiptItemPriceInput
 								item={item}
 								isDisabled={isRemovalPending}
@@ -131,12 +131,15 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 						</View>
 					</>
 				}
-				bodyClassName="gap-2"
+				bodyClassName="gap-xs"
 			>
 				{canEdit ? (
-					<View className="flex w-full flex-1 flex-col items-center justify-stretch self-end sm:flex-row sm:justify-between sm:gap-4">
+					<View className="flex w-full flex-1 flex-col items-center justify-stretch self-end sm:flex-row sm:justify-between sm:gap-md">
 						<ReceiptItemPayers item={item} className="sm:w-[40%]" />
-						<Icon name="arrow-right" className="size-9 rotate-90 sm:rotate-0" />
+						<Icon
+							name="arrow-right"
+							className="size-icon-xl rotate-90 sm:rotate-0"
+						/>
 						<ReceiptItemConsumers item={item} className="sm:w-[40%]" />
 					</View>
 				) : null}
@@ -159,13 +162,13 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 							return (
 								<View
 									key={consumer.peerId}
-									className="items-start justify-between gap-2 sm:gap-4 min-[500px]:flex-row"
+									className="items-start justify-between gap-xs sm:gap-md min-[500px]:flex-row"
 								>
 									<LoadablePeer
 										id={matchedParticipant.peerId}
 										foreign={!isOwner}
 									/>
-									<View className="flex-row gap-2 self-end">
+									<View className="flex-row gap-xs self-end">
 										<ReceiptItemConsumerInput
 											consumer={consumer}
 											item={item}
@@ -189,10 +192,10 @@ export const ReceiptItemSkeleton: React.FC = () => {
 	return (
 		<Card
 			header={<Skeleton className="h-7 w-24 rounded-md" />}
-			headerClassName="justify-between gap-4"
-			bodyClassName="gap-2"
+			headerClassName="justify-between gap-md"
+			bodyClassName="gap-xs"
 		>
-			<View className="flex-row items-center gap-2">
+			<View className="flex-row items-center gap-xs">
 				<Trans
 					t={t}
 					i18nKey="item.skeletonAmount"
@@ -205,10 +208,10 @@ export const ReceiptItemSkeleton: React.FC = () => {
 			{consumersSkeletonItems.map((index) => (
 				<View
 					key={index}
-					className="items-start justify-between gap-2 sm:gap-4 min-[500px]:flex-row"
+					className="items-start justify-between gap-xs sm:gap-md min-[500px]:flex-row"
 				>
 					<SkeletonPeer />
-					<View className="flex-row gap-2 self-end">
+					<View className="flex-row gap-xs self-end">
 						<Trans
 							t={t}
 							i18nKey="item.consumer.skeletonAmount"

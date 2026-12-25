@@ -20,11 +20,11 @@ export const PageHeader: React.FC<Props> = ({
 	children,
 	...props
 }) => (
-	<View className="flex-row flex-wrap justify-between gap-4">
+	<View className="flex-row flex-wrap justify-between gap-md">
 		<View
 			className={cn(
-				"flex-1 flex-row items-center gap-4",
-				endContent && "max-sm:gap-2",
+				"flex-1 flex-row items-center gap-md",
+				endContent && "max-sm:gap-xs",
 			)}
 			{...props}
 		>
@@ -40,7 +40,7 @@ export const PageHeader: React.FC<Props> = ({
 			{endContent}
 		</View>
 		<View
-			className="ml-auto shrink-0 flex-row gap-2 self-end"
+			className="ml-auto shrink-0 flex-row gap-xs self-end"
 			testID="header-aside"
 		>
 			{aside}

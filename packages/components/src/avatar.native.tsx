@@ -48,7 +48,7 @@ export const Avatar: React.FC<Props> = ({
 	return (
 		<AvatarRaw
 			size={contextSize}
-			className={cn(className, avatarGroupContext ? "-ml-2" : undefined)}
+			className={cn(className, avatarGroupContext ? "-ml-xs" : undefined)}
 			alt={image?.alt ?? ""}
 			onLayout={(event) => {
 				setActualSize(
@@ -94,7 +94,7 @@ export const AvatarGroup: React.FC<GroupProps> = ({
 	const childrenCount = React.Children.count(children);
 	const sizeMemo = React.useMemo(() => ({ size }), [size]);
 	return (
-		<View className="ml-2 flex flex-row">
+		<View className="ml-xs flex flex-row">
 			<AvatarGroupProvider value={sizeMemo}>
 				{/* oxlint-disable-next-line react/no-react-children */}
 				{React.Children.map(children, (child, index) =>

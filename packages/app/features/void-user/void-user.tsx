@@ -43,7 +43,7 @@ export const VoidUser: React.FC<Props> = ({ token }) => {
 	return (
 		<>
 			<Text variant="h3">{t("confirmation.question")}</Text>
-			<View className="flex-row gap-2">
+			<View className="flex-row gap-xs">
 				<Button
 					className="flex-1"
 					onPress={voidUser}

@@ -23,7 +23,7 @@ export const SkeletonAddReceiptItemController = () => {
 				t={t}
 				i18nKey="add.addItemButton"
 				components={{
-					icon: <Icon name="add" className="size-6" />,
+					icon: <Icon name="add" className="size-icon" />,
 					text: <Text />,
 				}}
 			/>
@@ -50,7 +50,7 @@ const AddReceiptItemController: React.FC = () => {
 				t={t}
 				i18nKey="add.addItemButton"
 				components={{
-					icon: <Icon name="add" className="size-6" />,
+					icon: <Icon name="add" className="size-icon" />,
 					text: <Text />,
 				}}
 			/>
@@ -70,14 +70,14 @@ export const ReceiptItems: React.FC = () => {
 	);
 	if (items.length === 0) {
 		return (
-			<View className="gap-4" testID="receipt-items">
+			<View className="gap-md" testID="receipt-items">
 				<AddReceiptItemController />
 				<>{emptyReceiptElement}</>
 			</View>
 		);
 	}
 	return (
-		<View className="gap-4" testID="receipt-items">
+		<View className="gap-md" testID="receipt-items">
 			<AddReceiptItemController />
 			<ReceiptEmptyItems itemsRef={itemsRef} />
 			{sortedItems.map((item) => (

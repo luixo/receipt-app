@@ -11,9 +11,9 @@ import { getPaginationItems } from "./pagination.base";
 
 const pagination = tv({
 	slots: {
-		base: "overflow-x-scroll p-2.5",
-		wrapper: "flex flex-row gap-1 rounded-md",
-		item: "box-border flex h-10 min-w-10 items-center justify-center truncate rounded-md border-2 border-default bg-transparent text-foreground shadow-xs",
+		base: "overflow-x-scroll p-inset-xs",
+		wrapper: "flex flex-row gap-2xs rounded-md",
+		item: "box-border flex h-10 min-w-10 items-center justify-center truncate rounded-md border-(length:--stroke-strong) border-default bg-transparent text-foreground shadow-xs",
 	},
 	variants: {
 		isDisabled: {
@@ -46,12 +46,14 @@ export const Pagination: React.FC<Props> = (props) => {
 						{type === "page" ? (
 							<Text>{target}</Text>
 						) : type === "jump" ? (
-							<Icon name="ellipsis" className="size-4" />
+							<Icon name="ellipsis" className="size-icon-sm" />
 						) : (
 							<Icon
 								name="chevron-down"
 								className={
-									type === "previous" ? "size-4 rotate-90" : "size-4 -rotate-90"
+									type === "previous"
+										? "size-icon-sm rotate-90"
+										: "size-icon-sm -rotate-90"
 								}
 							/>
 						)}

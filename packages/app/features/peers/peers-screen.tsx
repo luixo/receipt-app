@@ -20,7 +20,7 @@ export const PeersScreen = () => {
 	return (
 		<>
 			<PageHeader
-				startContent={<Icon name="users" className="size-9" />}
+				startContent={<Icon name="users" className="size-icon-xl" />}
 				aside={
 					<>
 						<ButtonLink
@@ -29,7 +29,7 @@ export const PeersScreen = () => {
 							variant="outline"
 							isIconOnly
 						>
-							<Icon name="add" className="size-6" />
+							<Icon name="add" className="size-icon" />
 						</ButtonLink>
 						<ConnectionIntentionsBadge>
 							<ButtonLink
@@ -39,7 +39,7 @@ export const PeersScreen = () => {
 								variant="outline"
 								isIconOnly
 							>
-								<Icon name="link" className="size-6" />
+								<Icon name="link" className="size-icon" />
 							</ButtonLink>
 						</ConnectionIntentionsBadge>
 					</>

@@ -12,7 +12,7 @@ import { cn } from "~components/utils";
 import { View } from "~components/view";
 
 export const skeletonReceiptPreviewSyncIcon = (
-	<Skeleton className="size-6 rounded-sm" />
+	<Skeleton className="size-icon rounded-sm" />
 );
 
 const statusColors = {
@@ -30,7 +30,7 @@ const SyncStatus: React.FC<{ type: keyof typeof statusColors }> = ({
 		<View role="img" aria-label={t(`receipt.syncStatus.${type}`)}>
 			<Icon
 				name={type === "synced" ? "sync" : "unsync"}
-				className={cn("size-6", statusColors[type])}
+				className={cn("size-icon", statusColors[type])}
 			/>
 		</View>
 	);

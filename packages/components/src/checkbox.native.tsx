@@ -20,7 +20,7 @@ export const Checkbox: React.FC<Props> = ({
 	isSelected = false,
 }) => (
 	<View
-		className="flex flex-row items-center gap-2"
+		className="flex flex-row items-center gap-xs"
 		onPress={
 			isDisabled
 				? undefined

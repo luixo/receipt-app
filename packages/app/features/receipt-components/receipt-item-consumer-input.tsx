@@ -129,7 +129,9 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 							totalParts,
 						})}
 					</Text>
-					<View className="absolute top-1 right-1">{updateElement}</View>
+					<View className="absolute top-inset-2xs right-inset-2xs">
+						{updateElement}
+					</View>
 				</>
 			)}
 		</form.Subscribe>
@@ -180,7 +182,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 			onPress={setEditing}
 			isDisabled={isDisabled}
 			isIconOnly
-			className="w-auto min-w-16 px-2"
+			className="w-auto min-w-16 px-inset-xs"
 		>
 			{readOnlyComponent}
 		</Button>,

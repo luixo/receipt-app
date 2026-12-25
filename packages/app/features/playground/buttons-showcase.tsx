@@ -25,37 +25,37 @@ const ButtonExample = () => {
 	const countPress = () => setPresses((count) => count + 1);
 	return (
 		<>
-			<View className="flex flex-row flex-wrap gap-2">
+			<View className="flex flex-row flex-wrap gap-xs">
 				{buttonVariants.map((variant) => (
 					<Button key={variant} variant={variant} onPress={countPress}>
 						{variant}
 					</Button>
 				))}
 			</View>
-			<View className="flex-row flex-wrap items-center gap-2">
+			<View className="flex-row flex-wrap items-center gap-xs">
 				{(["sm", "md", "lg"] as const).map((size) => (
 					<Button key={size} size={size} onPress={countPress}>
 						{size}
 					</Button>
 				))}
 			</View>
-			<View className="flex-row flex-wrap items-center gap-2">
+			<View className="flex-row flex-wrap items-center gap-xs">
 				<Button
 					isIconOnly
 					variant="outline"
 					aria-label="Edit"
 					onPress={countPress}
 				>
-					<Icon name="pencil" className="size-5" />
+					<Icon name="pencil" className="size-icon-md" />
 				</Button>
 				<Button
-					startContent={<Icon name="plus" className="size-5" />}
+					startContent={<Icon name="plus" className="size-icon-md" />}
 					onPress={countPress}
 				>
 					Add
 				</Button>
 				<Button
-					endContent={<Icon name="arrow-right" className="size-5" />}
+					endContent={<Icon name="arrow-right" className="size-icon-md" />}
 					onPress={countPress}
 				>
 					Next
@@ -64,11 +64,11 @@ const ButtonExample = () => {
 			<Button fullWidth variant="secondary" onPress={countPress}>
 				Full width
 			</Button>
-			<View className="flex flex-row flex-wrap gap-2">
+			<View className="flex flex-row flex-wrap gap-xs">
 				<Button isDisabled>Disabled</Button>
 				<Button isPending>Loading</Button>
 				<Button isPending isIconOnly aria-label="Syncing">
-					<Icon name="sync" className="size-5" />
+					<Icon name="sync" className="size-icon-md" />
 				</Button>
 			</View>
 			<Text variant="body-sm">Presses: {presses}</Text>
@@ -80,7 +80,7 @@ const ButtonGroupExample = () => (
 	<>
 		{(["primary", "secondary", "outline", "ghost", "danger"] as const).map(
 			(variant) => (
-				<View key={variant} className="items-start gap-1">
+				<View key={variant} className="items-start gap-2xs">
 					<Text variant="body-sm">
 						{variant === "danger" ? "danger (disabled)" : variant}
 					</Text>
@@ -123,7 +123,7 @@ const RemoveButtonExample = () => {
 	const onRemove = () => setRemoved((count) => count + 1);
 	return (
 		<>
-			<View className="flex-row flex-wrap gap-2">
+			<View className="flex-row flex-wrap gap-xs">
 				<RemoveButton
 					mutation={{ isPending: false }}
 					onRemove={onRemove}

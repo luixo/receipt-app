@@ -30,7 +30,7 @@ export const SkeletonPeersSuggest: React.FC<
 > = ({ wrapperProps }) => {
 	const { t } = useTranslation("default");
 	return (
-		<View className="items-start gap-4" {...wrapperProps}>
+		<View className="items-start gap-md" {...wrapperProps}>
 			<SkeletonInput label={t("components.peersSuggest.label")} />
 		</View>
 	);
@@ -269,10 +269,10 @@ export const PeersSuggest: React.FC<Props> = ({
 							}
 							avatarProps={{
 								size: "sm",
-								className: "border-surface border",
+								className: "border-surface border-(length:--border-width)",
 								fallback: (
 									<View className="size-full items-center justify-center">
-										<Icon name="plus" className="size-4" />
+										<Icon name="plus" className="size-icon-sm" />
 									</View>
 								),
 							}}
@@ -286,7 +286,7 @@ export const PeersSuggest: React.FC<Props> = ({
 	return (
 		<View
 			testID="peers-suggest"
-			className="items-start gap-4"
+			className="items-start gap-md"
 			{...wrapperProps}
 		>
 			{selectedPeerIds.length === 0 || multiselect ? (
@@ -317,7 +317,7 @@ export const PeersSuggest: React.FC<Props> = ({
 							className={value ? "rounded-full" : "hidden rounded-full"}
 							onPress={openAddPeer}
 						>
-							<Icon name="plus" className="size-6" />
+							<Icon name="plus" className="size-icon" />
 						</Button>
 					}
 					{...props}

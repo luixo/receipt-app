@@ -160,7 +160,7 @@ const PeerPublicNameInput = suspendedFallback<PublicNameProps>(
 						mutation={updatePeerMutation}
 						isDisabled={isLoading}
 						endContent={
-							<View className="flex gap-2">
+							<View className="flex gap-xs">
 								{peer.publicName === (field.state.value ?? undefined) ? null : (
 									<form.Subscribe selector={(state) => state.canSubmit}>
 										{(canSubmit) => (
@@ -186,7 +186,7 @@ const PeerPublicNameInput = suspendedFallback<PublicNameProps>(
 										}}
 										isIconOnly
 									>
-										<Icon name="trash" className="size-6" />
+										<Icon name="trash" className="size-icon" />
 									</Button>
 								)}
 							</View>

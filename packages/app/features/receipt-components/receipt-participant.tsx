@@ -253,10 +253,10 @@ export const ReceiptParticipant: React.FC<Props> = ({
 						) : null
 					}
 					title={
-						<View className="flex-1 flex-col items-start justify-between gap-2 sm:flex-row">
-							<View className="flex max-w-full shrink flex-row items-center gap-1 wrap-anywhere">
+						<View className="flex-1 flex-col items-start justify-between gap-xs sm:flex-row">
+							<View className="flex max-w-full shrink flex-row items-center gap-2xs wrap-anywhere">
 								{currentPart ? (
-									<Icon name="money" className="size-6 text-accent" />
+									<Icon name="money" className="size-icon text-accent" />
 								) : null}
 								<LoadablePeer
 									className={
@@ -305,9 +305,9 @@ export const ReceiptParticipant: React.FC<Props> = ({
 						</View>
 					}
 				>
-					<View className="flex gap-3">
-						<View className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-							<View className="flex flex-row items-center gap-2">
+					<View className="flex gap-sm">
+						<View className="flex flex-col justify-between gap-md sm:flex-row sm:items-center">
+							<View className="flex flex-row items-center gap-xs">
 								<form.Subscribe selector={(state) => state.values.value}>
 									{(currentValue) =>
 										currentValue === 0 ? (
@@ -352,13 +352,13 @@ export const ReceiptParticipant: React.FC<Props> = ({
 																continuousMutations
 																fractionDigits={partSchemaDecimal}
 																endContent={
-																	<View className="flex flex-row items-center gap-1">
+																	<View className="flex flex-row items-center gap-2xs">
 																		<Text className="shrink-0 self-center">
 																			{t("participant.form.payerPart.postfix", {
 																				parts: totalPayParts,
 																			})}
 																		</Text>
-																		<View className="absolute -top-1 -right-2">
+																		<View className="absolute -top-inset-2xs -right-inset-xs">
 																			{updateElement}
 																		</View>
 																	</View>
@@ -373,13 +373,13 @@ export const ReceiptParticipant: React.FC<Props> = ({
 									}
 								</form.Subscribe>
 							</View>
-							<View className="flex flex-row items-center gap-2 self-end">
+							<View className="flex flex-row items-center gap-xs self-end">
 								{renderParticipantActions(participant)}
 								<ReceiptParticipantRoleInput participant={participant} />
 							</View>
 						</View>
 						{currentPart && items.length !== 0 ? <Divider /> : null}
-						<View className="flex flex-col gap-3">
+						<View className="flex flex-col gap-sm">
 							{currentPart && items.length !== 0 ? (
 								<Text className="text-accent">
 									{t("participant.payerPart", {

@@ -62,7 +62,7 @@ const ModalExample = () => {
 const OverlayExample = () => {
 	const [loading, setLoading] = React.useState(false);
 	return (
-		<View className="gap-4">
+		<View className="gap-md">
 			<Overlay overlay={loading ? <Spinner size="lg" /> : null}>
 				<Card>
 					<Text>Overlay target</Text>
@@ -128,7 +128,7 @@ const ConfirmDialogExample = () => {
 };
 
 const SpinnerExample = () => (
-	<View className="flex flex-row items-center gap-3">
+	<View className="flex flex-row items-center gap-sm">
 		{(["sm", "md", "lg"] as const).map((size) => (
 			<Spinner key={size} size={size} />
 		))}

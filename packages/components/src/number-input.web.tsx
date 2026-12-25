@@ -148,7 +148,7 @@ export const NumberInput: React.FC<Props> = ({
 			<ButtonContext value={null}>
 				<NumberField.Group className="flex flex-row">
 					{props.startContent ? (
-						<View className="flex-row items-center gap-2 px-2">
+						<View className="flex-row items-center gap-xs px-inset-xs">
 							{props.startContent}
 						</View>
 					) : null}
@@ -159,7 +159,7 @@ export const NumberInput: React.FC<Props> = ({
 						onKeyDown={(e) => onKeyPress?.(e.key)}
 					/>
 					{props.endContent ? (
-						<View className="flex-row items-center gap-2 px-2">
+						<View className="flex-row items-center gap-xs px-inset-xs">
 							{props.endContent}
 						</View>
 					) : null}

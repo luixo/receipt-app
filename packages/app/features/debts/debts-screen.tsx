@@ -23,7 +23,7 @@ export const DebtsScreen = () => {
 	return (
 		<>
 			<PageHeader
-				startContent={<Icon name="money" className="size-9" />}
+				startContent={<Icon name="money" className="size-icon-xl" />}
 				aside={
 					<>
 						<ButtonLink
@@ -32,7 +32,7 @@ export const DebtsScreen = () => {
 							variant="outline"
 							isIconOnly
 						>
-							<Icon name="transfer" className="size-6" />
+							<Icon name="transfer" className="size-icon" />
 						</ButtonLink>
 						<ButtonLink
 							to="/debts/add"
@@ -40,7 +40,7 @@ export const DebtsScreen = () => {
 							variant="outline"
 							isIconOnly
 						>
-							<Icon name="add" className="size-6" />
+							<Icon name="add" className="size-icon" />
 						</ButtonLink>
 						<DebtIntentionsBadge>
 							{({ amount }) => (
@@ -52,7 +52,7 @@ export const DebtsScreen = () => {
 									isDisabled={amount === 0}
 									isIconOnly
 								>
-									<Icon name="inbox" className="size-6" />
+									<Icon name="inbox" className="size-icon" />
 								</ButtonLink>
 							)}
 						</DebtIntentionsBadge>
@@ -63,7 +63,7 @@ export const DebtsScreen = () => {
 			</PageHeader>
 			<EmailVerificationCard />
 			<View className="items-center">
-				<AllDebtsGroup className="px-12" />
+				<AllDebtsGroup className="px-inset-2xl" />
 				<View className="absolute right-0">
 					<ShowResolvedDebtsOption />
 				</View>

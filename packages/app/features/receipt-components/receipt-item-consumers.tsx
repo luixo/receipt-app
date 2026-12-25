@@ -90,7 +90,7 @@ export const ReceiptItemConsumers: React.FC<Props> = ({ item, className }) => {
 					.map((participant) => participant.peerId)
 					.filter(isNonNullish);
 				return (
-					<View className="flex-row items-center gap-2">
+					<View className="flex-row items-center gap-xs">
 						<AvatarGroup
 							className={canEdit ? "cursor-pointer" : undefined}
 							size="sm"

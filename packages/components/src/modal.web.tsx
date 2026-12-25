@@ -43,7 +43,7 @@ export const Modal: React.FC<Props> = ({
 							{header}
 						</ModalRaw.Header>
 					) : null}
-					<ModalRaw.Body className={cn("flex-col gap-3", bodyClassName)}>
+					<ModalRaw.Body className={cn("flex-col gap-sm", bodyClassName)}>
 						{children}
 					</ModalRaw.Body>
 					{closeButton ? <ModalRaw.CloseTrigger /> : null}

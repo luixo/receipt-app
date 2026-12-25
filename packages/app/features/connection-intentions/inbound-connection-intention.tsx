@@ -22,7 +22,7 @@ import { options as userConnectionsRejectOptions } from "~mutations/user-connect
 export const SkeletonInboundConnectionIntention = () => {
 	const { t } = useTranslation("peers");
 	return (
-		<View className="gap-2">
+		<View className="gap-xs">
 			<View className="flex flex-row justify-between">
 				<SkeletonInput
 					className="max-w-xs"
@@ -95,7 +95,7 @@ export const InboundConnectionIntention: React.FC<Props> = ({ intention }) => {
 	const isLoading =
 		acceptConnectionMutation.isPending || rejectConnectionMutation.isPending;
 	return (
-		<View testID="inbound-connection-intention" className="gap-2">
+		<View testID="inbound-connection-intention" className="gap-xs">
 			<View className="flex flex-row justify-between">
 				<Input
 					isReadOnly

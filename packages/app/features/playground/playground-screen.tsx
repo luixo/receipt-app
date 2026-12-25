@@ -38,7 +38,7 @@ const renderShowcase = <T extends ShowcaseTab>(tab: T) => {
 			<View
 				key={name}
 				testID={`showcase-section-${name}`}
-				className="min-w-0 shrink grow basis-64 gap-2"
+				className="min-w-0 shrink grow basis-64 gap-xs"
 			>
 				<Text variant="h3" className="text-sm font-semibold text-muted">
 					{name}
@@ -52,23 +52,23 @@ const renderShowcase = <T extends ShowcaseTab>(tab: T) => {
 		<View
 			key={title}
 			testID={`showcase-group-${title}`}
-			className="gap-4 rounded-2xl border border-border p-3 sm:p-4"
+			className="gap-md rounded-2xl border-(length:--border-width) border-border p-inset-sm sm:p-inset-md"
 		>
 			<Text variant="h2" className="text-xl">
 				{title}
 			</Text>
-			<View className="flex-row flex-wrap gap-4">
+			<View className="flex-row flex-wrap gap-md">
 				{sections.map(renderSection)}
 			</View>
 		</View>
 	);
 
-	return <View className="gap-6">{showcases[tab].map(renderGroup)}</View>;
+	return <View className="gap-lg">{showcases[tab].map(renderGroup)}</View>;
 };
 
 export const PlaygroundScreen = () => (
-	<View className="gap-4">
-		<View className="flex-row items-center justify-between gap-4">
+	<View className="gap-md">
+		<View className="flex-row items-center justify-between gap-md">
 			<Text variant="h1" className="shrink text-3xl">
 				Playground
 			</Text>

@@ -30,7 +30,7 @@ export const AddPeerModal: React.FC<Props> = ({
 			header={
 				<Text className="text-xl">{t("components.addPeerModal.title")}</Text>
 			}
-			bodyClassName="flex flex-col gap-4 py-6"
+			bodyClassName="flex flex-col gap-md py-inset-lg"
 		>
 			<AddPeerForm
 				key={initialValue}

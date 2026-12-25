@@ -54,32 +54,34 @@ const ReceiptPreviewShape: React.FC<
 			testID="receipt-preview"
 			{...props}
 		>
-			<View className="flex-row justify-between gap-2">
-				<View className="flex-row gap-2">
+			<View className="flex-row justify-between gap-xs">
+				<View className="flex-row gap-xs">
 					<View className="items-center justify-center">
 						{checkboxComponent}
 					</View>
-					<View className="min-w-0 truncate overflow-hidden p-2">{title}</View>
+					<View className="min-w-0 truncate overflow-hidden p-inset-xs">
+						{title}
+					</View>
 					<Tooltip
 						content={infoTooltip}
 						isDisabled={!hasInfoTooltip}
-						className="box-content flex p-2"
+						className="box-content flex p-inset-xs"
 						skipMobile
 					>
 						<Icon
 							name="info"
 							className={cn(
-								"size-6 cursor-pointer self-center text-accent opacity-75",
+								"size-icon cursor-pointer self-center text-accent opacity-75",
 								{ hidden: !hasInfoTooltip },
 							)}
 						/>
 					</Tooltip>
 				</View>
-				<View className="flex-row gap-2">
-					<View className="flex-row justify-end self-center p-2 text-right">
+				<View className="flex-row gap-xs">
+					<View className="flex-row justify-end self-center p-inset-xs text-right">
 						{sum}
 					</View>
-					<View className="hidden flex-row items-center justify-center p-2 sm:flex">
+					<View className="hidden flex-row items-center justify-center p-inset-xs sm:flex">
 						{icon}
 					</View>
 				</View>
@@ -91,7 +93,7 @@ const ReceiptPreviewShape: React.FC<
 export const ReceiptPreviewSkeleton = () => (
 	<ReceiptPreviewShape
 		title={
-			<View className="flex flex-col items-start gap-1">
+			<View className="flex flex-col items-start gap-2xs">
 				<Skeleton className="h-5 w-48 rounded-sm" />
 				<Skeleton className="h-4 w-14 rounded-sm" />
 			</View>
@@ -136,7 +138,7 @@ export const ReceiptPreview = suspendedFallback<{
 		);
 		const title = (
 			<>
-				<View className="flex flex-row items-center gap-2">
+				<View className="flex flex-row items-center gap-xs">
 					<Tooltip
 						content={t("receipt.emptyItems", { amount: emptyItems.length })}
 						isDisabled={emptyItems.length === 0}
@@ -156,7 +158,9 @@ export const ReceiptPreview = suspendedFallback<{
 							)}
 						</Badge>
 					</Tooltip>
-					{isOwner ? <Icon name="key" className="size-3 text-accent" /> : null}
+					{isOwner ? (
+						<Icon name="key" className="size-icon-xs text-accent" />
+					) : null}
 				</View>
 				<Text className="text-xs text-muted">
 					{formatPlainDate(receipt.issued)}
