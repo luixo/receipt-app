@@ -1,6 +1,7 @@
 {
 	"theme": {
 		"label": "Theme",
+		"toggleMode": "Toggle dark mode",
 		"regular": "Regular",
 		"decker": "Decker",
 		"macpaint": "MacPaint"

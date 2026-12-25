@@ -15,7 +15,9 @@ test(
 			await page.getByRole("button", { name }).click();
 			await expectScreenshotWithSchemes(name, {
 				noStickyMenuMask: true,
-				pixelsPreset: "shell",
+				// The shell stays yellow; wait for the panel to change modes.
+				pixelsPreset: "retroPanel",
+				shift: [16, 64],
 			});
 		}
 	},

@@ -17,6 +17,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { useTranslation } from "react-i18next";
 import { fromEntries, keys, omit } from "remeda";
 
+import { ColorModeSwitch } from "~app/components/color-mode-switch";
 import type { LinksContextType } from "~app/contexts/links-context";
 import { LinksContext } from "~app/contexts/links-context";
 import { useColorModes } from "~app/hooks/use-color-modes";
@@ -102,11 +103,16 @@ const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 							onClick={() => {
 								void setTheme(name);
 							}}
-							className="cursor-pointer rounded-md px-3 py-1 text-xs font-semibold hover:bg-default aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+							className="cursor-pointer rounded-md px-2 py-1 text-xs font-semibold hover:bg-default aria-pressed:bg-accent aria-pressed:text-accent-foreground sm:px-3"
 						>
 							{t(`theme.${name}`)}
 						</button>
 					))}
+					<ColorModeSwitch
+						testID="theme-picker-mode"
+						label={t("theme.toggleMode")}
+						className="size-7 min-w-7"
+					/>
 				</fieldset>
 				<main className="font-sans">{children}</main>
 				<Scripts />

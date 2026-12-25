@@ -1,6 +1,7 @@
 {
 	"theme": {
 		"label": "Тема",
+		"toggleMode": "Переключить тёмный режим",
 		"regular": "Обычная",
 		"decker": "Decker",
 		"macpaint": "MacPaint"

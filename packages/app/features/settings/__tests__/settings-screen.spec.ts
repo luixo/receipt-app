@@ -23,18 +23,25 @@ test("Theme picker preserves the selection on reload", async ({
 	await page.navigate({ to: "/settings" });
 	const picker = page.getByRole("group", { name: "Theme" });
 	const regular = picker.getByRole("button", { name: "Regular" });
+	const toggle = picker.getByRole("button", { name: "Toggle dark mode" });
+	const panel = page.getByRole("main");
+	await page.emulateMedia({ colorScheme: "light" });
 	await expect(regular).toHaveAttribute("aria-pressed", "true");
+	await toggle.click();
 	for (const name of ["Decker", "MacPaint"]) {
 		const button = picker.getByRole("button", { name });
 		await button.click();
 		await expect(button).toHaveAttribute("aria-pressed", "true");
 		await page.reload();
 		await expect(button).toHaveAttribute("aria-pressed", "true");
+		await expect(panel).toHaveCSS("background-color", "rgb(16, 16, 16)");
 		await expect(page.locator("body")).toHaveCSS(
 			"background-color",
 			"rgb(255, 203, 33)",
 		);
 	}
+	await toggle.click();
+	await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
 	await regular.click();
 	await expect(page.locator("html")).not.toHaveAttribute("data-skin");
 });

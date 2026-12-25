@@ -1,47 +1,51 @@
 html[data-skin] {
 	color-scheme: light;
+	&.dark {
+		color-scheme: dark;
+	}
 	--shell: #ffcb21;
-	--foreground: #101010;
-	--background: white;
+	--foreground: light-dark(#101010, #fafafa);
+	--background: light-dark(white, #101010);
+	--line: light-dark(black, white);
 	--accent: var(--foreground);
-	--accent-foreground: white;
+	--accent-foreground: var(--background);
 	--focus: var(--foreground);
 	--border: var(--foreground);
 	--separator: var(--foreground);
-	--muted: #555;
-	--default: #eee;
+	--muted: light-dark(#555, #bbb);
+	--default: light-dark(#eee, #333);
 	--default-foreground: var(--foreground);
-	--surface: white;
+	--surface: var(--background);
 	--surface-foreground: var(--foreground);
-	--surface-secondary: #f5f5f5;
+	--surface-secondary: light-dark(#f5f5f5, #202020);
 	--surface-secondary-foreground: var(--foreground);
-	--surface-tertiary: #ddd;
+	--surface-tertiary: light-dark(#ddd, #383838);
 	--surface-tertiary-foreground: var(--foreground);
-	--overlay: white;
+	--overlay: var(--background);
 	--overlay-foreground: var(--foreground);
-	--segment: white;
+	--segment: var(--background);
 	--segment-foreground: var(--foreground);
-	--field-background: white;
+	--field-background: var(--background);
 	--field-border: var(--border);
 	--field-border-width: 2px;
 	--field-foreground: var(--foreground);
 	--field-placeholder: var(--muted);
 	--field-radius: var(--radius);
-	--surface-shadow: 0 0 0 1px black, var(--relief);
+	--surface-shadow: 0 0 0 1px var(--line), var(--relief);
 	--overlay-shadow: var(--surface-shadow);
 	--field-shadow: none;
 	--color-blue-500: var(--foreground);
 	/* Preserve the distinction between credit, debit and validation states. */
-	--success: #106046;
-	--danger: #a01830;
-	--warning: #875000;
-	--success-foreground: white;
-	--danger-foreground: white;
-	--warning-foreground: white;
+	--success: light-dark(#106046, #82e5b7);
+	--danger: light-dark(#a01830, #ff94a3);
+	--warning: light-dark(#875000, #ffcf63);
+	--success-foreground: var(--background);
+	--danger-foreground: var(--background);
+	--warning-foreground: var(--background);
 	--color-credit: var(--success);
 	--color-debit: var(--danger);
-	--color-credit-foreground: white;
-	--color-debit-foreground: white;
+	--color-credit-foreground: var(--background);
+	--color-debit-foreground: var(--background);
 	--font-sans: ui-monospace, "Liberation Mono", monospace;
 	font-variant-numeric: tabular-nums;
 
@@ -83,8 +87,8 @@ html[data-skin] {
 			box-shadow: var(--relief);
 		}
 
-		button[aria-pressed="false"] {
-			background: white;
+		button:not([aria-pressed="true"]) {
+			background: var(--background);
 		}
 	}
 
@@ -106,7 +110,7 @@ html[data-skin] {
 
 		.text-blue-500 {
 			background: var(--foreground);
-			color: white;
+			color: var(--background);
 			border-radius: var(--radius);
 		}
 	}
@@ -115,20 +119,20 @@ html[data-skin] {
 html[data-skin="decker"] {
 	--radius: 6px;
 	--pattern: repeating-linear-gradient(black 0 1px, transparent 1px 3px);
-	--relief: 1px 1px white, 2px 2px black;
+	--relief: 1px 1px var(--background), 2px 2px var(--line);
 
 	main {
 		box-shadow:
-			2px 2px white,
-			4px 4px black,
-			6px 6px white,
-			8px 8px black;
+			2px 2px var(--background),
+			4px 4px var(--line),
+			6px 6px var(--background),
+			8px 8px var(--line);
 	}
 
 	.button--primary {
 		box-shadow:
-			0 0 0 2px white,
-			0 0 0 4px black;
+			0 0 0 2px var(--background),
+			0 0 0 4px var(--line);
 	}
 }
 
@@ -136,7 +140,7 @@ html[data-skin="macpaint"] {
 	--radius: 0px;
 	--pattern: repeating-conic-gradient(black 0 25%, transparent 0 50%) 0 0 / 4px
 		4px;
-	--relief: 3px 3px black;
+	--relief: 3px 3px var(--line);
 
 	.button--primary {
 		box-shadow: var(--relief);
@@ -149,6 +153,7 @@ html[data-skin="macpaint"] {
 		width: 0.65em;
 		height: 0.65em;
 		border: 2px solid;
-		background: var(--pattern);
+		background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%)
+			0 0 / 4px 4px;
 	}
 }
