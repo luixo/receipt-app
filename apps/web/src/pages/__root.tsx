@@ -34,6 +34,7 @@ import { searchParamsWithDefaults } from "~web/utils/navigation";
 import { captureSentryError } from "~web/utils/sentry";
 import { storage } from "~web/utils/storage";
 import { getStoreContext } from "~web/utils/store";
+import { getSsrTrpcFetch } from "~web/utils/trpc";
 
 const GlobalHooksComponent: React.FC = () => {
 	useStoreLocalSettings();
@@ -112,6 +113,7 @@ const RootComponent = () => {
 			// Don't batch requests when in tests - to evaluate pending / error states separately
 			useBatch: !data.isTest,
 			source: isServer ? "ssr" : "csr",
+			fetch: getSsrTrpcFetch(),
 			captureError: captureSentryError,
 			headers,
 		};

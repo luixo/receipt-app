@@ -9,15 +9,18 @@ import type { SuperJSONResult } from "superjson";
 import { assert, describe, expect, vi } from "vitest";
 import { z } from "zod";
 
+import { AUTH_COOKIE } from "~app/utils/auth";
 import { test } from "~tests/backend/utils/test";
 import { apiCookieNames } from "~utils/mocks";
 import { transformer } from "~utils/transformer";
 import type { FlattenObject, UnionToIntersection } from "~utils/types";
+import { router as appRouter } from "~web/handlers";
 import type { UnauthorizedContext } from "~web/handlers/context";
 import { t } from "~web/handlers/trpc";
 import { withTestServer } from "~web/handlers/utils.test";
 import { getServerRouteMethod } from "~web/pages/api/utils.test";
 import { baseLogger } from "~web/providers/server/logger";
+import { BOT_AUTH_HEADER } from "~web/utils/server/bot";
 
 import { Route } from "./$";
 
@@ -32,8 +35,8 @@ vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
 	proxyRequest: proxySpy,
 }));
 
-const POST = getServerRouteMethod(Route, "POST");
-const GET = getServerRouteMethod(Route, "GET");
+const post = getServerRouteMethod(Route, "POST");
+const get = getServerRouteMethod(Route, "GET");
 
 const handleWithError = (
 	ctx: UnauthorizedContext,
@@ -94,6 +97,7 @@ type Options<P extends keyof Procedures> = {
 	procedure: P;
 	method?: "GET" | "POST";
 	headers?: Record<string, string>;
+	ip?: string;
 	cookies?: Record<string, string>;
 	searchParams?: Record<string, string>;
 	signal?: AbortSignal;
@@ -105,6 +109,7 @@ const runRoute = async <K extends keyof Procedures>({
 	input,
 	method = "GET",
 	headers,
+	ip = faker.internet.ipv4(),
 	cookies = {},
 	searchParams,
 	signal,
@@ -118,18 +123,21 @@ const runRoute = async <K extends keyof Procedures>({
 			url.searchParams.set(key, value);
 		}
 	}
-	const response = await (method === "GET" ? GET : POST)({
+	const response = await (method === "GET" ? get : post)({
 		pathname: "/api/trpc/$",
-		request: new Request(url, {
-			method,
-			headers: {
-				...BASE_HEADERS,
-				cookie: stringifyCookie(cookies),
-				...headers,
-			},
-			body: method === "POST" && input ? serializeInput(input) : undefined,
-			signal,
-		}),
+		request: Object.assign(
+			new Request(url, {
+				method,
+				headers: {
+					...BASE_HEADERS,
+					cookie: stringifyCookie(cookies),
+					...headers,
+				},
+				body: method === "POST" && input ? serializeInput(input) : undefined,
+				signal,
+			}),
+			{ ip },
+		),
 		// @ts-expect-error This is a hack for tests
 		router,
 	});
@@ -157,6 +165,64 @@ const runRoute = async <K extends keyof Procedures>({
 };
 
 describe("tRPC endpoint", () => {
+	test.each(["auth.login", "resetPasswordIntentions.add"])(
+		"a batch cannot submit multiple %s attempts",
+		async (procedure) => {
+			const response = await post({
+				pathname: "/api/trpc/$",
+				request: Object.assign(
+					new Request(`http://localhost/${procedure},${procedure}?batch=1`, {
+						method: "POST",
+						headers: BASE_HEADERS,
+						body: "{}",
+					}),
+					{ ip: "192.0.2.3" },
+				),
+				// @ts-expect-error Test router override
+				router: appRouter,
+			});
+			const error = {
+				error: {
+					json: { message: "Send authentication requests individually." },
+				},
+			};
+			await expect(response.json()).resolves.toMatchObject([error, error]);
+		},
+	);
+
+	test("limits requests by socket IP across methods, invalid credentials and forwarded headers", async () => {
+		const query = (ip: string) =>
+			runRoute({
+				procedure: "query",
+				input: { name: "foo" },
+				ip,
+				headers: { "x-forwarded-for": faker.internet.ipv4() },
+			});
+		const ip = "192.0.2.1";
+		const responses = await Promise.all(
+			Array.from({ length: 9 }, () => query(ip)),
+		);
+		expect(responses.every(({ status }) => status === 200)).toBe(true);
+		const last = await runRoute({
+			procedure: "mutation",
+			method: "POST",
+			ip,
+			input: { name: "foo" },
+			cookies: { [AUTH_COOKIE]: "invalid" },
+		});
+		expect(last.json).toBe("mutation, foo");
+		const blocked = await runRoute({
+			procedure: "setHeader",
+			ip,
+			input: { name: "blocked" },
+			headers: { [BOT_AUTH_HEADER]: "invalid" },
+		});
+		expect(blocked.status).toBe(429);
+		expect(blocked.headers.get("retry-after")).toBe("5");
+		expect(blocked.headers.has("x-name")).toBe(false);
+		await expect(query("192.0.2.2")).resolves.toMatchObject({ status: 200 });
+	});
+
 	describe("error handling", () => {
 		test("errors are logged", async () => {
 			const errorMessage = faker.lorem.words();

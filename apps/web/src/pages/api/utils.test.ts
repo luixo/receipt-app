@@ -4,6 +4,7 @@ import type {
 	RouteConstraints,
 } from "@tanstack/react-router";
 import type { RouteMethod } from "@tanstack/react-start";
+import { requestHandler } from "@tanstack/react-start/server";
 import type { Route } from "@tanstack/router-core";
 import { assert } from "vitest";
 
@@ -59,21 +60,22 @@ export const getServerRouteMethod = <
 		pathname: TPath;
 		request: Request;
 		params: Expand<ResolveAllParamsFromParent<TParentRoute, TParams>>;
-	}) => {
-		const response = await method({
-			// oxlint-disable-next-line typescript/no-explicit-any typescript/no-unsafe-assignment
-			context: undefined as any,
-			next: () => {
-				throw new Error("Next function should not be run in tests!");
-			},
-			...props,
-		});
-		if (!response) {
-			throw new Error("Expected to have response in tests!");
-		}
-		if ("isNext" in response) {
-			throw new Error("Didn't expect to have isNext in tests!");
-		}
-		return response;
-	};
+	}) =>
+		requestHandler(async () => {
+			const response = await method({
+				// oxlint-disable-next-line typescript/no-explicit-any typescript/no-unsafe-assignment
+				context: undefined as any,
+				next: () => {
+					throw new Error("Next function should not be run in tests!");
+				},
+				...props,
+			});
+			if (!response) {
+				throw new Error("Expected to have response in tests!");
+			}
+			if ("isNext" in response) {
+				throw new Error("Didn't expect to have isNext in tests!");
+			}
+			return response;
+		})(props.request, {});
 };

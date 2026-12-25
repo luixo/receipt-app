@@ -2,15 +2,12 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
 import type { Register, RouteMethodHandlerFn } from "@tanstack/react-start";
 import { proxyRequest } from "@tanstack/react-start/server";
-import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
-import { DEFAULT_TRPC_ENDPOINT } from "~app/contexts/links-context";
 import { apiCookieNames } from "~utils/mocks";
 import { transformer } from "~utils/transformer";
-import { router } from "~web/handlers";
 import { env } from "~web/utils/env";
 import { getCookie } from "~web/utils/server/cookies";
-import { createServerContext } from "~web/utils/server/trpc";
+import { handleTrpcRequest } from "~web/utils/server/trpc-http";
 
 type Callback = RouteMethodHandlerFn<
 	Register,
@@ -86,27 +83,7 @@ const callback = async (
 			}),
 		});
 	}
-	return fetchRequestHandler({
-		endpoint: DEFAULT_TRPC_ENDPOINT,
-		req: request,
-		router,
-		createContext: (opts) => createServerContext(opts.req),
-		onError: ({ error, type, path, ctx }) => {
-			if (!ctx) {
-				return;
-			}
-			if (error.code === "UNAUTHORIZED" && path === "user.get") {
-				// Do not log an attempt to fetch the  user without a cookie
-				return;
-			}
-			ctx.logger.error(`[${error.code}] ${type} "${path}"`);
-		},
-		responseMeta: ({ ctx }) => ({
-			status: 200,
-			headers: ctx ? ctx.resHeaders : {},
-		}),
-		...getTestRequestHandlerProps(rest),
-	});
+	return handleTrpcRequest(request, getTestRequestHandlerProps(rest));
 };
 
 export const Route = createFileRoute("/api/trpc/$")({

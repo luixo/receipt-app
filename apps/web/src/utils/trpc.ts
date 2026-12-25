@@ -51,15 +51,31 @@ const getClientLinksParams = (
 };
 /* c8 ignore stop */
 
+// Run SSR batches in the incoming request's context so they keep the visitor's IP.
+// The test server proxies requests to the individual test's HTTP server.
+export const getSsrTrpcFetch = createIsomorphicFn().server(
+	(): GetLinksOptions["fetch"] =>
+		import.meta.env.MODE === "test"
+			? undefined
+			: async (url, init) => {
+					const { handleTrpcRequest } = await import("./server/trpc-http");
+					return handleTrpcRequest(new Request(url, init));
+				},
+);
+
 const getIsomorphicLinkParams = createIsomorphicFn()
 	.server((requestRaw: Request | null): GetLinksOptions => {
 		// oxlint-disable-next-line typescript/no-non-null-assertion
 		const request = requestRaw!;
-		return getServerLinksParams({
-			url: request.url,
-			source: "ssr-loader",
-			headers: fromEntries([...request.headers.entries()]),
-		});
+		return {
+			...getServerLinksParams({
+				url: request.url,
+				source: "ssr-loader",
+				headers: fromEntries([...request.headers.entries()]),
+			}),
+			fetch: getSsrTrpcFetch(),
+			useBatch: import.meta.env.MODE !== "test",
+		};
 	})
 	/* c8 ignore start */
 	.client((): GetLinksOptions => getClientLinksParams("csr-loader"));

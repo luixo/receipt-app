@@ -118,6 +118,7 @@ export const getLinks = ({
 				if (
 					error instanceof TRPCClientError &&
 					error.meta?.response instanceof Response &&
+					error.meta.response.status !== 429 &&
 					error.meta.response.status !== 200
 				) {
 					const transactionId = captureError(error);

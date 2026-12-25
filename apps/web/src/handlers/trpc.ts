@@ -30,8 +30,12 @@ import {
 } from "~web/utils/server/bot";
 import { getCookie, setCookie } from "~web/utils/server/cookies";
 
+type ProcedureContext = UnauthorizedContext & {
+	requestAuth?: Awaited<ReturnType<typeof getRequestAuth>> | TRPCError;
+};
+
 export const t = initTRPC
-	.context<UnauthorizedContext>()
+	.context<ProcedureContext>()
 	.meta<HandlerMeta>()
 	.create({
 		transformer,
@@ -332,7 +336,10 @@ const getBotAuth = async (ctx: UnauthorizedContext) => {
 	};
 };
 
-const getRequestAuth = async (ctx: UnauthorizedContext, path: string) => {
+export const getRequestAuth = async (
+	ctx: UnauthorizedContext,
+	path: string,
+) => {
 	if (ctx.reqHeaders.has(BOT_AUTH_HEADER)) {
 		return getBotAuth(ctx);
 	}
@@ -361,7 +368,10 @@ const getRequestAuth = async (ctx: UnauthorizedContext, path: string) => {
 
 export const authProcedure = unauthProcedure.use(
 	async ({ ctx, next, path }) => {
-		const authorization = await getRequestAuth(ctx, path);
+		const authorization = ctx.requestAuth ?? (await getRequestAuth(ctx, path));
+		if (authorization instanceof TRPCError) {
+			throw authorization;
+		}
 		return next({
 			ctx: {
 				...ctx,

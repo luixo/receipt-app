@@ -5,6 +5,7 @@ export const env = createEnv({
 	server: {
 		DATABASE_URL: z.url(),
 		CACHE_DATABASE_URL: z.url(),
+		TRUST_PROXY: z.stringbool().default(false),
 		ERA_API_KEY: z.string(),
 		EMAIL_SERVICE_ACTIVE: z.stringbool().default(false),
 		BACKEND_TESTING: z.stringbool().default(false),

@@ -77,4 +77,19 @@ describe("cleanup API handler", () => {
 			data: `Removed ${removedSessions} sessions and ${removedResetPasswordIntentions} reset password intentions`,
 		});
 	});
+
+	test("both cleanup procedures count as one request", async () => {
+		const ip = faker.internet.ipv4();
+		const cleanup = () =>
+			postMethod({
+				pathname: "/api/utils/cleanup",
+				request: Object.assign(new Request("http://example.com/"), { ip }),
+				params: {},
+			});
+		const allowed = await Promise.all(Array.from({ length: 10 }, cleanup));
+		expect(allowed.every(({ status }) => status === 200)).toBe(true);
+		const blocked = await cleanup();
+		expect(blocked.status).toBe(429);
+		expect(blocked.headers.get("retry-after")).toBe("5");
+	});
 });

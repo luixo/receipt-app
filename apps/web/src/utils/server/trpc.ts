@@ -60,14 +60,14 @@ export const createServerContext = (req: Request): UnauthorizedContext => {
 
 export const getLocalServerTrpcClient = <R extends AnyRouter = AppRouter>(
 	router: R,
-	req: Request,
+	ctx: UnauthorizedContext,
 ) =>
 	createTRPCClient<R>({
 		links: [
 			localLink({
 				router,
 				transformer,
-				createContext: () => Promise.resolve(createServerContext(req)),
+				createContext: () => Promise.resolve(ctx),
 			}),
 		],
 	});

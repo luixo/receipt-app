@@ -119,6 +119,7 @@
         "@sentry/tanstackstart-react": "^10.62.0",
         "@t3-oss/env-core": "catalog:",
         "@tanstack/devtools-vite": "^0.8.5",
+        "@tanstack/pacer-lite": "0.1.1",
         "@tanstack/react-devtools": "^0.10.9",
         "@tanstack/react-form-devtools": "^0.2.33",
         "@tanstack/react-query": "catalog:",

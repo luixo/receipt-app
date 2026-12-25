@@ -13,6 +13,7 @@ import {
 import { StartServer } from "@tanstack/react-start-server";
 import { createStartHandler, getRequest } from "@tanstack/react-start/server";
 import { createServerEntry } from "@tanstack/react-start/server-entry";
+import { TRPCClientError } from "@trpc/client";
 import ReactDOMServer from "react-dom/server";
 import { keys } from "remeda";
 
@@ -89,10 +90,24 @@ const renderServerStream: HandlerCallback<AnyRouter> = async ({
 			stream.cancel().catch(() => undefined);
 		},
 	});
+	let status: number = getSsrStatus(router);
+	if (status === 500) {
+		for (const { error } of router.state.matches) {
+			const response = error instanceof TRPCClientError && error.meta?.response;
+			if (response instanceof Response && response.status === 429) {
+				status = 429;
+				responseHeaders.set(
+					"Retry-After",
+					response.headers.get("Retry-After") ?? "60",
+				);
+				break;
+			}
+		}
+	}
 	return createSsrStreamResponse(
 		router,
 		new Response(responseStream, {
-			status: getSsrStatus(router),
+			status,
 			headers: responseHeaders,
 		}),
 	);
