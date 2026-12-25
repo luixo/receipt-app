@@ -96,8 +96,10 @@ const PeerDebtsGroupWithButtons = suspendedFallback<{
 			trpc.debts.getAllPeer.queryOptions({ peerId }),
 		);
 		const nonResolvedDebts = debts.items.filter((element) => element.sum !== 0);
+		const hasResolvedDebts = nonResolvedDebts.length < debts.items.length;
 		return (
-			<View className="flex-row items-center justify-center gap-4 px-16">
+			<View className="flex-row items-center justify-center gap-4">
+				{hasResolvedDebts ? <View className="flex-1" /> : null}
 				<PeerDebtsGroup peerId={peerId} />
 				{nonResolvedDebts.length === 0 ? null : (
 					<ButtonLink
@@ -109,9 +111,11 @@ const PeerDebtsGroupWithButtons = suspendedFallback<{
 						<Icon name="exchange" />
 					</ButtonLink>
 				)}
-				{nonResolvedDebts.length === debts.items.length ? null : (
-					<ShowResolvedDebtsOption className="absolute right-0" />
-				)}
+				{hasResolvedDebts ? (
+					<View className="min-w-12 flex-1 items-end web:min-w-min">
+						<ShowResolvedDebtsOption />
+					</View>
+				) : null}
 			</View>
 		);
 	},
