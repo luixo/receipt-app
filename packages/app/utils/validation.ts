@@ -3,7 +3,9 @@ import { zfd } from "zod-form-data";
 
 import type { CurrencyCode } from "~app/utils/currency";
 import { VALID_LOCALES, getValidLocale } from "~app/utils/locale";
+import { parseMinor } from "~app/utils/money";
 import type { PeerId, UserId } from "~db/ids";
+import { currencyDigits } from "~utils/currencies-2026-09";
 
 const constrainLength = (
 	schema: z.ZodString,
@@ -140,6 +142,27 @@ export const priceSchema = createNumberSchema({
 		value: 10 ** 15 - 1,
 	},
 });
+export const moneyInputSchema = (
+	code: CurrencyCode,
+	target: "price" | "debtAmount",
+	signed = false,
+) =>
+	z.string().transform((text, ctx) => {
+		const value = parseMinor(text, code);
+		if (value !== undefined && (signed || value > 0n)) {
+			return value;
+		}
+		ctx.addIssue({
+			code: "custom",
+			params: {
+				i18nKey:
+					value === 0n ? "validation.nonZero" : "validation.invalidMoney",
+				target: `validation.fields.${target}`,
+				decimals: currencyDigits(code),
+			},
+		});
+		return z.NEVER;
+	});
 export const quantitySchemaDecimal = 5;
 export const quantitySchema = createNumberSchema({
 	name: "validation.fields.quantity",

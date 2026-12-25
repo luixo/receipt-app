@@ -46,6 +46,7 @@
 		"maxLength": "Максимальная длина для {{target}} — {{amount}}",
 		"invalidEmail": "Неверный email адрес",
 		"maxDecimals": "{{target}}: не более {{decimals}} знаков после запятой",
+		"invalidMoney": "{{target}}: введите корректную сумму, не более {{decimals}} знаков после запятой",
 		"greaterThanZero": "{{target}}: значение должно быть больше 0",
 		"lessThan": "{{target}}: значение должно быть меньше {{maximum}}",
 		"nonZero": "{{target}}: значение не должно быть равно нулю",

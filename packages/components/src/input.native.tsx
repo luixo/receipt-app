@@ -131,6 +131,7 @@ const InnerInput = ({
 	type,
 	isClearable,
 	autoComplete,
+	inputMode,
 	onBlur,
 	onFocus,
 	autoFocus,
@@ -191,6 +192,7 @@ const InnerInput = ({
 								onPressIn={() => onPress?.()}
 								onKeyPress={(e) => onKeyPress?.(e.nativeEvent.key)}
 								autoComplete={autoComplete}
+								inputMode={inputMode}
 								autoFocus={autoFocus}
 								autoCapitalize={autoCapitalize}
 								variant={variant}
