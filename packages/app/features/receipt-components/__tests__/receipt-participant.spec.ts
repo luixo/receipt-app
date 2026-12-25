@@ -16,6 +16,7 @@ import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import {
 	defaultGenerateReceipt,
 	defaultGenerateReceiptItemsWithConsumers,
+	defaultGenerateReceiptParticipants,
 	defaultGenerateReceiptPayers,
 } from "~tests/frontend/generators/receipts";
 
@@ -384,38 +385,42 @@ test.describe("Owner", () => {
 });
 
 test.describe("Guest", () => {
-	test("Guest own missing debt warns without querying a nonexistent debt", async ({
-		api,
+	test("Guest sees the owner's default payment and a warning for their own missing debt", async ({
+		faker,
 		mockReceipt,
 		openReceipt,
 		openParticipantsPicker,
-		participantRows,
+		participantRow,
 	}) => {
-		const { receipt, selfPeerId } = await mockReceipt({
-			generateReceiptParticipants: ({ selfPeerId: self, peers: allPeers }) => {
-				const [owner, ...rest] = allPeers;
-				assert.ok(owner);
-				return [
-					{
-						peerId: owner.id,
-						role: "owner" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
-					},
-					...rest.map((peer) => ({
-						peerId: peer.id,
-						role: "editor" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+		const peers = defaultGeneratePeers({ faker, amount: 3 });
+		const [owner, guest, ownerInGuestContacts] = peers;
+		assert.ok(owner && guest && ownerInGuestContacts);
+		const { receipt } = await mockReceipt({
+			generatePeers: () => peers,
+			generateReceiptParticipants: (opts) =>
+				defaultGenerateReceiptParticipants({
+					...opts,
+					selfPeerId: owner.id,
+					peers: [guest],
+				}),
+			generateReceiptItemsWithConsumers: (opts) =>
+				defaultGenerateReceiptItemsWithConsumers(opts)
+					.slice(0, 1)
+					.map((item) => ({
+						...item,
+						price: 12,
+						quantity: 1,
+						consumers: item.consumers.map((consumer) => ({
+							...consumer,
+							part: 1,
+						})),
 					})),
-					{
-						peerId: self,
-						role: "editor" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
-					},
-				];
-			},
+			generateDebts: () => [],
 			generateReceipt: (opts) => ({
 				...defaultGenerateReceipt(opts),
-				ownerPeerId: opts.peers[0]?.id ?? opts.selfPeerId,
+				currencyCode: "USD",
+				ownerPeerId: ownerInGuestContacts.id,
+				selfPeerId: guest.id,
 				debts: {
 					direction: "incoming",
 					id: undefined,
@@ -424,21 +429,14 @@ test.describe("Guest", () => {
 				},
 			}),
 		});
-		api.mockFirst("peers.getForeign", ({ input, next }) =>
-			input.id === selfPeerId
-				? {
-						id: selfPeerId,
-						name: "Guest",
-						publicName: undefined,
-						connectedUser: undefined,
-					}
-				: next(),
-		);
-		expect(receipt.ownerPeerId).not.toBe(receipt.selfPeerId);
 		await openReceipt(receipt);
 		await openParticipantsPicker();
-		const selfRow = participantRows.last();
-		await expect(selfRow.getByTestId("participant-debt-warning")).toBeVisible();
+		await expect(participantRow(owner.name)).toContainText("Payed $12.00");
+		const selfRow = participantRow(guest.name);
+		await expect(selfRow.getByTestId("participant-debt-warning")).toHaveText(
+			"$6.00",
+		);
+		await expect(selfRow.getByText(/^Payed/)).not.toBeAttached();
 	});
 
 	test("Guest own debt compares against the negative participant balance", async ({

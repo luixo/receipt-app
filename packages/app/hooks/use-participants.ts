@@ -30,9 +30,11 @@ const SORT_PARTICIPANTS = (a: ReceiptParticipant, b: ReceiptParticipant) => {
 export const useParticipants = (receipt: Omit<Receipt, "name">) => {
 	const { fromUnitToSubunit, fromSubunitToUnit } = useDecimals();
 	return React.useMemo(() => {
+		// Guests see ownerPeerId in their own contacts, while shares use the owner's peer IDs.
+		const owner = receipt.participants.find(({ role }) => role === "owner");
 		const participantsSums = getParticipantSums(
 			receipt.id,
-			receipt.ownerPeerId,
+			owner?.peerId ?? receipt.ownerPeerId,
 			receipt.items,
 			receipt.participants,
 			receipt.payers,
