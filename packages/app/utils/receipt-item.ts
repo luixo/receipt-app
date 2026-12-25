@@ -1,4 +1,4 @@
-import { entries, keys, values } from "remeda";
+import { keys } from "remeda";
 
 import { getReceiptItemSubunits } from "~app/utils/receipt";
 import { partSchemaDecimal } from "~app/utils/validation";
@@ -64,6 +64,41 @@ type Split = {
 
 type Fraction = { numerator: bigint; denominator: bigint };
 
+type Group = { sum: bigint; peers: Set<PeerId> };
+
+// Splits are connected when they share a peer, including through another split.
+const getGroups = (splits: Split[]) => {
+	const byPeer = new Map<PeerId, Group>();
+	for (const { sum, shares } of splits) {
+		// An unused receipt-wide payment must not connect item payers.
+		if (sum === 0n) {
+			continue;
+		}
+		let group: Group = { sum, peers: new Set() };
+		for (const { peerId } of shares) {
+			let other = byPeer.get(peerId);
+			if (!other) {
+				group.peers.add(peerId);
+				byPeer.set(peerId, group);
+				continue;
+			}
+			if (other === group) {
+				continue;
+			}
+			// Only reassign peers from the smaller group.
+			if (other.peers.size > group.peers.size) {
+				[group, other] = [other, group];
+			}
+			group.sum += other.sum;
+			for (const peer of other.peers) {
+				group.peers.add(peer);
+				byPeer.set(peer, group);
+			}
+		}
+	}
+	return new Set(byPeer.values());
+};
+
 const addFraction = (previous: Fraction | undefined, next: Fraction) => {
 	if (!previous) {
 		return next;
@@ -89,9 +124,7 @@ const getDistribution = (
 ) => {
 	const totals: Record<PeerId, bigint> = {};
 	const shortages: Record<PeerId, Fraction> = {};
-	let total = 0n;
 	const calculations = splits.map(({ sum, shares }) => {
-		total += sum;
 		const parts = shares.map(({ peerId, part }) => ({
 			peerId,
 			weight: BigInt(Math.round(part * 10 ** partSchemaDecimal)),
@@ -118,27 +151,36 @@ const getDistribution = (
 	});
 
 	const leftovers: Record<PeerId, bigint> = {};
-	const remainders = entries(shortages).map(
-		([peerId, { numerator, denominator }]) => {
+	for (const { peers, sum } of getGroups(splits)) {
+		let remaining = sum;
+		const remainders = [];
+		for (const peerId of peers) {
+			remaining -= totals[peerId] ?? 0n;
+			const shortage = shortages[peerId];
+			if (!shortage) {
+				continue;
+			}
+			const { numerator, denominator } = shortage;
 			const whole = numerator / denominator;
+			remaining -= whole;
 			leftovers[peerId] = whole;
 			totals[peerId] = (totals[peerId] ?? 0n) + whole;
-			return { peerId, numerator: numerator % denominator, denominator };
-		},
-	);
-	const remaining = total - values(totals).reduce((acc, sum) => acc + sum, 0n);
-	const ordered = remainders
-		.filter(({ numerator }) => numerator !== 0n)
-		.toSorted((a, b) => {
+			const remainder = numerator % denominator;
+			if (remainder !== 0n) {
+				remainders.push({ peerId, numerator: remainder, denominator });
+			}
+		}
+		const ordered = remainders.toSorted((a, b) => {
 			const delta = b.numerator * a.denominator - a.numerator * b.denominator;
 			return delta === 0n ? sortPeers(a.peerId, b.peerId) : delta > 0n ? 1 : -1;
 		});
-	if (remaining < 0n || remaining > ordered.length) {
-		throw new Error("Distributed shares differ from the receipt total");
-	}
-	for (const { peerId } of ordered.slice(0, Number(remaining))) {
-		leftovers[peerId] = (leftovers[peerId] ?? 0n) + 1n;
-		totals[peerId] = (totals[peerId] ?? 0n) + 1n;
+		if (remaining < 0n || remaining > ordered.length) {
+			throw new Error("Distributed shares differ from the group total");
+		}
+		for (const { peerId } of ordered.slice(0, Number(remaining))) {
+			leftovers[peerId] = (leftovers[peerId] ?? 0n) + 1n;
+			totals[peerId] = (totals[peerId] ?? 0n) + 1n;
+		}
 	}
 	return { calculations, totals, leftovers };
 };
@@ -247,6 +289,7 @@ export const getParticipantSums = (
 		throw new Error("Expected every consumer to be a receipt participant");
 	}
 	// Pool fractional payments from item overrides and the receipt-wide split.
+	// Different payer and consumer groups can break equal-share ties differently.
 	const paid = getDistribution([...payments, common], sortPeersByReceipt);
 	const commonPayment = paid.calculations.at(-1);
 	const toUnit = (amount = 0n) => fromSubunitToUnit(Number(amount));

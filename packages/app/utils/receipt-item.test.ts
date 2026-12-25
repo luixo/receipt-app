@@ -133,6 +133,71 @@ describe("Receipt participant sums", () => {
 		});
 	});
 
+	test("disjoint pairs each keep their own cent on both sides of the receipt", () => {
+		const peers = [...participants, { peerId: "D", createdAt }];
+		const other = [share("C"), share("D")];
+		const lines = [item(1.01, equal, equal), item(1.01, other, other)];
+		// The unused receipt-wide payers must not join the two item splits.
+		const result = sums(lines, [share("A"), share("C")], receiptId, peers);
+		const expected = [0.51, 0.5, 0.51, 0.5];
+		expect(result.map(({ debt }) => debt.total)).toStrictEqual(expected);
+		expect(result.map(({ payment }) => payment.total)).toStrictEqual(expected);
+		expect(result.map(({ balance }) => balance)).toStrictEqual([0, 0, 0, 0]);
+		expect(result[2]?.payment.items).toStrictEqual([{ itemId: "1", sum: 0.5 }]);
+	});
+
+	test("consumers and payers form separate groups even with unequal remainders", () => {
+		const peers = [
+			...participants,
+			{ peerId: "D", createdAt },
+			{ peerId: "E", createdAt },
+		];
+		const lines = [
+			item(
+				0.01,
+				[share("A", 3), share("B", 2)],
+				[share("B"), share("C"), share("D")],
+			),
+			item(0.01, [share("C"), share("D"), share("E")]),
+		];
+		const result = sums(
+			lines,
+			[share("A", 2), share("E", 3)],
+			receiptId,
+			peers,
+		);
+		expect(result.map(({ debt }) => debt.total)).toStrictEqual([
+			0.01, 0, 0, 0.01, 0,
+		]);
+		expect(result.map(({ payment }) => payment.total)).toStrictEqual([
+			0, 0, 0, 0.01, 0.01,
+		]);
+		expect(result.map(({ balance }) => balance)).toStrictEqual([
+			0.01, 0, 0, 0, -0.01,
+		]);
+	});
+
+	test("a later shared split joins two groups and pools earlier fractions", () => {
+		const peers = [...participants, { peerId: "D", createdAt }];
+		const other = [share("C"), share("D")];
+		const bridge = [share("B"), share("C")];
+		const lines = [
+			item(0.01, equal, equal),
+			item(0.01, other, other),
+			item(0.01, bridge),
+		];
+		for (const order of [lines, lines.toReversed()]) {
+			const result = sums(order, bridge, receiptId, peers);
+			expect(result.map(({ debt }) => debt.total)).toStrictEqual([
+				0.01, 0.01, 0.01, 0,
+			]);
+			expect(result.map(({ payment }) => payment.leftover)).toStrictEqual([
+				0.01, 0.01, 0.01, 0,
+			]);
+			expect(result.map(({ balance }) => balance)).toStrictEqual([0, 0, 0, 0]);
+		}
+	});
+
 	test("equivalent five-decimal payment and consumer weights cancel", () => {
 		const result = sums(
 			[item(10.02, [share("A", 3), share("B")])],
