@@ -85,26 +85,6 @@ const updateItems =
 			});
 		}).current;
 
-const updateAllItems =
-	(controller: Controller, receiptId: ReceiptId) =>
-	(updater: UpdateFn<ReceiptItem>) =>
-		withRef<ReceiptItem[]>((ref) => {
-			updateItems(
-				controller,
-				receiptId,
-			)((items) => {
-				const nextItems = items.map(updater);
-				const updatedItems = nextItems.filter(
-					(item, index) => item !== items[index],
-				);
-				if (updatedItems.length === 0) {
-					return items;
-				}
-				ref.current.push(...updatedItems);
-				return nextItems;
-			});
-		}, []).current;
-
 const updateItem =
 	(controller: Controller, receiptId: ReceiptId, itemId: ReceiptItemId) =>
 	(updater: UpdateFn<ReceiptItem>) =>
@@ -311,23 +291,36 @@ const addParticipant =
 			receiptId,
 		)((participants) => addToArray(participants, participant, index));
 
-const removeParticipant = (
-	controller: Controller,
-	receiptId: ReceiptId,
-	participantId: PeerId,
-) =>
-	withRef<ItemWithIndex<ReceiptParticipant> | undefined>((ref) => {
-		updateParticipants(
-			controller,
-			receiptId,
-		)((participants) =>
-			removeFromArray(
-				participants,
-				(participant) => participant.peerId === participantId,
-				ref,
-			),
-		);
-	}).current;
+const updateParticipantShares =
+	(peerId: PeerId, snapshot?: Receipt) => (receipt: Receipt) => {
+		const updatePeer = <T extends { peerId: PeerId }>(
+			current: T[],
+			previous?: T[],
+		) => {
+			const matches = (entry: T) => entry.peerId === peerId;
+			if (!snapshot) {
+				return removeFromArray(current, matches);
+			}
+			const index = previous?.findIndex(matches) ?? -1;
+			const entry = previous?.[index];
+			return entry && !current.some(matches)
+				? addToArray(current, entry, index)
+				: current;
+		};
+		return {
+			...receipt,
+			participants: updatePeer(receipt.participants, snapshot?.participants),
+			payers: updatePeer(receipt.payers, snapshot?.payers),
+			items: receipt.items.map((item) => {
+				const previous = snapshot?.items.find(({ id }) => id === item.id);
+				const consumers = updatePeer(item.consumers, previous?.consumers);
+				const payers = updatePeer(item.payers, previous?.payers);
+				return consumers === item.consumers && payers === item.payers
+					? item
+					: { ...item, consumers, payers };
+			}),
+		};
+	};
 
 const updatePayers =
 	(controller: Controller, receiptId: ReceiptId) =>
@@ -584,43 +577,11 @@ export const getRevertController = ({
 					addItemPayer(controller, receiptId, itemId)(payer, index);
 				},
 			),
-		removeItemConsumersByPeer: (receiptId: ReceiptId, peerId: PeerId) =>
+		removeParticipant: (receiptId: ReceiptId, peerId: PeerId) =>
 			applyUpdateFnWithRevert(
-				updateAllItems(controller, receiptId),
-				(item) => {
-					const nextConsumers = item.consumers.filter(
-						(consumer) => consumer.peerId !== peerId,
-					);
-					if (nextConsumers.length === item.consumers.length) {
-						return item;
-					}
-					return { ...item, consumers: nextConsumers };
-				},
-				(snapshot) => (item) => {
-					const snapshottedItem = snapshot.find(({ id }) => id === item.id);
-					if (!snapshottedItem) {
-						return item;
-					}
-					const prevConsumerWithIndex = snapshottedItem.consumers
-						.map((consumer, index) => [consumer, index] as const)
-						.find(([consumer]) => consumer.peerId === peerId);
-					if (!prevConsumerWithIndex) {
-						return item;
-					}
-					const nextConsumers = addToArray(
-						item.consumers,
-						prevConsumerWithIndex[0],
-						prevConsumerWithIndex[1],
-					);
-					return { ...item, consumers: nextConsumers };
-				},
-			),
-		removeParticipant: (receiptId: ReceiptId, participantId: PeerId) =>
-			applyWithRevert(
-				() => removeParticipant(controller, receiptId, participantId),
-				({ item, index }) => {
-					addParticipant(controller, receiptId)(item, index);
-				},
+				update(controller, receiptId),
+				updateParticipantShares(peerId),
+				(snapshot) => updateParticipantShares(peerId, snapshot),
 			),
 		updateParticipant: (
 			receiptId: ReceiptId,

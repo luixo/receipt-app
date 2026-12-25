@@ -7,7 +7,9 @@ import {
 	insertReceipt,
 	insertReceiptItem,
 	insertReceiptItemConsumer,
+	insertReceiptItemPayer,
 	insertReceiptParticipant,
+	insertReceiptPayer,
 	insertUser,
 	insertUserWithSession,
 } from "~tests/backend/utils/data";
@@ -165,11 +167,16 @@ describe("receiptParticipants.remove", () => {
 			const { id: receiptItemId } = await insertReceiptItem(ctx, receiptId);
 			await insertReceiptItemConsumer(ctx, receiptItemId, peerId);
 			await insertReceiptItemConsumer(ctx, receiptItemId, anotherPeerId);
+			await insertReceiptItemPayer(ctx, receiptItemId, peerId);
+			await insertReceiptItemPayer(ctx, receiptItemId, anotherPeerId);
+			await insertReceiptPayer(ctx, receiptId, peerId);
 
 			// Verify unrelated data doesn't affect the result
 			await insertReceiptItem(ctx, receiptId);
 			const { id: anotherReceiptId } = await insertReceipt(ctx, userId);
-			await insertReceiptItem(ctx, anotherReceiptId);
+			const otherItem = await insertReceiptItem(ctx, anotherReceiptId);
+			await insertReceiptParticipant(ctx, anotherReceiptId, peerId);
+			await insertReceiptItemPayer(ctx, otherItem.id, peerId);
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
 			await expectDatabaseDiffSnapshot(ctx, () =>

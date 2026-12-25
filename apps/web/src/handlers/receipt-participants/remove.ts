@@ -9,7 +9,7 @@ export const procedure = authProcedure
 	.meta({
 		title: "Remove receipt participant",
 		description:
-			"Removes a peerId as a participant of a given receipt, along with their item consumptions.",
+			"Removes a participant and their consumption and payment shares from a receipt.",
 	})
 	.input(
 		z.strictObject({
@@ -68,17 +68,19 @@ export const procedure = authProcedure
 			});
 		}
 		await database.transaction().execute(async (tx) => {
+			const items = tx
+				.selectFrom("receiptItems")
+				.where("receiptId", "=", input.receiptId)
+				.select("id");
 			await tx
 				.deleteFrom("receiptItemConsumers")
-				.where((eb) =>
-					eb("peerId", "=", input.peerId).and("itemId", "in", (ebb) =>
-						ebb
-							.selectFrom("receiptItems")
-							.where("receiptId", "=", input.receiptId)
-							.select("id"),
-					),
-				)
-
+				.where("peerId", "=", input.peerId)
+				.where("itemId", "in", items)
+				.executeTakeFirst();
+			await tx
+				.deleteFrom("receiptItemPayers")
+				.where("peerId", "=", input.peerId)
+				.where("itemId", "in", items)
 				.executeTakeFirst();
 			await tx
 				.deleteFrom("receiptParticipants")

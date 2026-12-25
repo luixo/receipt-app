@@ -199,8 +199,8 @@ const mapReceipt = (
 			...item,
 			price: Number(item.price),
 			quantity: Number(item.quantity),
-			payers: item.payers.map(({ part, ...consumer }) => ({
-				...consumer,
+			payers: item.payers.map(({ part, ...payer }) => ({
+				...payer,
 				part: Number(part),
 			})),
 			consumers: item.consumers.map(({ part, ...consumer }) => ({
