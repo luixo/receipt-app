@@ -56,7 +56,7 @@ const fetchPage = async (
 		)
 		.select([
 			"debts.currencyCode",
-			database.fn.sum<string>("debts.amount").as("sum"),
+			database.fn.sum<string>("debts.amountMinor").as("sum"),
 		])
 		.groupBy("debts.currencyCode");
 

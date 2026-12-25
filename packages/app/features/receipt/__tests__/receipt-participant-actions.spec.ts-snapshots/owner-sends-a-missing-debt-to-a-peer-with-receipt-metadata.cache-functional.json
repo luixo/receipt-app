@@ -4,8 +4,8 @@
 			"state": {
 				"data": {
 					"id": "c6c0352a-4760-44ff-b216-b218da977a58",
-					"amount": 43235.64,
-					"currencyCode": "LTL",
+					"amount": "4323564n",
+					"currencyCode": "LKR",
 					"peerId": "b4aa17f3-1376-4a31-9e96-419e04551f6f",
 					"timestamp": "2020-01-01",
 					"note": "Receipt \"carbo vulgaris aequus\"",
@@ -50,9 +50,9 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"currencyCode": "LTL",
+						"currencyCode": "LKR",
 						"peerId": "b4aa17f3-1376-4a31-9e96-419e04551f6f",
-						"amount": 43235.64,
+						"amount": "4323564n",
 						"timestamp": "2020-01-01",
 						"note": "Receipt \"carbo vulgaris aequus\"",
 						"receiptId": "bb0c5fc0-8809-4c87-abd3-0b27ff1e272d"

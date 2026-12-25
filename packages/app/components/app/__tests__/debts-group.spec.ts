@@ -103,7 +103,7 @@ test("All resolved debts shows the resolved message", async ({
 			defaultGenerateDebts({ ...opts, amount: 2, peerId }).map(
 				(debt, index) => ({
 					...debt,
-					amount: index === 0 ? 100 : -100,
+					amount: index === 0 ? 10_000n : -10_000n,
 					currencyCode,
 				}),
 			),
@@ -130,13 +130,13 @@ test("Rounding", async ({
 					...debt,
 					id: `${debt.id.slice(0, -1)}a`,
 					currencyCode: "USD",
-					amount: 1.234,
+					amount: 123n,
 				},
 				{
 					...debt,
 					id: `${debt.id.slice(0, -1)}b`,
 					currencyCode: "EUR",
-					amount: 1.235,
+					amount: 124n,
 				},
 			];
 		},
@@ -145,9 +145,9 @@ test("Rounding", async ({
 	await openPeerDebtsScreen(firstPeer.id, { awaitDebts: 2 });
 
 	await expect(debtsGroupElement.first()).toHaveText(
-		formatCurrency(localSettings.locale, "USD", 1.23),
+		formatCurrency(localSettings.locale, "USD", 123n),
 	);
 	await expect(debtsGroupElement.last()).toHaveText(
-		formatCurrency(localSettings.locale, "EUR", 1.24),
+		formatCurrency(localSettings.locale, "EUR", 124n),
 	);
 });

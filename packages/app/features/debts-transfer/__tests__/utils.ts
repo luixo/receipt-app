@@ -65,10 +65,10 @@ export const test = mergedTest.extend<Fixtures>({
 				peerId: fromPeer.id,
 			});
 			const aggregatedDebts = entries(
-				debts.reduce<Record<CurrencyCode, number>>(
+				debts.reduce<Record<CurrencyCode, bigint>>(
 					(acc, { currencyCode, amount }) => ({
 						...acc,
-						[currencyCode]: (acc[currencyCode] || 0) + amount,
+						[currencyCode]: (acc[currencyCode] || 0n) + amount,
 					}),
 					{},
 				),

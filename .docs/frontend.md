@@ -24,6 +24,7 @@ Each split component in `packages/components/src` is four files:
 
 ## Forms
 
+- Use `MoneyField` for decimal text and `parseMinor` from `~app/utils/money` with the selected currency before submitting. Keep monetary values as `bigint` minor units in queries, mutations and caches. Use `formatCurrency` for display. Inside components and hooks use `ZERO_MINOR` or other module constants: React Compiler can emit `undefined` for inline bigint literals.
 - All forms use `useAppForm` from `~app/utils/forms.tsx` (wraps `@tanstack/react-form`). The form schema lives in a sibling `state.ts` and is typed as `z.infer<typeof formSchema>`. Validation is passed at `onMount`, `onChange`, and `onSubmit` simultaneously.
 - **Inline edit pattern**: single-field forms (e.g. `receipt-name-input.tsx`) use a single-field `useAppForm` with a `SaveButton` as `endContent`, mutation called in `onSubmit`.
 - **Add-screen pattern**: large forms separate the form shell from context-needing sub-trees. Sub-trees receive `form.store` as a prop; values are read inside via `useTypedValues(formStore, defaultValues)`.

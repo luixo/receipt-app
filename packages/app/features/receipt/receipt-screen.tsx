@@ -20,6 +20,7 @@ import {
 } from "~app/features/receipt-components/receipt-participants";
 import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
+import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { useTRPC } from "~app/utils/trpc";
 import { BackLink } from "~components/back-link";
 import { Icon } from "~components/icons";
@@ -67,13 +68,18 @@ export const ReceiptScreen = suspendedFallback(
 		const [isEditing, { setFalse: unsetEditing, setTrue: setEditing }] =
 			useBooleanState();
 		const isOwner = receipt.selfPeerId === receipt.ownerPeerId;
-		const disabled = !isOwner || deleteLoading;
+		const changingCurrency =
+			useTrpcMutationState<"receipts.update">(
+				trpc.receipts.update.mutationKey(),
+				(vars) => vars.id === receipt.id && vars.update.type === "currencyCode",
+			)?.status === "pending";
+		const disabled = !isOwner || deleteLoading || changingCurrency;
 		const actionsHooks = useActionHooks(receipt);
 		const getReceiptContext = useGetReceiptContext(
 			receipt,
 			disabled,
 			(participant) =>
-				isOwner && receipt.selfPeerId !== participant.peerId ? (
+				!disabled && receipt.selfPeerId !== participant.peerId ? (
 					<ReceiptParticipantActions
 						participant={participant}
 						receipt={receipt}
@@ -127,10 +133,7 @@ export const ReceiptScreen = suspendedFallback(
 								<View className="flex flex-row gap-2">
 									<LoadablePeerAvatar id={receipt.ownerPeerId} />
 									{isOwner ? (
-										<ReceiptSyncButton
-											receipt={receipt}
-											isPending={deleteLoading}
-										/>
+										<ReceiptSyncButton receipt={receipt} isPending={disabled} />
 									) : (
 										<ReceiptGuestControlButton receipt={receipt} />
 									)}

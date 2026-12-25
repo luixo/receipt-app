@@ -5,7 +5,7 @@ export type { Participant } from "~app/hooks/use-participants";
 export type Item = {
 	id: ReceiptItemId;
 	name: string;
-	price: number;
+	price: bigint;
 	quantity: number;
 	consumers: {
 		part: number;

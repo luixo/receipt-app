@@ -37,7 +37,7 @@ export const addReceiptSchema = z.strictObject({
 		.optional(),
 	items: z
 		.array(
-			addItemSchema.omit({ receiptId: true }).extend({
+			addItemSchema.omit({ receiptId: true, currencyCode: true }).extend({
 				consumers: addItemConsumerSchema
 					.omit({ itemId: true })
 					.array()
@@ -97,6 +97,7 @@ const insertItems = async (
 			: addItems(ctx)(
 					input.items.map((item) => ({
 						receiptId,
+						currencyCode: input.currencyCode,
 						...item,
 					})),
 				),
@@ -105,7 +106,7 @@ const insertItems = async (
 			.values({
 				id: receiptIdAsItemId,
 				name: "",
-				price: "0",
+				priceMinor: 0n,
 				quantity: "0",
 				receiptId,
 			})

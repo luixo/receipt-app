@@ -32,7 +32,7 @@ export const defaultGenerateReceiptBase: GenerateReceiptBase = ({ faker }) => ({
 export type GenerateReceiptItems = GeneratorFnWithFaker<
 	{
 		id: ReceiptItemId;
-		price: number;
+		price: bigint;
 		quantity: number;
 		name: string;
 		createdAt: Temporal.ZonedDateTime;
@@ -42,7 +42,7 @@ export type GenerateReceiptItems = GeneratorFnWithFaker<
 export const defaultGenerateReceiptItems: GenerateReceiptItems = ({ faker }) =>
 	Array.from({ length: faker.number.int({ min: 3, max: 8 }) }, () => ({
 		id: faker.string.uuid(),
-		price: Number(faker.finance.amount()),
+		price: BigInt(faker.finance.amount().replace(".", "")),
 		quantity: faker.number.int({ max: 100 }),
 		name: faker.commerce.productName(),
 		createdAt: Temporal.Instant.from(

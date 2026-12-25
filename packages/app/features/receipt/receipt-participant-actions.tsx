@@ -9,6 +9,7 @@ import type { Participant } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Debt, Receipt } from "~app/trpc-types";
 import { areDebtsSynced } from "~app/utils/debts";
+import { MAX_MINOR, ZERO_MINOR, absMinor } from "~app/utils/money";
 import { getReceiptDebtName } from "~app/utils/receipt";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
@@ -55,7 +56,9 @@ const ReceiptParticipantNoDebtAction: React.FC<
 		<Button
 			title={t("participants.actions.sendButton")}
 			isPending={addMutation.isPending}
-			isDisabled={addMutation.isPending}
+			isDisabled={
+				addMutation.isPending || absMinor(participant.balance) > MAX_MINOR
+			}
 			isIconOnly
 			onPress={addDebt}
 		>
@@ -132,7 +135,10 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 					<Button
 						title={t("participants.actions.updateButton")}
 						isPending={updateMutation.isPending}
-						isDisabled={updateMutation.isPending}
+						isDisabled={
+							updateMutation.isPending ||
+							absMinor(participant.balance) > MAX_MINOR
+						}
 						isIconOnly
 						onPress={() => updateDebt(participantDebt)}
 					>
@@ -151,7 +157,7 @@ export const ReceiptParticipantActions: React.FC<Props> = ({
 	outcomingDebtId,
 }) => (
 	<>
-		{participant.balance === 0 ? (
+		{participant.balance === ZERO_MINOR ? (
 			<Icon name="zero" className="size-9" />
 		) : outcomingDebtId ? (
 			<ReceiptParticipantDebtActions

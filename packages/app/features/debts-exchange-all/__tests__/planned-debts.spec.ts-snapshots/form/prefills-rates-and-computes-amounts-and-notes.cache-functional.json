@@ -1,10 +1,10 @@
 {
 	"queries": {
-		"currency.rates:[{\"from\":\"NAD\",\"to\":[\"BIF\",\"BDT\"]}]": {
+		"currency.rates:[{\"from\":\"NGN\",\"to\":[\"BSD\",\"BMD\"]}]": {
 			"state": {
 				"data": {
-					"BIF": 72.74,
-					"BDT": 272.44
+					"BSD": 72.74,
+					"BMD": 272.44
 				},
 				"dataUpdateCount": 1,
 				"error": null,
@@ -19,16 +19,16 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "NAD",
-							"sum": -7901.26
+							"currencyCode": "NGN",
+							"sum": "-790126n"
 						},
 						{
-							"currencyCode": "BIF",
-							"sum": -3897.26
+							"currencyCode": "BSD",
+							"sum": "-389726n"
 						},
 						{
-							"currencyCode": "BDT",
-							"sum": -4511.27
+							"currencyCode": "BMD",
+							"sum": "-451127n"
 						}
 					]
 				},

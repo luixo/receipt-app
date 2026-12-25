@@ -4,11 +4,11 @@
 			"state": {
 				"data": {
 					"id": "test-debt-id",
-					"amount": -88.43,
+					"amount": "-854993n",
 					"currencyCode": "MAD",
 					"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
 					"timestamp": "2019-12-31",
-					"note": "Converted from -XBA 9,840.95, -STN 1,791.05, -BAN 1,033.10",
+					"note": "Converted from -UYI 984,095, -SHP 1,791.05, -BIF 103,310",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"receiptId": "<undefined>"
@@ -35,10 +35,10 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Converted to MAD 84.00",
-						"currencyCode": "XBA",
+						"note": "Converted to MAD 8,400.30",
+						"currencyCode": "UYI",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 9840.95,
+						"amount": "984095n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -55,9 +55,9 @@
 					"status": "success",
 					"variables": {
 						"note": "Converted to MAD 2.96",
-						"currencyCode": "STN",
+						"currencyCode": "SHP",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 1791.05,
+						"amount": "179105n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -73,10 +73,10 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Converted to MAD 1.47",
-						"currencyCode": "BAN",
+						"note": "Converted to MAD 146.67",
+						"currencyCode": "BIF",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 1033.1,
+						"amount": "103310n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -92,10 +92,10 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Converted from -XBA 9,840.95, -STN 1,791.05, -BAN 1,033.10",
+						"note": "Converted from -UYI 984,095, -SHP 1,791.05, -BIF 103,310",
 						"currencyCode": "MAD",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": -88.43,
+						"amount": "-854993n",
 						"timestamp": "2019-12-31"
 					}
 				}

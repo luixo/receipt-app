@@ -1,6 +1,7 @@
 import "~utils/temporal-polyfill";
 import { describe, expect, test } from "vitest";
 
+import { formatCurrency } from "~app/utils/currency";
 import {
 	MAX_MINOR,
 	exchangeMinor,
@@ -11,11 +12,12 @@ import {
 	rescaleItems,
 	rescaleMinor,
 } from "~app/utils/money";
+import { getParticipantSums } from "~app/utils/receipt-item";
 import {
 	CURRENCY_CODES,
 	currencyDigits,
 	isCurrencyCode,
-} from "~utils/currencies-2026-09";
+} from "~utils/currency-data";
 import { transformer } from "~utils/transformer";
 
 describe("integer minor units", () => {
@@ -36,6 +38,9 @@ describe("integer minor units", () => {
 				expect(parseMinor(majorText(amount, code), code)).toBe(amount);
 			}
 		}
+		expect(formatCurrency("en-US", "CLF", MAX_MINOR)).toContain(
+			"922,337,203,685,477.5807",
+		);
 		expect(
 			transformer.deserialize(transformer.serialize({ amount: -MAX_MINOR })),
 		).toStrictEqual({ amount: -MAX_MINOR });
@@ -74,13 +79,34 @@ describe("integer minor units", () => {
 		).toBeUndefined();
 	});
 
-	test("fractional lines preserve the receipt total above 2^53", () => {
+	test("fractional lines and split remainders preserve the receipt total above 2^53", () => {
+		const createdAt = Temporal.Now.zonedDateTimeISO();
+		const participants = ["a", "b", "c"].map((peerId) => ({
+			peerId,
+			createdAt,
+		}));
+		const consumers = participants.map(({ peerId }) => ({
+			peerId,
+			part: 0.00001,
+		}));
 		const items = [
-			{ price: MAX_MINOR, quantity: 2 },
-			{ price: 1n, quantity: 0.5 },
-			{ price: 1n, quantity: 0.5 },
+			{ id: "1", price: MAX_MINOR, quantity: 2, consumers, payers: [] },
+			{ id: "2", price: 1n, quantity: 0.5, consumers, payers: consumers },
+			{ id: "3", price: 1n, quantity: 0.5, consumers, payers: [] },
 		];
 		expect(lineTotal({ price: 100n, quantity: 1.005 })).toBe(101n);
 		expect(receiptTotal(items)).toBe(2n * MAX_MINOR + 2n);
+		const split = getParticipantSums("r", "a", items, participants, []);
+		expect(split.reduce((sum, p) => sum + p.balance, 0n)).toBe(0n);
+		expect(split.reduce((sum, p) => sum + p.debt.total, 0n)).toBe(
+			receiptTotal(items),
+		);
+		expect(
+			split.map((p) => p.debt.total).toSorted((a, b) => Number(a - b)),
+		).toStrictEqual([
+			6_148_914_691_236_517_205n,
+			6_148_914_691_236_517_205n,
+			6_148_914_691_236_517_206n,
+		]);
 	});
 });

@@ -1,6 +1,7 @@
 import { mergeTests } from "@playwright/test";
 
 import { test as debtTest } from "~app/features/debt/__tests__/utils";
+import { absMinor } from "~app/utils/money";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import { onlyOn } from "~tests/frontend/tags";
 
@@ -11,13 +12,13 @@ const test = mergeTests(debtTest, signButtonGroupFixture);
 const generatePositiveDebt: typeof defaultGenerateDebts = (opts) =>
 	defaultGenerateDebts(opts).map((generatedDebt) => ({
 		...generatedDebt,
-		amount: Math.abs(generatedDebt.amount),
+		amount: absMinor(generatedDebt.amount),
 	}));
 
 const generateNegativeDebt: typeof defaultGenerateDebts = (opts) =>
 	defaultGenerateDebts(opts).map((generatedDebt) => ({
 		...generatedDebt,
-		amount: -Math.abs(generatedDebt.amount),
+		amount: -absMinor(generatedDebt.amount),
 	}));
 
 test(

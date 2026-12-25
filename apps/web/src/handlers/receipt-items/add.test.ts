@@ -34,6 +34,18 @@ const createCaller = t.createCallerFactory(t.router({ procedure }));
 
 describe("receiptItems.add", () => {
 	describe("input verification", () => {
+		test("rejects stale prices", async ({ ctx }) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			const { id } = await insertReceipt(ctx, userId, { currencyCode: "JPY" });
+			await expectTRPCError(
+				() =>
+					createCaller(createAuthContext(ctx, sessionId)).procedure(
+						getValidReceiptItem(id),
+					),
+				"CONFLICT",
+				`Currency changed on receipt "${id}". Reload before adding a price.`,
+			);
+		});
 		expectUnauthorizedError((context) =>
 			createCaller(context).procedure(getValidReceiptItem()),
 		);
@@ -135,13 +147,13 @@ describe("receiptItems.add", () => {
 		test("mixed success and fail", async ({ ctx }) => {
 			const { sessionId, userId } = await insertUserWithSession(ctx);
 
-			const { id: receiptId } = await insertReceipt(ctx, userId);
+			const { id: receiptId, currencyCode } = await insertReceipt(ctx, userId);
 			const fakeReceiptId = faker.string.uuid();
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
 			const results = await expectDatabaseDiffSnapshot(ctx, () =>
 				runInBand([
-					() => caller.procedure(getValidReceiptItem(receiptId)),
+					() => caller.procedure(getValidReceiptItem(receiptId, currencyCode)),
 					() =>
 						caller
 							.procedure(getValidReceiptItem(fakeReceiptId))
@@ -162,10 +174,10 @@ describe("receiptItems.add", () => {
 			ctx,
 		}) => {
 			const { sessionId, userId } = await insertUserWithSession(ctx);
-			const { id } = await insertReceipt(ctx, userId);
+			const { id, currencyCode } = await insertReceipt(ctx, userId);
 			// Verify unrelated data doesn't affect the result
 			await insertReceipt(ctx, userId);
-			const item = getValidReceiptItem(id);
+			const item = getValidReceiptItem(id, currencyCode);
 			const add = () =>
 				createCaller(
 					createContext(ctx, {
@@ -187,8 +199,9 @@ describe("receiptItems.add", () => {
 				userId,
 			]);
 
-			const { id: receiptId } = await insertReceipt(ctx, userId);
-			const { id: foreignReceiptId } = await insertReceipt(ctx, foreignUserId);
+			const { id: receiptId, currencyCode } = await insertReceipt(ctx, userId);
+			const { id: foreignReceiptId, currencyCode: foreignCurrency } =
+				await insertReceipt(ctx, foreignUserId);
 			const viewer = await insertPeer(ctx, foreignUserId);
 			await insertReceiptParticipant(ctx, foreignReceiptId, viewer.id, {
 				role: "viewer",
@@ -207,9 +220,12 @@ describe("receiptItems.add", () => {
 			const caller = createCaller(createAuthContext(ctx, sessionId));
 			const results = await expectDatabaseDiffSnapshot(ctx, () =>
 				runInBand([
-					() => caller.procedure(getValidReceiptItem(receiptId)),
-					() => caller.procedure(getValidReceiptItem(receiptId)),
-					() => caller.procedure(getValidReceiptItem(foreignReceiptId)),
+					() => caller.procedure(getValidReceiptItem(receiptId, currencyCode)),
+					() => caller.procedure(getValidReceiptItem(receiptId, currencyCode)),
+					() =>
+						caller.procedure(
+							getValidReceiptItem(foreignReceiptId, foreignCurrency),
+						),
 				]),
 			);
 			for (const result of results) {

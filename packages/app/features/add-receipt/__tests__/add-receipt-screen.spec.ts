@@ -9,6 +9,7 @@ import {
 	getItemPriceInput,
 	getItemQuantityInput,
 } from "~app/features/receipt-components/__tests__/receipt-item.utils";
+import { majorText } from "~app/utils/money";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
@@ -223,6 +224,39 @@ test("Failed populated submission retains the editable draft", async ({
 });
 
 test.describe("Draft form", () => {
+	test("Currency changes keep the exact price or leave the draft unchanged", async ({
+		mockBase,
+		page,
+		fillCurrency,
+		currencyInput,
+		currencyButton,
+		expectCurrency,
+		addItemButton,
+		fillForm,
+		saveItemButton,
+		warningSection,
+	}) => {
+		await mockBase();
+		await page.navigate({ to: "/receipts/add" });
+		await fillCurrency(currencyInput, "USD");
+		await addItemButton.click();
+		await fillForm({ name: "Tea", price: 1.25 });
+		await saveItemButton.click();
+		await expect(warningSection).toContainText("$1.25");
+		await currencyInput.click();
+		await currencyButton("JPY").click();
+		await expectCurrency(currencyInput, "USD");
+		await expect(
+			page.getByText(/Some prices can’t be represented/),
+		).toBeVisible();
+		await expect(warningSection).toContainText("$1.25");
+		await fillCurrency(currencyInput, "BHD");
+		await expect(warningSection).toContainText("1.250");
+		await expect(
+			page.getByText(/Some prices can’t be represented/),
+		).toBeHidden();
+	});
+
 	test("Saving an unassigned item shows the warning and resets the builder", async ({
 		mockBase,
 		page,
@@ -425,6 +459,7 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	const firstQuantity = faker.number.int({ min: 2, max: 5 });
 	const nextQuantity = firstQuantity + 1;
 	const items = defaultGenerateReceiptItems({ faker });
+	const currencyCode = generateCurrencyCode(faker);
 	const pause = api.createPause();
 	api.mockFirst("receipts.add", async ({ input }) => {
 		await pause.promise;
@@ -452,7 +487,7 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 		id: receiptId,
 		debts: { direction: "outcoming", debts: [] },
 		name: "-",
-		currencyCode: "USD",
+		currencyCode,
 		issued: Temporal.Now.plainDateISO(),
 		createdAt: Temporal.Now.zonedDateTimeISO(),
 		participants: [],
@@ -467,12 +502,12 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	await nameInput.fill(receiptName);
 	const dateField = dateInput("Issued on");
 	await fillDate(dateField, Temporal.Now.plainDateISO().add({ months: 1 }));
-	await fillCurrency(currencyInput, generateCurrencyCode(faker));
+	await fillCurrency(currencyInput, currencyCode);
 	await addItemButton.click();
 	for (const item of items) {
 		await fillForm({
 			name: item.name,
-			price: item.price,
+			price: majorText(item.price, currencyCode),
 			quantity: item.quantity,
 		});
 		await saveItemButton.click();

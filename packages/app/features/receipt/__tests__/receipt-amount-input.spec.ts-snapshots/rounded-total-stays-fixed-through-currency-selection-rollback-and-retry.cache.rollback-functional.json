@@ -3,7 +3,15 @@
 		"receipts.get:[{\"id\":\"7375aaf0-359f-4f8d-a01f-5bf8f63a6678\"}]": {
 			"state": {
 				"data": {
-					"currencyCode": "USD"
+					"currencyCode": "USD",
+					"items": {
+						"0": {
+							"price": "10n"
+						},
+						"1": {
+							"price": "20n"
+						}
+					}
 				},
 				"dataUpdateCount": 1
 			}

@@ -5,16 +5,16 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "TTD",
-							"sum": 1581.38
+							"currencyCode": "SZL",
+							"sum": "158138n"
 						},
 						{
-							"currencyCode": "XXX",
-							"sum": 6523.22
+							"currencyCode": "XAF",
+							"sum": "652322n"
 						},
 						{
 							"currencyCode": "NGN",
-							"sum": 7241.37
+							"sum": "724137n"
 						}
 					]
 				},

@@ -120,7 +120,7 @@ describe("debts.get", () => {
 						ahead: "their",
 						fn: (originalDebt) => ({
 							...originalDebt,
-							amount: originalDebt.amount + 1,
+							amount: originalDebt.amount + 1n,
 						}),
 					},
 				);

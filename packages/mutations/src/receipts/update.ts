@@ -1,5 +1,6 @@
 import type { TRPCMutationInput } from "~app/trpc";
 import type { Receipt } from "~app/trpc-types";
+import { rescaleItems } from "~app/utils/money";
 
 import { updateRevert as updateRevertReceipts } from "../cache/receipts";
 import type { UseContextedMutationOptions } from "../context";
@@ -13,8 +14,16 @@ const applyUpdate =
 				return { ...item, name: update.name };
 			case "issued":
 				return { ...item, issued: update.issued };
-			case "currencyCode":
-				return { ...item, currencyCode: update.currencyCode };
+			case "currencyCode": {
+				const items = rescaleItems(
+					item.items,
+					item.currencyCode,
+					update.currencyCode,
+				);
+				return items
+					? { ...item, items, currencyCode: update.currencyCode }
+					: item;
+			}
 		}
 	};
 
@@ -30,7 +39,11 @@ const getRevert =
 			case "issued":
 				return { ...receipt, issued: snapshot.issued };
 			case "currencyCode":
-				return { ...receipt, currencyCode: snapshot.currencyCode };
+				// Reverse only the rescale, keeping any concurrent item changes.
+				return applyUpdate({
+					type: "currencyCode",
+					currencyCode: snapshot.currencyCode,
+				})(receipt);
 		}
 	};
 

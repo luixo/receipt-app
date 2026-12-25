@@ -1,7 +1,7 @@
 import type { CurrencyCode } from "~app/utils/currency";
 import type { Locale } from "~app/utils/locale";
 import { majorText, parseMinor } from "~app/utils/money";
-import { currencyDigits } from "~utils/currencies-2026-09";
+import { currencyDigits } from "~utils/currency-data";
 
 export const createMoneyInputFormatter = (
 	locale: Locale,

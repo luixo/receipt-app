@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import type { CurrencyCode } from "~app/utils/currency";
 import { flavored } from "~app/utils/validation";
 import type {
 	BotIdentification,
@@ -9,17 +8,10 @@ import type {
 	ReceiptItemId,
 	SessionId,
 } from "~db/ids";
-import { isCurrencyCode } from "~utils/currency-data";
 
 export const assignableRoleSchema = z.literal(["viewer", "editor"]);
 
 export const roleSchema = assignableRoleSchema.or(z.literal("owner"));
-
-export const currencyCodeSchema = flavored<CurrencyCode>(
-	z.string().toUpperCase(),
-).refine(isCurrencyCode, {
-	params: { i18nKey: "validation.currencyDoesNotExist" },
-});
 
 export const receiptIdSchema = flavored<ReceiptId>(z.uuid());
 export const receiptItemIdSchema = flavored<ReceiptItemId>(z.uuid());
@@ -46,4 +38,8 @@ export const UUID_REGEX =
 
 export const MAX_INTENTIONS_AMOUNT = 3;
 
-export { userIdSchema, peerIdSchema } from "~app/utils/validation";
+export {
+	userIdSchema,
+	peerIdSchema,
+	currencyCodeSchema,
+} from "~app/utils/validation";

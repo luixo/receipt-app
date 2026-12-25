@@ -34,7 +34,7 @@ import {
 type Input = z.infer<typeof schema>;
 
 const getValidReceiptItemNoReceiptId = () =>
-	omit(getValidReceiptItem(), ["receiptId"]);
+	omit(getValidReceiptItem(), ["receiptId", "currencyCode"]);
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));
 

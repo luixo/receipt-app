@@ -41,6 +41,7 @@ const HighlightedTextExample = () => (
 const receiptName =
 	"Dinner with friends at the waterfront restaurant after the concert";
 
+const exampleAmount = 12_345_678_999n;
 const TextLayoutExample = () => {
 	const locale = useLocale();
 	return (
@@ -50,7 +51,7 @@ const TextLayoutExample = () => {
 			<View className="flex-row items-center justify-between gap-2">
 				<Text className="min-w-0 truncate">{receiptName}</Text>
 				<Text className="shrink-0 font-semibold tabular-nums">
-					{formatCurrency(locale, "USD", 123_456_789.99)}
+					{formatCurrency(locale, "USD", exampleAmount)}
 				</Text>
 			</View>
 		</View>

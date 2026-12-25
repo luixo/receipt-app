@@ -29,8 +29,8 @@ test.describe("Zod validation", () => {
 
 		test("regular translation", () => {
 			expect(
-				priceSchema.safeParse(0, { error: validatorMessageEn }).error?.issues[0]
-					?.message,
+				priceSchema.safeParse(0n, { error: validatorMessageEn }).error
+					?.issues[0]?.message,
 			).toBe("Price should be non-zero");
 		});
 

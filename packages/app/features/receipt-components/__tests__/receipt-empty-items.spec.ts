@@ -1,6 +1,7 @@
 import assert from "node:assert";
 
 import { formatCurrency } from "~app/utils/currency";
+import { lineTotal } from "~app/utils/money";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import {
@@ -8,7 +9,6 @@ import {
 	defaultGenerateReceiptItems,
 	defaultGenerateReceiptItemsWithConsumers,
 } from "~tests/frontend/generators/receipts";
-import { round } from "~utils/math";
 
 import { test, timestampedItems } from "./receipt-items.utils";
 
@@ -43,7 +43,7 @@ test("Only unconsumed items appear in source order, with rounded quantity × pri
 	await expect(warningRows).toHaveCount(2);
 	for (const [index, item] of [last, first].entries()) {
 		await expect(warningRows.nth(index)).toHaveAccessibleName(
-			`${item.name} — ${formatCurrency(localSettings.locale, receipt.currencyCode, round(item.quantity * item.price))}`,
+			`${item.name} — ${formatCurrency(localSettings.locale, receipt.currencyCode, lineTotal(item))}`,
 		);
 		await expect(warningRows.nth(index)).toBeChecked();
 	}

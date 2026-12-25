@@ -10,7 +10,7 @@ import { ReceiptItemConsumerInput } from "~app/features/receipt-components/recei
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency } from "~app/utils/currency";
-import { getReceiptItemTotal } from "~app/utils/receipt";
+import { lineTotal } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
@@ -38,7 +38,7 @@ type Props = {
 
 export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 	const { t } = useTranslation("receipts");
-	const { currencyCode, participants, confirmItemRemoval } =
+	const { currencyCode, participants, confirmItemRemoval, receiptDisabled } =
 		useReceiptContext();
 	const { addItemConsumer, removeItem } = useActionsHooksContext();
 	const canEdit = useCanEdit();
@@ -101,7 +101,9 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 									label={t("item.removeButton.label")}
 									noConfirm={!confirmItemRemoval || item.consumers.length === 0}
 									onRemove={() => removeItem(item.id)}
-									mutation={{ isPending: isRemovalPending }}
+									mutation={{
+										isPending: isRemovalPending || (isOwner && receiptDisabled),
+									}}
 									subtitle={t("item.removeButton.confirmSubtitle")}
 									testID="receipt-item-menu"
 								/>
@@ -121,11 +123,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 							/>
 							<Text>
 								{t("item.amount", {
-									amount: formatCurrency(
-										locale,
-										currencyCode,
-										getReceiptItemTotal(item),
-									),
+									amount: formatCurrency(locale, currencyCode, lineTotal(item)),
 								})}
 							</Text>
 						</View>

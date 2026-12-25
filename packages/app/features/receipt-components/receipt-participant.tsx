@@ -17,6 +17,8 @@ import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { Debt } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import type { Locale } from "~app/utils/locale";
+import { ZERO_MINOR } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import { partSchema, partSchemaDecimal } from "~app/utils/validation";
 import { Accordion, AccordionItem } from "~components/accordion";
@@ -28,7 +30,6 @@ import { Tooltip } from "~components/tooltip";
 import { getMutationLoading } from "~components/utils";
 import { View } from "~components/view";
 import type { DebtId } from "~db/ids";
-import { round } from "~utils/math";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useIsOwner } from "./hooks";
@@ -42,6 +43,8 @@ const getParticipantError = (
 	hasConnectedUser: boolean,
 	isOwner: boolean,
 	isSelfParticipant: boolean,
+	currencyCode: Debt["currencyCode"],
+	locale: Locale,
 ) => {
 	if (!isOwner && !isSelfParticipant) {
 		// We don't have data on foreign debts with a foreign receipt
@@ -51,7 +54,7 @@ const getParticipantError = (
 		// We don't have debt for ourselves
 		return;
 	}
-	if (participant.balance === 0) {
+	if (!participant.balance) {
 		return;
 	}
 	if (!debt) {
@@ -62,13 +65,13 @@ const getParticipantError = (
 		};
 	}
 	const expectedSum = isOwner ? participant.balance : -participant.balance;
-	if (debt.amount !== expectedSum) {
+	if (debt.currencyCode !== currencyCode || debt.amount !== expectedSum) {
 		// Our debt is desynced from the receipt
 		return {
 			className: "text-danger",
 			content: t("participant.errors.desyncedOurs", {
-				actual: debt.amount,
-				expected: expectedSum,
+				actual: formatCurrency(locale, debt.currencyCode, debt.amount),
+				expected: formatCurrency(locale, currencyCode, expectedSum),
 			}),
 		};
 	}
@@ -83,13 +86,20 @@ const getParticipantError = (
 			content: t("participant.errors.noTheir"),
 		};
 	}
-	if (debt.amount !== debt.their.amount) {
+	if (
+		debt.currencyCode !== debt.their.currencyCode ||
+		debt.amount !== debt.their.amount
+	) {
 		// Our debt is desynced from their debt
 		return {
 			className: "text-warning",
 			content: t("participant.errors.desyncedTheir", {
-				actual: debt.their.amount,
-				expected: debt.amount,
+				actual: formatCurrency(
+					locale,
+					debt.their.currencyCode,
+					debt.their.amount,
+				),
+				expected: formatCurrency(locale, debt.currencyCode, debt.amount),
 			}),
 		};
 	}
@@ -115,7 +125,8 @@ const RenderParticipantError = suspendedFallback<{
 				)
 			: { data: null };
 		const { t } = useTranslation("receipts");
-		const { selfPeerId } = useReceiptContext();
+		const { selfPeerId, currencyCode } = useReceiptContext();
+		const locale = useLocale();
 		const error = getParticipantError(
 			t,
 			participant,
@@ -123,6 +134,8 @@ const RenderParticipantError = suspendedFallback<{
 			Boolean(peer?.connectedUser),
 			isOwner,
 			participant.peerId === selfPeerId,
+			currencyCode,
+			locale,
 		);
 		return children(error);
 	},
@@ -247,7 +260,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 								onRemove={removeReceiptParticipant}
 								mutation={{ isPending }}
 								subtitle={t("participants.remove.confirmSubtitle")}
-								noConfirm={participant.balance === 0}
+								noConfirm={!participant.balance}
 								isIconOnly
 							/>
 						) : null
@@ -283,16 +296,16 @@ export const ReceiptParticipant: React.FC<Props> = ({
 													{formatCurrency(
 														locale,
 														currencyCode,
-														round(participant.debt.total),
+														participant.debt.total,
 													)}
 												</Text>
-												{participant.payment.total === 0 ? null : (
+												{participant.payment.total === ZERO_MINOR ? null : (
 													<Text>
 														{t("participant.payedShort", {
 															amount: formatCurrency(
 																locale,
 																currencyCode,
-																round(participant.payment.total),
+																participant.payment.total,
 															),
 														})}
 													</Text>
@@ -414,12 +427,8 @@ export const ReceiptParticipant: React.FC<Props> = ({
 										<Text key={matchedItem.id}>
 											{t("participant.partDescription", {
 												item: matchedItem.name,
-												amount: formatCurrency(
-													locale,
-													currencyCode,
-													round(item.sum),
-												),
-												extraSymbol: item.shortage === 0 ? "" : "+",
+												amount: formatCurrency(locale, currencyCode, item.sum),
+												extraSymbol: item.hasShortage ? "+" : "",
 											})}
 										</Text>
 									);

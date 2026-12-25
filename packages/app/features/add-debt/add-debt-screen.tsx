@@ -14,12 +14,12 @@ import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
+import { parseMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
-	debtAmountSchema,
-	debtAmountSchemaDecimal,
 	debtNoteSchema,
+	moneyInputSchema,
 	peerIdSchema,
 } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
@@ -28,14 +28,28 @@ import { DateInput } from "~components/date-input";
 import { options as debtsAddOptions } from "~mutations/debts/add";
 import { temporalSchemas } from "~utils/temporal";
 
-const formSchema = z.object({
-	amount: debtAmountSchema,
-	direction: z.literal(["negative", "positive"]),
-	currencyCode: currencyCodeSchema,
-	peerId: peerIdSchema,
-	note: debtNoteSchema,
-	timestamp: temporalSchemas.plainDate,
-});
+// Run amount validation even before a peer is selected.
+const amountSchema = z
+	.object({ amount: z.string(), currencyCode: currencyCodeSchema })
+	.superRefine(({ amount, currencyCode }, ctx) => {
+		const parsed = moneyInputSchema(currencyCode, "debtAmount").safeParse(
+			amount,
+		);
+		if (!parsed.success) {
+			for (const issue of parsed.error.issues) {
+				ctx.addIssue({ ...issue, path: ["amount"] });
+			}
+		}
+	});
+
+const formSchema = amountSchema.and(
+	z.object({
+		direction: z.literal(["negative", "positive"]),
+		peerId: peerIdSchema,
+		note: debtNoteSchema,
+		timestamp: temporalSchemas.plainDate,
+	}),
+);
 
 type Form = z.infer<typeof formSchema>;
 
@@ -59,6 +73,7 @@ export const AddDebtScreen = () => {
 
 	const defaultValues: Partial<Form> = {
 		note: "",
+		amount: "",
 		direction: "positive",
 		timestamp: Temporal.Now.plainDateISO(),
 		peerId: undefined,
@@ -72,11 +87,15 @@ export const AddDebtScreen = () => {
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
+			const amount = parseMinor(value.amount, value.currencyCode);
+			if (amount === undefined) {
+				return;
+			}
 			addMutation.mutate({
 				note: value.note,
 				currencyCode: value.currencyCode,
 				peerId: value.peerId,
-				amount: value.amount * (value.direction === "positive" ? 1 : -1),
+				amount: value.direction === "positive" ? amount : -amount,
 				timestamp: value.timestamp,
 			});
 		},
@@ -104,24 +123,29 @@ export const AddDebtScreen = () => {
 							/>
 						)}
 					</form.Subscribe>
-					<form.AppField name="amount">
-						{(field) => (
-							<field.NumberField
-								value={field.state.value}
-								onValueChange={field.setValue}
-								name={field.name}
-								onBlur={field.handleBlur}
-								isRequired
-								minValue={0}
-								label={t("add.form.amount.label")}
-								isDisabled={addMutation.isPending}
-								fieldError={
-									field.state.meta.isDirty ? field.state.meta.errors : undefined
-								}
-								fractionDigits={debtAmountSchemaDecimal}
-							/>
+					<form.Subscribe selector={(state) => state.values.currencyCode}>
+						{(currencyCode) => (
+							<form.AppField name="amount">
+								{(field) => (
+									<field.MoneyField
+										value={field.state.value}
+										onValueChange={field.setValue}
+										name={field.name}
+										onBlur={field.handleBlur}
+										isRequired
+										currencyCode={currencyCode}
+										label={t("add.form.amount.label")}
+										isDisabled={addMutation.isPending}
+										fieldError={
+											field.state.meta.isDirty
+												? field.state.meta.errors
+												: undefined
+										}
+									/>
+								)}
+							</form.AppField>
 						)}
-					</form.AppField>
+					</form.Subscribe>
 					<form.AppField name="currencyCode">
 						{(field) => (
 							<CurrencyInput

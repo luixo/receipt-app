@@ -3,9 +3,9 @@ import { zfd } from "zod-form-data";
 
 import type { CurrencyCode } from "~app/utils/currency";
 import { VALID_LOCALES, getValidLocale } from "~app/utils/locale";
-import { parseMinor } from "~app/utils/money";
+import { MAX_MINOR, absMinor, parseMinor } from "~app/utils/money";
 import type { PeerId, UserId } from "~db/ids";
-import { currencyDigits } from "~utils/currencies-2026-09";
+import { currencyDigits, isCurrencyCode } from "~utils/currency-data";
 
 const constrainLength = (
 	schema: z.ZodString,
@@ -133,15 +133,26 @@ const createNumberSchema = ({
 	return schema;
 };
 
-export const priceSchemaDecimal = 2;
-export const priceSchema = createNumberSchema({
-	name: "validation.fields.price",
-	decimals: priceSchemaDecimal,
-	max: {
-		visual: "10^15",
-		value: 10 ** 15 - 1,
+const minorSchema = (target: string) =>
+	z
+		.bigint()
+		.refine((value) => value !== 0n, {
+			params: { i18nKey: "validation.nonZero", target },
+		})
+		.refine((value) => absMinor(value) <= MAX_MINOR, {
+			params: { i18nKey: "validation.lessThan", target, maximum: "2^63" },
+		});
+export const priceSchema = minorSchema("validation.fields.price").refine(
+	(value) => value >= 0n,
+	{
+		params: {
+			i18nKey: "validation.greaterThanZero",
+			target: "validation.fields.price",
+		},
 	},
-});
+);
+export const debtAmountSchema = minorSchema("validation.fields.debtAmount");
+
 export const moneyInputSchema = (
 	code: CurrencyCode,
 	target: "price" | "debtAmount",
@@ -181,20 +192,11 @@ export const partSchema = createNumberSchema({
 		value: 10 ** 9,
 	},
 });
-export const debtAmountSchemaDecimal = 2;
-export const debtAmountSchema = createNumberSchema({
-	name: "validation.fields.debtAmount",
-	onlyPositive: false,
-	decimals: debtAmountSchemaDecimal,
-	max: {
-		visual: "10^15",
-		value: 10 ** 15 - 1,
-	},
-});
-
 export const currencyCodeSchema = flavored<CurrencyCode>(
 	z.string().toUpperCase(),
-);
+).refine(isCurrencyCode, {
+	params: { i18nKey: "validation.currencyDoesNotExist" },
+});
 
 export const currencyRateSchemaDecimal = 6;
 export const currencyRateSchema = createNumberSchema({

@@ -9,6 +9,7 @@ test("Form", async ({
 	page,
 	mockBase,
 	addButton,
+	currencyInput,
 	fillValidForm,
 	expectScreenshotWithSchemes,
 }) => {
@@ -18,6 +19,7 @@ test("Form", async ({
 
 	await page.navigate({ to: "/debts/add" });
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Add debt");
+	await expect(currencyInput).toBeVisible();
 	await expectScreenshotWithSchemes("empty");
 
 	await fillValidForm(peer);
@@ -41,6 +43,10 @@ test.describe("Errors in form", onlyOn.biggest, () => {
 
 		await amountInput.fill("0");
 		await amountInput.press("Tab");
+		await expect(amountInput).toHaveAttribute("aria-invalid", "true");
+		await expect(
+			amountInputWrapper.getByText("Debt amount should be non-zero"),
+		).toBeVisible();
 		await expectScreenshotWithSchemes("amount-error", {
 			locator: amountInputWrapper,
 		});

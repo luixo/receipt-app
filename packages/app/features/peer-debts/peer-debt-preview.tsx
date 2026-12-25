@@ -8,6 +8,7 @@ import { useFormat } from "~app/hooks/use-format";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency } from "~app/utils/currency";
+import { absMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import { Checkbox } from "~components/checkbox";
 import { Link } from "~components/link";
@@ -124,7 +125,7 @@ export const PeerDebtPreview = suspendedFallback<{
 							className={debt.amount >= 0 ? "text-success" : "text-danger"}
 							testID="preview-debt-amount"
 						>
-							{formatCurrency(locale, debt.currencyCode, Math.abs(debt.amount))}
+							{formatCurrency(locale, debt.currencyCode, absMinor(debt.amount))}
 						</Text>
 					}
 					timestamp={<Text>{formatPlainDate(debt.timestamp)}</Text>}

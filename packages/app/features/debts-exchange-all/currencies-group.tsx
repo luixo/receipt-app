@@ -33,7 +33,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 		const { data: debts } = useSuspenseQuery(
 			trpc.debts.getAllPeer.queryOptions({ peerId }),
 		);
-		const nonResolvedDebts = debts.items.filter((element) => element.sum !== 0);
+		const nonResolvedDebts = debts.items.filter((element) => element.sum);
 		const isSelectedOther =
 			selectedCurrencyCode !== undefined &&
 			!nonResolvedDebts.some(

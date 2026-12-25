@@ -44,7 +44,7 @@ type Fixtures = {
 	participantSuggestion: Locator;
 	fillForm: (item: {
 		name: string;
-		price: number;
+		price: number | string;
 		quantity?: number;
 	}) => Promise<void>;
 	selectParticipant: (name: string) => Promise<void>;

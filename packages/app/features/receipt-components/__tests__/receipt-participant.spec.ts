@@ -50,8 +50,12 @@ test.describe("Participant balance", () => {
 		const consumed =
 			(total * payment.peerPart) / (payment.peerPart + payment.ownerPart);
 		const money = (value: number) =>
-			formatCurrency(localSettings.locale, receipt.currencyCode, value);
-		expect(debt.amount).toBe(consumed);
+			formatCurrency(
+				localSettings.locale,
+				receipt.currencyCode,
+				BigInt(value * 100),
+			);
+		expect(debt.amount).toBe(BigInt(consumed * 100));
 		api.mockFirst("receiptItemConsumers.add", {
 			createdAt: Temporal.Now.zonedDateTimeISO(),
 		});
@@ -70,7 +74,7 @@ test.describe("Participant balance", () => {
 		const warning = row.getByTestId("participant-debt-warning");
 		await warning.hover();
 		await expect(page.getByRole("tooltip")).toHaveText(
-			`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
+			`Our debt is currently "${money(consumed)}", but it should be "${money(consumed - total / 2)}" according to the receipt.`,
 		);
 		const part = participantPayerPart(peer.name);
 		await snapshotQueries(
@@ -448,7 +452,7 @@ test.describe("Guest", () => {
 		openParticipantsPicker,
 		participantRows,
 	}) => {
-		let guestBalance: number | undefined = undefined;
+		let guestBalance: bigint | undefined = undefined;
 		const { receipt, selfPeerId, receiptDebts } = await mockReceipt({
 			generateReceiptParticipants: ({ selfPeerId: self, peers: allPeers }) => {
 				const [owner, ...rest] = allPeers;
@@ -480,12 +484,10 @@ test.describe("Guest", () => {
 					opts.receiptItemsWithConsumers,
 					opts.participants,
 					opts.receiptPayers,
-					opts.fromUnitToSubunit,
-					opts.fromSubunitToUnit,
 				);
 				const selfSum = sums.find(({ peerId }) => peerId === opts.selfPeerId);
 				assert.ok(selfSum);
-				assert.ok(selfSum.balance !== 0);
+				assert.ok(selfSum.balance !== 0n);
 				guestBalance = selfSum.balance;
 				return [
 					{

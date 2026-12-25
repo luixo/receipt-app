@@ -4,7 +4,7 @@
 			"state": {
 				"data": {
 					"id": "exchange-debt-EUR",
-					"amount": -20,
+					"amount": "-2000n",
 					"currencyCode": "EUR",
 					"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
 					"timestamp": "2019-12-31",
@@ -25,7 +25,7 @@
 			"state": {
 				"data": {
 					"id": "exchange-debt-GBP",
-					"amount": 30,
+					"amount": "3000n",
 					"currencyCode": "GBP",
 					"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
 					"timestamp": "2019-12-31",
@@ -59,7 +59,7 @@
 						"note": "Converted to -$10.00",
 						"currencyCode": "EUR",
 						"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
-						"amount": -20,
+						"amount": "-2000n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -78,7 +78,7 @@
 						"note": "Converted to $10.00",
 						"currencyCode": "GBP",
 						"peerId": "8f678b78-4468-4902-ba18-e8fc8bbc6105",
-						"amount": 30,
+						"amount": "3000n",
 						"timestamp": "2019-12-31"
 					}
 				}

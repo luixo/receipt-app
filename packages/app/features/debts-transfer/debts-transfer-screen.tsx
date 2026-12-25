@@ -18,12 +18,9 @@ import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import { majorText, parseMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
-import {
-	currencyCodeSchema,
-	debtAmountSchema,
-	debtAmountSchemaDecimal,
-} from "~app/utils/validation";
+import { currencyCodeSchema, moneyInputSchema } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
@@ -37,14 +34,23 @@ import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
 
 const formSchema = z
-	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0)))
-	.refine(
-		(record) =>
-			entries(record).some(
-				([, sum]) => !Number.isNaN(sum) && Number.isFinite(sum) && sum !== 0,
-			),
-		{ message: "No non-zero transfers" },
-	);
+	.record(currencyCodeSchema, z.string())
+	.superRefine((record, ctx) => {
+		let nonZero = false;
+		for (const [code, text] of entries(record)) {
+			const parsed = moneyInputSchema(code, "debtAmount", true).safeParse(text);
+			if (!parsed.success) {
+				for (const issue of parsed.error.issues) {
+					ctx.addIssue({ ...issue, path: [code] });
+				}
+			} else if (parsed.data) {
+				nonZero = true;
+			}
+		}
+		if (!nonZero) {
+			ctx.addIssue({ code: "custom", message: "No non-zero transfers" });
+		}
+	});
 type Form = z.infer<typeof formSchema>;
 
 /* oxlint-disable typescript/no-unnecessary-template-expression */
@@ -77,7 +83,7 @@ const DebtsListForm = suspendedFallback<{
 		);
 		const [showResolvedDebts] = useShowResolvedDebts();
 		const nonResolvedDebts = fromPeerData.items.filter(
-			(element) => element.sum !== 0,
+			(element) => element.sum,
 		);
 		const aggregatedDebts = showResolvedDebts
 			? fromPeerData.items
@@ -98,7 +104,7 @@ const DebtsListForm = suspendedFallback<{
 			defaultValues: pullObject(
 				aggregatedDebts,
 				(item) => item.currencyCode,
-				() => 0,
+				() => "0",
 			) satisfies Form,
 			validators: {
 				onMount: formSchema,
@@ -112,8 +118,8 @@ const DebtsListForm = suspendedFallback<{
 				}
 				return submit?.(
 					allCurrenciesWithSums.flatMap(({ currencyCode }) => {
-						const amount = value[currencyCode] ?? 0;
-						if (amount === 0) {
+						const amount = parseMinor(value[currencyCode] ?? "0", currencyCode);
+						if (!amount) {
 							return [];
 						}
 						const fromMutationVars = {
@@ -142,7 +148,10 @@ const DebtsListForm = suspendedFallback<{
 		const setAllMax = React.useCallback(() => {
 			for (const { currencyCode, sum } of allCurrenciesWithSums) {
 				if (sum !== null) {
-					form.setFieldValue(transformCurrencyCode(currencyCode), sum);
+					form.setFieldValue(
+						transformCurrencyCode(currencyCode),
+						majorText(sum, currencyCode),
+					);
 				}
 			}
 		}, [allCurrenciesWithSums, form]);
@@ -157,7 +166,7 @@ const DebtsListForm = suspendedFallback<{
 		const onCurrencyChange = React.useCallback(
 			(currencyCode: CurrencyCode) => {
 				setExtraCurrencyCodes((codes) => [...codes, currencyCode]);
-				form.setFieldValue(transformCurrencyCode(currencyCode), 0);
+				form.setFieldValue(transformCurrencyCode(currencyCode), "0");
 				closeCurrencyModal();
 			},
 			[closeCurrencyModal, form],
@@ -208,6 +217,10 @@ const DebtsListForm = suspendedFallback<{
 											name={transformCurrencyCode(currencyCode)}
 										>
 											{(field) => {
+												const amount = parseMinor(
+													field.state.value,
+													currencyCode,
+												);
 												const currencySymbol = getCurrencySymbol(
 													locale,
 													currencyCode,
@@ -218,11 +231,11 @@ const DebtsListForm = suspendedFallback<{
 														className="flex items-center gap-2 sm:flex-row"
 													>
 														<Text className="flex-2">{currencySymbol}</Text>
-														<field.NumberField
+														<field.MoneyField
 															value={field.state.value}
 															isDisabled={isDisabled}
-															fractionDigits={debtAmountSchemaDecimal}
-															formatOptions={{ signDisplay: "exceptZero" }}
+															currencyCode={currencyCode}
+															signed
 															onValueChange={field.setValue}
 															name={field.name}
 															onBlur={field.handleBlur}
@@ -233,8 +246,8 @@ const DebtsListForm = suspendedFallback<{
 															}
 															className={cn(
 																"flex-6 rounded-xl border-2",
-																field.state.value
-																	? field.state.value > 0
+																amount
+																	? amount > 0
 																		? "border-credit"
 																		: "border-debit"
 																	: "border-transparent",
@@ -244,17 +257,17 @@ const DebtsListForm = suspendedFallback<{
 																<View
 																	testID="debts-transfer-sign"
 																	onPress={
-																		!isDisabled && field.state.value
+																		!isDisabled && amount
 																			? () =>
 																					field.setValue(
-																						(prevValue) => -prevValue,
+																						majorText(-amount, currencyCode),
 																					)
 																			: undefined
 																	}
 																	className={cn(
 																		"size-4 rounded-sm",
-																		field.state.value
-																			? field.state.value > 0
+																		amount
+																			? amount > 0
 																				? "bg-credit"
 																				: "bg-debit"
 																			: "bg-default",
@@ -278,7 +291,10 @@ const DebtsListForm = suspendedFallback<{
 																		onPress={
 																			isDisabled
 																				? undefined
-																				: () => field.setValue(sum)
+																				: () =>
+																						field.setValue(
+																							majorText(sum, currencyCode),
+																						)
 																		}
 																	>
 																		<Text>{t("transfer.form.max")}</Text>

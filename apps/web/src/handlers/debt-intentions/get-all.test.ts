@@ -40,7 +40,7 @@ describe("debt-intenions.getAll", () => {
 					ahead: "our",
 					fn: (originalDebt) => ({
 						...originalDebt,
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 1n,
 					}),
 				},
 			);
@@ -67,7 +67,7 @@ describe("debt-intenions.getAll", () => {
 					ahead: "our",
 					fn: (originalDebt) => ({
 						...originalDebt,
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 1n,
 					}),
 				},
 			);
@@ -84,7 +84,7 @@ describe("debt-intenions.getAll", () => {
 					fn: (originalDebt) => ({
 						...originalDebt,
 						currencyCode: getRandomCurrencyCode(),
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 1n,
 						timestamp: Temporal.PlainDate.from("2020-04-01"),
 						createdAt: Temporal.ZonedDateTime.from(
 							"2020-05-01T00:00:00.000[GMT]",

@@ -1,10 +1,10 @@
-import React from "react";
+import type React from "react";
 
 import { useStore } from "@tanstack/react-form";
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { entries, unique } from "remeda";
+import { unique } from "remeda";
 import { z } from "zod";
 
 import { suspendedFallback } from "~app/components/suspense-wrapper";
@@ -14,6 +14,12 @@ import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import type { Locale } from "~app/utils/locale";
+import {
+	MAX_MINOR,
+	ZERO_MINOR,
+	absMinor,
+	exchangeMinor,
+} from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
@@ -26,46 +32,50 @@ import { SkeletonNumberInput } from "~components/skeleton-number-input";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { round } from "~utils/math";
 
-const createFormSchema = (t: TFunction<"debts">) =>
-	z.record(
-		currencyCodeSchema,
-		z.record(currencyCodeSchema, currencyRateSchema).check((ctx) => {
-			const invalidAmounts = entries(ctx.value).filter(
-				([, sum]) => Number.isNaN(sum) || !Number.isFinite(sum) || sum === 0,
-			);
-			if (invalidAmounts.length !== 0) {
-				ctx.issues.push({
-					code: "custom",
-					input: invalidAmounts,
-					message: t("exchange.validation.invalidAmounts", {
-						amount: invalidAmounts
-							.map(([currencyCode]) => currencyCode)
-							.join(", "),
-					}),
-				});
-			}
-		}),
+type SourceDebt = { currencyCode: CurrencyCode; sum: bigint };
+
+const ratesSchema = z.record(
+	currencyCodeSchema,
+	z.record(currencyCodeSchema, currencyRateSchema),
+);
+type Form = z.infer<typeof ratesSchema>;
+
+const convertDebts = (
+	sourceDebts: SourceDebt[],
+	target: CurrencyCode,
+	rates: Form[CurrencyCode] | undefined,
+) =>
+	sourceDebts.map(({ sum, currencyCode }) =>
+		exchangeMinor(sum, currencyCode, target, rates?.[currencyCode] ?? 0),
 	);
-type Form = z.infer<ReturnType<typeof createFormSchema>>;
+
+const sumAmounts = (amounts: bigint[]) =>
+	amounts.reduce((sum, amount) => sum + amount, ZERO_MINOR);
+
+const createFormSchema = (sourceDebts: SourceDebt[], target: CurrencyCode) =>
+	ratesSchema.refine((rates) => {
+		const amounts = convertDebts(sourceDebts, target, rates[target]);
+		// Individual conversions must be non-zero, even when they offset each other.
+		return (
+			sourceDebts.every(({ sum }) => absMinor(sum) <= MAX_MINOR) &&
+			amounts.every(Boolean) &&
+			absMinor(sumAmounts(amounts)) <= MAX_MINOR
+		);
+	});
 
 const getDebt = (
 	t: TFunction<"debts">,
 	currencyCode: CurrencyCode,
 	selectedCurrencyCode: CurrencyCode,
-	sourceDebts: { currencyCode: CurrencyCode; sum: number }[],
+	sourceDebts: SourceDebt[],
 	selectedRates: Record<CurrencyCode, number> | undefined,
 	locale: Locale,
 ) => {
 	if (currencyCode === selectedCurrencyCode) {
 		return {
-			amount: -round(
-				sourceDebts.reduce((acc, debt) => {
-					const selectedRate = selectedRates?.[debt.currencyCode] ?? 0;
-					const amount = selectedRate ? -round(debt.sum / selectedRate) : 0;
-					return acc + amount;
-				}, 0),
+			amount: sumAmounts(
+				convertDebts(sourceDebts, selectedCurrencyCode, selectedRates),
 			),
 			currencyCode,
 			note: t("exchange.defaultNoteFrom", {
@@ -86,7 +96,12 @@ const getDebt = (
 		);
 	}
 	const selectedRate = selectedRates?.[currencyCode] ?? 0;
-	const amount = selectedRate ? -round(matchedDebt.sum / selectedRate) : 0;
+	const amount = -exchangeMinor(
+		matchedDebt.sum,
+		currencyCode,
+		selectedCurrencyCode,
+		selectedRate,
+	);
 	return {
 		amount: -matchedDebt.sum,
 		currencyCode,
@@ -114,7 +129,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 		);
 		const sourceDebts = debts.items.filter(
 			({ sum, currencyCode }) =>
-				sum !== 0 && currencyCode !== selectedCurrencyCode,
+				Boolean(sum) && currencyCode !== selectedCurrencyCode,
 		);
 		const to = unique(sourceDebts.map((debt) => debt.currencyCode));
 		const allCurrencyCodes = [...to, selectedCurrencyCode];
@@ -129,7 +144,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 						}),
 					];
 		const [rates] = useSuspenseQueries({ queries: rateQueries });
-		const formSchema = React.useMemo(() => createFormSchema(t), [t]);
+		const formSchema = createFormSchema(sourceDebts, selectedCurrencyCode);
 		const form = useAppForm({
 			defaultValues: {
 				[selectedCurrencyCode]: rates?.data ?? {},
@@ -151,7 +166,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							value[selectedCurrencyCode] ?? {},
 							locale,
 						);
-						if (debt.amount === 0) {
+						if (!debt.amount) {
 							return [];
 						}
 						return {
@@ -190,7 +205,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 											debt.amount >= 0 ? "text-success" : "text-danger"
 										}`}
 									>
-										{formatCurrency(locale, currencyCode, round(debt.amount))}
+										{formatCurrency(locale, currencyCode, debt.amount)}
 									</Text>
 									<View className="flex-1" testID="planned-debt-row">
 										{selected ? null : (

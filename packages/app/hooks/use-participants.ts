@@ -2,7 +2,6 @@ import React from "react";
 
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 
-import { useDecimals } from "~app/hooks/use-decimals";
 import type { Receipt, ReceiptParticipant } from "~app/trpc-types";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import { useTRPC } from "~app/utils/trpc";
@@ -27,17 +26,14 @@ const SORT_PARTICIPANTS = (a: ReceiptParticipant, b: ReceiptParticipant) => {
 	return Temporal.ZonedDateTime.compare(a.createdAt, b.createdAt);
 };
 
-export const useParticipants = (receipt: Omit<Receipt, "name">) => {
-	const { fromUnitToSubunit, fromSubunitToUnit } = useDecimals();
-	return React.useMemo(() => {
+export const useParticipants = (receipt: Omit<Receipt, "name">) =>
+	React.useMemo(() => {
 		const participantsSums = getParticipantSums(
 			receipt.id,
 			receipt.ownerPeerId,
 			receipt.items,
 			receipt.participants,
 			receipt.payers,
-			fromUnitToSubunit,
-			fromSubunitToUnit,
 		);
 		return receipt.participants
 			.toSorted(SORT_PARTICIPANTS)
@@ -57,8 +53,7 @@ export const useParticipants = (receipt: Omit<Receipt, "name">) => {
 					balance: matchedParticipant.balance,
 				};
 			});
-	}, [fromSubunitToUnit, fromUnitToSubunit, receipt]);
-};
+	}, [receipt]);
 
 export const useParticipantsWithDebts = (receipt: Omit<Receipt, "name">) => {
 	const participants = useParticipants(receipt);
@@ -147,7 +142,7 @@ export const useParticipantsWithDebts = (receipt: Omit<Receipt, "name">) => {
 		() =>
 			participantsWithDebts
 				.filter((participant) => participant.peerId !== receipt.ownerPeerId)
-				.filter((participant) => participant.balance !== 0),
+				.filter((participant) => participant.balance),
 		[participantsWithDebts, receipt.ownerPeerId],
 	);
 	return {

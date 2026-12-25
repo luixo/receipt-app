@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
 import { formatCurrency } from "~app/utils/currency";
+import { lineTotal, majorText } from "~app/utils/money";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
@@ -14,7 +15,7 @@ test("A pasted thousands separator preserves the saved price", async ({
 	page,
 	awaitCacheKey,
 }) => {
-	const { receipt, item } = await mockItem();
+	const { receipt, item } = await mockItem({ currencyCode: "USD" });
 	api.mockFirst("receiptItems.update", undefined);
 	await openReceipt(receipt);
 	await page.context().grantPermissions(["clipboard-write", "clipboard-read"]);
@@ -24,33 +25,49 @@ test("A pasted thousands separator preserves the saved price", async ({
 	await itemPrice.press("Tab");
 	await awaitCacheKey("receiptItems.update", {
 		success: 1,
-		input: { id: item.id, update: { type: "price", price: 1000 } },
+		input: {
+			id: item.id,
+			update: {
+				type: "price",
+				currencyCode: receipt.currencyCode,
+				price: 100_000n,
+			},
+		},
 	});
 	await expect(itemPrice).toHaveValue("1,000");
 });
 
 test("Price input", async ({
 	api,
+	faker,
 	mockItem,
 	openReceipt,
 	card,
 	itemPrice,
 	awaitCacheKey,
 	snapshotQueries,
-	faker,
 }) => {
 	api.mockFirst("receiptItems.update", () => undefined);
-	const { receipt, item } = await mockItem();
+	const { receipt, item } = await mockItem({ currencyCode: "BHD" });
 	await openReceipt(receipt);
 	await itemPrice.fill("0");
 	await itemPrice.press("Tab");
-	const nextPrice = faker.number.float({ min: 21, max: 30, fractionDigits: 2 });
+	// Always exercise the third decimal place.
+	const nextPrice =
+		BigInt(faker.number.int({ min: 2100, max: 2999 })) * 10n + 5n;
 	await snapshotQueries(async () => {
-		await itemPrice.fill(nextPrice.toFixed(2));
+		await itemPrice.fill(majorText(nextPrice, receipt.currencyCode));
 		await itemPrice.press("Tab");
 		await awaitCacheKey("receiptItems.update", {
 			success: 1,
-			input: { id: item.id, update: { type: "price", price: nextPrice } },
+			input: {
+				id: item.id,
+				update: {
+					type: "price",
+					currencyCode: receipt.currencyCode,
+					price: nextPrice,
+				},
+			},
 		});
 	});
 	await expect(
@@ -58,7 +75,7 @@ test("Price input", async ({
 			formatCurrency(
 				localSettings.locale,
 				receipt.currencyCode,
-				nextPrice * item.quantity,
+				nextPrice * BigInt(item.quantity),
 			),
 		),
 	).toBeVisible();
@@ -66,6 +83,7 @@ test("Price input", async ({
 
 test("Price update rolls back after a pending failure", async ({
 	api,
+	page,
 	mockItem,
 	openReceipt,
 	card,
@@ -73,7 +91,6 @@ test("Price update rolls back after a pending failure", async ({
 	awaitCacheKey,
 	snapshotQueries,
 	verifyToastTexts,
-	faker,
 }) => {
 	const requestReceived = api.createPause();
 	const pause = api.createPause();
@@ -83,19 +100,24 @@ test("Price update rolls back after a pending failure", async ({
 		await pause.promise;
 		throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 	});
-	const { receipt, item } = await mockItem();
+	const { receipt, item } = await mockItem({ currencyCode: "CLF" });
 	await openReceipt(receipt);
-	const nextPrice = faker.number.float({ min: 21, max: 30, fractionDigits: 2 });
 	const input = {
 		id: item.id,
-		update: { type: "price" as const, price: nextPrice },
+		update: {
+			type: "price" as const,
+			currencyCode: receipt.currencyCode,
+			price: 9_007_199_254_740_993n,
+		},
 	};
 	await snapshotQueries(
 		async () => {
-			await itemPrice.fill(nextPrice.toFixed(2));
+			await itemPrice.fill("900719925474.0993");
 			await itemPrice.press("Tab");
 			await awaitCacheKey("receiptItems.update", { input, pending: 1 });
 			await requestReceived.promise;
+			await page.getByText("CLF", { exact: true }).first().click();
+			await expect(page.getByTestId("currencies-picker")).toBeHidden();
 		},
 		{ name: "pending" },
 	);
@@ -112,7 +134,7 @@ test("Price update rolls back after a pending failure", async ({
 			formatCurrency(
 				localSettings.locale,
 				receipt.currencyCode,
-				item.price * item.quantity,
+				lineTotal(item),
 			),
 		),
 	).toBeVisible();

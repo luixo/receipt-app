@@ -88,10 +88,10 @@ test("Mixed amounts, resolved debt and added currency", async ({
 			assert.ok(third);
 			assert.ok(fourth);
 			return [
-				{ ...first, currencyCode: "USD", amount: 10 },
-				{ ...second, currencyCode: "USD", amount: -10 },
-				{ ...third, currencyCode: "EUR", amount: 25 },
-				{ ...fourth, currencyCode: "GBP", amount: -15 },
+				{ ...first, currencyCode: "USD", amount: 1000n },
+				{ ...second, currencyCode: "USD", amount: -1000n },
+				{ ...third, currencyCode: "EUR", amount: 2500n },
+				{ ...fourth, currencyCode: "GBP", amount: -1500n },
 			];
 		},
 	});

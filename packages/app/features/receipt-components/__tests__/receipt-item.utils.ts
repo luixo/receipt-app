@@ -11,10 +11,12 @@ import type {
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import {
 	defaultGenerateReceipt,
+	defaultGenerateReceiptBase,
 	defaultGenerateReceiptItems,
 } from "~tests/frontend/generators/receipts";
 
 type SetupOptions = {
+	currencyCode?: Receipt["currencyCode"];
 	consumers?: number;
 	payers?: number;
 	role?: "owner" | "editor" | "viewer";
@@ -55,7 +57,7 @@ export const test = base.extend<Fixtures>({
 	itemPrice: ({ card }, use) => use(getItemPriceInput(card)),
 	itemPriceField: ({ card, page }, use) =>
 		use(
-			card.getByRole("group").filter({
+			card.getByTestId("input-wrapper").filter({
 				has: getItemPriceInput(page),
 			}),
 		),
@@ -76,94 +78,106 @@ export const test = base.extend<Fixtures>({
 		),
 	itemMenu: ({ card }, use) => use(card.getByTestId("receipt-item-menu")),
 	mockItem: ({ api, mockReceipt }, use) =>
-		use(async ({ consumers = 2, payers = 0, role = "owner" } = {}) => {
-			let ownerPeerId: string | undefined = undefined;
-			const result = await mockReceipt({
-				generatePeers: (opts) => {
-					const peers = defaultGeneratePeers({ ...opts, amount: 2 });
-					ownerPeerId = role === "owner" ? undefined : peers[0]?.id;
-					return peers;
-				},
-				generateReceiptItems: (opts) =>
-					defaultGenerateReceiptItems(opts)
-						.slice(0, 1)
-						.map((item) => ({
+		use(
+			async ({
+				consumers = 2,
+				payers = 0,
+				role = "owner",
+				currencyCode,
+			} = {}) => {
+				let ownerPeerId: string | undefined = undefined;
+				const result = await mockReceipt({
+					generateReceiptBase: (opts) => {
+						const receipt = defaultGenerateReceiptBase(opts);
+						return {
+							...receipt,
+							currencyCode: currencyCode ?? receipt.currencyCode,
+						};
+					},
+					generatePeers: (opts) => {
+						const peers = defaultGeneratePeers({ ...opts, amount: 2 });
+						ownerPeerId = role === "owner" ? undefined : peers[0]?.id;
+						return peers;
+					},
+					generateReceiptItems: (opts) =>
+						defaultGenerateReceiptItems(opts)
+							.slice(0, 1)
+							.map((item) => ({
+								...item,
+								name: opts.faker.commerce.productName(),
+								price: BigInt(opts.faker.number.int({ min: 1000, max: 2000 })),
+								quantity: opts.faker.number.int({ min: 2, max: 4 }),
+							})),
+					generateReceiptParticipants: (opts) => {
+						const receipt = { ownerPeerId: ownerPeerId ?? opts.selfPeerId };
+						return [
+							{
+								peerId: opts.selfPeerId,
+								role:
+									receipt.ownerPeerId === opts.selfPeerId
+										? ("owner" as const)
+										: role,
+								createdAt: Temporal.Now.zonedDateTimeISO(),
+							},
+							...opts.peers.map((peer) => ({
+								peerId: peer.id,
+								role:
+									peer.id === receipt.ownerPeerId
+										? ("owner" as const)
+										: ("editor" as const),
+								createdAt: Temporal.Now.zonedDateTimeISO(),
+							})),
+						];
+					},
+					generateReceipt: (opts) => {
+						const receipt = defaultGenerateReceipt(opts);
+						return role === "owner"
+							? receipt
+							: {
+									...receipt,
+									ownerPeerId: ownerPeerId ?? receipt.ownerPeerId,
+									debts: {
+										direction: "incoming" as const,
+										id: undefined,
+										hasMine: false as const,
+										hasForeign: false as const,
+									},
+								};
+					},
+					generateReceiptItemsWithConsumers: ({ receiptItems, participants }) =>
+						receiptItems.map((item) => ({
 							...item,
-							name: opts.faker.commerce.productName(),
-							price: opts.faker.number.float({
-								min: 10,
-								max: 20,
-								fractionDigits: 2,
-							}),
-							quantity: opts.faker.number.int({ min: 2, max: 4 }),
+							consumers: participants
+								.slice(0, consumers)
+								.map((participant) => ({
+									peerId: participant.peerId,
+									part: 1,
+									createdAt: participant.createdAt,
+								})),
+							payers: participants.slice(1, 1 + payers).map((participant) => ({
+								peerId: participant.peerId,
+								part: 1,
+								createdAt: participant.createdAt,
+							})),
 						})),
-				generateReceiptParticipants: (opts) => {
-					const receipt = { ownerPeerId: ownerPeerId ?? opts.selfPeerId };
-					return [
-						{
-							peerId: opts.selfPeerId,
-							role:
-								receipt.ownerPeerId === opts.selfPeerId
-									? ("owner" as const)
-									: role,
-							createdAt: Temporal.Now.zonedDateTimeISO(),
-						},
-						...opts.peers.map((peer) => ({
-							peerId: peer.id,
-							role:
-								peer.id === receipt.ownerPeerId
-									? ("owner" as const)
-									: ("editor" as const),
-							createdAt: Temporal.Now.zonedDateTimeISO(),
-						})),
-					];
-				},
-				generateReceipt: (opts) => {
-					const receipt = defaultGenerateReceipt(opts);
-					return role === "owner"
-						? receipt
-						: {
-								...receipt,
-								ownerPeerId: ownerPeerId ?? receipt.ownerPeerId,
-								debts: {
-									direction: "incoming" as const,
-									id: undefined,
-									hasMine: false as const,
-									hasForeign: false as const,
-								},
-							};
-				},
-				generateReceiptItemsWithConsumers: ({ receiptItems, participants }) =>
-					receiptItems.map((item) => ({
-						...item,
-						consumers: participants.slice(0, consumers).map((participant) => ({
-							peerId: participant.peerId,
-							part: 1,
-							createdAt: participant.createdAt,
-						})),
-						payers: participants.slice(1, 1 + payers).map((participant) => ({
-							peerId: participant.peerId,
-							part: 1,
-							createdAt: participant.createdAt,
-						})),
-					})),
-			});
-			const [item] = result.receipt.items;
-			assert.ok(item);
-			if (role !== "owner") {
-				const [ownerPeer] = result.peers;
-				assert.ok(ownerPeer);
-				api.mockFirst("peers.getForeign", ({ input, next }) =>
-					input.id === result.selfPeerId
-						? { ...ownerPeer, id: result.selfPeerId, name: "Self" }
-						: next(),
-				);
-			}
-			return {
-				receipt: result.receipt,
-				item,
-				participants: result.participants,
-				peers: result.peers,
-			};
-		}),
+				});
+				const [item] = result.receipt.items;
+				assert.ok(item);
+				if (role !== "owner") {
+					const [ownerPeer] = result.peers;
+					assert.ok(ownerPeer);
+					api.mockFirst("peers.getForeign", ({ input, next }) =>
+						input.id === result.selfPeerId
+							? { ...ownerPeer, id: result.selfPeerId, name: "Self" }
+							: next(),
+					);
+				}
+				return {
+					receipt: result.receipt,
+					item,
+					participants: result.participants,
+					peers: result.peers,
+				};
+			},
+		),
 });

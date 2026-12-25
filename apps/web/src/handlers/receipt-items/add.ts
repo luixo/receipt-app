@@ -13,10 +13,15 @@ import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
 import { getReceiptsWithAccess } from "~web/handlers/receipts/utils";
 import { authProcedure } from "~web/handlers/trpc";
-import { receiptIdSchema, roleSchema } from "~web/handlers/validation";
+import {
+	currencyCodeSchema,
+	receiptIdSchema,
+	roleSchema,
+} from "~web/handlers/validation";
 
 export const addItemSchema = z.strictObject({
 	receiptId: receiptIdSchema,
+	currencyCode: currencyCodeSchema,
 	name: receiptItemNameSchema,
 	price: priceSchema,
 	quantity: quantitySchema,
@@ -32,6 +37,8 @@ const getData = async (
 	items: readonly z.infer<typeof addItemSchema>[],
 ) =>
 	getReceiptsWithAccess(ctx.database, ctx.auth.userId)
+		.select("receipts.currencyCode")
+		.forShare("receipts")
 		.where("receipts.id", "in", unique(items.map((item) => item.receiptId)))
 		.execute();
 
@@ -66,11 +73,17 @@ const getItemsOrErrors = (
 				});
 			}
 		}
+		if (matchedReceipt.currencyCode !== item.currencyCode) {
+			return new TRPCError({
+				code: "CONFLICT",
+				message: `Currency changed on receipt "${item.receiptId}". Reload before adding a price.`,
+			});
+		}
 		const id: ReceiptItemId = ctx.getUuid();
 		return {
 			id,
 			name: item.name,
-			price: item.price.toString(),
+			priceMinor: item.price,
 			quantity: item.quantity.toString(),
 			receiptId: item.receiptId,
 		};
@@ -131,4 +144,16 @@ export const procedure = authProcedure
 			"Adds a new item with a name, price and quantity to a given receiptId.",
 	})
 	.input(addItemSchema)
-	.mutation(queueCallFactory(batchFn, { cache: false }));
+	.mutation(
+		queueCallFactory<
+			AuthorizedContext,
+			z.infer<typeof addItemSchema>,
+			ItemOutput
+		>(
+			(ctx) => (inputs) =>
+				ctx.database
+					.transaction()
+					.execute(async (tx) => batchFn({ ...ctx, database: tx })(inputs)),
+			{ cache: false },
+		),
+	);

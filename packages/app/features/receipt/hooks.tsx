@@ -133,21 +133,27 @@ const useUpdatePayerPart = (receiptId: ReceiptId) => {
 	);
 };
 
-const useAddItem = (receiptId: ReceiptId) => {
+const useAddItem = (receiptId: ReceiptId, currencyCode: CurrencyCode) => {
 	const trpc = useTRPC();
 	const addItemMutation = useMutation(
 		trpc.receiptItems.add.mutationOptions(
-			useTrpcMutationOptions(receiptItemsAddOptions),
+			useTrpcMutationOptions(receiptItemsAddOptions, {
+				meta: { priceChangeReceiptId: receiptId },
+			}),
 		),
 	);
 	return React.useCallback(
 		(
 			name: string,
-			price: number,
+			price: bigint,
 			quantity: number,
 			options: EmptyMutateOptions = {},
-		) => addItemMutation.mutate({ name, price, quantity, receiptId }, options),
-		[addItemMutation, receiptId],
+		) =>
+			addItemMutation.mutate(
+				{ name, price, quantity, receiptId, currencyCode },
+				options,
+			),
+		[addItemMutation, receiptId, currencyCode],
 	);
 };
 
@@ -157,6 +163,7 @@ const useRemoveItem = (receiptId: ReceiptId) => {
 		trpc.receiptItems.remove.mutationOptions(
 			useTrpcMutationOptions(receiptItemsRemoveOptions, {
 				context: { receiptId },
+				meta: { priceChangeReceiptId: receiptId },
 			}),
 		),
 	);
@@ -186,22 +193,26 @@ const useUpdateItemName = (receiptId: ReceiptId) => {
 	);
 };
 
-const useUpdateItemPrice = (receiptId: ReceiptId) => {
+const useUpdateItemPrice = (
+	receiptId: ReceiptId,
+	currencyCode: CurrencyCode,
+) => {
 	const trpc = useTRPC();
 	const updateMutation = useMutation(
 		trpc.receiptItems.update.mutationOptions(
 			useTrpcMutationOptions(receiptItemsUpdateOptions, {
 				context: { receiptId },
+				meta: { priceChangeReceiptId: receiptId },
 			}),
 		),
 	);
 	return React.useCallback(
-		(itemId: ReceiptItemId, price: number, options: EmptyMutateOptions = {}) =>
+		(itemId: ReceiptItemId, price: bigint, options: EmptyMutateOptions = {}) =>
 			updateMutation.mutate(
-				{ id: itemId, update: { type: "price", price } },
+				{ id: itemId, update: { type: "price", price, currencyCode } },
 				options,
 			),
-		[updateMutation],
+		[updateMutation, currencyCode],
 	);
 };
 
@@ -349,10 +360,10 @@ const useUpdateItemPayerPart = (receiptId: ReceiptId) => {
 };
 
 export const useActionHooks = (receipt: Receipt) => ({
-	addItem: useAddItem(receipt.id),
+	addItem: useAddItem(receipt.id, receipt.currencyCode),
 	removeItem: useRemoveItem(receipt.id),
 	updateItemName: useUpdateItemName(receipt.id),
-	updateItemPrice: useUpdateItemPrice(receipt.id),
+	updateItemPrice: useUpdateItemPrice(receipt.id, receipt.currencyCode),
 	updateItemQuantity: useUpdateItemQuantity(receipt.id),
 	addItemConsumer: useAddItemConsumer(receipt.id),
 	removeItemConsumer: useRemoveItemConsumer(receipt.id),

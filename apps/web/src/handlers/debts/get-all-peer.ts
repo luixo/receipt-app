@@ -28,7 +28,7 @@ const getData = async (ctx: AuthorizedContext, inputs: readonly Input[]) => {
 			.select([
 				"debts.peerId",
 				"debts.currencyCode",
-				(eb) => eb.fn.sum<string>("debts.amount").as("sum"),
+				(eb) => eb.fn.sum<string>("debts.amountMinor").as("sum"),
 			])
 			.orderBy("debts.currencyCode")
 			.groupBy(["debts.currencyCode", "debts.peerId"])
@@ -40,7 +40,7 @@ const getData = async (ctx: AuthorizedContext, inputs: readonly Input[]) => {
 const queueGetAllPeer = queueCallFactory<
 	AuthorizedContext,
 	Input,
-	{ items: { currencyCode: CurrencyCode; sum: number }[] }
+	{ items: { currencyCode: CurrencyCode; sum: bigint }[] }
 >((ctx) => async (inputs) => {
 	const { peers, aggregatedDebts } = await getData(ctx, inputs);
 	return inputs.map((debt) => {
@@ -63,7 +63,7 @@ const queueGetAllPeer = queueCallFactory<
 		return {
 			items: filteredDebts.map(({ currencyCode, sum }) => ({
 				currencyCode,
-				sum: Number(sum),
+				sum: BigInt(sum),
 			})),
 		};
 	});

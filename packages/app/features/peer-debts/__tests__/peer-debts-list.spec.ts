@@ -1,4 +1,5 @@
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
+import { absMinor } from "~app/utils/money";
 import { SETTINGS_STORE_NAME } from "~app/utils/store/settings";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
@@ -36,7 +37,7 @@ test("Multiple dividers", async ({
 				return formatCurrency(
 					localSettings.locale,
 					debtOrDivider.currencyCode,
-					Math.abs(debtOrDivider.amount),
+					absMinor(debtOrDivider.amount),
 				);
 			}
 			return `Even on ${getCurrencySymbol(
@@ -58,7 +59,7 @@ test("Fetches previous pages for a divider", async ({
 }) => {
 	const debtDefinitions = Array.from({ length: 11 }, (_, index) => ({
 		currencyCode: "USD",
-		amount: index === 0 ? 0 : 1,
+		amount: index === 0 ? 0n : 100n,
 	}));
 	const { debtPeer, debts } = await mockDebts({
 		generateDebts: getGenerateDebts(debtDefinitions),

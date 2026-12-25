@@ -37,7 +37,7 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 		payerParticipants.length === 0
 			? [{ peerId: ownerPeerId, part: 1 }]
 			: payerParticipants;
-	const debtParticipants = participants.filter(({ debt }) => debt.total !== 0);
+	const debtParticipants = participants.filter(({ debt }) => debt.total);
 	return (
 		<Button
 			variant="ghost"

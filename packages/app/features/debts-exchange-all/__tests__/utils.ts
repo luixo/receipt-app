@@ -11,14 +11,14 @@ import type { GenerateDebts } from "~tests/frontend/generators/debts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import type { GeneratePeers } from "~tests/frontend/generators/peers";
 
-type AggregatedDebt = { currencyCode: CurrencyCode; sum: number };
+type AggregatedDebt = { currencyCode: CurrencyCode; sum: bigint };
 
 export const getPlannedDebtsAmount = (
 	debts: AggregatedDebt[],
 	fromCurrencyCode: CurrencyCode,
 ) =>
 	new Set([
-		...debts.filter((debt) => debt.sum !== 0).map((debt) => debt.currencyCode),
+		...debts.filter((debt) => debt.sum !== 0n).map((debt) => debt.currencyCode),
 		fromCurrencyCode,
 	]).size;
 
@@ -59,10 +59,10 @@ export const test = originalTest.extend<Fixtures>({
 					faker,
 					amount: { min: 3, max: 6 },
 					peerId: debtPeer.id,
-				}).reduce<Record<CurrencyCode, number>>(
+				}).reduce<Record<CurrencyCode, bigint>>(
 					(acc, { currencyCode, amount }) => ({
 						...acc,
-						[currencyCode]: (acc[currencyCode] || 0) + amount,
+						[currencyCode]: (acc[currencyCode] || 0n) + amount,
 					}),
 					{},
 				),

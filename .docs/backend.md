@@ -28,6 +28,14 @@ See `@.docs/be-test.md` for details.
 - All primary keys are generated in the application layer via `ctx.getUuid()` — the DB never generates UUIDs. Cast to the appropriate flavored type: `const id: ReceiptId = ctx.getUuid()`.
 - IDs are nominal via `string & { __flavor?: "<table>" }` in `packages/db/src/ids.ts`. Zod schemas brand them via `.transform<XId>(flavored)`. New tables require a new entry in `ids.ts` and a corresponding schema in `validation.ts`.
 
+## Money
+
+Store receipt prices and signed debts in `priceMinor` and `amountMinor` (`bigint`). tRPC `price`, `amount` and `sum` are `bigint` minor units via SuperJSON. For example, `1234n` means JPY 1234, USD 12.34, BHD 1.234 or CLF 0.1234. Pass the receipt currency on item price writes. A currency-only edit preserves the major amount and must be exact.
+
+Use `~app/utils/money` for decimal text, totals and conversions, and `~utils/currency-data` for ISO 4217 precision. Only codes with numeric minor units in SIX List One are supported. The JSON lists exceptions to two digits; the separate code list determines membership. Keep both versioned files immutable. A change in precision requires rescaling stored values. PostgreSQL `SUM(bigint)` returns `numeric`; convert its text directly with `BigInt`. Cast bigint columns to `text` inside SQL JSON aggregates to preserve precision.
+
+Migration 0046 locks receipts, items and debts and multiplies legacy two-decimal values by 100. Coordinate the schema, server and client rollout: old clients use decimal numbers. Rollback requires two-decimal currencies and amounts that still fit `numeric(19,4)`.
+
 ## Temporal types
 
 All timestamp columns deserialize to `Temporal` types (`ZonedDateTime`, `PlainDate`, etc.) via a Kysely plugin. Never pass a JS `Date` to a query; use `~utils/date` helpers (`getNow`, `subtract`, etc.). Input schemas for dates use `temporalSchemas.*`.

@@ -4,6 +4,7 @@ import { useFormat } from "~app/hooks/use-format";
 import { useLocale } from "~app/hooks/use-locale";
 import type { DebtIntention as DebtIntentionType } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
+import { absMinor } from "~app/utils/money";
 import { Card } from "~components/card";
 import { Icon } from "~components/icons";
 import { ButtonLink } from "~components/link";
@@ -53,7 +54,7 @@ export const DebtIntention: React.FC<Props> = ({
 				{formatCurrency(
 					locale,
 					intention.currencyCode,
-					Math.abs(intention.amount),
+					absMinor(intention.amount),
 				)}
 			</Text>
 			<Text>{formatPlainDate(intention.timestamp)}</Text>
@@ -72,7 +73,7 @@ export const DebtIntention: React.FC<Props> = ({
 							{formatCurrency(
 								locale,
 								intention.current.currencyCode,
-								Math.abs(intention.current.amount),
+								absMinor(intention.current.amount),
 							)}
 						</Text>
 						<Text>{formatPlainDate(intention.current.timestamp)}</Text>

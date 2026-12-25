@@ -3,7 +3,7 @@
 		"debts.get:[{\"id\":\"c9be5bcb-8af9-48a9-a91b-1b70c7409837\"}]": {
 			"state": {
 				"data": {
-					"amount": 22506.33
+					"amount": "2250633n"
 				},
 				"dataUpdateCount": 2
 			}
@@ -23,8 +23,8 @@
 					"variables": {
 						"id": "c9be5bcb-8af9-48a9-a91b-1b70c7409837",
 						"update": {
-							"amount": 22506.33,
-							"currencyCode": "PTE",
+							"amount": "2250633n",
+							"currencyCode": "PHP",
 							"timestamp": "2020-01-01",
 							"receiptId": "a9f73625-5588-4932-9aa4-243d5bc11a13"
 						}

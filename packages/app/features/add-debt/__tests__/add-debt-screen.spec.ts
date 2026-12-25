@@ -6,6 +6,44 @@ import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
 import { test } from "./utils";
 
+for (const [currencyCode, text, amount] of [
+	["JPY", "123", 123n],
+	["HUF", "12.34", 1234n],
+	["BHD", "12.345", 12_345n],
+	["CLF", "900719925474.0993", 9_007_199_254_740_993n],
+] as const) {
+	test(`Validates ${currencyCode} precision and submits exact minor units`, async ({
+		api,
+		page,
+		mockBase,
+		fillValidForm,
+		amountInput,
+		addButton,
+		verifyToastTexts,
+	}) => {
+		const {
+			peers: [peer],
+		} = await mockBase();
+		assert.ok(peer);
+		api.mockFirst("currency.top", { items: [{ currencyCode, count: 1 }] });
+		let submitted: bigint | undefined = undefined;
+		api.mockFirst("debts.add", ({ input }) => {
+			submitted = input.amount;
+			throw new TRPCError({ code: "FORBIDDEN", message: "Test submission" });
+		});
+		await page.navigate({ to: "/debts/add" });
+		await fillValidForm(peer);
+		await amountInput.fill(text + (currencyCode === "JPY" ? ".1" : "1"));
+		await amountInput.press("Tab");
+		await expect(addButton).toBeDisabled();
+		await amountInput.fill(text);
+		await amountInput.press("Tab");
+		await addButton.click();
+		await verifyToastTexts("Test submission");
+		expect(submitted).toBe(amount);
+	});
+}
+
 test("On load", async ({
 	page,
 	addButton,

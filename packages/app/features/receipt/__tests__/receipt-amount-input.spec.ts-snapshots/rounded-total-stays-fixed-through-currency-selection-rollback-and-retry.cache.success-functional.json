@@ -3,7 +3,15 @@
 		"receipts.get:[{\"id\":\"7375aaf0-359f-4f8d-a01f-5bf8f63a6678\"}]": {
 			"state": {
 				"data": {
-					"currencyCode": "EUR"
+					"currencyCode": "BHD",
+					"items": {
+						"0": {
+							"price": "100n"
+						},
+						"1": {
+							"price": "200n"
+						}
+					}
 				},
 				"dataUpdateCount": 1
 			}
@@ -20,7 +28,7 @@
 						"id": "7375aaf0-359f-4f8d-a01f-5bf8f63a6678",
 						"update": {
 							"type": "currencyCode",
-							"currencyCode": "EUR"
+							"currencyCode": "BHD"
 						}
 					}
 				}

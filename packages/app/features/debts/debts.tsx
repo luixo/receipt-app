@@ -43,10 +43,7 @@ const PeerDebtsCard: React.FC<{ peerId: PeerId }> = ({ peerId }) => {
 		trpc.debts.getAllPeer.queryOptions({ peerId }),
 	);
 	const [showResolvedDebts] = useShowResolvedDebts();
-	if (
-		debts.items.filter((item) => item.sum !== 0).length === 0 &&
-		!showResolvedDebts
-	) {
+	if (!debts.items.some((item) => item.sum) && !showResolvedDebts) {
 		return null;
 	}
 	return (

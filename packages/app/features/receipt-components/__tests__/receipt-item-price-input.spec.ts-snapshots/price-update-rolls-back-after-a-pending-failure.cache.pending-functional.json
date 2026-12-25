@@ -5,7 +5,7 @@
 				"data": {
 					"items": {
 						"0": {
-							"price": 24.07
+							"price": "9007199254740993n"
 						}
 					}
 				},
@@ -24,9 +24,13 @@
 						"id": "6049922c-850a-4fb8-be26-124e2df558da",
 						"update": {
 							"type": "price",
-							"price": 24.07
+							"price": "9007199254740993n",
+							"currencyCode": "CLF"
 						}
 					}
+				},
+				"meta": {
+					"priceChangeReceiptId": "17af9e55-6cdc-4760-83da-17f85417c267"
 				}
 			}
 		]

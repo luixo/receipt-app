@@ -13,6 +13,7 @@ import type {
 import type { BotLink, ReceiptRole } from "~db/types.gen";
 import type { TestContext } from "~tests/backend/utils/test";
 import { asFixedSizeArray } from "~utils/array";
+import { CURRENCY_CODES } from "~utils/currency-data";
 
 export const assertDatabase = (ctx: TestContext) => {
 	assert(ctx.database, "This test required DB to exist");
@@ -291,7 +292,7 @@ export const insertResetPasswordIntention = async (
 type DebtData = {
 	id?: DebtId;
 	currencyCode?: CurrencyCode;
-	amount?: number;
+	amount?: bigint;
 	timestamp?: Temporal.PlainDate;
 	createdAt?: Temporal.ZonedDateTime;
 	note?: string;
@@ -320,10 +321,12 @@ export const insertDebt = async (
 			id: data.id || ctx.getTestUuid(),
 			ownerUserId,
 			peerId,
-			currencyCode: data.currencyCode || faker.finance.currencyCode(),
-			amount:
-				data.amount?.toString() ??
-				(faker.datatype.boolean() ? "" : "-") + faker.finance.amount(),
+			currencyCode:
+				data.currencyCode || faker.helpers.arrayElement(CURRENCY_CODES),
+			amountMinor:
+				data.amount ??
+				(faker.datatype.boolean() ? 1n : -1n) *
+					BigInt(faker.finance.amount().replace(".", "")),
 			timestamp: data.timestamp ?? Temporal.Now.plainDateISO(),
 			createdAt: data.createdAt ?? Temporal.Now.zonedDateTimeISO(),
 			note: data.note ?? faker.lorem.sentence(),
@@ -332,7 +335,7 @@ export const insertDebt = async (
 		.returning([
 			"id",
 			"currencyCode",
-			"amount",
+			"amountMinor as amount",
 			"timestamp",
 			"createdAt",
 			"note",
@@ -343,7 +346,7 @@ export const insertDebt = async (
 	return {
 		id,
 		currencyCode,
-		amount: Number(amount),
+		amount,
 		timestamp,
 		createdAt,
 		note,
@@ -457,7 +460,8 @@ export const insertReceipt = async (
 			id: data.id || ctx.getTestUuid(),
 			ownerUserId,
 			name: data.name ?? faker.lorem.words(2),
-			currencyCode: data.currencyCode || faker.finance.currencyCode(),
+			currencyCode:
+				data.currencyCode || faker.helpers.arrayElement(CURRENCY_CODES),
 			createdAt: data.createdAt ?? Temporal.Now.zonedDateTimeISO(),
 			issued: data.issued ?? Temporal.Now.plainDateISO(),
 		})
@@ -467,7 +471,7 @@ export const insertReceipt = async (
 		.insertInto("receiptItems")
 		.values({
 			name: "",
-			price: "0",
+			priceMinor: 0n,
 			quantity: "0",
 			id: id as ReceiptItemId,
 			receiptId: id,
@@ -543,7 +547,7 @@ export const insertReceiptPayer = async (
 type ReceiptItemData = {
 	id?: ReceiptItemId;
 	name?: string;
-	price?: number;
+	price?: bigint;
 	quantity?: number;
 	createdAt?: Temporal.ZonedDateTime;
 };
@@ -568,16 +572,14 @@ export const insertReceiptItem = async (
 			name:
 				data.name ??
 				`${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
-			price: (
-				data.price ??
-				faker.number.float({ min: 1, max: 10_000, multipleOf: 0.01 })
-			).toString(),
+			priceMinor:
+				data.price ?? BigInt(faker.number.int({ min: 100, max: 1_000_000 })),
 			quantity: (
 				data.quantity ?? faker.number.int({ min: 1, max: 5 })
 			).toString(),
 			createdAt: data.createdAt ?? Temporal.Now.zonedDateTimeISO(),
 		})
-		.returning(["id", "name", "price", "quantity", "createdAt"])
+		.returning(["id", "name", "priceMinor as price", "quantity", "createdAt"])
 		.executeTakeFirstOrThrow();
 	return { id, name, price, quantity, createdAt };
 };

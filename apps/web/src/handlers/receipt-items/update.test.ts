@@ -37,7 +37,9 @@ const runTests = (
 ) => {
 	const runTest = async (ctx: TestContext, type: "own" | "foreign") => {
 		const { sessionId, userId } = await insertUserWithSession(ctx);
-		const { id: receiptId } = await insertReceipt(ctx, userId);
+		const { id: receiptId } = await insertReceipt(ctx, userId, {
+			currencyCode: "USD",
+		});
 		const { id: peerId } = await insertPeer(ctx, userId);
 		const { id: receiptItemId } = await insertReceiptItem(ctx, receiptId);
 		await insertReceiptParticipant(ctx, receiptId, peerId);
@@ -51,7 +53,9 @@ const runTests = (
 
 		const { id: foreignUserId } = await insertUser(ctx);
 		const { id: foreignPeerId } = await insertPeer(ctx, foreignUserId);
-		const { id: foreignReceiptId } = await insertReceipt(ctx, foreignUserId);
+		const { id: foreignReceiptId } = await insertReceipt(ctx, foreignUserId, {
+			currencyCode: "USD",
+		});
 		const [{ id: foreignToSelfPeerId }] = await insertConnectedPeers(ctx, [
 			foreignUserId,
 			userId,
@@ -83,6 +87,22 @@ const runTests = (
 
 describe("receiptItems.update", () => {
 	describe("input verification", () => {
+		test("rejects prices edited against the previous currency", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			const receipt = await insertReceipt(ctx, userId, { currencyCode: "JPY" });
+			const { id } = await insertReceiptItem(ctx, receipt.id);
+			await expectTRPCError(
+				() =>
+					createCaller(createAuthContext(ctx, sessionId)).procedure({
+						id,
+						update: { type: "price", price: 100n, currencyCode: "USD" },
+					}),
+				"CONFLICT",
+				`Currency changed on receipt "${receipt.id}". Reload before editing a price.`,
+			);
+		});
 		expectUnauthorizedError((context) =>
 			createCaller(context).procedure({
 				id: faker.string.uuid(),
@@ -112,7 +132,7 @@ describe("receiptItems.update", () => {
 			(context, price) =>
 				createCaller(context).procedure({
 					id: faker.string.uuid(),
-					update: { type: "price", price },
+					update: { type: "price", price, currencyCode: "USD" },
 				}),
 			"update.",
 		);
@@ -224,7 +244,8 @@ describe("receiptItems.update", () => {
 		describe("update price", () => {
 			runTests(() => ({
 				type: "price",
-				price: Number(faker.finance.amount()),
+				currencyCode: "USD",
+				price: BigInt(faker.finance.amount().replace(".", "")),
 			}));
 		});
 

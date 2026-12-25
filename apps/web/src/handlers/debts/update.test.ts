@@ -4,6 +4,7 @@ import { pick } from "remeda";
 import { assert, describe, expect } from "vitest";
 
 import type { TRPCMutationInput, TRPCMutationOutput } from "~app/trpc";
+import { MAX_MINOR } from "~app/utils/money";
 import type { PeerId, UserId } from "~db/ids";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
@@ -168,7 +169,7 @@ const updateDescribes = (getData: GetData) => {
 
 			expect(pickedSelfDebt).toStrictEqual<typeof pickedSelfDebt>({
 				...pickedForeignDebt,
-				amount: (-Number(pickedForeignDebt.amount)).toFixed(4),
+				amountMinor: -pickedForeignDebt.amountMinor,
 			});
 		}
 	});
@@ -406,6 +407,86 @@ describe("debts.update", () => {
 		});
 
 		describe("update currency code", () => {
+			test("rejects an exact rescale beyond the storage limit", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const { id: peerId } = await insertPeer(ctx, userId);
+				const { id } = await insertDebt(ctx, userId, peerId, {
+					currencyCode: "JPY",
+					amount: MAX_MINOR,
+				});
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await expectTRPCError(
+					() => caller.procedure({ id, update: { currencyCode: "USD" } }),
+					"BAD_REQUEST",
+					'Debt amount cannot be represented exactly in "USD".',
+				);
+			});
+
+			test("rescales the latest amount when edits are batched", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const { id: peerId } = await insertPeer(ctx, userId);
+				const { id } = await insertDebt(ctx, userId, peerId, {
+					currencyCode: "JPY",
+					amount: 12n,
+				});
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await Promise.all([
+					caller.procedure({
+						id,
+						update: { amount: -1234n, currencyCode: "USD" },
+					}),
+					caller.procedure({ id, update: { currencyCode: "BHD" } }),
+				]);
+				const debt = await assertDatabase(ctx)
+					.selectFrom("debts")
+					.where("id", "=", id)
+					.select(["currencyCode", "amountMinor"])
+					.executeTakeFirstOrThrow();
+				expect(debt).toStrictEqual({
+					currencyCode: "BHD",
+					amountMinor: -12_340n,
+				});
+			});
+
+			test("rejects fractional yen and accepts a replacement in the new units", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const { id: peerId } = await insertPeer(ctx, userId);
+				const { id } = await insertDebt(ctx, userId, peerId, {
+					currencyCode: "USD",
+					amount: -1234n,
+				});
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await expectTRPCError(
+					() => caller.procedure({ id, update: { currencyCode: "JPY" } }),
+					"BAD_REQUEST",
+					'Debt amount cannot be represented exactly in "JPY".',
+				);
+				const read = () =>
+					assertDatabase(ctx)
+						.selectFrom("debts")
+						.where("id", "=", id)
+						.select(["amountMinor", "currencyCode"])
+						.executeTakeFirstOrThrow();
+				await expect(read()).resolves.toStrictEqual({
+					currencyCode: "USD",
+					amountMinor: -1234n,
+				});
+				await caller.procedure({
+					id,
+					update: { currencyCode: "JPY", amount: -12n },
+				});
+				await expect(read()).resolves.toStrictEqual({
+					currencyCode: "JPY",
+					amountMinor: -12n,
+				});
+			});
+
 			updateDescribes(async (opts) => {
 				const debt = await insertDefaultDebt(opts);
 				return {
@@ -413,7 +494,7 @@ describe("debts.update", () => {
 						{
 							id: debt.id,
 							update: {
-								currencyCode: getRandomCurrencyCode(),
+								currencyCode: "CLF",
 							},
 						},
 					],

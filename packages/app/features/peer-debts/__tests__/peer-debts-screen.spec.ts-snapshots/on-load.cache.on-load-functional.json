@@ -4,12 +4,12 @@
 			"state": {
 				"data": {
 					"id": "69380e1c-200e-47b7-a6cc-b1637df444b6",
-					"currencyCode": "XUA",
+					"currencyCode": "XAD",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-26",
 					"note": "subseco cohors qui arceo",
 					"receiptId": "<undefined>",
-					"amount": 8742.92,
+					"amount": "874292n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -26,12 +26,12 @@
 			"state": {
 				"data": {
 					"id": "94e8142e-2d04-4086-81d5-e228db020b20",
-					"currencyCode": "BEL",
+					"currencyCode": "BND",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-23",
 					"note": "spargo demum vicinus adinventitias",
 					"receiptId": "<undefined>",
-					"amount": -8704.12,
+					"amount": "-870412n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -48,12 +48,12 @@
 			"state": {
 				"data": {
 					"id": "a32df93b-5c82-49c7-b4c5-409053a91564",
-					"currencyCode": "DOP",
+					"currencyCode": "ETB",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-13",
 					"note": "decerno ascisco asper error",
 					"receiptId": "<undefined>",
-					"amount": 8027.02,
+					"amount": "802702n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -70,12 +70,12 @@
 			"state": {
 				"data": {
 					"id": "d0062b17-5c0d-4cce-aabb-daf428287d4b",
-					"currencyCode": "KES",
+					"currencyCode": "KMF",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-26",
 					"note": "bene apud coadunatio depulso",
 					"receiptId": "<undefined>",
-					"amount": 7048.3,
+					"amount": "704830n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -92,12 +92,12 @@
 			"state": {
 				"data": {
 					"id": "d778d9d5-cfa5-40e8-9abd-9086d3353f99",
-					"currencyCode": "BUK",
+					"currencyCode": "CHF",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-19",
 					"note": "canonicus appello curto aqua",
 					"receiptId": "<undefined>",
-					"amount": -8434.12,
+					"amount": "-843412n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -114,12 +114,12 @@
 			"state": {
 				"data": {
 					"id": "f2cce9b8-bab5-45fc-94cb-c67d48529eb4",
-					"currencyCode": "HNL",
+					"currencyCode": "ILS",
 					"createdAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"timestamp": "2019-12-28",
 					"note": "officiis vitium tabella voveo",
 					"receiptId": "<undefined>",
-					"amount": 9062.57,
+					"amount": "906257n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -137,28 +137,28 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "DOP",
-							"sum": 8027.02
+							"currencyCode": "ETB",
+							"sum": "802702n"
 						},
 						{
-							"currencyCode": "HNL",
-							"sum": 9062.57
+							"currencyCode": "ILS",
+							"sum": "906257n"
 						},
 						{
-							"currencyCode": "BEL",
-							"sum": -8704.12
+							"currencyCode": "BND",
+							"sum": "-870412n"
 						},
 						{
-							"currencyCode": "KES",
-							"sum": 7048.3
+							"currencyCode": "KMF",
+							"sum": "704830n"
 						},
 						{
-							"currencyCode": "XUA",
-							"sum": 8742.92
+							"currencyCode": "XAD",
+							"sum": "874292n"
 						},
 						{
-							"currencyCode": "BUK",
-							"sum": -8434.12
+							"currencyCode": "CHF",
+							"sum": "-843412n"
 						}
 					]
 				},

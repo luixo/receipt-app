@@ -4,6 +4,7 @@ import { describe, expect } from "vitest";
 import type { TRPCMutationInput } from "~app/trpc";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
+	assertDatabase,
 	insertPeer,
 	insertReceipt,
 	insertReceiptItem,
@@ -63,6 +64,46 @@ const runTest = async (
 };
 
 describe("receipts.update", () => {
+	test("rescales all prices atomically and rejects lost precision or overflow", async ({
+		ctx,
+	}) => {
+		const { sessionId, userId } = await insertUserWithSession(ctx);
+		const { id } = await insertReceipt(ctx, userId, { currencyCode: "USD" });
+		const database = assertDatabase(ctx);
+		const caller = createCaller(createAuthContext(ctx, sessionId));
+		const change = (currencyCode: string) =>
+			caller.procedure({ id, update: { type: "currencyCode", currencyCode } });
+		await insertReceiptItem(ctx, id, { price: 1200n });
+		await change("JPY");
+		await change("BHD");
+		await insertReceiptItem(ctx, id, { price: 12_345n });
+		await expectTRPCError(
+			() => change("USD"),
+			"BAD_REQUEST",
+			'Receipt prices cannot be represented exactly in "USD".',
+		);
+		const read = () =>
+			database
+				.selectFrom("receiptItems")
+				.innerJoin("receipts", "receipts.id", "receiptItems.receiptId")
+				.where("receiptId", "=", id)
+				.select(["priceMinor", "currencyCode"])
+				.orderBy("priceMinor")
+				.execute();
+		await expect(read()).resolves.toStrictEqual(
+			[0n, 12_000n, 12_345n].map((priceMinor) => ({
+				priceMinor,
+				currencyCode: "BHD",
+			})),
+		);
+		await insertReceiptItem(ctx, id, { price: 922_337_203_685_477_581n });
+		await expectTRPCError(
+			() => change("CLF"),
+			"BAD_REQUEST",
+			'Receipt prices cannot be represented exactly in "CLF".',
+		);
+	});
+
 	describe("input verification", () => {
 		expectUnauthorizedError((context) =>
 			createCaller(context).procedure({

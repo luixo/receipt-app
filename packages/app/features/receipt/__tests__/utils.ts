@@ -62,10 +62,7 @@ export const test = originalTest.extend<Fixtures>({
 			api.mockFirst("peers.suggestTop", { items: [] });
 			return { selfPeer: peer, selfEmail: peer.connectedUser.email };
 		}),
-	mockReceipt: (
-		{ api, faker, mockBase, fromUnitToSubunit, fromSubunitToUnit },
-		use,
-	) =>
+	mockReceipt: ({ api, faker, mockBase }, use) =>
 		use(
 			async ({
 				generateReceiptBase = defaultGenerateReceiptBase,
@@ -103,8 +100,6 @@ export const test = originalTest.extend<Fixtures>({
 					receiptItemsWithConsumers,
 					participants,
 					receiptPayers,
-					fromUnitToSubunit,
-					fromSubunitToUnit,
 				});
 				const receipt = generateReceipt({
 					faker,

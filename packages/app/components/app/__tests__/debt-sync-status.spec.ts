@@ -125,7 +125,7 @@ test("Desynced, our update is more recent - shows an outgoing icon", async ({
 					updatedAt: generatedDebt.updatedAt.subtract({ days: 1 }),
 					currencyCode: generatedDebt.currencyCode,
 					timestamp: generatedDebt.timestamp,
-					amount: generatedDebt.amount + 1,
+					amount: generatedDebt.amount + 1n,
 				},
 			})),
 	});
@@ -163,7 +163,7 @@ test("Desynced with tied updates - defaults to outgoing", async ({
 					updatedAt: generatedDebt.updatedAt,
 					currencyCode: generatedDebt.currencyCode,
 					timestamp: generatedDebt.timestamp,
-					amount: generatedDebt.amount + 1,
+					amount: generatedDebt.amount + 1n,
 				},
 			})),
 	});

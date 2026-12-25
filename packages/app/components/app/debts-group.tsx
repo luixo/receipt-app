@@ -6,17 +6,17 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
 import { formatCurrency } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
+import { absMinor } from "~app/utils/money";
 import { Skeleton } from "~components/skeleton";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
-import { round } from "~utils/math";
 
 const DebtGroupElementSkeleton = () => (
 	<Skeleton className="h-6 w-20 rounded-sm" testID="debt-group-element" />
 );
 
-type DebtElement = { currencyCode: CurrencyCode; sum: number };
+type DebtElement = { currencyCode: CurrencyCode; sum: bigint };
 
 const DebtGroupElement: React.FC<DebtElement> = ({ currencyCode, sum }) => {
 	const locale = useLocale();
@@ -26,7 +26,7 @@ const DebtGroupElement: React.FC<DebtElement> = ({ currencyCode, sum }) => {
 			testID="debts-group-element"
 			className={cn("line-clamp-1", sum >= 0 ? "text-success" : "text-danger")}
 		>
-			{formatCurrency(locale, currencyCode, round(Math.abs(sum)))}
+			{formatCurrency(locale, currencyCode, absMinor(sum))}
 		</Text>
 	);
 };
@@ -83,7 +83,7 @@ export const DebtsGroup: React.FC<Props> = ({ debts, className, ...props }) => {
 	const [showResolvedDebts] = useShowResolvedDebts();
 	const filteredDebts = showResolvedDebts
 		? debts
-		: debts.filter((element) => element.sum !== 0);
+		: debts.filter((element) => element.sum);
 	return (
 		<View
 			className={cn(

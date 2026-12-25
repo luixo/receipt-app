@@ -35,12 +35,12 @@ type Fixtures = {
 
 const aggregateDebts = (
 	debts: ReturnType<GenerateDebts>,
-): { currencyCode: CurrencyCode; sum: number }[] =>
+): { currencyCode: CurrencyCode; sum: bigint }[] =>
 	entries(
-		debts.reduce<Record<CurrencyCode, number>>(
+		debts.reduce<Record<CurrencyCode, bigint>>(
 			(acc, { currencyCode, amount }) => ({
 				...acc,
-				[currencyCode]: (acc[currencyCode] || 0) + amount,
+				[currencyCode]: (acc[currencyCode] || 0n) + amount,
 			}),
 			{},
 		),

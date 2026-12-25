@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 
+import { lineTotal } from "~app/utils/money";
 import { expect } from "~tests/frontend/fixtures";
 import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
 
@@ -41,7 +42,7 @@ test.describe(`"receiptItems.update" mutation`, () => {
 				await formatBrowserCurrency(
 					page,
 					receipt.currencyCode,
-					item.price * nextQuantity,
+					lineTotal({ ...item, quantity: nextQuantity }),
 				),
 			),
 		).toBeVisible();
@@ -96,7 +97,7 @@ test.describe(`"receiptItems.update" mutation`, () => {
 				await formatBrowserCurrency(
 					page,
 					receipt.currencyCode,
-					item.price * item.quantity,
+					lineTotal(item),
 				),
 			),
 		).toBeVisible();

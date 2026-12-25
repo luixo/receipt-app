@@ -52,7 +52,7 @@ const fetchReceipts = async (
 					.select((ebb) => [
 						"receiptItems.id",
 						"receiptItems.name",
-						"receiptItems.price",
+						ebb.cast<string>("receiptItems.priceMinor", "text").as("price"),
 						"receiptItems.quantity",
 						"receiptItems.createdAt",
 						jsonArrayFrom(
@@ -197,7 +197,7 @@ const mapReceipt = (
 		...receiptRest,
 		items: regularItems.map((item) => ({
 			...item,
-			price: Number(item.price),
+			price: BigInt(item.price),
 			quantity: Number(item.quantity),
 			payers: item.payers.map(({ part, ...consumer }) => ({
 				...consumer,

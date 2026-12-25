@@ -123,16 +123,18 @@ const ToastExample = () => {
 	);
 };
 
+const exampleAmount = 4200n;
+const incomingAmount = 5000n;
 const DebtSyncStatusExample = () => {
 	const debt = {
-		amount: 42,
+		amount: exampleAmount,
 		currencyCode: "USD",
 		timestamp: Temporal.PlainDate.from("2025-01-01"),
 		updatedAt: Temporal.ZonedDateTime.from("2025-01-01T12:00[UTC]"),
 	} as const;
 	const incoming = {
 		...debt,
-		amount: 50,
+		amount: incomingAmount,
 		updatedAt: debt.updatedAt.add({ hours: 1 }),
 	};
 	return (

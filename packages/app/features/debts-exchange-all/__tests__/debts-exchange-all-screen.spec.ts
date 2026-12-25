@@ -17,11 +17,9 @@ import { test as localTest } from "./utils";
 const test = mergeTests(localTest, debtsGroupFixture, currenciesPickerTest);
 
 const generateDebtsWithResolvedPair: GenerateDebts = (opts) => {
-	const resolvedAmount = opts.faker.number.float({
-		min: -10_000,
-		max: 10_000,
-		multipleOf: 0.01,
-	});
+	const resolvedAmount = BigInt(
+		opts.faker.number.int({ min: 1, max: 1_000_000 }),
+	);
 	const resolvedCurrencyCode = generateCurrencyCode(opts.faker);
 	const nonResolvedCurrencyCode = generateCurrencyCode(opts.faker);
 	return defaultGenerateDebts({ ...opts, amount: 4 }).map((debt, index) => {
@@ -29,7 +27,7 @@ const generateDebtsWithResolvedPair: GenerateDebts = (opts) => {
 			return {
 				...debt,
 				currencyCode: resolvedCurrencyCode,
-				amount: resolvedAmount * (index === 0 ? 1 : -1),
+				amount: index === 0 ? resolvedAmount : -resolvedAmount,
 			};
 		}
 		return { ...debt, currencyCode: nonResolvedCurrencyCode };
@@ -185,7 +183,7 @@ test.describe("Currencies group", () => {
 			input: {
 				from: foreignCurrencyCode,
 				to: debts
-					.filter((debt) => debt.sum !== 0)
+					.filter((debt) => debt.sum !== 0n)
 					.map((debt) => debt.currencyCode),
 			},
 		});
@@ -235,7 +233,7 @@ test.describe("Showed debts depending on 'show resolved debts' option", () => {
 			params: { id: debtPeer.id },
 		});
 		await expect(debtsGroupElement).toHaveCount(
-			debts.filter((debt) => debt.sum !== 0).length,
+			debts.filter((debt) => debt.sum !== 0n).length,
 		);
 	});
 });

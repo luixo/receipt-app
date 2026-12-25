@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useMutation } from "@tanstack/react-query";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
@@ -9,7 +9,7 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
-import { getReceiptTotal } from "~app/utils/receipt";
+import { majorText, receiptTotal } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import { Text } from "~components/text";
 import { View } from "~components/view";
@@ -46,15 +46,20 @@ export const ReceiptAmountInput: React.FC<Props> = ({ receipt, isLoading }) => {
 		},
 		[updateReceiptMutation, receipt.id, receipt.currencyCode, closeModal],
 	);
+	// A pending insertion, deletion or edit can still restore a price in the old units.
+	const changingPrices = useIsMutating({
+		predicate: (mutation) => mutation.meta?.priceChangeReceiptId === receipt.id,
+	});
 	const disabled =
 		updateReceiptMutation.isPending ||
+		changingPrices !== 0 ||
 		isLoading ||
 		receipt.ownerPeerId !== receipt.selfPeerId;
-	const sum = getReceiptTotal(receipt.items);
+	const sum = receiptTotal(receipt.items);
 
 	return (
 		<View className="flex flex-row gap-2">
-			<Text className="text-2xl/9">{sum}</Text>
+			<Text className="text-2xl/9">{majorText(sum, receipt.currencyCode)}</Text>
 			<View onPress={disabled ? undefined : openModal}>
 				<Text className="text-2xl/9">
 					{getCurrencySymbol(locale, receipt.currencyCode)}

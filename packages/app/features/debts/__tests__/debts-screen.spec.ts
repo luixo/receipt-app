@@ -70,7 +70,7 @@ test("Show resolved debts toggle filters debts", async ({
 		generateDebts: (opts) =>
 			defaultGenerateDebts({ ...opts, amount: 3 }).map((debt, index) => ({
 				...debt,
-				amount: index === 0 ? 0 : debt.amount,
+				amount: index === 0 ? 0n : debt.amount,
 			})),
 	});
 	await page.navigate({ to: "/debts" });

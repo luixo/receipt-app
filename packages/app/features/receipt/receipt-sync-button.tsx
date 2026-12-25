@@ -9,6 +9,7 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type { Receipt } from "~app/trpc-types";
 import { isDebtInSyncWithReceipt } from "~app/utils/debts";
+import { MAX_MINOR, absMinor } from "~app/utils/money";
 import { getReceiptDebtName } from "~app/utils/receipt";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
@@ -145,6 +146,10 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		).length;
 		const hasDesyncedParticipants = desyncedParticipants.length !== 0;
 		const hasNonCreatedParticipants = nonCreatedParticipants.length !== 0;
+		const exceedsLimit = [
+			...nonCreatedParticipants,
+			...desyncedParticipants,
+		].some(({ sum }) => absMinor(sum) > MAX_MINOR);
 		const button =
 			hasDesyncedParticipants || hasNonCreatedParticipants ? (
 				<Button
@@ -155,7 +160,9 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 							: t("receipt.syncButton.propagate")
 					}
 					isPending={isPropagating}
-					isDisabled={isPropagating || emptyItemsAmount !== 0 || isPending}
+					isDisabled={
+						exceedsLimit || isPropagating || emptyItemsAmount !== 0 || isPending
+					}
 					onPress={propagateDebts}
 					isIconOnly
 				>

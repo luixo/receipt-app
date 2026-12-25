@@ -5,10 +5,10 @@ import { z } from "zod";
 
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { useAppForm } from "~app/utils/forms";
+import { parseMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import {
-	priceSchema,
-	priceSchemaDecimal,
+	moneyInputSchema,
 	quantitySchema,
 	quantitySchemaDecimal,
 	receiptItemNameSchema,
@@ -21,16 +21,18 @@ import { View } from "~components/view";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 
-const formSchema = z.object({
-	name: receiptItemNameSchema,
-	price: priceSchema,
-	quantity: quantitySchema,
-});
-type Form = z.infer<typeof formSchema>;
+const makeFormSchema = (currencyCode: string) =>
+	z.object({
+		name: receiptItemNameSchema,
+		price: moneyInputSchema(currencyCode, "price"),
+		quantity: quantitySchema,
+	});
+type Form = z.input<ReturnType<typeof makeFormSchema>>;
 
 export const AddReceiptItemForm: React.FC = () => {
 	const { t } = useTranslation("receipts");
-	const { receiptId, receiptDisabled } = useReceiptContext();
+	const { receiptId, receiptDisabled, currencyCode } = useReceiptContext();
+	const formSchema = makeFormSchema(currencyCode);
 	const { addItem } = useActionsHooksContext();
 	const trpc = useTRPC();
 	const addItemMutationState = useTrpcMutationState<"receiptItems.add">(
@@ -42,6 +44,7 @@ export const AddReceiptItemForm: React.FC = () => {
 
 	const defaultValues: Partial<Form> = {
 		name: "",
+		price: "",
 		quantity: 1,
 	};
 	const form = useAppForm({
@@ -52,10 +55,14 @@ export const AddReceiptItemForm: React.FC = () => {
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
-			addItem(value.name, value.price, value.quantity, {
+			const price = parseMinor(value.price, currencyCode);
+			if (price === undefined) {
+				return;
+			}
+			addItem(value.name, price, value.quantity, {
 				onSuccess: () => {
 					form.reset(
-						{ ...(defaultValues as Form), price: 0 },
+						{ ...(defaultValues as Form), price: "0" },
 						{ keepDefaultValues: true },
 					);
 					// There's a race condition between a field becoming enabled again and this focus
@@ -98,14 +105,13 @@ export const AddReceiptItemForm: React.FC = () => {
 						</form.AppField>
 						<form.AppField name="price">
 							{(field) => (
-								<field.NumberField
+								<field.MoneyField
 									value={field.state.value}
 									onValueChange={field.setValue}
 									name={field.name}
 									onBlur={field.handleBlur}
 									isRequired
-									minValue={0}
-									fractionDigits={priceSchemaDecimal}
+									currencyCode={currencyCode}
 									label={t("item.form.price.label")}
 									fieldError={
 										field.state.meta.isDirty
@@ -113,7 +119,7 @@ export const AddReceiptItemForm: React.FC = () => {
 											: undefined
 									}
 									variant="secondary"
-									isDisabled={isPending}
+									isDisabled={isDisabled}
 								/>
 							)}
 						</form.AppField>

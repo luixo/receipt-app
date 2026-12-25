@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import { test as debtSyncStatusTest } from "~app/components/app/__tests__/debt-sync-status.utils";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
+import { absMinor, majorText } from "~app/utils/money";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
@@ -40,7 +41,10 @@ test("On load", async ({
 		`${formatCurrency(localSettings.locale, debt.currencyCode, debt.amount)} debt`,
 	);
 	await expect(peerPreview.filter({ hasText: debtPeer.name })).toBeVisible();
-	expect(Number(await amountInput.inputValue())).toBe(Math.abs(debt.amount));
+	const inputValue = await amountInput.inputValue();
+	expect(inputValue.replaceAll(",", "")).toBe(
+		majorText(absMinor(debt.amount), debt.currencyCode),
+	);
 	await expectDate(dateInput(), debt.timestamp);
 	await expect(noteInput).toHaveValue(debt.note);
 	await expect(saveAmountButton).not.toBeAttached();
@@ -96,7 +100,7 @@ test.describe("Amount", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 10,
+					amount: 1000n,
 				})),
 		});
 		await openDebtScreen(debt.id);
@@ -121,7 +125,7 @@ test.describe("Amount", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 10,
+					amount: 1000n,
 				})),
 		});
 		await openDebtScreen(debt.id);
@@ -368,7 +372,7 @@ test.describe("Remove", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 0,
+					amount: 0n,
 				})),
 		});
 		await openDebtScreen(debt.id);
@@ -407,7 +411,7 @@ test.describe("Remove", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 10,
+					amount: 1000n,
 				})),
 		});
 		await openDebtScreen(debt.id);

@@ -26,12 +26,9 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import { absMinor, majorText, parseMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
-import {
-	debtAmountSchema,
-	debtAmountSchemaDecimal,
-	debtNoteSchema,
-} from "~app/utils/validation";
+import { debtNoteSchema, moneyInputSchema } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
@@ -137,7 +134,7 @@ const DebtAmountInput = suspendedFallback<{
 		const { data: debt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: debtId }),
 		);
-		const absoluteAmount = Math.abs(debt.amount);
+		const absoluteAmount = majorText(absMinor(debt.amount), debt.currencyCode);
 
 		const updateMutation = useMutation(
 			trpc.debts.update.mutationOptions(
@@ -148,12 +145,22 @@ const DebtAmountInput = suspendedFallback<{
 		);
 		const form = useAppForm({
 			defaultValues: { value: absoluteAmount },
-			validators: { onChange: z.object({ value: debtAmountSchema }) },
+			validators: {
+				onChange: z.object({
+					value: moneyInputSchema(debt.currencyCode, "debtAmount"),
+				}),
+			},
 			onSubmit: ({ value }) => {
-				const currentSign = debt.amount >= 0 ? 1 : -1;
+				const amount = parseMinor(value.value, debt.currencyCode);
+				if (amount === undefined) {
+					return;
+				}
 				updateMutation.mutate({
 					id: debt.id,
-					update: { amount: value.value * currentSign },
+					update: {
+						amount: debt.amount < 0 ? -amount : amount,
+						currencyCode: debt.currencyCode,
+					},
 				});
 			},
 		});
@@ -161,7 +168,7 @@ const DebtAmountInput = suspendedFallback<{
 		return (
 			<form.AppField name="value">
 				{(field) => (
-					<field.NumberField
+					<field.MoneyField
 						value={field.state.value}
 						onValueChange={field.setValue}
 						name={field.name}
@@ -172,8 +179,7 @@ const DebtAmountInput = suspendedFallback<{
 						aria-label={t("debt.form.amount.label")}
 						mutation={updateMutation}
 						isDisabled={isLoading}
-						minValue={0}
-						fractionDigits={debtAmountSchemaDecimal}
+						currencyCode={debt.currencyCode}
 						endContent={
 							<View className="flex flex-row gap-2">
 								<DebtCurrencyInput debtId={debtId} isLoading={isLoading} />
@@ -364,7 +370,7 @@ const DebtRemoveButton: React.FC<RemoveButtonProps> = suspendedFallback(
 				mutation={removeMutation}
 				onRemove={removeDebt}
 				subtitle={t("debt.remove.confirmSubtitle")}
-				noConfirm={debt.amount === 0}
+				noConfirm={!debt.amount}
 				{...props}
 			>
 				{t("debt.remove.button")}
@@ -407,10 +413,10 @@ const DebtSignButtonGroup = suspendedFallback<{
 				}
 				return updateMutation.mutate({
 					id: debt.id,
-					update: { amount: debt.amount * -1 },
+					update: { amount: -debt.amount, currencyCode: debt.currencyCode },
 				});
 			},
-			[updateMutation, debt.id, debt.amount],
+			[updateMutation, debt.id, debt.amount, debt.currencyCode],
 		);
 		return (
 			<SignButtonGroup

@@ -9,7 +9,7 @@ export const areDebtsSynced = (debt: DebtPartial, theirDebt: DebtPartial) =>
 
 export const isDebtInSyncWithReceipt = (
 	receiptDebt: Pick<Receipt, "currencyCode" | "issued" | "id"> & {
-		participantSum: number;
+		participantSum: bigint;
 	},
 	debt: DebtPartial,
 ) =>

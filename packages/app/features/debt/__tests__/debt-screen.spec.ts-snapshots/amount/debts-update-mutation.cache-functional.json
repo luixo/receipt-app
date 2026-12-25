@@ -20,7 +20,8 @@
 					"variables": {
 						"id": "1ff6f6c6-66ba-4532-984b-330efb5ccea5",
 						"update": {
-							"amount": 25
+							"amount": "2500n",
+							"currencyCode": "CHW"
 						}
 					}
 				}

@@ -117,11 +117,14 @@ const prepareDebts = async (
 			});
 		}
 		const local = {
-			...debt,
+			note: debt.note,
+			currencyCode: debt.currencyCode,
+			peerId: debt.peerId,
+			receiptId: debt.receiptId,
 			id: ctx.getUuid(),
 			ownerUserId: ctx.auth.userId,
 			timestamp: debt.timestamp ?? Temporal.Now.plainDateISO(),
-			amount: debt.amount.toString(),
+			amountMinor: debt.amount,
 		};
 		const mirror =
 			peer.foreignUserId && peer.theirPeerId && !peer.manualAcceptDebts
@@ -129,7 +132,7 @@ const prepareDebts = async (
 						...local,
 						ownerUserId: peer.foreignUserId,
 						peerId: peer.theirPeerId,
-						amount: (-debt.amount).toString(),
+						amountMinor: -debt.amount,
 					}
 				: undefined;
 		return {
@@ -159,7 +162,7 @@ const insertDebts = async (
 				oc
 					.columns(["ownerUserId", "receiptId", "peerId"])
 					.doUpdateSet((eb) => ({
-						amount: eb.ref("excluded.amount"),
+						amountMinor: eb.ref("excluded.amountMinor"),
 						currencyCode: eb.ref("excluded.currencyCode"),
 						timestamp: eb.ref("excluded.timestamp"),
 					})),

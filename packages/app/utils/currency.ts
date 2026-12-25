@@ -1,31 +1,39 @@
 import { capitalize } from "remeda";
 
 import type { Locale } from "~app/utils/locale";
+import { majorText } from "~app/utils/money";
+import { currencyDigits } from "~utils/currency-data";
 
 export type CurrencyCode = string & {
 	__flavor?: "currencyCode";
 };
 
+// Chromium and Bun ship different symbols for the Caribbean guilder.
+const currencyFormatter = (locale: Locale, currencyCode: CurrencyCode) => {
+	const digits = currencyDigits(currencyCode);
+	return new Intl.NumberFormat(locale, {
+		style: "currency",
+		currency: currencyCode,
+		currencyDisplay: currencyCode === "XCG" ? "code" : "symbol",
+		minimumFractionDigits: digits,
+		maximumFractionDigits: digits,
+	});
+};
+
 export const formatCurrency = (
 	locale: Locale,
 	currencyCode: CurrencyCode,
-	value: number,
-) =>
-	new Intl.NumberFormat(locale, {
-		style: "currency",
-		currency: currencyCode,
-		minimumFractionDigits: 2,
-		maximumFractionDigits: 2,
-	}).format(value);
+	value: bigint,
+) => {
+	const formatter = currencyFormatter(locale, currencyCode);
+	return formatter.format(majorText(value, currencyCode) as `${number}`);
+};
 
 export const getCurrencySymbol = (
 	locale: Locale,
 	currencyCode: CurrencyCode,
 ) => {
-	const formatter = new Intl.NumberFormat(locale, {
-		style: "currency",
-		currency: currencyCode,
-	});
+	const formatter = currencyFormatter(locale, currencyCode);
 	const parts = formatter.formatToParts(0);
 	const symbolPart = parts.find((part) => part.type === "currency");
 	return symbolPart?.value ?? currencyCode;
@@ -34,7 +42,7 @@ export const getCurrencySymbol = (
 // see https://issues.chromium.org/issues/566540087
 const FALLBACK_CODES: Partial<Record<CurrencyCode, string>> = {
 	SLE: "Sierra Leonean Leone (SLE)",
-	XCG: "Caribbean guilder (Cg. / XCG)",
+	XCG: "Caribbean guilder (XCG)",
 	ZWG: "Zimbabwean Gold (ZWG)",
 };
 

@@ -31,7 +31,7 @@ test("Invalid values", async ({
 	await itemName.fill(validName);
 	for (const [field, value] of [
 		[itemPrice, "0"],
-		[itemPrice, "9999999999999999"],
+		[itemPrice, "99999999999999999999"],
 		[itemQuantity, "0"],
 		[itemQuantity, "1000000001"],
 	] as const) {
@@ -47,17 +47,15 @@ test("Invalid values", async ({
 		await itemQuantity.press("Tab");
 		await expect(saveItemButton).toBeEnabled();
 	}
-	await itemPrice.fill("1.234");
+	await itemPrice.fill("1.23456");
 	await itemPrice.press("Tab");
-	await expect(itemPrice).toHaveValue("1.23");
+	await expect(saveItemButton).toBeDisabled();
 	await itemQuantity.fill("1.234");
 	await itemQuantity.press("Tab");
 	await expect(itemQuantity).toHaveValue("1.234");
 	await itemPrice.fill("-3");
 	await itemPrice.press("Tab");
-	// React Aria rejects a typed negative value and restores the last valid price.
-	await expect(itemPrice).toHaveValue("1.23");
-	await expect(saveItemButton).toBeEnabled();
+	await expect(saveItemButton).toBeDisabled();
 });
 
 test.describe(`"receiptItems.add" mutation`, () => {

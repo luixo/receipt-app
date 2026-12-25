@@ -40,7 +40,8 @@ export const PersisterProvider: React.FC<Props> = ({ storage, children }) => {
 		React.ComponentProps<typeof PersistQueryClientProvider>["persistOptions"]
 	>(
 		() => ({
-			buster: "transformed",
+			// Discard the old currency list and paused mutations in major units.
+			buster: "iso-4217-2026-09",
 			persister: createAsyncStoragePersister({
 				storage,
 				serialize: (client) => JSON.stringify(transformer.serialize(client)),

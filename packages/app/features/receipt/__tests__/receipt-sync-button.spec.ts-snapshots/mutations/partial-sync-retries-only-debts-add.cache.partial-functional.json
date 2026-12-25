@@ -3,7 +3,7 @@
 		"debts.get:[{\"id\":\"11bbd8d2-2c13-4b49-abcd-ae61b2be5c69\"}]": {
 			"state": {
 				"data": {
-					"amount": 49266.64
+					"amount": "4926664n"
 				},
 				"dataUpdateCount": 2
 			}
@@ -22,9 +22,9 @@
 					"status": "error",
 					"variables": {
 						"note": "Receipt \"acies versus spoliatio\"",
-						"currencyCode": "SRD",
+						"currencyCode": "SEK",
 						"peerId": "b4610612-3201-4bb9-91da-d468095fc0d6",
-						"amount": 51564.74,
+						"amount": "5156474n",
 						"timestamp": "2020-01-01",
 						"receiptId": "19ec9fea-d43c-492a-9650-fc21efcf10f4"
 					}
@@ -44,8 +44,8 @@
 					"variables": {
 						"id": "11bbd8d2-2c13-4b49-abcd-ae61b2be5c69",
 						"update": {
-							"amount": 49266.64,
-							"currencyCode": "SRD",
+							"amount": "4926664n",
+							"currencyCode": "SEK",
 							"timestamp": "2020-01-01",
 							"receiptId": "19ec9fea-d43c-492a-9650-fc21efcf10f4"
 						}

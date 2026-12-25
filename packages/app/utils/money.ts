@@ -1,9 +1,11 @@
 import type { CurrencyCode } from "~app/utils/currency";
-import { currencyDigits } from "~utils/currencies-2026-09";
+import { currencyDigits } from "~utils/currency-data";
 
+// React Compiler currently emits undefined for bigint literals inside components and hooks.
+export const ZERO_MINOR = 0n;
 // Mirrored debts must fit a signed PostgreSQL bigint in either direction.
 export const MAX_MINOR = 9_223_372_036_854_775_807n;
-const absMinor = (value: bigint) => (value < 0n ? -value : value);
+export const absMinor = (value: bigint) => (value < 0n ? -value : value);
 const scale = (code: CurrencyCode) => 10n ** BigInt(currencyDigits(code));
 
 export const parseMinor = (text: string, code: CurrencyCode) => {
@@ -73,7 +75,7 @@ export const rescaleItems = <Item extends { price: bigint }>(
 };
 
 // Quantities and split weights both allow five decimal places.
-const scaledParts = (value: number) =>
+export const scaledParts = (value: number) =>
 	BigInt(value.toFixed(5).replace(".", ""));
 
 type Line = { price: bigint; quantity: number };

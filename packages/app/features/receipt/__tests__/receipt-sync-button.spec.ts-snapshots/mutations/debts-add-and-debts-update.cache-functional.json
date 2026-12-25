@@ -4,16 +4,16 @@
 			"state": {
 				"data": {
 					"id": "0fcf33aa-de45-4125-bce1-82f0b94fabb5",
-					"amount": 21938.87,
-					"currencyCode": "UGX",
+					"amount": "2193887n",
+					"currencyCode": "TND",
 					"peerId": "ebdcd7f1-302d-4081-a2f4-65f01b85f5fe",
 					"timestamp": "2020-01-01",
 					"note": "Receipt \"alienus vesica aqua\"",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": {
 						"timestamp": "2020-01-01",
-						"amount": 21938.87,
-						"currencyCode": "UGX",
+						"amount": "2193887n",
+						"currencyCode": "TND",
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]"
 					},
 					"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
@@ -30,16 +30,16 @@
 			"state": {
 				"data": {
 					"id": "67bdb5b3-7e3d-48f2-b187-44096c8a1606",
-					"amount": 26839.85,
-					"currencyCode": "UGX",
+					"amount": "2683985n",
+					"currencyCode": "TND",
 					"peerId": "6864b95f-5cea-4bd8-a1c0-ff77283a54e5",
 					"timestamp": "2020-01-01",
 					"note": "Receipt \"alienus vesica aqua\"",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": {
 						"timestamp": "2020-01-01",
-						"amount": 26839.85,
-						"currencyCode": "UGX",
+						"amount": "2683985n",
+						"currencyCode": "TND",
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]"
 					},
 					"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
@@ -55,7 +55,7 @@
 		"debts.get:[{\"id\":\"a9fda622-3ef3-4157-b9d9-044754e6505c\"}]": {
 			"state": {
 				"data": {
-					"amount": 16414.7
+					"amount": "1641470n"
 				},
 				"dataUpdateCount": 2
 			}
@@ -63,7 +63,7 @@
 		"debts.get:[{\"id\":\"aff29a3a-f5d2-477b-9c28-914ea466b32f\"}]": {
 			"state": {
 				"data": {
-					"amount": 15848.77
+					"amount": "1584877n"
 				},
 				"dataUpdateCount": 2
 			}
@@ -102,9 +102,9 @@
 					"status": "success",
 					"variables": {
 						"note": "Receipt \"alienus vesica aqua\"",
-						"currencyCode": "UGX",
+						"currencyCode": "TND",
 						"peerId": "6864b95f-5cea-4bd8-a1c0-ff77283a54e5",
-						"amount": 26839.85,
+						"amount": "2683985n",
 						"timestamp": "2020-01-01",
 						"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
 					}
@@ -122,9 +122,9 @@
 					"status": "success",
 					"variables": {
 						"note": "Receipt \"alienus vesica aqua\"",
-						"currencyCode": "UGX",
+						"currencyCode": "TND",
 						"peerId": "ebdcd7f1-302d-4081-a2f4-65f01b85f5fe",
-						"amount": 21938.87,
+						"amount": "2193887n",
 						"timestamp": "2020-01-01",
 						"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
 					}
@@ -144,8 +144,8 @@
 					"variables": {
 						"id": "a9fda622-3ef3-4157-b9d9-044754e6505c",
 						"update": {
-							"amount": 16414.7,
-							"currencyCode": "UGX",
+							"amount": "1641470n",
+							"currencyCode": "TND",
 							"timestamp": "2020-01-01",
 							"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
 						}
@@ -164,8 +164,8 @@
 					"variables": {
 						"id": "aff29a3a-f5d2-477b-9c28-914ea466b32f",
 						"update": {
-							"amount": 15848.77,
-							"currencyCode": "UGX",
+							"amount": "1584877n",
+							"currencyCode": "TND",
 							"timestamp": "2020-01-01",
 							"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
 						}

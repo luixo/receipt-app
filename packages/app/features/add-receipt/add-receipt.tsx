@@ -31,9 +31,11 @@ import { useParticipants } from "~app/hooks/use-participants";
 import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm, useTypedValues } from "~app/utils/forms";
+import { rescaleItems } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
+import { Text } from "~components/text";
 import type { PeerId } from "~db/ids";
 import { options as receiptsAddOptions } from "~mutations/receipts/add";
 import type { UseStateReturn } from "~utils/react";
@@ -97,6 +99,9 @@ const ContextedAddReceipt = suspendedFallback<{
 			items,
 			participants,
 		);
+		if (!formValues.currencyCode) {
+			return <SkeletonAddReceiptItemController />;
+		}
 		return (
 			<ReceiptContext value={addReceiptContext}>
 				<ActionsHooksContext value={actionsHooks}>
@@ -141,6 +146,8 @@ export const AddReceipt = () => {
 
 	/* oxlint-disable react/hook-use-state */
 	const itemsState = React.useState<Item[]>([]);
+	const [hasIncompatiblePrices, setHasIncompatiblePrices] =
+		React.useState(false);
 	const participantsState = React.useState<Participant[]>([]);
 	const payersState = React.useState<Payer[]>([]);
 	/* oxlint-enable react/hook-use-state */
@@ -216,10 +223,24 @@ export const AddReceipt = () => {
 							mutation={addReceiptMutation}
 							topQueryOptions={{ type: "receipts" }}
 							value={field.state.value}
-							onValueChange={field.setValue}
+							onValueChange={(code) => {
+								const items = rescaleItems(
+									itemsState[0],
+									field.state.value,
+									code,
+								);
+								setHasIncompatiblePrices(!items);
+								if (items) {
+									itemsState[1](items);
+									field.setValue(code);
+								}
+							}}
 						/>
 					)}
 				</form.AppField>
+				{hasIncompatiblePrices ? (
+					<Text className="text-danger">{t("add.incompatiblePrices")}</Text>
+				) : null}
 				<form.AppField name="issued">
 					{(field) => (
 						<DateInput

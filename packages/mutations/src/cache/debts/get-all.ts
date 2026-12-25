@@ -29,18 +29,18 @@ const updateAllSums =
 
 const update =
 	(controller: Controller, currencyCode: CurrencyCode) =>
-	(updater: UpdateFn<number>) =>
+	(updater: UpdateFn<bigint>) =>
 		withRef<AggregatedDebt | undefined>((ref) => {
 			updateAllSums(controller)((prevData) =>
 				upsertInArray<(typeof prevData)[number]>(
 					prevData,
 					(entry) => entry.currencyCode === currencyCode,
 					(entry) => ({ ...entry, sum: updater(entry.sum) }),
-					{ currencyCode, sum: 0 },
+					{ currencyCode, sum: 0n },
 					ref,
 				),
 			);
-		}).current?.sum;
+		}).current?.sum ?? 0n;
 
 const invalidate =
 	({ queryClient, procedure }: Controller) =>
@@ -50,7 +50,7 @@ const invalidate =
 export const getController = ({ queryClient, trpc }: ControllerContext) => {
 	const controller = { queryClient, procedure: trpc.debts.getAll };
 	return {
-		update: (currencyCode: CurrencyCode, updater: UpdateFn<number>) =>
+		update: (currencyCode: CurrencyCode, updater: UpdateFn<bigint>) =>
 			update(controller, currencyCode)(updater),
 		invalidate: invalidate(controller),
 	};
@@ -64,8 +64,8 @@ export const getRevertController = ({
 	return {
 		update: (
 			currencyCode: CurrencyCode,
-			updater: UpdateFn<number>,
-			revertUpdater: SnapshotFn<number>,
+			updater: UpdateFn<bigint>,
+			revertUpdater: SnapshotFn<bigint>,
 		) =>
 			applyUpdateFnWithRevert(
 				update(controller, currencyCode),

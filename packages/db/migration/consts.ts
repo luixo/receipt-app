@@ -54,6 +54,7 @@ export const PEERS = {
 } as const;
 
 export const RECEIPTS = {
+	TABLE_NAME: "receipts",
 	INDEXES: {
 		OWNER_USER_ID: "receipts:ownerUserId:index",
 		OWNER_ACCOUNT_ID: "receipts:ownerAccountId:index",
@@ -64,6 +65,7 @@ export const RECEIPTS = {
 } as const;
 
 export const RECEIPT_ITEMS = {
+	TABLE_NAME: "receiptItems",
 	INDEXES: {
 		RECEIPT_ID: "receiptItems:receiptId:index",
 	},
@@ -159,6 +161,7 @@ export const RESET_PASSWORD_INTENTIONS = {
 } as const;
 
 export const DEBTS = {
+	TABLE_NAME: "debts",
 	INDEXES: {
 		OWNER_USER_ID: "debts:ownerUserId:index",
 		OWNER_ACCOUNT_ID: "debts:ownerAccountId:index",

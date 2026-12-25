@@ -7,8 +7,9 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import { majorText, parseMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
-import { priceSchema, priceSchemaDecimal } from "~app/utils/validation";
+import { moneyInputSchema } from "~app/utils/validation";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
@@ -35,13 +36,16 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	const { updateItemPrice } = useActionsHooksContext();
 
 	const form = useAppForm({
-		defaultValues: { value: item.price },
-		validators: { onChange: z.object({ value: priceSchema }) },
+		defaultValues: { value: majorText(item.price, currencyCode) },
+		validators: {
+			onChange: z.object({ value: moneyInputSchema(currencyCode, "price") }),
+		},
 		onSubmit: ({ value }) => {
-			if (value.value === item.price) {
+			const price = parseMinor(value.value, currencyCode);
+			if (price === undefined || price === item.price) {
 				return;
 			}
-			updateItemPrice(item.id, value.value);
+			updateItemPrice(item.id, price);
 		},
 	});
 
@@ -64,7 +68,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	return (
 		<form.AppField name="value">
 			{(field) => (
-				<field.NumberField
+				<field.MoneyField
 					value={field.state.value}
 					onValueChange={field.setValue}
 					variant="secondary"
@@ -78,7 +82,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 					fieldError={
 						field.state.meta.isDirty ? field.state.meta.errors : undefined
 					}
-					fractionDigits={priceSchemaDecimal}
+					currencyCode={currencyCode}
 					aria-label={t("item.form.price.label")}
 					className={cn("shrink-0 basis-40", className)}
 					mutation={updateMutationState}

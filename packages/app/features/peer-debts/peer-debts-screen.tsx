@@ -95,7 +95,7 @@ const PeerDebtsGroupWithButtons = suspendedFallback<{
 		const { data: debts } = useSuspenseQuery(
 			trpc.debts.getAllPeer.queryOptions({ peerId }),
 		);
-		const nonResolvedDebts = debts.items.filter((element) => element.sum !== 0);
+		const nonResolvedDebts = debts.items.filter((element) => element.sum);
 		return (
 			<View className="flex-row items-center justify-center gap-4 px-16">
 				<PeerDebtsGroup peerId={peerId} />

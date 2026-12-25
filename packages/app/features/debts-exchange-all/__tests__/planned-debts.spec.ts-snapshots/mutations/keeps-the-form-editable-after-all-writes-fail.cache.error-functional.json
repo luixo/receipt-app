@@ -11,10 +11,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to ₩23.31",
-						"currencyCode": "BWP",
+						"note": "Converted to KWD 23.312",
+						"currencyCode": "CHW",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": 7778.91,
+						"amount": "777891n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -29,10 +29,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -₩46.78",
-						"currencyCode": "BEL",
+						"note": "Converted to -KWD 46.778",
+						"currencyCode": "BND",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": -4495.79,
+						"amount": "-449579n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -47,10 +47,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -₩1.61",
-						"currencyCode": "FRF",
+						"note": "Converted to -KWD 1.611",
+						"currencyCode": "GMD",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": -1054.83,
+						"amount": "-105483n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -65,10 +65,10 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted from -BWP 7,778.91, BEL 4,495.79, FRF 1,054.83",
-						"currencyCode": "KRW",
+						"note": "Converted from -CHW 7,778.91, BND 4,495.79, GMD 1,054.83",
+						"currencyCode": "KWD",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": 25.08,
+						"amount": "25077n",
 						"timestamp": "2019-12-31"
 					}
 				}

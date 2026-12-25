@@ -26,6 +26,7 @@ import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type { TRPCQueryInput } from "~app/trpc";
 import type { Debt, DebtsByPeerPage } from "~app/trpc-types";
 import type { CurrencyCode } from "~app/utils/currency";
+import { ZERO_MINOR } from "~app/utils/money";
 import type {
 	SearchParamState,
 	SearchParamStateDefaulted,
@@ -39,7 +40,6 @@ import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
-import { round } from "~utils/math";
 
 import { PeerDebtPreview, PeerDebtPreviewSkeleton } from "./peer-debt-preview";
 
@@ -98,23 +98,23 @@ const useDividers = (debts: Debt[], peerId: PeerId) => {
 	);
 	return React.useMemo(() => {
 		const dividersCalculations = debts.reduce<{
-			sums: Partial<Record<CurrencyCode, number>>;
+			sums: Partial<Record<CurrencyCode, bigint>>;
 			resolvedCurrencies: CurrencyCode[];
 			resolvedDebtIds: DebtId[];
 			dividers: Record<DebtId, CurrencyCode>;
 		}>(
 			(acc, debt) => {
-				const prevCurrencySum = acc.sums[debt.currencyCode] ?? 0;
-				const nextCurrencySum = round(prevCurrencySum + debt.amount);
+				const prevCurrencySum = acc.sums[debt.currencyCode] ?? ZERO_MINOR;
+				const nextCurrencySum = prevCurrencySum + debt.amount;
 				const nextResolvedCurrencies =
-					prevCurrencySum === 0
+					prevCurrencySum === ZERO_MINOR
 						? [...acc.resolvedCurrencies, debt.currencyCode]
 						: acc.resolvedCurrencies;
 				return {
 					sums: { ...acc.sums, [debt.currencyCode]: nextCurrencySum },
 					resolvedCurrencies: nextResolvedCurrencies,
 					dividers:
-						prevCurrencySum === 0
+						prevCurrencySum === ZERO_MINOR
 							? { ...acc.dividers, [debt.id]: debt.currencyCode }
 							: acc.dividers,
 					resolvedDebtIds: nextResolvedCurrencies.includes(debt.currencyCode)

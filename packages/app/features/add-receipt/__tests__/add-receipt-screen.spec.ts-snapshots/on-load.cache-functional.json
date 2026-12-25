@@ -5,23 +5,23 @@
 				"data": {
 					"items": [
 						{
-							"currencyCode": "XPT",
+							"currencyCode": "VUV",
 							"count": 58
 						},
 						{
-							"currencyCode": "GHC",
+							"currencyCode": "GTQ",
 							"count": 73
 						},
 						{
-							"currencyCode": "ECV",
+							"currencyCode": "FJD",
 							"count": 76
 						},
 						{
-							"currencyCode": "CNX",
+							"currencyCode": "CUP",
 							"count": 94
 						},
 						{
-							"currencyCode": "MXP",
+							"currencyCode": "MXV",
 							"count": 100
 						}
 					]

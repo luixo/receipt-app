@@ -7,13 +7,13 @@
 					"isPaused": false,
 					"status": "pending",
 					"variables": {
-						"name": "capio crepusculum eius",
-						"currencyCode": "XOF",
+						"name": "crepusculum eius verto",
+						"currencyCode": "DKK",
 						"issued": "2020-02-01",
 						"items": [
 							{
 								"name": "Awesome Silk Sausages",
-								"price": 21,
+								"price": "2100n",
 								"quantity": 5,
 								"consumers": [
 									{
@@ -29,14 +29,14 @@
 							},
 							{
 								"name": "Modern Concrete Mouse",
-								"price": 76.8,
+								"price": "7680n",
 								"quantity": 21,
 								"consumers": [],
 								"payers": []
 							},
 							{
 								"name": "Licensed Cotton Gloves",
-								"price": 8.54,
+								"price": "854n",
 								"quantity": 2,
 								"consumers": [],
 								"payers": []

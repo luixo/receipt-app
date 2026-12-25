@@ -5,7 +5,7 @@ exports[`debtIntentions.accept > functionality > debt did not exist on our  user
   "added": {
     "debts": {
       "id:a720dafa-99fe-4b9b-bb62-92e1d2d10948|ownerUserId:ca436da1-7e15-4442-8763-fbbba2a806e6": {
-        "amount": "196.6600",
+        "amountMinor": 19666n,
         "createdAt": "2020-01-01 00:00:00+00",
         "currencyCode": "GYD",
         "id": "a720dafa-99fe-4b9b-bb62-92e1d2d10948",
@@ -26,8 +26,8 @@ exports[`debtIntentions.accept > functionality > debt existed on our  user befor
   "updated": {
     "debts": {
       "id:8afae919-a24e-4ea2-912b-c7056d2173b1|ownerUserId:947e74fa-8e48-4733-8ba4-c4474afc99ab": {
-        "amount": "21.4500",
-        "currencyCode": "MGA",
+        "amountMinor": 2145n,
+        "currencyCode": "MKD",
         "timestamp": "2020-04-01",
         "updatedAt": "2020-01-01 00:02:00+00",
       },
@@ -41,8 +41,8 @@ exports[`debtIntentions.accept > functionality > debt existed on our  user befor
   "updated": {
     "debts": {
       "id:f740eadf-c639-4879-9cc5-ebfe5e73b22f|ownerUserId:ba3e5908-7197-4a4a-9450-3e85d53be5aa": {
-        "amount": "-881.5600",
-        "currencyCode": "SOS",
+        "amountMinor": -88255n,
+        "currencyCode": "SEK",
         "timestamp": "2020-04-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
@@ -56,9 +56,9 @@ exports[`debtIntentions.accept > functionality > multiple different debts with m
   "added": {
     "debts": {
       "id:53ea6480-fb35-4af8-aa39-7512c00f7942|ownerUserId:23e84239-9142-44d8-8eef-6c8da9fd21fa": {
-        "amount": "-227.6500",
+        "amountMinor": -22765n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "CZK",
+        "currencyCode": "CUP",
         "id": "53ea6480-fb35-4af8-aa39-7512c00f7942",
         "note": "Viduo audeo amplus aperte carpo vallum exercitationem coepi arx.",
         "ownerUserId": "23e84239-9142-44d8-8eef-6c8da9fd21fa",
@@ -72,14 +72,14 @@ exports[`debtIntentions.accept > functionality > multiple different debts with m
   "updated": {
     "debts": {
       "id:4cf9dbb9-533b-45e6-b9ab-af9c177fe39a|ownerUserId:23e84239-9142-44d8-8eef-6c8da9fd21fa": {
-        "amount": "551.5600",
-        "currencyCode": "UZS",
+        "amountMinor": 55156n,
+        "currencyCode": "TWD",
         "timestamp": "2020-04-01",
         "updatedAt": "2020-01-01 00:02:00+00",
       },
       "id:683719a8-df12-46a8-8295-4701aca86cf9|ownerUserId:23e84239-9142-44d8-8eef-6c8da9fd21fa": {
-        "amount": "-508.7100",
-        "currencyCode": "VES",
+        "amountMinor": -50970n,
+        "currencyCode": "UAH",
         "timestamp": "2020-04-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
@@ -93,9 +93,9 @@ exports[`debtIntentions.accept > input verification > mixed success and fail 1`]
   "added": {
     "debts": {
       "id:62b0c6d3-e86a-4bf4-a3a0-fb68601eeaeb|ownerUserId:1d263b1a-801e-44e4-a018-32c2cbc9f60e": {
-        "amount": "-366.7700",
+        "amountMinor": -36677n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "SBD",
+        "currencyCode": "SDG",
         "id": "62b0c6d3-e86a-4bf4-a3a0-fb68601eeaeb",
         "note": "Aggero cresco temperantia asporto vesica suadeo atrox calculus aer cogo.",
         "ownerUserId": "1d263b1a-801e-44e4-a018-32c2cbc9f60e",

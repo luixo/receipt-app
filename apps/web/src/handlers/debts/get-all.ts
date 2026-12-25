@@ -14,7 +14,7 @@ export const procedure = authProcedure
 			.where("debts.ownerUserId", "=", ctx.auth.userId)
 			.select([
 				"debts.currencyCode",
-				database.fn.sum<string>("debts.amount").as("sum"),
+				database.fn.sum<string>("debts.amountMinor").as("sum"),
 			])
 			.orderBy("debts.currencyCode")
 			.groupBy(["debts.currencyCode"])
@@ -23,7 +23,7 @@ export const procedure = authProcedure
 		return {
 			items: debts.map(({ currencyCode, sum }) => ({
 				currencyCode,
-				sum: Number(sum),
+				sum: BigInt(sum),
 			})),
 		};
 	});

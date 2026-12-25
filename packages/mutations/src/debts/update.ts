@@ -1,4 +1,5 @@
 import type { CurrencyCode } from "~app/utils/currency";
+import { MAX_MINOR, absMinor, rescaleMinor } from "~app/utils/money";
 import type { PeerId, ReceiptId } from "~db/ids";
 
 import { updateRevert as updateRevertDebts } from "../cache/debts";
@@ -17,7 +18,7 @@ export const options: UseContextedMutationOptions<
 	{
 		currDebt: {
 			peerId: PeerId;
-			amount: number;
+			amount: bigint;
 			currencyCode: CurrencyCode;
 			receiptId?: ReceiptId;
 		};
@@ -29,19 +30,33 @@ export const options: UseContextedMutationOptions<
 		(updateObject) => {
 			const { update } = updateObject;
 			const newCurrencyCode = update.currencyCode ?? currDebt.currencyCode;
-			const newAmount = update.amount ?? currDebt.amount;
+			let newAmount = update.amount ?? currDebt.amount;
+			if (update.currencyCode && update.amount === undefined) {
+				const { value, loss } = rescaleMinor(
+					currDebt.amount,
+					currDebt.currencyCode,
+					update.currencyCode,
+				);
+				if (loss || absMinor(value) > MAX_MINOR) {
+					return mergeUpdaterResults();
+				}
+				newAmount = value;
+			}
+			const next = update.currencyCode
+				? { ...update, amount: newAmount }
+				: update;
 			return updateRevertDebts(controllerContext, {
 				getAll: (controller) =>
 					mergeUpdaterResults(
 						controller.update(
 							currDebt.currencyCode,
 							(sum) => sum - currDebt.amount,
-							(updatedSum) => () => updatedSum + currDebt.amount,
+							() => (sum) => sum + currDebt.amount,
 						),
 						controller.update(
 							newCurrencyCode,
 							(sum) => sum + newAmount,
-							(updatedSum) => () => updatedSum - newAmount,
+							() => (sum) => sum - newAmount,
 						),
 					),
 				getAllPeer: (controller) =>
@@ -50,13 +65,13 @@ export const options: UseContextedMutationOptions<
 							currDebt.peerId,
 							currDebt.currencyCode,
 							(sum) => sum - currDebt.amount,
-							(updatedSum) => () => updatedSum + currDebt.amount,
+							() => (sum) => sum + currDebt.amount,
 						),
 						controller.update(
 							currDebt.peerId,
 							newCurrencyCode,
 							(sum) => sum + newAmount,
-							(updatedSum) => () => updatedSum - newAmount,
+							() => (sum) => sum - newAmount,
 						),
 					),
 				getPeersPaged: (controller) => controller.update(currDebt.peerId),
@@ -76,8 +91,8 @@ export const options: UseContextedMutationOptions<
 				get: (controller) =>
 					controller.update(
 						updateObject.id,
-						applyUpdate(update),
-						getRevert(update),
+						applyUpdate(next),
+						getRevert(next),
 					),
 				getIntentions: undefined,
 			});

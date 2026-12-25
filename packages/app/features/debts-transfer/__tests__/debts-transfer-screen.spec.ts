@@ -348,9 +348,9 @@ test.describe("Show resolved debts option", () => {
 				assert.ok(second);
 				assert.ok(third);
 				return [
-					{ ...first, currencyCode: "USD", amount: 10 },
-					{ ...second, currencyCode: "USD", amount: -10 },
-					{ ...third, currencyCode: "EUR", amount: 25 },
+					{ ...first, currencyCode: "USD", amount: 1000n },
+					{ ...second, currencyCode: "USD", amount: -1000n },
+					{ ...third, currencyCode: "EUR", amount: 2500n },
 				];
 			},
 		});
@@ -393,16 +393,16 @@ test.describe("Show resolved debts option", () => {
 				assert.ok(secondDebt);
 				assert.ok(thirdDebt);
 				return [
-					{ ...firstDebt, amount: 10 },
+					{ ...firstDebt, amount: 1000n },
 					{
 						...secondDebt,
 						currencyCode: firstDebt.currencyCode,
-						amount: -10,
+						amount: -1000n,
 					},
 					{
 						...thirdDebt,
 						currencyCode: firstDebt.currencyCode === "USD" ? "EUR" : "USD",
-						amount: 10,
+						amount: 1000n,
 					},
 				];
 			},
@@ -501,7 +501,7 @@ test.describe("'debts.add' mutation", () => {
 			expect.objectContaining({
 				peerId: search.from,
 				currencyCode: "EUR",
-				amount: -10,
+				amount: -1000n,
 			}),
 		]);
 	});
@@ -554,7 +554,7 @@ test.describe("'debts.add' mutation", () => {
 			},
 		);
 
-		const amounts: number[] = [];
+		const amounts: bigint[] = [];
 		api.mockFirst("debts.add", ({ input }) => {
 			amounts.push(input.amount);
 			return {
@@ -568,7 +568,7 @@ test.describe("'debts.add' mutation", () => {
 		await submitButton.click();
 		await verifyToastTexts("2 debts added");
 		await expect(errorMessage()).not.toBeAttached();
-		expect(amounts).toEqual([-15, 15]);
+		expect(amounts).toEqual([-1500n, 1500n]);
 	});
 
 	test("pending", async ({

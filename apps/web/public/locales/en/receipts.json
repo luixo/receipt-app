@@ -26,6 +26,7 @@
 		}
 	},
 	"add": {
+		"incompatiblePrices": "Some prices can’t be represented in that currency. Edit the prices first.",
 		"header": "Add receipt",
 		"saveButton": "Add receipt",
 		"addItemButton": "<icon/><text> Item</text>"

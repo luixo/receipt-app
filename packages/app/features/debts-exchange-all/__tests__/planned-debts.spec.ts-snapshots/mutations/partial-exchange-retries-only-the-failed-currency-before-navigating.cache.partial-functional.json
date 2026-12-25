@@ -4,7 +4,7 @@
 			"state": {
 				"data": {
 					"id": "exchange-debt-1",
-					"amount": -20,
+					"amount": "-2000n",
 					"currencyCode": "EUR",
 					"peerId": "e1618cb4-bd9d-485b-abce-04fb66f1d328",
 					"timestamp": "2019-12-31",
@@ -25,7 +25,7 @@
 			"state": {
 				"data": {
 					"id": "exchange-debt-2",
-					"amount": 14,
+					"amount": "1400n",
 					"currencyCode": "USD",
 					"peerId": "e1618cb4-bd9d-485b-abce-04fb66f1d328",
 					"timestamp": "2019-12-31",
@@ -47,10 +47,10 @@
 				"data": {
 					"items": {
 						"0": {
-							"sum": 0
+							"sum": "0n"
 						},
 						"2": {
-							"sum": 19
+							"sum": "1900n"
 						}
 					}
 				},
@@ -74,7 +74,7 @@
 						"note": "Converted to -$10.00",
 						"currencyCode": "EUR",
 						"peerId": "e1618cb4-bd9d-485b-abce-04fb66f1d328",
-						"amount": -20,
+						"amount": "-2000n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -92,7 +92,7 @@
 						"note": "Converted to -$4.00",
 						"currencyCode": "GBP",
 						"peerId": "e1618cb4-bd9d-485b-abce-04fb66f1d328",
-						"amount": -12,
+						"amount": "-1200n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -111,7 +111,7 @@
 						"note": "Converted from €20.00, £12.00",
 						"currencyCode": "USD",
 						"peerId": "e1618cb4-bd9d-485b-abce-04fb66f1d328",
-						"amount": 14,
+						"amount": "1400n",
 						"timestamp": "2019-12-31"
 					}
 				}

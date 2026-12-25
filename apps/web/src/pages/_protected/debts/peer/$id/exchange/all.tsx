@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_protected/debts/peer/$id/exchange/all")(
 			);
 			const { from } = ctx.deps;
 			const to = debts.items
-				.filter(({ sum, currencyCode }) => sum !== 0 && currencyCode !== from)
+				.filter(({ sum, currencyCode }) => sum !== 0n && currencyCode !== from)
 				.map(({ currencyCode }) => currencyCode);
 			if (from && to.length !== 0) {
 				await ctx.context.queryClient.query(

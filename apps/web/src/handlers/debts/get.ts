@@ -16,7 +16,7 @@ const fetchDebts = async ({ database }: AuthorizedContext, ids: DebtId[]) =>
 		.select([
 			"debts.id",
 			"debts.ownerUserId",
-			"debts.amount",
+			"debts.amountMinor",
 			"debts.currencyCode",
 			"debts.note",
 			"debts.timestamp",
@@ -32,7 +32,7 @@ const mapDebt = (debt: Awaited<ReturnType<typeof fetchDebts>>[number]) => ({
 	peerId: debt.peerId,
 	receiptId: debt.receiptId || undefined,
 	note: debt.note,
-	amount: Number(debt.amount),
+	amount: debt.amountMinor,
 	currencyCode: debt.currencyCode,
 	timestamp: debt.timestamp,
 	updatedAt: debt.updatedAt,
