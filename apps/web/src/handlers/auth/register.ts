@@ -4,7 +4,7 @@ import { z } from "zod";
 import { AUTH_COOKIE } from "~app/utils/auth";
 import { passwordSchema, peerNameSchema } from "~app/utils/validation";
 import type { PeerId, UserId } from "~db/ids";
-import { generatePasswordData } from "~utils/server/crypto";
+import { hashPassword } from "~utils/server/crypto";
 import {
 	createAuthorizationSession,
 	sendVerificationEmail,
@@ -46,7 +46,7 @@ export const procedure = unauthProcedure
 		const id: UserId = ctx.getUuid();
 		const confirmationToken = ctx.getUuid();
 		const emailServiceActive = ctx.emailOptions.getActive();
-		const passwordData = await generatePasswordData(ctx, input.password);
+		const passwordHash = await hashPassword(input.password);
 		if (emailServiceActive) {
 			await sendVerificationEmail(
 				ctx,
@@ -59,8 +59,7 @@ export const procedure = unauthProcedure
 			.values({
 				id,
 				email: input.email.lowercase,
-				passwordHash: passwordData.hash,
-				passwordSalt: passwordData.salt,
+				passwordHash,
 				confirmationToken: emailServiceActive ? confirmationToken : null,
 				confirmationTokenTimestamp: emailServiceActive
 					? Temporal.Now.zonedDateTimeISO()

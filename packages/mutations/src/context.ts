@@ -104,7 +104,7 @@ export type UseContextedMutationOptions<
 		...contextArgs: ArrayOf<ToastArgs<OuterContext>>
 	) => (
 		...args: ArrayOf<Parameters<NonNullable<Options["onError"]>>>
-	) => ToastOptions;
+	) => ToastOptions | undefined;
 	onError?: (
 		...args: ControllerContextWith<OuterContext>
 	) => NonNullable<Options["onError"]>;

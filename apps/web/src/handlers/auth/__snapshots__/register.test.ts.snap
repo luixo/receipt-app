@@ -17,10 +17,10 @@ exports[`auth.register > functionality > email sent if active 1`] = `
       },
     },
     "sessions": {
-      "sessionId:a25a8574-a877-4f39-83eb-25b7b69c7342": {
+      "sessionId:6ac65cfc-7094-4423-9153-27525cb7a1e3": {
         "createdAt": "2020-01-01 00:00:00+00",
         "expirationTimestamp": "2020-01-31 00:00:00+00",
-        "sessionId": "a25a8574-a877-4f39-83eb-25b7b69c7342",
+        "sessionId": "6ac65cfc-7094-4423-9153-27525cb7a1e3",
         "userId": "de5ea241-44ca-47ef-a736-a5ac82459079",
       },
     },
@@ -32,8 +32,7 @@ exports[`auth.register > functionality > email sent if active 1`] = `
         "createdAt": "2020-01-01 00:00:00+00",
         "email": "stanley.greenfelder27@yahoo.com",
         "id": "de5ea241-44ca-47ef-a736-a5ac82459079",
-        "passwordHash": "543dc4ca36a69bef4258bf0a360591e3497a7fe2818d618d36044e63c2ab00c697dbfc93d12e42a17dc82b8b733a0b496ab05d97ccd8fdfa22aae83a2940aa71",
-        "passwordSalt": "8eb97beb90d65352743a847afae2d45cebfce8224eb1de716ce0615720fe986ef36ebefaf3fcbccdb1c00a1d6fcabd5eacfb9e2c3fdcdb393da494b1e9df4f61",
+        "passwordHash": "<Argon2id hash>",
         "role": null,
         "updatedAt": "2020-01-01 00:00:00+00",
       },
@@ -213,10 +212,10 @@ exports[`auth.register > functionality > register successful 1`] = `
       },
     },
     "sessions": {
-      "sessionId:8cb55f42-26f8-4226-aae2-81cab61a1bcb": {
+      "sessionId:215849c4-e22a-4e8e-b86c-21c1b8251186": {
         "createdAt": "2020-01-01 00:00:00+00",
         "expirationTimestamp": "2020-01-31 00:00:00+00",
-        "sessionId": "8cb55f42-26f8-4226-aae2-81cab61a1bcb",
+        "sessionId": "215849c4-e22a-4e8e-b86c-21c1b8251186",
         "userId": "cd711995-3c83-40a3-945e-c6a067b3eb09",
       },
     },
@@ -228,8 +227,7 @@ exports[`auth.register > functionality > register successful 1`] = `
         "createdAt": "2020-01-01 00:00:00+00",
         "email": "arthur22@yahoo.com",
         "id": "cd711995-3c83-40a3-945e-c6a067b3eb09",
-        "passwordHash": "6af44c8628b0e676f969179dc7fcb6c0af0f289caad3f3f5933921b081fb2eaf2630f15d0deda3f9e58b5a2dc8541772ed03b79a5d4618fd769c604b1d3b57b6",
-        "passwordSalt": "227c6db6e43edbdb9b32b2ab2721b8cab31fc50a8d4f7a580f42cc18de41dbb966a3c08efbedf7ad8e7f6c6febbcdb3bebaeae63cae3ed09fa52c403a24ef0c1",
+        "passwordHash": "<Argon2id hash>",
         "role": null,
         "updatedAt": "2020-01-01 00:00:00+00",
       },

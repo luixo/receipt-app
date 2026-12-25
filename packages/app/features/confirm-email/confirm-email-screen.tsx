@@ -6,9 +6,11 @@ import { useTranslation } from "react-i18next";
 import { EmptyCard } from "~app/components/empty-card";
 import { ErrorMessage } from "~app/components/error-message";
 import { PageHeader } from "~app/components/page-header";
+import { RequestPasswordReset } from "~app/features/login/reset-password-modal";
 import { getPathHooks } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { TRPCMutationResult } from "~app/trpc";
+import { isPasswordResetRequired } from "~app/utils/auth";
 import { useTRPC } from "~app/utils/trpc";
 import { ButtonLink } from "~components/link";
 import { Spinner } from "~components/spinner";
@@ -24,6 +26,9 @@ const ConfirmEmail: React.FC<{
 		case "pending":
 			return <Spinner size="lg" />;
 		case "error":
+			if (isPasswordResetRequired(confirmMutation.error)) {
+				return <RequestPasswordReset required />;
+			}
 			return (
 				<ErrorMessage
 					message={confirmMutation.error.message}

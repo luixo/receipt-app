@@ -13,7 +13,6 @@ import type {
 import type { BotLink, ReceiptRole } from "~db/types.gen";
 import type { TestContext } from "~tests/backend/utils/test";
 import { asFixedSizeArray } from "~utils/array";
-import { generatePasswordData } from "~utils/server/crypto";
 
 export const assertDatabase = (ctx: TestContext) => {
 	assert(ctx.database, "This test required DB to exist");
@@ -71,6 +70,7 @@ type UserData = {
 	email?: string;
 	avatarTimestamp?: Temporal.ZonedDateTime | null;
 	password?: string;
+	resetRequired?: boolean;
 	confirmation?: {
 		token?: string;
 		timestamp?: Temporal.ZonedDateTime;
@@ -83,10 +83,14 @@ type UserData = {
 export const insertUser = async (ctx: TestContext, data: UserData = {}) => {
 	const database = assertDatabase(ctx);
 	const password = data.password || faker.internet.password();
-	const { salt: passwordSalt, hash: passwordHash } = await generatePasswordData(
-		{ getSalt: ctx.getTestSalt },
-		password,
-	);
+	// Use cheaper Argon2id settings only for seeded test users.
+	const passwordHash = data.resetRequired
+		? null
+		: await globalThis.Bun.password.hash(password, {
+				algorithm: "argon2id",
+				memoryCost: 512,
+				timeCost: 1,
+			});
 	const {
 		id,
 		email,
@@ -96,10 +100,9 @@ export const insertUser = async (ctx: TestContext, data: UserData = {}) => {
 	} = await database
 		.insertInto("users")
 		.values({
-			id: data.id || ctx.getTestUuid(),
+			id: data.id || ctx.getTestUserId(),
 			email: (data.email || faker.internet.email()).toLowerCase(),
 			passwordHash,
-			passwordSalt,
 			confirmationToken: data.confirmation
 				? data.confirmation.token || ctx.getTestUuid()
 				: undefined,
@@ -140,7 +143,6 @@ export const insertUser = async (ctx: TestContext, data: UserData = {}) => {
 		id,
 		email,
 		password,
-		passwordSalt,
 		passwordHash,
 		confirmationToken,
 		confirmationTokenTimestamp,

@@ -61,6 +61,41 @@ test("Telegram login preserves launch data and waits for Link bot", async ({
 });
 
 test.describe("Form", () => {
+	test("a required password reset offers an email link before signing in", async ({
+		api,
+		page,
+		fields,
+		loginButton,
+		modal,
+		awaitCacheKey,
+		verifyToastTexts,
+	}) => {
+		api.mockUtils.noAuthPage();
+		api.mockFirst("auth.login", () => {
+			throw new TRPCError({ code: "PRECONDITION_FAILED" });
+		});
+		api.mockFirst("resetPasswordIntentions.add", () => undefined);
+		await page.navigate({ to: "/login" });
+		const email = "person@example.org";
+		await fields.email.fill(email);
+		await fields.password.fill("old-password");
+		await loginButton.click();
+		const prompt = modal("Reset your password");
+		await expect(prompt).toContainText("Your old password no longer works.");
+		await expect(prompt.getByRole("textbox", { name: "Email" })).toHaveValue(
+			email,
+		);
+		await prompt
+			.getByRole("button", { name: "Send email with a reset link" })
+			.click();
+		await awaitCacheKey("resetPasswordIntentions.add", { input: { email } });
+		await verifyToastTexts(`Password reset link was sent to email "${email}"`);
+		await expect(prompt).toContainText(
+			`Reset password link was sent to ${email}`,
+		);
+		await page.expectUrl({ to: "/login" });
+	});
+
 	test("Invalid form disables submit button", async ({
 		page,
 		api,

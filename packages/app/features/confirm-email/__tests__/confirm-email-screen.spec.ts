@@ -18,6 +18,30 @@ test("On load without token", async ({ page, api, snapshotQueries }) => {
 });
 
 test.describe("'auth.confirmEmail' mutation", () => {
+	test("offers a reset link for accounts with a removed password", async ({
+		api,
+		page,
+		faker,
+	}) => {
+		api.mockUtils.noAuthPage();
+		api.mockFirst("auth.confirmEmail", () => {
+			throw new TRPCError({ code: "PRECONDITION_FAILED" });
+		});
+		await page.navigate({
+			to: "/confirm-email",
+			search: { token: faker.string.uuid() },
+		});
+		await expect(
+			page.getByText(/Your old password no longer works/),
+		).toBeVisible();
+		await page
+			.getByRole("textbox", { name: "Email" })
+			.fill("person@example.org");
+		await expect(
+			page.getByRole("button", { name: "Send email with a reset link" }),
+		).toBeEnabled();
+	});
+
 	test("loading", async ({
 		page,
 		api,

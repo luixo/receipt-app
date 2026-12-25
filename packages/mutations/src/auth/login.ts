@@ -1,3 +1,5 @@
+import { isPasswordResetRequired } from "~app/utils/auth";
+
 import { update as updateUser } from "../cache/user";
 import type { UseContextedMutationOptions } from "../context";
 
@@ -26,7 +28,10 @@ export const options: UseContextedMutationOptions<"auth.login"> = {
 		}),
 	errorToastOptions:
 		({ t }) =>
-		(errors) => ({
-			text: t("toasts.login.error", { ns: "login", errors }),
-		}),
+		(errors) => {
+			if (errors.every(isPasswordResetRequired)) {
+				return;
+			}
+			return { text: t("toasts.login.error", { ns: "login", errors }) };
+		},
 };

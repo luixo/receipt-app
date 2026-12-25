@@ -122,8 +122,7 @@ export interface User {
   createdAt: Generated<Temporal.ZonedDateTime>;
   email: string;
   id: UserId;
-  passwordHash: string;
-  passwordSalt: string;
+  passwordHash: string | null;
   role: string | null;
   updatedAt: Generated<Temporal.ZonedDateTime>;
 }

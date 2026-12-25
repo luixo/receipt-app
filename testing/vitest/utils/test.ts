@@ -41,8 +41,7 @@ declare module "vitest" {
 type FakerContext = {
 	getUuid: () => string;
 	getTestUuid: () => string;
-	getSalt: () => string;
-	getTestSalt: () => string;
+	getTestUserId: () => string;
 };
 
 type MockContext = {
@@ -74,9 +73,9 @@ export const test = originalTest.extend<TestFixture>({
 	ctx: async ({ task }, use) => {
 		const { fileContext } = task.file;
 		fileContext.logger.resetMessages();
-		// Stable faker to generate uuid / salt on handler side
+		// Stable faker for handler UUIDs
 		const handlerIdFaker = createStableFaker(task.name);
-		// Stable faker to generate uuid / salt on tests side
+		// Stable faker for fixture UUIDs
 		const testIdFaker = createStableFaker(task.name);
 		const testId = task.name;
 		// Regular faker to generate fake data in a test
@@ -88,19 +87,12 @@ export const test = originalTest.extend<TestFixture>({
 			exchangeRateOptions: getExchangeRateOptions(),
 			s3Options: getS3Options(),
 			getUuid: () => handlerIdFaker.string.uuid(),
-			getSalt: () =>
-				handlerIdFaker.string.hexadecimal({
-					length: 128,
-					casing: "lower",
-					prefix: "",
-				}),
 			getTestUuid: () => testIdFaker.string.uuid(),
-			getTestSalt: () =>
-				testIdFaker.string.hexadecimal({
-					length: 128,
-					casing: "lower",
-					prefix: "",
-				}),
+			getTestUserId: () => {
+				// Skip the former salt draw to keep existing snapshot UUIDs stable.
+				testIdFaker.string.hexadecimal({ length: 128 });
+				return testIdFaker.string.uuid();
+			},
 			task,
 			baseUrl: "http://receipt-app.test/",
 			...fileContext,

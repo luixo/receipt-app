@@ -12,6 +12,10 @@
 		},
 		"submit": "Login"
 	},
+	"resetRequired": {
+		"header": "Reset your password",
+		"description": "We updated how we protect passwords. Your old password no longer works. Request an email link to set a new one."
+	},
 	"forgotPassword": {
 		"button": "Forgot password?",
 		"modal": {

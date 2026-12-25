@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import type { TRPCMutationResult } from "~app/trpc";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import { emailSchema } from "~app/utils/validation";
@@ -16,15 +15,19 @@ import { options as resetPasswordIntentionsAddOptions } from "~mutations/reset-p
 
 const formSchema = z.object({ email: emailSchema });
 
-type Form = z.infer<typeof formSchema>;
-
-const ResetPasswordModalForm: React.FC<{
-	mutation: TRPCMutationResult<"resetPasswordIntentions.add">;
-}> = ({ mutation }) => {
+export const RequestPasswordReset: React.FC<{
+	required: boolean;
+	email?: string;
+}> = ({ required, email }) => {
 	const { t } = useTranslation("login");
-	const defaultValues: Partial<Form> = {};
+	const trpc = useTRPC();
+	const mutation = useMutation(
+		trpc.resetPasswordIntentions.add.mutationOptions(
+			useTrpcMutationOptions(resetPasswordIntentionsAddOptions),
+		),
+	);
 	const form = useAppForm({
-		defaultValues: defaultValues as Form,
+		defaultValues: { email: email ?? "" },
 		validators: {
 			onMount: formSchema,
 			onChange: formSchema,
@@ -33,9 +36,17 @@ const ResetPasswordModalForm: React.FC<{
 		onSubmit: ({ value }) => mutation.mutate(value),
 	});
 
+	if (mutation.isSuccess) {
+		return (
+			<Text>
+				{t("forgotPassword.modal.success", { email: mutation.variables.email })}
+			</Text>
+		);
+	}
 	return (
 		<form.AppForm>
 			<form.Form className="flex flex-col gap-4">
+				{required ? <Text>{t("resetRequired.description")}</Text> : null}
 				<form.AppField name="email">
 					{(field) => (
 						<field.TextField
@@ -69,36 +80,34 @@ const ResetPasswordModalForm: React.FC<{
 
 type Props = {
 	isModalOpen: boolean;
-	switchModalOpen: () => void;
+	requiredFor?: string;
+	onClose: () => void;
 };
 
 export const ResetPasswordModal: React.FC<Props> = ({
 	isModalOpen,
-	switchModalOpen,
+	requiredFor,
+	onClose,
 }) => {
 	const { t } = useTranslation("login");
-	const trpc = useTRPC();
-	const resetPasswordMutation = useMutation(
-		trpc.resetPasswordIntentions.add.mutationOptions(
-			useTrpcMutationOptions(resetPasswordIntentionsAddOptions),
-		),
-	);
+	const header = requiredFor
+		? t("resetRequired.header")
+		: t("forgotPassword.modal.header");
 	return (
 		<Modal
 			isOpen={isModalOpen}
-			label={t("forgotPassword.modal.header")}
-			onOpenChange={switchModalOpen}
-			header={<Text variant="h3">{t("forgotPassword.modal.header")}</Text>}
+			label={header}
+			onOpenChange={(open) => {
+				if (!open) {
+					onClose();
+				}
+			}}
+			header={<Text variant="h3">{header}</Text>}
 		>
-			{resetPasswordMutation.status === "success" ? (
-				<Text>
-					{t("forgotPassword.modal.success", {
-						email: resetPasswordMutation.variables.email,
-					})}
-				</Text>
-			) : (
-				<ResetPasswordModalForm mutation={resetPasswordMutation} />
-			)}
+			<RequestPasswordReset
+				required={Boolean(requiredFor)}
+				email={requiredFor}
+			/>
 		</Modal>
 	);
 };

@@ -6,7 +6,7 @@ Vitest sets `BACKEND_TESTING=true` and `FRONTEND_TESTING=false`. It supplies dum
 
 ## Test fixture
 
-Always import `test` from `~tests/backend/utils/test`, not from `vitest`. This fixture provides `ctx` with a database connection, mock singletons, faker, and deterministic UUIDs/salts. Import `describe` and `expect` from `vitest` directly.
+Always import `test` from `~tests/backend/utils/test`, not from `vitest`. This fixture provides `ctx` with a database connection, mock singletons, faker, and deterministic UUIDs. Import `describe` and `expect` from `vitest` directly.
 
 ## Database lifecycle
 

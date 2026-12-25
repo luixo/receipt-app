@@ -1,11 +1,13 @@
+import React from "react";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
 import { PageHeader } from "~app/components/page-header";
 import { useNavigate, usePush, useSearchParams } from "~app/hooks/navigation";
-import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { isPasswordResetRequired } from "~app/utils/auth";
 import { useAppForm } from "~app/utils/forms";
 import { noBatchContext, useTRPC } from "~app/utils/trpc";
 import { emailSchema, passwordSchema } from "~app/utils/validation";
@@ -27,12 +29,16 @@ export const LoginScreen = () => {
 	const push = usePush();
 	const queryClient = useQueryClient();
 
-	const [modalOpen, { switchValue: switchModalOpen, setTrue: openModal }] =
-		useBooleanState();
+	const [reset, setReset] = React.useState<{ requiredFor?: string }>();
 
 	const loginMutation = useMutation(
 		trpc.auth.login.mutationOptions(
 			useTrpcMutationOptions(authLoginOptions, {
+				onError: (error, { email }) => {
+					if (isPasswordResetRequired(error)) {
+						setReset({ requiredFor: email });
+					}
+				},
 				onSuccess: () => {
 					if (bot) {
 						navigate({ to: "/bot", hash: true });
@@ -116,13 +122,14 @@ export const LoginScreen = () => {
 			<Button
 				fullWidth
 				isDisabled={loginMutation.isPending}
-				onPress={openModal}
+				onPress={() => setReset({})}
 			>
 				{t("forgotPassword.button")}
 			</Button>
 			<ResetPasswordModal
-				isModalOpen={modalOpen}
-				switchModalOpen={switchModalOpen}
+				isModalOpen={Boolean(reset)}
+				requiredFor={reset?.requiredFor}
+				onClose={() => setReset(undefined)}
 			/>
 		</>
 	);

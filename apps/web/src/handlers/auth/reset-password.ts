@@ -5,7 +5,7 @@ import {
 	passwordSchema,
 	resetPasswordTokenSchema,
 } from "~app/utils/validation";
-import { generatePasswordData } from "~utils/server/crypto";
+import { hashPassword } from "~utils/server/crypto";
 import { updatePasswordAndRevokeAccess } from "~web/handlers/auth/utils";
 import { unauthProcedure } from "~web/handlers/trpc";
 
@@ -53,7 +53,7 @@ export const procedure = unauthProcedure
 			await updatePasswordAndRevokeAccess(
 				tx,
 				intention.userId,
-				await generatePasswordData(ctx, input.password),
+				await hashPassword(input.password),
 			);
 		});
 	});

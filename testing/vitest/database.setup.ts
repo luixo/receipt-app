@@ -2,7 +2,7 @@
 import { createTRPCClient, httpBatchStreamLink } from "@trpc/client";
 import { createInstance } from "i18next";
 import * as timekeeper from "timekeeper";
-import { beforeAll, beforeEach, inject } from "vitest";
+import { beforeAll, beforeEach, expect, inject } from "vitest";
 import { z } from "zod";
 
 import { getValidatorMessageFactory, validatorLocales } from "~app/utils/i18n";
@@ -28,6 +28,12 @@ const client = createTRPCClient<typeof appRouter>({
 });
 
 const databaseIgnoredFiles = [/api\/trpc/];
+
+// Keep random salts out of snapshots, after comparing the actual database rows.
+expect.addSnapshotSerializer({
+	test: (value) => typeof value === "string" && value.startsWith("$argon2id$"),
+	serialize: () => '"<Argon2id hash>"',
+});
 
 const setupI18n = async () => {
 	const i18n = createInstance();

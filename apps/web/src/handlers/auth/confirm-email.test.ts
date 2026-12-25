@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { describe, expect } from "vitest";
 
 import { createContext } from "~tests/backend/utils/context";
-import { insertUserWithSession } from "~tests/backend/utils/data";
+import { insertUser, insertUserWithSession } from "~tests/backend/utils/data";
 import {
 	expectDatabaseDiffSnapshot,
 	expectTRPCError,
@@ -41,6 +41,23 @@ describe("auth.confirmEmail", () => {
 	});
 
 	describe("functionality", () => {
+		test("an old confirmation link cannot bypass a required reset", async ({
+			ctx,
+		}) => {
+			const { confirmationToken } = await insertUser(ctx, {
+				confirmation: {},
+				resetRequired: true,
+			});
+			assert.ok(confirmationToken);
+			const context = createContext(ctx);
+			await expectTRPCError(
+				() => createCaller(context).procedure({ token: confirmationToken }),
+				"PRECONDITION_FAILED",
+				"Request a password reset link on the login page before signing in.",
+			);
+			expect(context.resHeaders.has("set-cookie")).toBe(false);
+		});
+
 		test("account confirmed", async ({ ctx }) => {
 			const {
 				user: { confirmationToken, email },

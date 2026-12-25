@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { describe, expect } from "vitest";
+import { assert, describe, expect } from "vitest";
 
 import {
 	MAX_PASSWORD_LENGTH,
@@ -17,7 +17,7 @@ import {
 	expectTRPCError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { getHash } from "~utils/server/crypto";
+import { verifyPassword } from "~utils/server/crypto";
 import { getSessionCheck } from "~web/handlers/session/utils.test";
 import { t } from "~web/handlers/trpc";
 
@@ -167,14 +167,13 @@ describe("auth.resetPassword", () => {
 				}),
 			);
 			const database = assertDatabase(ctx);
-			const { passwordHash, passwordSalt } = await database
+			const { passwordHash } = await database
 				.selectFrom("users")
 				.where("id", "=", userId)
-				.select(["passwordHash", "passwordSalt"])
+				.select("passwordHash")
 				.executeTakeFirstOrThrow();
-			await expect(getHash(password, passwordSalt)).resolves.toStrictEqual(
-				passwordHash,
-			);
+			assert(passwordHash);
+			await expect(verifyPassword(password, passwordHash)).resolves.toBe(true);
 			expect([...context.resHeaders.entries()]).toHaveLength(0);
 		});
 	});

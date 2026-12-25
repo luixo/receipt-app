@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import type { SessionId, UserId } from "~db/ids";
 import type { DB } from "~db/types.gen";
-import type { PasswordData } from "~utils/server/crypto";
 import { verifyTelegramInitData } from "~utils/server/crypto";
 import { generateConfirmEmailEmail } from "~web/email/utils";
 import type { UnauthorizedContext } from "~web/handlers/context";
@@ -13,6 +12,17 @@ import { getExpirationDate } from "~web/handlers/session/expiration";
 import { clearSessionCache } from "~web/handlers/trpc";
 import { getEmailClient } from "~web/providers/server/email";
 import { env } from "~web/utils/env";
+
+export const requirePasswordHash = (passwordHash: string | null) => {
+	if (passwordHash === null) {
+		throw new TRPCError({
+			code: "PRECONDITION_FAILED",
+			message:
+				"Request a password reset link on the login page before signing in.",
+		});
+	}
+	return passwordHash;
+};
 
 export const createAuthorizationSession = async (
 	ctx: UnauthorizedContext,
@@ -37,12 +47,12 @@ export const createAuthorizationSession = async (
 export const updatePasswordAndRevokeAccess = async (
 	tx: Transaction<DB>,
 	userId: UserId,
-	{ hash, salt }: PasswordData,
+	passwordHash: string,
 	currentSession?: SessionId | null,
 ) => {
 	await tx
 		.updateTable("users")
-		.set({ passwordHash: hash, passwordSalt: salt })
+		.set({ passwordHash })
 		.where("id", "=", userId)
 		.execute();
 	await tx.deleteFrom("botLinks").where("userId", "=", userId).execute();

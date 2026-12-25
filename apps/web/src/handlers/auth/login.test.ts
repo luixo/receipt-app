@@ -6,17 +6,21 @@ import {
 	MIN_PASSWORD_LENGTH,
 } from "~app/utils/validation";
 import { createContext } from "~tests/backend/utils/context";
-import { insertUserWithSession } from "~tests/backend/utils/data";
+import { insertUser, insertUserWithSession } from "~tests/backend/utils/data";
 import {
 	expectDatabaseDiffSnapshot,
 	expectTRPCError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { procedure as requestReset } from "~web/handlers/reset-password-intentions/add";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./login";
+import { procedure as resetPassword } from "./reset-password";
 
-const createCaller = t.createCallerFactory(t.router({ procedure }));
+const createCaller = t.createCallerFactory(
+	t.router({ procedure, requestReset, resetPassword }),
+);
 
 describe("auth.login", () => {
 	describe("input verification", () => {
@@ -95,6 +99,40 @@ describe("auth.login", () => {
 	});
 
 	describe("functionality", () => {
+		test("requires a reset link before a migrated user can sign in", async ({
+			ctx,
+		}) => {
+			const { id, email, password, name } = await insertUser(ctx, {
+				resetRequired: true,
+			});
+			const context = createContext(ctx);
+			const caller = createCaller(context);
+			await expectTRPCError(
+				() => caller.procedure({ email, password }),
+				"PRECONDITION_FAILED",
+				"Request a password reset link on the login page before signing in.",
+			);
+			expect(context.resHeaders.has("set-cookie")).toBe(false);
+			expect(ctx.emailOptions.mock.getMessages()).toHaveLength(0);
+			await caller.requestReset({ email });
+			const [message] = ctx.emailOptions.mock.getMessages();
+			assert(message);
+			expect(message.address).toBe(email);
+			const token = /\/reset-password\?token=(?<token>[^"]+)/.exec(message.body)
+				?.groups?.token;
+			assert(token);
+			await caller.resetPassword({ token, password: "new-password" });
+			await expectTRPCError(
+				() => caller.procedure({ email, password }),
+				"UNAUTHORIZED",
+				`Authentication of account "${email}" failed: password is wrong.`,
+			);
+			await expect(
+				caller.procedure({ email, password: "new-password" }),
+			).resolves.toMatchObject({ user: { id }, peer: { name } });
+			expect(context.resHeaders.has("set-cookie")).toBe(true);
+		});
+
 		test("login successful", async ({ ctx }) => {
 			const {
 				userId,

@@ -11,7 +11,7 @@ import type { ExchangeRateOptions } from "~web/providers/server/exchange-rate";
 import type { Logger } from "~web/providers/server/logger";
 import type { S3Options } from "~web/providers/server/s3";
 
-type TestContextPicks = Pick<TestContext, "getSalt" | "getUuid"> & {
+type TestContextPicks = Pick<TestContext, "getUuid"> & {
 	database: Database;
 	logger: Logger;
 	emailOptions: EmailOptions;
