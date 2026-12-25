@@ -7,7 +7,7 @@ COPY --parents package.json bun.lock bunfig.toml patches \
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts
 RUN apt-get update && apt-get install -y --no-install-recommends git
-COPY --parents tsconfig.json packages apps/web/src apps/web/public apps/web/vite.config.ts ./
+COPY --parents tsconfig.json packages apps/web/.gitignore apps/web/src apps/web/public apps/web/vite.config.ts ./
 
 FROM source AS migrations
 RUN bun compile packages/db/migration/index.ts --trim --outfile /migrate
