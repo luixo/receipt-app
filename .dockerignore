@@ -1,4 +1,7 @@
 .git
+!.git/HEAD
+!.git/refs/heads/**
+!.git/packed-refs
 .worktrees
 **/.env*
 **/node_modules
