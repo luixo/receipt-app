@@ -21,6 +21,7 @@ import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { SaveButton } from "~components/save-button";
 import { SkeletonInput } from "~components/skeleton-input";
+import { addToast } from "~components/toast";
 import { View } from "~components/view";
 import { options as userChangeNameOptions } from "~mutations/user/change-name";
 import { options as userLogoutOptions } from "~mutations/user/logout";
@@ -100,11 +101,29 @@ const UserHeader: React.FC = suspendedFallback(
 	<SkeletonPageHeader startContent={<Icon name="user" className="size-9" />} />,
 );
 
-export const UserScreen = () => {
+type Props = {
+	exportReceipts: () => Promise<void>;
+};
+
+export const UserScreen: React.FC<Props> = ({ exportReceipts }) => {
 	const { t } = useTranslation("user");
 	const trpc = useTRPC();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
+	const [exporting, startExport] = React.useTransition();
+	const download = () => {
+		startExport(async () => {
+			try {
+				await exportReceipts();
+			} catch {
+				addToast({
+					color: "danger",
+					title: t("exportButton"),
+					description: t("exportError"),
+				});
+			}
+		});
+	};
 
 	const logoutMutation = useMutation(
 		trpc.user.logout.mutationOptions(
@@ -129,9 +148,17 @@ export const UserScreen = () => {
 				<UserNameInput />
 			</UserAvatarInput>
 			<ChangePasswordScreen />
-			<View className="flex items-end pt-4">
+			<View className="flex-row flex-wrap justify-between gap-2 pt-4">
 				<Button
-					isDisabled={logoutMutation.isPending}
+					variant="outline"
+					isPending={exporting}
+					isDisabled={exporting || logoutMutation.isPending}
+					onPress={download}
+				>
+					{t("exportButton")}
+				</Button>
+				<Button
+					isDisabled={exporting || logoutMutation.isPending}
 					onPress={logout}
 					variant="danger-soft"
 					isPending={logoutMutation.isPending}

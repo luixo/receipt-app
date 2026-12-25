@@ -4,6 +4,49 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./utils";
 
+test.describe("Receipt export", () => {
+	test("downloads a ZIP from the account page", async ({ page, mockBase }) => {
+		await mockBase();
+		await page.route("**/api/receipt-export", (route) =>
+			route.fulfill({
+				contentType: "application/zip",
+				body: Buffer.from("PK-test"),
+			}),
+		);
+		await page.navigate({ to: "/user" });
+		const pending = page.waitForEvent("download");
+		await page
+			.getByRole("button", { name: "Export my receipts and debts (ZIP)" })
+			.click();
+		const download = await pending;
+		expect(download.suggestedFilename()).toBe("receipts.zip");
+		await expect(download.failure()).resolves.toBeNull();
+		await page.expectUrl({ to: "/user" });
+	});
+
+	test("offers a retry after a failed download", async ({
+		page,
+		mockBase,
+		verifyToastTexts,
+		consoleManager,
+	}) => {
+		await mockBase();
+		consoleManager.ignore("the server responded with a status of 503");
+		await page.route("**/api/receipt-export", (route) =>
+			route.fulfill({ status: 503 }),
+		);
+		await page.navigate({ to: "/user" });
+		const button = page.getByRole("button", {
+			name: "Export my receipts and debts (ZIP)",
+		});
+		await button.click();
+		await verifyToastTexts(
+			"Could not save the export. Check your connection and try again.",
+		);
+		await expect(button).toBeEnabled();
+	});
+});
+
 test.describe("Avatar", () => {
 	test.describe("editor open", () => {
 		test.beforeEach(async ({ mockBase, page, avatarButton }) => {

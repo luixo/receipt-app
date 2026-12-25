@@ -22,6 +22,8 @@
 		}
 	},
 	"logoutButton": "Logout",
+	"exportButton": "Export my receipts and debts (ZIP)",
+	"exportError": "Could not save the export. Check your connection and try again.",
 	"changePassword": {
 		"showFormButton": "Change password",
 		"password": {

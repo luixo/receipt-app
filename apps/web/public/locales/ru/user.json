@@ -22,6 +22,8 @@
 		}
 	},
 	"logoutButton": "Выйти",
+	"exportButton": "Скачать мои чеки и долги (ZIP)",
+	"exportError": "Не удалось сохранить архив. Проверьте подключение и попробуйте ещё раз.",
 	"changePassword": {
 		"showFormButton": "Поменять пароль",
 		"password": {

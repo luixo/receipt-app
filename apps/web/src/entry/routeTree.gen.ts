@@ -24,6 +24,7 @@ import { Route as PublicResetPasswordRouteImport } from './../pages/_public/rese
 import { Route as PublicVoidUserRouteImport } from './../pages/_public/void-user'
 import { Route as ApiCoverageRouteImport } from './../pages/api/coverage'
 import { Route as ApiPingRouteImport } from './../pages/api/ping'
+import { Route as ApiReceiptExportRouteImport } from './../pages/api/receipt-export'
 import { Route as ProtectedDebtsIndexRouteImport } from './../pages/_protected/debts/index'
 import { Route as ProtectedDebtsIdRouteImport } from './../pages/_protected/debts/$id'
 import { Route as ProtectedDebtsAddRouteImport } from './../pages/_protected/debts/add'
@@ -114,6 +115,11 @@ const ApiCoverageRoute = ApiCoverageRouteImport.update({
 const ApiPingRoute = ApiPingRouteImport.update({
   id: '/api/ping',
   path: '/api/ping',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReceiptExportRoute = ApiReceiptExportRouteImport.update({
+  id: '/api/receipt-export',
+  path: '/api/receipt-export',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedDebtsIndexRoute = ProtectedDebtsIndexRouteImport.update({
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/void-user': typeof PublicVoidUserRoute
   '/api/coverage': typeof ApiCoverageRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/receipt-export': typeof ApiReceiptExportRoute
   '/debts/$id': typeof ProtectedDebtsIdRoute
   '/debts/add': typeof ProtectedDebtsAddRoute
   '/debts/intentions': typeof ProtectedDebtsIntentionsRoute
@@ -260,6 +267,7 @@ export interface FileRoutesByTo {
   '/void-user': typeof PublicVoidUserRoute
   '/api/coverage': typeof ApiCoverageRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/receipt-export': typeof ApiReceiptExportRoute
   '/debts/$id': typeof ProtectedDebtsIdRoute
   '/debts/add': typeof ProtectedDebtsAddRoute
   '/debts/intentions': typeof ProtectedDebtsIntentionsRoute
@@ -296,6 +304,7 @@ export interface FileRoutesById {
   '/_public/void-user': typeof PublicVoidUserRoute
   '/api/coverage': typeof ApiCoverageRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/receipt-export': typeof ApiReceiptExportRoute
   '/_protected/debts/$id': typeof ProtectedDebtsIdRoute
   '/_protected/debts/add': typeof ProtectedDebtsAddRoute
   '/_protected/debts/intentions': typeof ProtectedDebtsIntentionsRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/void-user'
     | '/api/coverage'
     | '/api/ping'
+    | '/api/receipt-export'
     | '/debts/$id'
     | '/debts/add'
     | '/debts/intentions'
@@ -364,6 +374,7 @@ export interface FileRouteTypes {
     | '/void-user'
     | '/api/coverage'
     | '/api/ping'
+    | '/api/receipt-export'
     | '/debts/$id'
     | '/debts/add'
     | '/debts/intentions'
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/_public/void-user'
     | '/api/coverage'
     | '/api/ping'
+    | '/api/receipt-export'
     | '/_protected/debts/$id'
     | '/_protected/debts/add'
     | '/_protected/debts/intentions'
@@ -425,6 +437,7 @@ export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   ApiCoverageRoute: typeof ApiCoverageRoute
   ApiPingRoute: typeof ApiPingRoute
+  ApiReceiptExportRoute: typeof ApiReceiptExportRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiUtilsCleanupRoute: typeof ApiUtilsCleanupRoute
 }
@@ -534,6 +547,13 @@ declare module '@tanstack/react-router' {
       path: '/api/ping'
       fullPath: '/api/ping'
       preLoaderRoute: typeof ApiPingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/receipt-export': {
+      id: '/api/receipt-export'
+      path: '/api/receipt-export'
+      fullPath: '/api/receipt-export'
+      preLoaderRoute: typeof ApiReceiptExportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected/debts/': {
@@ -744,6 +764,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   ApiCoverageRoute: ApiCoverageRoute,
   ApiPingRoute: ApiPingRoute,
+  ApiReceiptExportRoute: ApiReceiptExportRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiUtilsCleanupRoute: ApiUtilsCleanupRoute,
 }
