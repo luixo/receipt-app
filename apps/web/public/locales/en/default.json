@@ -1,4 +1,10 @@
 {
+	"theme": {
+		"label": "Theme",
+		"regular": "Regular",
+		"decker": "Decker",
+		"macpaint": "MacPaint"
+	},
 	"titles": {
 		"index": "Receipt App",
 		"template": "RA - {{page}}",

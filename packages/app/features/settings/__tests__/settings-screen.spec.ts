@@ -14,6 +14,31 @@ import { test } from "./utils";
 
 test.use({ freezeBrowserTime: false });
 
+test("Theme picker preserves the selection on reload", async ({
+	page,
+	api,
+}) => {
+	await api.mockUtils.authPage();
+	api.mockFirst("userSettings.get", { manualAcceptDebts: false });
+	await page.navigate({ to: "/settings" });
+	const picker = page.getByRole("group", { name: "Theme" });
+	const regular = picker.getByRole("button", { name: "Regular" });
+	await expect(regular).toHaveAttribute("aria-pressed", "true");
+	for (const name of ["Decker", "MacPaint"]) {
+		const button = picker.getByRole("button", { name });
+		await button.click();
+		await expect(button).toHaveAttribute("aria-pressed", "true");
+		await page.reload();
+		await expect(button).toHaveAttribute("aria-pressed", "true");
+		await expect(page.locator("body")).toHaveCSS(
+			"background-color",
+			"rgb(255, 203, 33)",
+		);
+	}
+	await regular.click();
+	await expect(page.locator("html")).not.toHaveAttribute("data-skin");
+});
+
 test.describe("Language", () => {
 	test("user can switch language", async ({
 		page,

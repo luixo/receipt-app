@@ -5,6 +5,7 @@
 
 @import "@heroui/styles";
 @import "../../../packages/app/global.css";
+@import "./yellow-shell.css";
 @custom-variant dark (&:is(.dark *));
 
 html[data-density="compact"] {
@@ -28,6 +29,7 @@ main {
 }
 
 main {
+	min-height: 0;
 	flex-shrink: 0;
 	flex-basis: auto;
 	flex-direction: column;

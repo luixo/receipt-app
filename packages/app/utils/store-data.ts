@@ -5,7 +5,9 @@ import {
 	SELECTED_COLOR_MODE_STORE_NAME,
 	SYSTEM_COLOR_MODE_STORE_NAME,
 	SystemColorModeSchema,
+	THEME_STORE_NAME,
 	selectedColorModeSchema,
+	themeSchema,
 } from "~app/utils/store/color-modes";
 import { LANGUAGE_STORE_NAME, languageSchema } from "~app/utils/store/language";
 import { LIMIT_STORE_NAME, limitSchema } from "~app/utils/store/limit";
@@ -38,6 +40,7 @@ const schemas = {
 	[SYSTEM_COLOR_MODE_STORE_NAME]: SystemColorModeSchema,
 	// Selected color schema used in this client (if any)
 	[SELECTED_COLOR_MODE_STORE_NAME]: selectedColorModeSchema,
+	[THEME_STORE_NAME]: themeSchema,
 	// Pretend user
 	[PRETEND_USER_STORE_NAME]: pretendUserSchema,
 	// Default limit in paged components

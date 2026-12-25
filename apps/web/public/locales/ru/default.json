@@ -1,4 +1,10 @@
 {
+	"theme": {
+		"label": "Тема",
+		"regular": "Обычная",
+		"decker": "Decker",
+		"macpaint": "MacPaint"
+	},
 	"titles": {
 		"index": "Чекалка",
 		"template": "Ч - {{page}}",

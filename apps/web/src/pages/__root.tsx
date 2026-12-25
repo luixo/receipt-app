@@ -14,6 +14,7 @@ import {
 } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
+import { useTranslation } from "react-i18next";
 import { fromEntries, keys, omit } from "remeda";
 
 import type { LinksContextType } from "~app/contexts/links-context";
@@ -21,6 +22,8 @@ import { LinksContext } from "~app/contexts/links-context";
 import { useColorModes } from "~app/hooks/use-color-modes";
 import { InnerProvider } from "~app/providers/inner";
 import type { StoreValues } from "~app/utils/store-data";
+import { useStoreValue } from "~app/utils/store-data";
+import { THEME_STORE_NAME, themes } from "~app/utils/store/color-modes";
 import { ToastProvider } from "~components/toast";
 import appCss from "~web/app.css?url";
 import { useHydratedMark } from "~web/hooks/use-hydrated-mark";
@@ -65,6 +68,8 @@ const getNativeCss = () => {
 
 const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 	const { isTest } = Route.useLoaderData();
+	const { t } = useTranslation("default");
+	const [theme, setTheme] = useStoreValue(THEME_STORE_NAME);
 	const {
 		selected: [selectedColorMode],
 		system: [systemColorMode],
@@ -74,6 +79,7 @@ const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 		<html
 			lang="en"
 			className={colorMode}
+			data-skin={theme === "regular" ? undefined : theme}
 			data-reduce-motion={isTest || undefined}
 		>
 			<head>
@@ -82,7 +88,26 @@ const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 				<link rel="stylesheet" href={appCss} />
 				<HeadContent />
 			</head>
-			<body>
+			<body className="flex-col">
+				<fieldset
+					data-theme-picker=""
+					aria-label={t("theme.label")}
+					className="flex shrink-0 justify-center gap-1 py-1 font-sans"
+				>
+					{themes.map((name) => (
+						<button
+							key={name}
+							type="button"
+							aria-pressed={theme === name}
+							onClick={() => {
+								void setTheme(name);
+							}}
+							className="cursor-pointer rounded-md px-3 py-1 text-xs font-semibold hover:bg-default aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+						>
+							{t(`theme.${name}`)}
+						</button>
+					))}
+				</fieldset>
 				<main className="font-sans">{children}</main>
 				<Scripts />
 			</body>

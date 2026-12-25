@@ -85,7 +85,7 @@ export const Page: React.FC<Props> = ({ children, elements }) => {
 	)?.PageWrapper;
 	const { bot } = useSearchParams("__root__");
 	return (
-		<View className="h-dvh flex-col">
+		<View className="h-full flex-col">
 			<PageWrapper wrapper={Wrapper}>{children}</PageWrapper>
 			{bot ? null : (
 				<View

@@ -96,6 +96,7 @@ type ExpectedPixel = { rgb: `#${string}`; location: readonly [number, number] };
 type PixelsPreset = keyof typeof pixelsPresetColors;
 
 const pixelsPresetColors = {
+	shell: { light: "#ffcb21", dark: "#ffcb21" },
 	surface: { light: "#ffffff", dark: "#181819" },
 	email: { light: "#eaebed", dark: "#eaebed" },
 	avatar: { light: "#f5f5f6", dark: "#060606" },
@@ -492,7 +493,13 @@ export const screenshotsFixtures = test.extend<
 						`There are visible toasts, please clear toasts before making a screenshot!\n${toastTextContents.map((text) => `Toast "${text}"`).join("\n")}`,
 					);
 				}
-				const styleHandles: ElementHandle<HTMLStyleElement>[] = [];
+				// Keep screen baselines independent of the global picker in Regular.
+				const styleHandles: ElementHandle<HTMLStyleElement>[] = [
+					(await page.addStyleTag({
+						content:
+							"html:not([data-skin]) [data-theme-picker] { display: none; }",
+					})) as ElementHandle<HTMLStyleElement>,
+				];
 				if (fullPage) {
 					const expandContent = hideStickyMenu
 						? `:has(> [data-testid="page-scroll"]) { height: auto !important; }

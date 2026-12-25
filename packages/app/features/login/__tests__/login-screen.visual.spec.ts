@@ -5,6 +5,22 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
+test(
+	"Yellow shell themes",
+	onlyOn.smallest,
+	async ({ api, page, expectScreenshotWithSchemes }) => {
+		api.mockUtils.noAuthPage();
+		await page.navigate({ to: "/login" });
+		for (const name of ["Decker", "MacPaint"]) {
+			await page.getByRole("button", { name }).click();
+			await expectScreenshotWithSchemes(name, {
+				noStickyMenuMask: true,
+				pixelsPreset: "shell",
+			});
+		}
+	},
+);
+
 test("Telegram login alert", async ({
 	api,
 	page,
