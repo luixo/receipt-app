@@ -1,6 +1,7 @@
-import { entries, fromEntries, keys, mapValues, omitBy, values } from "remeda";
+import { entries, keys, values } from "remeda";
 
 import { getReceiptItemSubunits } from "~app/utils/receipt";
+import { partSchemaDecimal } from "~app/utils/validation";
 import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
 import { rotate } from "~utils/array";
 import { getIndexByString } from "~utils/hash";
@@ -56,116 +57,88 @@ const getSortPeersByReceipt = (
 	};
 };
 
-const getItemCalculations = (sum: number, parts: Record<PeerId, number>) => {
-	const partsAmount = values(parts).reduce((acc, part) => acc + part, 0);
-	const sumsByPeer = mapValues(parts, (part) => (part / partsAmount) * sum);
-	const flooredByPeers = mapValues(sumsByPeer, (sumByPeer) =>
-		Math.floor(sumByPeer),
-	);
-	const shortagesByPeers = mapValues(
-		sumsByPeer,
-		(sumByPeer) => sumByPeer - Math.floor(sumByPeer),
-	);
-	const flooredSum = values(flooredByPeers).reduce(
-		(acc, flooredByPeer) => acc + flooredByPeer,
-		0,
-	);
-	return {
-		flooredByPeers,
-		shortagesByPeers,
-		leftover: sum - flooredSum,
-	};
-};
-
-const distributeLeftovers = (
-	shortagesByPeers: Record<PeerId, number>,
-	initialLeftover: number,
-	sortPeers: (peerA: PeerId, peerB: PeerId) => number,
-) => {
-	const reimbursedByPeers = mapValues(shortagesByPeers, (shortage) =>
-		Math.trunc(shortage),
-	);
-	const totalReimbursed = values(reimbursedByPeers).reduce(
-		(acc, reimbursed) => acc + reimbursed,
-		0,
-	);
-	const notReimbursedByPeers = mapValues(
-		shortagesByPeers,
-		(shortage, peerId) => shortage - (reimbursedByPeers[peerId] ?? 0),
-	);
-	const luckyLeftover = initialLeftover - totalReimbursed;
-	if (luckyLeftover < 0) {
-		throw new Error("Unexpected negative lucky leftover");
-	}
-	if (luckyLeftover > keys(shortagesByPeers).length) {
-		throw new Error("Unexpected lucky leftover bigger than peers left");
-	}
-
-	const notReimbursedOrder = entries(notReimbursedByPeers).toSorted(
-		([peerA, peerANotReimbursed], [peerB, peerBNotReimbursed]) => {
-			const notReimbursedDelta = peerBNotReimbursed - peerANotReimbursed;
-			return notReimbursedDelta || sortPeers(peerA, peerB);
-		},
-	);
-	const luckyLeftovers = fromEntries(
-		notReimbursedOrder.map(([peerId], index) => [
-			peerId,
-			index + 1 <= luckyLeftover ? 1 : 0,
-		]),
-	);
-	const totalByPeers = mapValues(
-		reimbursedByPeers,
-		(reimbursed, peerId) => reimbursed + (luckyLeftovers[peerId] ?? 0),
-	);
-	if (
-		initialLeftover !== values(totalByPeers).reduce((acc, sum) => acc + sum, 0)
-	) {
-		throw new Error(
-			"Unexpected total after reimbursement differs from initial leftover",
-		);
-	}
-	return totalByPeers;
-};
-
 type Split = {
-	sum: number;
+	sum: bigint;
 	shares: ReceiptItem["consumers"];
+};
+
+type Fraction = { numerator: bigint; denominator: bigint };
+
+const addFraction = (previous: Fraction | undefined, next: Fraction) => {
+	if (!previous) {
+		return next;
+	}
+	// Use the least common denominator so repeated splits don't grow the fraction.
+	let a = previous.denominator;
+	let b = next.denominator;
+	while (b !== 0n) {
+		[a, b] = [b, a % b];
+	}
+	const multiplier = next.denominator / a;
+	return {
+		numerator:
+			previous.numerator * multiplier +
+			next.numerator * (previous.denominator / a),
+		denominator: previous.denominator * multiplier,
+	};
 };
 
 const getDistribution = (
 	splits: Split[],
 	sortPeers: (peerA: PeerId, peerB: PeerId) => number,
 ) => {
-	const floors: Record<PeerId, number> = {};
-	const shortages: Record<PeerId, number> = {};
-	let leftover = 0;
-	let total = 0;
+	const totals: Record<PeerId, bigint> = {};
+	const shortages: Record<PeerId, Fraction> = {};
+	let total = 0n;
 	const calculations = splits.map(({ sum, shares }) => {
-		const calculation = getItemCalculations(
-			sum,
-			fromEntries(shares.map(({ peerId, part }) => [peerId, part])),
-		);
 		total += sum;
-		leftover += calculation.leftover;
-		for (const peerId of keys(calculation.flooredByPeers)) {
-			floors[peerId] =
-				(floors[peerId] ?? 0) + (calculation.flooredByPeers[peerId] ?? 0);
-			shortages[peerId] =
-				(shortages[peerId] ?? 0) + (calculation.shortagesByPeers[peerId] ?? 0);
+		const parts = shares.map(({ peerId, part }) => ({
+			peerId,
+			weight: BigInt(Math.round(part * 10 ** partSchemaDecimal)),
+		}));
+		const denominator = parts.reduce((acc, { weight }) => acc + weight, 0n);
+		const flooredByPeers: Record<PeerId, bigint> = {};
+		const shortagesByPeers: Record<PeerId, number> = {};
+		for (const { peerId, weight } of parts) {
+			const weighted = sum * weight;
+			const floor = weighted / denominator;
+			const numerator = weighted % denominator;
+			flooredByPeers[peerId] = floor;
+			totals[peerId] = (totals[peerId] ?? 0n) + floor;
+			if (numerator !== 0n) {
+				shortages[peerId] = addFraction(shortages[peerId], {
+					numerator,
+					denominator,
+				});
+				// Only the item breakdown needs a display value.
+				shortagesByPeers[peerId] = Number(numerator) / Number(denominator);
+			}
 		}
-		return calculation;
+		return { flooredByPeers, shortagesByPeers };
 	});
-	const leftovers = distributeLeftovers(
-		omitBy(shortages, (value) => value === 0) as Record<PeerId, number>,
-		leftover,
-		sortPeers,
+
+	const leftovers: Record<PeerId, bigint> = {};
+	const remainders = entries(shortages).map(
+		([peerId, { numerator, denominator }]) => {
+			const whole = numerator / denominator;
+			leftovers[peerId] = whole;
+			totals[peerId] = (totals[peerId] ?? 0n) + whole;
+			return { peerId, numerator: numerator % denominator, denominator };
+		},
 	);
-	const totals = mapValues(
-		floors,
-		(sum, peerId) => sum + (leftovers[peerId] ?? 0),
-	);
-	if (total !== values(totals).reduce((acc, sum) => acc + sum, 0)) {
+	const remaining = total - values(totals).reduce((acc, sum) => acc + sum, 0n);
+	const ordered = remainders
+		.filter(({ numerator }) => numerator !== 0n)
+		.toSorted((a, b) => {
+			const delta = b.numerator * a.denominator - a.numerator * b.denominator;
+			return delta === 0n ? sortPeers(a.peerId, b.peerId) : delta > 0n ? 1 : -1;
+		});
+	if (remaining < 0n || remaining > ordered.length) {
 		throw new Error("Distributed shares differ from the receipt total");
+	}
+	for (const { peerId } of ordered.slice(0, Number(remaining))) {
+		leftovers[peerId] = (leftovers[peerId] ?? 0n) + 1n;
+		totals[peerId] = (totals[peerId] ?? 0n) + 1n;
 	}
 	return { calculations, totals, leftovers };
 };
@@ -253,12 +226,12 @@ export const getParticipantSums = (
 	const consumption: (Split & { itemId: ReceiptItemId })[] = [];
 	const payments: (Split & { itemId: ReceiptItemId })[] = [];
 	const common = {
-		sum: 0,
+		sum: 0n,
 		shares: payers.length === 0 ? [{ peerId: ownerPeerId, part: 1 }] : payers,
 	};
 	const subunits = fromUnitToSubunit(1);
 	for (const item of items) {
-		const sum = Number(getReceiptItemSubunits(item, subunits));
+		const sum = getReceiptItemSubunits(item, subunits);
 		if (item.consumers.length !== 0) {
 			consumption.push({ itemId: item.id, sum, shares: item.consumers });
 		}
@@ -276,39 +249,38 @@ export const getParticipantSums = (
 	// Pool fractional payments from item overrides and the receipt-wide split.
 	const paid = getDistribution([...payments, common], sortPeersByReceipt);
 	const commonPayment = paid.calculations.at(-1);
+	const toUnit = (amount = 0n) => fromSubunitToUnit(Number(amount));
 
 	return participants.map(({ peerId }) => {
 		const flooredDebts = consumption
 			.map(({ itemId }, index) => ({
 				itemId,
-				sum: debts.calculations[index]?.flooredByPeers[peerId] ?? 0,
+				sum: debts.calculations[index]?.flooredByPeers[peerId] ?? 0n,
 				shortage: debts.calculations[index]?.shortagesByPeers[peerId] ?? 0,
 			}))
-			.filter(({ sum, shortage }) => sum !== 0 || shortage !== 0);
-		const totalPayment = paid.totals[peerId] ?? 0;
-		const totalDebt = debts.totals[peerId] ?? 0;
+			.filter(({ sum, shortage }) => sum !== 0n || shortage !== 0);
+		const totalPayment = paid.totals[peerId] ?? 0n;
+		const totalDebt = debts.totals[peerId] ?? 0n;
 		return {
 			peerId,
 			payment: {
-				total: fromSubunitToUnit(totalPayment),
-				common: fromSubunitToUnit(commonPayment?.flooredByPeers[peerId] ?? 0),
-				leftover: fromSubunitToUnit(paid.leftovers[peerId] ?? 0),
+				total: toUnit(totalPayment),
+				common: toUnit(commonPayment?.flooredByPeers[peerId]),
+				leftover: toUnit(paid.leftovers[peerId]),
 				items: payments.flatMap(({ itemId }, index) => {
 					const sum = paid.calculations[index]?.flooredByPeers[peerId];
-					return sum === undefined
-						? []
-						: [{ itemId, sum: fromSubunitToUnit(sum) }];
+					return sum === undefined ? [] : [{ itemId, sum: toUnit(sum) }];
 				}),
 			},
 			debt: {
-				total: fromSubunitToUnit(totalDebt),
+				total: toUnit(totalDebt),
 				items: flooredDebts.map((item) => ({
 					...item,
-					sum: fromSubunitToUnit(item.sum),
+					sum: toUnit(item.sum),
 				})),
-				leftover: fromSubunitToUnit(debts.leftovers[peerId] ?? 0),
+				leftover: toUnit(debts.leftovers[peerId]),
 			},
-			balance: fromSubunitToUnit(totalDebt - totalPayment),
+			balance: toUnit(totalDebt - totalPayment),
 		};
 	});
 };
