@@ -54,7 +54,7 @@ test.describe("Language", () => {
 			secure: true,
 		});
 		expect(await cookieManager.getCookie(LOCALE_STORE_NAME)).toMatchObject({
-			value: "ru-RU",
+			value: "en-US",
 			httpOnly: false,
 			path: "/",
 			sameSite: "Strict",

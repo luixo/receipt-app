@@ -7,7 +7,7 @@ import { showcaseTest } from "./utils";
 
 const test = mergeTests(showcaseTest("Inputs"), i18nFixtures);
 
-test("Date segments follow the selected language", async ({
+test("Changing the UI language preserves the regional date order", async ({
 	changeLanguage,
 	showcaseSection,
 }) => {
@@ -16,7 +16,7 @@ test("Date segments follow the selected language", async ({
 		.first();
 	await expect(firstSegment).toHaveAccessibleName(/^month/i);
 	await changeLanguage("ru");
-	await expect(firstSegment).toHaveAccessibleName(/^день/i);
+	await expect(firstSegment).toHaveAccessibleName(/^month/i);
 });
 
 test("Autocomplete suggestions close with the arrow or Escape after typing", async ({

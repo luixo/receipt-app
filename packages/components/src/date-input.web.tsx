@@ -51,10 +51,8 @@ export const DateInput: React.FC<Props> = ({
 	name,
 	...props
 }) => {
-	const { t, i18n } = useTranslation("default");
+	const { t } = useTranslation("default");
 	const locale = useLocale();
-	const dateLocale =
-		locale.split("-")[0] === i18n.language ? locale : i18n.language;
 	const dateLabel = label || t("components.dateInput.label");
 	const { isDisabled, description, messageClassName } =
 		useMutationErrors(props);
@@ -71,7 +69,7 @@ export const DateInput: React.FC<Props> = ({
 		}
 	};
 	return (
-		<I18nProvider locale={dateLocale}>
+		<I18nProvider locale={locale}>
 			<DatePicker<CalendarDate>
 				aria-label={dateLabel}
 				name={name}

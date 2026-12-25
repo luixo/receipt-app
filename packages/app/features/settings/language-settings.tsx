@@ -4,10 +4,8 @@ import { useTranslation } from "react-i18next";
 import { entries } from "remeda";
 
 import type { Language } from "~app/utils/i18n-data";
-import type { Locale } from "~app/utils/locale";
 import { useStoreValue } from "~app/utils/store-data";
 import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
-import { LOCALE_STORE_NAME } from "~app/utils/store/locale";
 import { Select } from "~components/select";
 import { Text } from "~components/text";
 import { View } from "~components/view";
@@ -17,13 +15,7 @@ const LANGUAGE_TEXT: Record<Language, string> = {
 	ru: "Русский",
 };
 
-const LANGUAGE_TO_LOCALE_MAP: Record<Language, Locale> = {
-	en: "en-US",
-	ru: "ru-RU",
-};
-
 export const LanguageSettings: React.FC = () => {
-	const [, setLocale] = useStoreValue(LOCALE_STORE_NAME);
 	const [, setLanguage] = useStoreValue(LANGUAGE_STORE_NAME);
 	const { i18n, t } = useTranslation("settings");
 	const currentLanguage = i18n.language as Language;
@@ -32,13 +24,10 @@ export const LanguageSettings: React.FC = () => {
 			if (nextLanguage === currentLanguage) {
 				return;
 			}
-			await Promise.all([
-				setLanguage(nextLanguage),
-				setLocale(LANGUAGE_TO_LOCALE_MAP[nextLanguage]),
-			]);
+			await setLanguage(nextLanguage);
 			await i18n.changeLanguage(nextLanguage);
 		},
-		[currentLanguage, i18n, setLocale, setLanguage],
+		[currentLanguage, i18n, setLanguage],
 	);
 	return (
 		<View className="flex-row items-center gap-4">
