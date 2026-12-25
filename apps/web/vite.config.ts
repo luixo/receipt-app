@@ -15,12 +15,16 @@ import commonjs from "vite-plugin-commonjs";
 import vitePluginInspect from "vite-plugin-inspect";
 import vitePluginReactNativeWeb from "vite-plugin-react-native-web";
 
-// oxlint-disable-next-line typescript/strict-void-return
-const execFile = promisify(execFileRaw);
-const gitRevResult = await execFile("git", ["rev-parse", "--short", "HEAD"], {
-	encoding: "utf8",
-});
-const commitSha = gitRevResult.stdout.trim();
+const getCommitSha = async () => {
+	if (process.env.VITE_COMMIT_SHA) {
+		return process.env.VITE_COMMIT_SHA;
+	}
+	// oxlint-disable-next-line typescript/strict-void-return
+	const execFile = promisify(execFileRaw);
+	const { stdout } = await execFile("git", ["rev-parse", "--short", "HEAD"]);
+	return stdout.trim();
+};
+const commitSha = await getCommitSha();
 
 // This is the only way I found to make SSR render with `react-native-web` so far
 initModuleAlias();

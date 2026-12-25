@@ -1,0 +1,11 @@
+.git
+.worktrees
+**/.env*
+**/node_modules
+**/.output
+**/__snapshots__
+**/__tests__
+**/*.test.*
+**/*.spec.*
+**/*.tsbuildinfo
+testing/*/coverage

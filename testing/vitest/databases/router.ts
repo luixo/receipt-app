@@ -80,26 +80,11 @@ export const appRouter = router({
 				port: runningContainer.getMappedPort(POSTGRES_PORT),
 			};
 
-			const cleanupManager = cleanupManagerFactory();
-			const database = getDatabase({
-				max: 1,
-				connectionString: makeConnectionString(
-					connectionData,
-					POSTGRES_TEMPLATE_DATABASE,
-				),
-			});
-			await cleanupManager.withCleanup(
-				() => database.destroy(),
-				async () => {
-					const resultSet = await migrate(database, "latest", {
-						migrationFolder: "packages/db/migration/migrations",
-					});
-					if ("error" in resultSet) {
-						throw resultSet.error;
-					}
-				},
+			await migrate(
+				makeConnectionString(connectionData, POSTGRES_TEMPLATE_DATABASE),
 			);
 
+			const cleanupManager = cleanupManagerFactory();
 			runningInstance = {
 				container: runningContainer,
 				connectionData,

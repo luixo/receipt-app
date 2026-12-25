@@ -26,6 +26,15 @@ Run development (web & mobile):
 bun run dev
 ```
 
+## Docker images
+
+```sh
+docker build -f apps/web/Dockerfile --build-arg VITE_COMMIT_SHA="$(git rev-parse --short HEAD)" -t receipt-web .
+docker build -f apps/bot/Dockerfile -t receipt-bot .
+```
+
+The web build accepts two public values: `VITE_COMMIT_SHA` (defaults to `unknown`) and `VITE_SENTRY_DSN` (optional). Use `.env.example` for web and `apps/bot/.env.example` for the bot to supply runtime credentials.
+
 ## Testing email locally
 
 With Docker running, start Mailpit in one terminal and leave it running:

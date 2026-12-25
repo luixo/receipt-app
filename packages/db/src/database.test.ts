@@ -1,12 +1,18 @@
 import { sql } from "kysely";
 import { assert, describe, expect } from "vitest";
 
+import { migrate } from "~db/migration/index";
 import { assertDatabase } from "~tests/backend/utils/data";
 import { test } from "~tests/backend/utils/test";
 
 import { getDatabase } from "./database";
 
 describe("database", () => {
+	test("skips previously applied migrations on restart", async ({ ctx }) => {
+		assert(ctx.database);
+		await expect(migrate(ctx.database.connectionString)).resolves.toBe(0);
+	});
+
 	test("shares a live pool and replaces it after shutdown", async ({ ctx }) => {
 		assert(ctx.database);
 		const options = {
