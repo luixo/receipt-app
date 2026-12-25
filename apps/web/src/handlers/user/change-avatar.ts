@@ -9,7 +9,7 @@ import { getS3Client } from "~web/providers/server/s3";
 
 const ALLOWED_FORMATS = new Set(["png", "jpg"]);
 
-const validateImage = (image: Buffer) => {
+const validateImage = (image: Buffer<ArrayBuffer>) => {
 	if (image.byteLength > MAX_AVATAR_BYTESIZE) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
