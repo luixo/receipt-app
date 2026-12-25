@@ -17,6 +17,6 @@ export const getTestEnv = (suite: "backend" | "frontend") =>
 		S3_ACCESS_KEY_ID: "test-key",
 		S3_SECRET_KEY: "test-secret",
 		BOT_AUTH_TOKEN: "test-token",
-		BOT_SERVER_URL: "https://bot.test/events",
+		BOT_SERVER_URL: "https://bot.test/trpc",
 		TELEGRAM_BOT_TOKEN: "test-token",
 	}) satisfies z.output<typeof env>;
