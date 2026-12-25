@@ -51,7 +51,7 @@ const getParticipantError = (
 		// We don't have debt for ourselves
 		return;
 	}
-	if (participant.balance === 0) {
+	if (participant.balance === 0 && (!isOwner || !debt)) {
 		return;
 	}
 	if (!debt) {

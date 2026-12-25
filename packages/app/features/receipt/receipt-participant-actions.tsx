@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { DebtSyncStatus } from "~app/components/app/debt-sync-status";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
+import { useReceiptContext } from "~app/features/receipt-components/context";
 import type { Participant } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
@@ -19,7 +20,10 @@ import { Icon } from "~components/icons";
 import { View } from "~components/view";
 import type { DebtId } from "~db/ids";
 import { options as debtsAddOptions } from "~mutations/debts/add";
+import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
+
+import { useReceiptDebtSyncState } from "./hooks";
 
 type Props = {
 	receipt: Receipt;
@@ -62,6 +66,11 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 		const { data: participantDebt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: outcomingDebtId }),
 		);
+		const { receiptDisabled } = useReceiptContext();
+		const { isPending, hasPendingEdits } = useReceiptDebtSyncState(
+			receipt,
+			outcomingDebtId,
+		);
 		const updateMutation = useMutation(
 			trpc.debts.update.mutationOptions(
 				useTrpcMutationOptions(debtsUpdateOptions, {
@@ -69,6 +78,38 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 				}),
 			),
 		);
+		const removeMutation = useMutation(
+			trpc.debts.remove.mutationOptions(
+				useTrpcMutationOptions(debtsRemoveOptions, {
+					context: { debt: participantDebt },
+				}),
+			),
+		);
+
+		if (participant.balance === 0) {
+			if (!participantDebt.their) {
+				return null;
+			}
+			return (
+				<Button
+					variant="danger"
+					title={t("participants.actions.removeButton")}
+					isPending={isPending}
+					isDisabled={
+						receiptDisabled ||
+						isPending ||
+						hasPendingEdits ||
+						participantDebt.receiptId !== receipt.id ||
+						participantDebt.peerId !== participant.peerId ||
+						receipt.items.some((item) => item.consumers.length === 0)
+					}
+					isIconOnly
+					onPress={() => removeMutation.mutate({ id: outcomingDebtId })}
+				>
+					<Icon name="trash" className="size-icon" />
+				</Button>
+			);
+		}
 		const expectedDebt = getReceiptDebt(receipt, participant.balance);
 		return (
 			<View className="flex flex-row items-center gap-sm empty:hidden">
@@ -81,8 +122,8 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 				) : (
 					<Button
 						title={t("participants.actions.updateButton")}
-						isPending={updateMutation.isPending}
-						isDisabled={updateMutation.isPending}
+						isPending={isPending}
+						isDisabled={isPending}
 						isIconOnly
 						onPress={() =>
 							updateMutation.mutate({
@@ -106,14 +147,14 @@ export const ReceiptParticipantActions: React.FC<Props> = ({
 	outcomingDebtId,
 }) => (
 	<>
-		{participant.balance === 0 ? (
-			<Icon name="zero" className="size-icon-xl" />
-		) : outcomingDebtId ? (
+		{outcomingDebtId ? (
 			<ReceiptParticipantDebtActions
 				receipt={receipt}
 				participant={participant}
 				outcomingDebtId={outcomingDebtId}
 			/>
+		) : participant.balance === 0 ? (
+			<Icon name="zero" className="size-icon-xl" />
 		) : (
 			<ReceiptParticipantNoDebtAction
 				receipt={receipt}

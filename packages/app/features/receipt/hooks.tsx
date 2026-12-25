@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useMutation } from "@tanstack/react-query";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { EmptyCard } from "~app/components/empty-card";
@@ -9,8 +9,12 @@ import type {
 	Participant,
 	Payer,
 } from "~app/features/receipt-components/state";
-import { useParticipants } from "~app/hooks/use-participants";
+import {
+	getReceiptDebtIds,
+	useParticipants,
+} from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { TRPCMutationKey, TRPCQueryInput } from "~app/trpc";
 import type { Receipt } from "~app/trpc-types";
 import type { CurrencyCode } from "~app/utils/currency";
@@ -18,7 +22,7 @@ import type { EmptyMutateOptions } from "~app/utils/queries";
 import { useTRPC } from "~app/utils/trpc";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view.web";
-import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
+import type { DebtId, PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
 import type { UseContextedMutationOptions } from "~mutations/context";
 import { options as receiptItemConsumersAddOptions } from "~mutations/receipt-item-consumers/add";
 import { options as receiptItemConsumersRemoveOptions } from "~mutations/receipt-item-consumers/remove";
@@ -33,6 +37,26 @@ import { options as receiptParticipantsAddOptions } from "~mutations/receipt-par
 import { options as receiptParticipantsRemoveOptions } from "~mutations/receipt-participants/remove";
 import { options as receiptParticipantsUpdateOptions } from "~mutations/receipt-participants/update";
 import type { AssignableRole, Role } from "~web/handlers/receipts/utils";
+
+export const useReceiptDebtSyncState = (receipt: Receipt, debtId?: DebtId) => {
+	const trpc = useTRPC();
+	const debtIds = debtId ? [debtId] : getReceiptDebtIds(receipt);
+	const pendingDebt = useTrpcMutationState<
+		"debts.add" | "debts.update" | "debts.remove"
+	>(
+		trpc.debts.pathKey(),
+		(input, { state }) =>
+			state.status === "pending" &&
+			("id" in input
+				? debtIds.includes(input.id)
+				: !debtId && input.receiptId === receipt.id),
+	);
+	// An optimistic edit can temporarily make a participant's balance zero.
+	const edits = useIsMutating({
+		predicate: ({ meta }) => meta?.balanceEditReceiptId === receipt.id,
+	});
+	return { isPending: Boolean(pendingDebt), hasPendingEdits: edits !== 0 };
+};
 
 const useBalanceEditOptions = <Path extends TRPCMutationKey>(
 	options: UseContextedMutationOptions<Path, { receiptId: ReceiptId }>,

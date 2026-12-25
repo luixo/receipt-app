@@ -4,6 +4,7 @@ import assert from "node:assert";
 import { DEFAULT_LIMIT, LIMITS } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
 import { expect } from "~tests/frontend/fixtures";
+import { defaultGenerateDebtsFromReceipt } from "~tests/frontend/generators/debts";
 import {
 	defaultGenerateReceipt,
 	defaultGenerateReceiptBase,
@@ -768,6 +769,42 @@ test.describe("Receipt preview", () => {
 		).toBeVisible();
 		const actions = await api.getActions();
 		expect(actions.filter(([, key]) => key === "debts.get")).toEqual([]);
+	});
+
+	test("A zero balance is out of sync only while a linked debt remains", async ({
+		mockReceipts,
+		openReceiptsScreen,
+		receiptPreviewNamed,
+	}) => {
+		const { receipts } = await mockReceipts({
+			amount: 2,
+			generateDebts: (opts) =>
+				opts.index === 0 ? defaultGenerateDebtsFromReceipt(opts) : [],
+			generateReceipt: (opts) =>
+				defaultGenerateReceipt({
+					...opts,
+					receiptItemsWithConsumers: opts.receiptItemsWithConsumers.map(
+						(item) => ({
+							...item,
+							consumers: item.consumers.filter(
+								({ peerId }) => peerId === opts.selfPeerId,
+							),
+						}),
+					),
+				}),
+		});
+		const [stale, balanced] = receipts;
+		assert.ok(stale && balanced);
+		await openReceiptsScreen({ awaitReceipts: receipts.length });
+		await expect(
+			receiptPreviewNamed(stale.name).getByRole("img", { name: "Out of sync" }),
+		).toBeVisible();
+		await expect(
+			receiptPreviewNamed(balanced.name).getByRole("img", {
+				name: "Synced",
+				exact: true,
+			}),
+		).toBeVisible();
 	});
 
 	test("Receipt with undistributed items shows empty items tooltip", async ({

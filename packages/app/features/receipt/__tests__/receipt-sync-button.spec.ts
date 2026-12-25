@@ -15,7 +15,11 @@ import {
 	theirSynced,
 } from "~tests/frontend/generators/debts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
-import { defaultGenerateReceiptItemsWithConsumers } from "~tests/frontend/generators/receipts";
+import {
+	defaultGenerateReceipt,
+	defaultGenerateReceiptItems,
+	defaultGenerateReceiptItemsWithConsumers,
+} from "~tests/frontend/generators/receipts";
 import { getMutationsByKey } from "~tests/frontend/utils/queries";
 
 import { test } from "./debts.utils";
@@ -139,6 +143,137 @@ test.describe("Propagate debts button", () => {
 });
 
 test.describe("Mutations", () => {
+	test("Sync removes the debt after the last item is removed", async ({
+		api,
+		page,
+		modal,
+		mockReceipt,
+		openReceiptWithDebts,
+		updateDebtsButton,
+		syncedDebtsButton,
+		awaitCacheKey,
+	}) => {
+		const { receipt, receiptDebts } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+			generateReceiptItems: (opts) =>
+				defaultGenerateReceiptItems(opts).slice(0, 1),
+		});
+		const [debt] = receiptDebts;
+		assert.ok(debt);
+		const edit = api.createPause();
+		api.mockFirst("receiptItems.remove", () => edit.promise);
+		api.mockFirst("debts.remove", { reverseRemoved: false });
+		await openReceiptWithDebts(receipt);
+		await page.getByTestId("receipt-item-menu").press("Enter");
+		await page.getByRole("menuitem", { name: "Remove item" }).press("Enter");
+		await modal("Remove modal").getByRole("button", { name: "Yes" }).click();
+		await awaitCacheKey("receiptItems.remove", { pending: 1 });
+		await expect(updateDebtsButton).toBeDisabled();
+		edit.resolve();
+		await awaitCacheKey("receiptItems.remove", 1);
+		await updateDebtsButton.click();
+		await awaitCacheKey("debts.remove", { input: { id: debt.id }, success: 1 });
+		await expect(syncedDebtsButton).toBeDisabled();
+	});
+
+	test("Sync waits for zero-balance removals and retries only the failed removal", async ({
+		api,
+		mockReceipt,
+		openReceiptWithDebts,
+		updateDebtsButton,
+		syncedDebtsButton,
+		awaitCacheKey,
+	}) => {
+		const { receipt, peers, receiptDebts } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 4 }),
+			generateDebts: (opts) =>
+				remapDebts([ourSynced, ourSynced, ourNonExistent, ourDesynced])(
+					defaultGenerateDebtsFromReceipt(opts),
+				),
+			// The first two peers no longer consume anything, but their debts remain.
+			generateReceipt: (opts) =>
+				defaultGenerateReceipt({
+					...opts,
+					receiptItemsWithConsumers: opts.receiptItemsWithConsumers.map(
+						(item) => ({
+							...item,
+							consumers: item.consumers.slice(2),
+						}),
+					),
+				}),
+		});
+		const added = peers.at(2);
+		const [firstDebt, secondDebt, updatedDebt] = receiptDebts;
+		assert.ok(added && firstDebt && secondDebt && updatedDebt);
+		api.mockFirst("debts.add", {
+			id: "added-receipt-debt",
+			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			reverseAccepted: false,
+		});
+		api.mockFirst("debts.update", {
+			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			reverseUpdated: false,
+		});
+		api.mockFirst("debts.remove", { reverseRemoved: true });
+		const pause = api.createPause();
+		const unmockError = api.mockFirst(
+			"debts.remove",
+			async ({ input, next }) => {
+				if (input.id === firstDebt.id) {
+					await pause.promise;
+					throw new TRPCError({
+						code: "FORBIDDEN",
+						message: "Cannot remove debt",
+					});
+				}
+				return next();
+			},
+		);
+		const writes = async () => {
+			const actions = await api.getActions();
+			return actions.filter(([, key]) =>
+				["debts.add", "debts.update", "debts.remove"].includes(key),
+			);
+		};
+		await openReceiptWithDebts(receipt);
+		expect(await writes()).toEqual([]);
+		await updateDebtsButton.click();
+		await awaitCacheKey("debts.remove", {
+			input: { id: secondDebt.id },
+			success: 1,
+		});
+		await awaitCacheKey("debts.remove", {
+			input: { id: firstDebt.id },
+			pending: 1,
+		});
+		await expect(updateDebtsButton).toBeDisabled();
+		pause.resolve();
+		await awaitCacheKey("debts.remove", { error: 1 });
+		await expect(updateDebtsButton).toBeEnabled();
+		const firstAttempt = await writes();
+		expect(firstAttempt.map(([, key]) => key)).toEqual([
+			"debts.remove",
+			"debts.remove",
+		]);
+		unmockError();
+		await updateDebtsButton.click();
+		await awaitCacheKey("debts.remove", {
+			input: { id: firstDebt.id },
+			success: 1,
+		});
+		await awaitCacheKey("debts.add");
+		await awaitCacheKey("debts.update");
+		await expect(syncedDebtsButton).toBeDisabled();
+		const mutations = await writes();
+		expect(mutations).toHaveLength(5);
+		expect(mutations.find(([, key]) => key === "debts.add")?.[2]).toMatchObject(
+			{ peerId: added.id },
+		);
+		expect(
+			mutations.find(([, key]) => key === "debts.update")?.[2],
+		).toMatchObject({ id: updatedDebt.id });
+	});
+
 	for (const failed of ["debts.add", "debts.update"] as const) {
 		test(`Partial sync retries only ${failed}`, async ({
 			api,

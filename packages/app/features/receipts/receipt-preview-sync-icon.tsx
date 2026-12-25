@@ -47,7 +47,14 @@ type Props = {
 export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 	({ receipt }) => {
 		const participants = useParticipantsWithDebts(receipt);
-		if (receipt.items.length === 0 || participants.length === 0) {
+		const { toAdd, toUpdate, toRemove } = getReceiptDebtChanges(
+			receipt,
+			participants,
+		);
+		if (
+			participants.length === 0 ||
+			(receipt.items.length === 0 && toRemove.length === 0)
+		) {
 			return null;
 		}
 		const hasNonDistributedItems = receipt.items.some(
@@ -57,7 +64,9 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 			return <SyncStatus type="unsynced" />;
 		}
 		if (receipt.selfPeerId === receipt.ownerPeerId) {
-			const { toAdd, toUpdate } = getReceiptDebtChanges(receipt, participants);
+			if (toRemove.length !== 0) {
+				return <SyncStatus type="desynced" />;
+			}
 			const synced = toAdd.length === 0 && toUpdate.length === 0;
 			return <SyncStatus type={synced ? "synced" : "unsynced"} />;
 		}

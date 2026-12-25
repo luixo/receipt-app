@@ -7,7 +7,7 @@ import type { Receipt, ReceiptParticipant } from "~app/trpc-types";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import { useTRPC } from "~app/utils/trpc";
 
-const getDebtIds = (receipt: Pick<Receipt, "debts">) =>
+export const getReceiptDebtIds = (receipt: Pick<Receipt, "debts">) =>
 	receipt.debts.direction === "outcoming"
 		? receipt.debts.debts.map(({ id }) => id)
 		: receipt.debts.hasMine
@@ -65,7 +65,7 @@ export const useParticipantsWithDebts = (receipt: Omit<Receipt, "name">) => {
 	const participants = useParticipants(receipt);
 	const trpc = useTRPC();
 	const debts = useSuspenseQueries({
-		queries: getDebtIds(receipt).map((id) =>
+		queries: getReceiptDebtIds(receipt).map((id) =>
 			trpc.debts.get.queryOptions({ id }),
 		),
 	});

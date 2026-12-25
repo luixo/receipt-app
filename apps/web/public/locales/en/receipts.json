@@ -81,6 +81,7 @@
 			"confirmSubtitle": "This will remove participant with all his consumer parts"
 		},
 		"actions": {
+			"removeButton": "Remove debt for a peer",
 			"updateButton": "Update debt for a peer",
 			"sendButton": "Send debt to a peer"
 		}

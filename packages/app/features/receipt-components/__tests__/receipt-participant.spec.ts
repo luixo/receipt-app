@@ -56,7 +56,13 @@ test.describe("Participant balance", () => {
 		api.mockFirst("receiptItemConsumers.add", {
 			createdAt: Temporal.Now.zonedDateTimeISO(),
 		});
-		api.mockFirst("receiptItemConsumers.update", undefined);
+		const edit = api.createPause();
+		api.mockFirst("receiptItemConsumers.update", () => edit.promise);
+		const removal = api.createPause();
+		api.mockFirst("debts.remove", async () => {
+			await removal.promise;
+			return { reverseRemoved: true };
+		});
 		await openReceipt(receipt);
 		await openParticipantsPicker();
 		const row = participantRow(peer.name);
@@ -74,10 +80,14 @@ test.describe("Participant balance", () => {
 			`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
 		);
 		const part = participantPayerPart(peer.name);
+		const remove = row.getByRole("button", { name: "Remove debt for a peer" });
 		await snapshotQueries(
 			async () => {
 				await part.fill(String(payment.peerPart));
 				await part.press("Tab");
+				await awaitCacheKey("receiptItemConsumers.update", { pending: 1 });
+				await expect(remove).toBeDisabled();
+				edit.resolve();
 				await awaitCacheKey("receiptItemConsumers.update", 1);
 			},
 			{ name: "balanced" },
@@ -85,10 +95,22 @@ test.describe("Participant balance", () => {
 		await expect(
 			row.getByText(`Payed ${money(consumed)} in total`),
 		).toBeVisible();
-		await expect(warning).not.toBeAttached();
-		await expect(row.filter({ has: icon("zero") })).toBeVisible();
+		await expect(warning).toBeVisible();
 		await expect(
 			row.getByRole("button", { name: "Update debt for a peer" }),
+		).not.toBeAttached();
+		const actions = await api.getActions();
+		expect(actions.filter(([, key]) => key === "debts.remove")).toEqual([]);
+		await remove.click();
+		await awaitCacheKey("debts.remove", { pending: 1, input: { id: debt.id } });
+		await expect(remove).toBeDisabled();
+		removal.resolve();
+		await awaitCacheKey("debts.remove");
+		await expect(warning).not.toBeAttached();
+		await expect(row.filter({ has: icon("zero") })).toBeVisible();
+		await expect(remove).not.toBeAttached();
+		await expect(
+			row.getByRole("button", { name: "Send debt to a peer" }),
 		).not.toBeAttached();
 	});
 

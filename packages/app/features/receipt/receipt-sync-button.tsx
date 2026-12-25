@@ -5,7 +5,6 @@ import { pick } from "remeda";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useParticipantsWithDebts } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type { Receipt } from "~app/trpc-types";
 import {
 	getNewReceiptDebt,
@@ -17,7 +16,10 @@ import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { Tooltip } from "~components/tooltip";
 import { options as debtsAddOptions } from "~mutations/debts/add";
+import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
+
+import { useReceiptDebtSyncState } from "./hooks";
 
 type Props = {
 	receipt: Receipt;
@@ -29,7 +31,12 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		const { t } = useTranslation(["receipts", "debts"]);
 		const trpc = useTRPC();
 		const participants = useParticipantsWithDebts(receipt);
-		const { toAdd, toUpdate } = getReceiptDebtChanges(receipt, participants);
+		const { toAdd, toUpdate, toRemove } = getReceiptDebtChanges(
+			receipt,
+			participants,
+		);
+		const { isPending: isPropagating, hasPendingEdits } =
+			useReceiptDebtSyncState(receipt);
 
 		const { mutate: addDebt } = useMutation(
 			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
@@ -54,19 +61,24 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 				}),
 			),
 		);
-		const adding = useTrpcMutationStates<"debts.add">(
-			trpc.debts.add.mutationKey(),
-			({ receiptId }, mutation) =>
-				receiptId === receipt.id && mutation.state.status === "pending",
+		const { mutateAsync: removeDebt } = useMutation(
+			trpc.debts.remove.mutationOptions(
+				useTrpcMutationOptions(debtsRemoveOptions, {
+					context: ({ id }) => {
+						const debt = toRemove.find((current) => current.id === id);
+						return debt ? { debt } : skipToken;
+					},
+				}),
+			),
 		);
-		const updating = useTrpcMutationStates<"debts.update">(
-			trpc.debts.update.mutationKey(),
-			({ update }, mutation) =>
-				update.receiptId === receipt.id && mutation.state.status === "pending",
-		);
-		const isPropagating = adding.length !== 0 || updating.length !== 0;
 
-		const syncDebts = () => {
+		const syncDebts = async () => {
+			const removals = await Promise.allSettled(
+				toRemove.map(({ id }) => removeDebt({ id })),
+			);
+			if (removals.some(({ status }) => status === "rejected")) {
+				return;
+			}
 			for (const participant of toAdd) {
 				addDebt(getNewReceiptDebt(receipt, participant));
 			}
@@ -78,7 +90,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		const emptyItemsAmount = receipt.items.filter(
 			(item) => item.consumers.length === 0,
 		).length;
-		const hasChanges = toUpdate.length !== 0;
+		const hasChanges = toUpdate.length !== 0 || toRemove.length !== 0;
 		const button =
 			hasChanges || toAdd.length !== 0 ? (
 				<Button
@@ -89,8 +101,15 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 							: t("receipt.syncButton.propagate")
 					}
 					isPending={isPropagating}
-					isDisabled={isPropagating || emptyItemsAmount !== 0 || isPending}
-					onPress={syncDebts}
+					isDisabled={
+						isPropagating ||
+						emptyItemsAmount !== 0 ||
+						isPending ||
+						(toRemove.length !== 0 && hasPendingEdits)
+					}
+					onPress={() => {
+						void syncDebts();
+					}}
 					isIconOnly
 				>
 					<Icon name={hasChanges ? "sync" : "send"} className="size-icon" />
