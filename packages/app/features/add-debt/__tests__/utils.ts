@@ -66,7 +66,6 @@ export const test = originalTest.extend<Fixtures>({
 		use(async (peer: Peer) => {
 			await fillPeer(peer);
 			await amountInput.fill("10");
-			// Tab out to trigger react-aria NumberField's blur/commit
 			await amountInput.press("Tab");
 			await noteInput.fill("Test debt note");
 			// currencyCode: auto-loaded from currency.top — no interaction needed

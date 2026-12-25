@@ -13,32 +13,30 @@ import { EmailVerificationCard } from "~app/features/email-verification/email-ve
 import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import { MONEY_DECIMALS } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
-	debtAmountInputSchema,
 	debtNoteSchema,
+	moneyInputSchema,
 	peerIdSchema,
 } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
 import { options as debtsAddOptions } from "~mutations/debts/add";
-import { numberToBigInt } from "~utils/bigint";
 import { temporalSchemas } from "~utils/temporal";
 
 const formSchema = z.object({
-	amount: debtAmountInputSchema,
-	direction: z.literal(["negative", "positive"]),
+	amount: moneyInputSchema("debtAmount"),
 	currencyCode: currencyCodeSchema,
+	direction: z.literal(["negative", "positive"]),
 	peerId: peerIdSchema,
 	note: debtNoteSchema,
 	timestamp: temporalSchemas.plainDate,
 });
 
-type Form = z.infer<typeof formSchema>;
+type Form = z.input<typeof formSchema>;
 
 const { useQueryState } = getPathHooks("/_protected/debts/add");
 
@@ -60,6 +58,7 @@ export const AddDebtScreen = () => {
 
 	const defaultValues: Partial<Form> = {
 		note: "",
+		amount: "",
 		direction: "positive",
 		timestamp: Temporal.Now.plainDateISO(),
 		peerId: undefined,
@@ -73,7 +72,7 @@ export const AddDebtScreen = () => {
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
-			const amount = numberToBigInt(value.amount, MONEY_DECIMALS);
+			const { amount } = formSchema.parse(value);
 			addMutation.mutate({
 				note: value.note,
 				currencyCode: value.currencyCode,
@@ -108,19 +107,17 @@ export const AddDebtScreen = () => {
 					</form.Subscribe>
 					<form.AppField name="amount">
 						{(field) => (
-							<field.NumberField
+							<field.MoneyField
 								value={field.state.value}
 								onValueChange={field.setValue}
 								name={field.name}
 								onBlur={field.handleBlur}
 								isRequired
-								minValue={0}
 								label={t("add.form.amount.label")}
 								isDisabled={addMutation.isPending}
 								fieldError={
 									field.state.meta.isDirty ? field.state.meta.errors : undefined
 								}
-								fractionDigits={MONEY_DECIMALS}
 							/>
 						)}
 					</form.AppField>

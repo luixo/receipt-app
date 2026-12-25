@@ -6,36 +6,42 @@ import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
 import { test } from "./utils";
 
-test("Rejects unsafe number input and submits exact hundredths", async ({
-	api,
-	page,
-	mockBase,
-	fillValidForm,
-	amountInput,
-	addButton,
-	verifyToastTexts,
-}) => {
-	const {
-		peers: [peer],
-	} = await mockBase(1);
-	assert.ok(peer);
-	let submitted: bigint | undefined = undefined;
-	api.mockFirst("debts.add", ({ input }) => {
-		submitted = input.amount;
-		throw new TRPCError({ code: "FORBIDDEN", message: "Test submission" });
+for (const [text, amount] of [
+	["12.34", 1234n],
+	["90071992547409.93", 9_007_199_254_740_993n],
+] as const) {
+	test(`Validates and submits ${text} in exact minor units`, async ({
+		api,
+		page,
+		mockBase,
+		fillValidForm,
+		amountInput,
+		addButton,
+		verifyToastTexts,
+	}) => {
+		const {
+			peers: [peer],
+		} = await mockBase(1);
+		assert.ok(peer);
+		let submitted: bigint | undefined = undefined;
+		api.mockFirst("debts.add", ({ input }) => {
+			submitted = input.amount;
+			throw new TRPCError({ code: "FORBIDDEN", message: "Test submission" });
+		});
+		await page.navigate({ to: "/debts/add" });
+		await fillValidForm(peer);
+		await amountInput.fill(`${text}1`);
+		await amountInput.press("Tab");
+		await expect(addButton).toBeDisabled();
+		await expect(amountInput).toHaveAttribute("aria-invalid", "true");
+		await expect(page.getByText(/at most 2 decimal places/)).toBeVisible();
+		await amountInput.fill(text);
+		await amountInput.press("Tab");
+		await addButton.click();
+		await verifyToastTexts("Test submission");
+		expect(submitted).toBe(amount);
 	});
-	await page.navigate({ to: "/debts/add" });
-	await fillValidForm(peer);
-	await amountInput.fill("90071992547409.93");
-	await amountInput.press("Tab");
-	await expect(addButton).toBeDisabled();
-	await expect(amountInput).toHaveAttribute("aria-invalid", "true");
-	await amountInput.fill("12.34");
-	await amountInput.press("Tab");
-	await addButton.click();
-	await verifyToastTexts("Test submission");
-	expect(submitted).toBe(1234n);
-});
+}
 
 test("On load", async ({
 	page,

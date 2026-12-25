@@ -3,37 +3,14 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { exchangeMinor } from "~app/features/debts-exchange-all/exchange-minor";
-import {
-	MONEY_DECIMALS,
-	formatCurrency,
-	toNumberInput,
-} from "~app/utils/currency";
+import { formatCurrency } from "~app/utils/currency";
 import { getItemTotal, getParticipantSums } from "~app/utils/receipt-item";
-import { debtAmountInputSchema, priceInputSchema } from "~app/utils/validation";
 import { setSeed } from "~tests/utils/faker";
-import { MAX_BIGINT, numberToBigInt } from "~utils/bigint";
+import { MAX_BIGINT } from "~utils/bigint";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { transformer } from "~utils/transformer";
 
 describe("integer minor units", () => {
-	test("number fields round-trip validated hundredths and reject unsafe amounts", () => {
-		for (const amount of [
-			-999_999_999_999_999n,
-			-29n,
-			1n,
-			1234n,
-			999_999_999_999_999n,
-		]) {
-			const value = debtAmountInputSchema.parse(toNumberInput(amount));
-			expect(numberToBigInt(value, MONEY_DECIMALS)).toBe(amount);
-		}
-		expect(toNumberInput(MAX_BIGINT)).toBeUndefined();
-		expect(toNumberInput(-1_000_000_000_000_000n)).toBeUndefined();
-		expect(priceInputSchema.safeParse(10 ** 13).success).toBe(false);
-		expect(debtAmountInputSchema.safeParse(-(10 ** 13)).success).toBe(false);
-		expect(priceInputSchema.safeParse(1.234).success).toBe(false);
-	});
-
 	test("preserves bigint through transport", () => {
 		expect(
 			transformer.deserialize(transformer.serialize({ amount: -MAX_BIGINT })),

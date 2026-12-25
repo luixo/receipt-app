@@ -23,16 +23,12 @@ import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import {
-	MONEY_DECIMALS,
-	formatCurrency,
-	getCurrencySymbol,
-	toNumberInput,
-} from "~app/utils/currency";
+import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import { parseMinor, toMoneyInput } from "~app/utils/money-input";
 import { useTRPC } from "~app/utils/trpc";
-import { debtAmountInputSchema, debtNoteSchema } from "~app/utils/validation";
+import { debtNoteSchema, moneyInputSchema } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
@@ -42,12 +38,11 @@ import { SaveButton } from "~components/save-button";
 import { SkeletonDateInput } from "~components/skeleton-date-input";
 import { SkeletonInput } from "~components/skeleton-input";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
-import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
-import { absBigInt, numberToBigInt } from "~utils/bigint";
+import { absBigInt } from "~utils/bigint";
 
 import { DebtControlButtons } from "./debt-control-buttons";
 
@@ -140,8 +135,7 @@ const DebtAmountInput = suspendedFallback<{
 		const { data: debt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: debtId }),
 		);
-		const locale = useLocale();
-		const absoluteAmount = toNumberInput(absBigInt(debt.amount));
+		const absoluteAmount = toMoneyInput(absBigInt(debt.amount));
 
 		const updateMutation = useMutation(
 			trpc.debts.update.mutationOptions(
@@ -151,33 +145,30 @@ const DebtAmountInput = suspendedFallback<{
 			),
 		);
 		const form = useAppForm({
-			defaultValues: { value: absoluteAmount ?? 0 },
-			validators: { onChange: z.object({ value: debtAmountInputSchema }) },
+			defaultValues: { value: absoluteAmount },
+			validators: {
+				onChange: z.object({
+					value: moneyInputSchema("debtAmount"),
+				}),
+			},
 			onSubmit: ({ value }) => {
-				const amount = numberToBigInt(value.value, MONEY_DECIMALS);
+				const amount = parseMinor(value.value);
+				if (amount === undefined) {
+					return;
+				}
 				updateMutation.mutate({
 					id: debt.id,
-					update: { amount: debt.amount < 0 ? -amount : amount },
+					update: {
+						amount: debt.amount < 0 ? -amount : amount,
+					},
 				});
 			},
 		});
 
-		if (absoluteAmount === undefined) {
-			return (
-				<View className="flex-row items-center gap-xs">
-					<Text>
-						{formatCurrency(locale, debt.currencyCode, absBigInt(debt.amount), {
-							showCode: false,
-						})}
-					</Text>
-					<DebtCurrencyInput debtId={debtId} isLoading={isLoading} />
-				</View>
-			);
-		}
 		return (
 			<form.AppField name="value">
 				{(field) => (
-					<field.NumberField
+					<field.MoneyField
 						value={field.state.value}
 						onValueChange={field.setValue}
 						name={field.name}
@@ -188,8 +179,6 @@ const DebtAmountInput = suspendedFallback<{
 						aria-label={t("debt.form.amount.label")}
 						mutation={updateMutation}
 						isDisabled={isLoading}
-						minValue={0}
-						fractionDigits={MONEY_DECIMALS}
 						endContent={
 							<View className="flex flex-row gap-xs">
 								<DebtCurrencyInput debtId={debtId} isLoading={isLoading} />

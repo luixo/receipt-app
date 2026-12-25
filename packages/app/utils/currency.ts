@@ -1,20 +1,12 @@
 import { capitalize } from "remeda";
 
 import type { Locale } from "~app/utils/locale";
-import { bigIntToNumber } from "~utils/bigint";
 
 export type CurrencyCode = string & {
 	__flavor?: "currencyCode";
 };
 
 export const MONEY_DECIMALS = 2;
-
-// Keep NumberInput within 15 significant decimal digits, including hundredths.
-export const MONEY_INPUT_LIMIT = 10 ** (15 - MONEY_DECIMALS);
-export const toNumberInput = (amount: bigint) => {
-	const value = bigIntToNumber(amount, MONEY_DECIMALS);
-	return Math.abs(value) < MONEY_INPUT_LIMIT ? value : undefined;
-};
 
 const currencyFormatter = (
 	locale: Locale,

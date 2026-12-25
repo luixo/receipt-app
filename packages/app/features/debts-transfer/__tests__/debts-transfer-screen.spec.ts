@@ -13,37 +13,6 @@ import {
 
 const test = mergeTests(originalTest, currenciesPickerTest);
 
-test("a balance beyond NumberInput precision allows only partial transfers", async ({
-	mockDebtsTransfer,
-	openDebtsTransferScreen,
-	allMaxButton,
-	amountRow,
-	amountInput,
-	submitButton,
-}) => {
-	const { fromPeer, toPeer, debts } = await mockDebtsTransfer({
-		generateDebts: (opts) =>
-			defaultGenerateDebts({ ...opts, amount: 1 }).map((debt) => ({
-				...debt,
-				amount: 9_007_199_254_740_993n,
-			})),
-	});
-	const [debt] = debts;
-	assert.ok(debt);
-	await openDebtsTransferScreen({
-		fromPeerId: fromPeer.id,
-		toPeerId: toPeer.id,
-	});
-	await expect(allMaxButton).toBeDisabled();
-	await expect(
-		amountRow(debt.currencyCode).getByText("Max"),
-	).not.toBeAttached();
-	const input = amountInput(debt.currencyCode);
-	await input.fill("1.25");
-	await input.press("Tab");
-	await expect(submitButton).toBeEnabled();
-});
-
 test.describe("Header", () => {
 	test("Title", async ({
 		mockDebtsTransfer,

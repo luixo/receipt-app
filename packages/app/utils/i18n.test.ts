@@ -7,7 +7,6 @@ import {
 	moneyInputSchema,
 	passwordSchema,
 	peerNameSchema,
-	priceInputSchema,
 	priceSchema,
 } from "~app/utils/validation";
 import enDefault from "~web/public/locales/en/default.json" with { type: "json" };
@@ -50,13 +49,6 @@ test.describe("Zod validation", () => {
 		});
 
 		test("non-base language", () => {
-			expect(
-				priceInputSchema.safeParse(0.001, { error: validatorMessageRu }).error
-					?.issues[0]?.message,
-			).toBe("Цена: не более 2 знаков после запятой");
-		});
-
-		test("localized money input", () => {
 			expect(
 				moneyInputSchema("price").safeParse("0.001", {
 					error: validatorMessageRu,

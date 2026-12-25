@@ -5,20 +5,15 @@ import { z } from "zod";
 
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
-import {
-	MONEY_DECIMALS,
-	formatCurrency,
-	getCurrencySymbol,
-	toNumberInput,
-} from "~app/utils/currency";
+import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import { parseMinor, toMoneyInput } from "~app/utils/money-input";
 import { useTRPC } from "~app/utils/trpc";
-import { priceInputSchema } from "~app/utils/validation";
+import { moneyInputSchema } from "~app/utils/validation";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
-import { numberToBigInt } from "~utils/bigint";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useCanEdit } from "./hooks";
@@ -40,15 +35,17 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	const canEdit = useCanEdit();
 	const { updateItemPrice } = useActionsHooksContext();
 
-	const price = toNumberInput(item.price);
 	const form = useAppForm({
-		defaultValues: { value: price ?? 0 },
-		validators: { onChange: z.object({ value: priceInputSchema }) },
+		defaultValues: { value: toMoneyInput(item.price) },
+		validators: {
+			onChange: z.object({ value: moneyInputSchema("price") }),
+		},
 		onSubmit: ({ value }) => {
-			if (price === undefined || value.value === price) {
+			const price = parseMinor(value.value);
+			if (price === undefined || price === item.price) {
 				return;
 			}
-			updateItemPrice(item.id, numberToBigInt(value.value, MONEY_DECIMALS));
+			updateItemPrice(item.id, price);
 		},
 	});
 
@@ -60,7 +57,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	const locale = useLocale();
 	const isDisabled = isExternalDisabled || receiptDisabled;
 
-	if (!canEdit || price === undefined) {
+	if (!canEdit) {
 		return (
 			<View className="flex-row items-center gap-2xs">
 				<Text>{formatCurrency(locale, currencyCode, item.price)}</Text>
@@ -71,7 +68,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	return (
 		<form.AppField name="value">
 			{(field) => (
-				<field.NumberField
+				<field.MoneyField
 					value={field.state.value}
 					onValueChange={field.setValue}
 					variant="secondary"
@@ -85,7 +82,6 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 					fieldError={
 						field.state.meta.isDirty ? field.state.meta.errors : undefined
 					}
-					fractionDigits={MONEY_DECIMALS}
 					aria-label={t("item.form.price.label")}
 					className={cn("shrink-0 basis-40", className)}
 					mutation={updateMutationState}

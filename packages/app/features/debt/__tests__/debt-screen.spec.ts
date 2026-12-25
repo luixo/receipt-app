@@ -94,11 +94,11 @@ test("Header shows sync status and receipt link when applicable", async ({
 });
 
 test.describe("Amount", () => {
-	test("amounts outside NumberInput precision stay exact and read-only", async ({
+	test("amounts above NumberInput precision stay exact and editable", async ({
 		mockDebt,
 		openDebtScreen,
 		amountInput,
-		page,
+		saveAmountButton,
 	}) => {
 		const { debt } = await mockDebt({
 			generateDebts: (opts) =>
@@ -108,10 +108,9 @@ test.describe("Amount", () => {
 				})),
 		});
 		await openDebtScreen(debt.id);
-		await expect(
-			page.getByText("90,071,992,547,409.93", { exact: true }),
-		).toBeVisible();
-		await expect(amountInput).not.toBeAttached();
+		await expect(amountInput).toHaveValue("90,071,992,547,409.93");
+		await expect(amountInput).toBeEditable();
+		await expect(saveAmountButton).not.toBeAttached();
 	});
 
 	test("invalid amount disables the save button", async ({

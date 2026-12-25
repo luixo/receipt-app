@@ -55,7 +55,7 @@ export const test = base.extend<Fixtures>({
 	itemPrice: ({ card }, use) => use(getItemPriceInput(card)),
 	itemPriceField: ({ card, page }, use) =>
 		use(
-			card.getByRole("group").filter({
+			card.getByTestId("input-wrapper").filter({
 				has: getItemPriceInput(page),
 			}),
 		),
