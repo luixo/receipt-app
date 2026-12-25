@@ -336,6 +336,23 @@ test.describe("Pagination", () => {
 		await expect(paginationBlock).toBeVisible();
 	});
 
+	test("An out-of-range offset redirects to the last page", async ({
+		page,
+		mockPagedReceipts,
+		receiptPreview,
+		paginationBlock,
+	}) => {
+		await mockPagedReceipts();
+		await page.navigate({ to: "/receipts", search: { offset: 50 } });
+		await page.expectUrl({ to: "/receipts", search: { offset: 20 } });
+		await expect(receiptPreview).toHaveCount(5);
+		await paginationBlock
+			.getByRole("button", { name: "2", exact: true })
+			.click();
+		await page.expectUrl({ to: "/receipts", search: { offset: 10 } });
+		await expect(receiptPreview).toHaveCount(10);
+	});
+
 	test("Loading state shows spinner on page change", async ({
 		api,
 		mockPagedReceipts,
@@ -461,6 +478,45 @@ test.describe("Selection and removal", () => {
 			await expect(receiptCheckbox.nth(index)).not.toBeChecked();
 		}
 		await expect(removeReceiptsButton).toBeDisabled();
+	});
+
+	test("Selection follows receipt IDs and bulk actions only affect the visible page", async ({
+		mockPagedReceipts,
+		openReceiptsScreen,
+		paginationBlock,
+		receiptCheckbox,
+		receiptPreviewNamed,
+		removeReceiptsButton,
+	}) => {
+		const { receipts } = await mockPagedReceipts();
+		const [first] = receipts;
+		const next = receipts[DEFAULT_LIMIT];
+		assert.ok(first && next);
+		await openReceiptsScreen({ awaitReceipts: DEFAULT_LIMIT });
+		const selectAll = paginationBlock.getByTestId("checkbox");
+		await receiptCheckbox.first().click();
+		await expect(paginationBlock.getByRole("checkbox")).toBeChecked({
+			indeterminate: true,
+		});
+
+		await paginationBlock
+			.getByRole("button", { name: "2", exact: true })
+			.click();
+		await expect(receiptPreviewNamed(next.name)).toBeVisible();
+		await expect(selectAll).not.toBeChecked();
+		await expect(removeReceiptsButton).toBeDisabled();
+		await selectAll.click();
+		await expect(receiptCheckbox.last()).toBeChecked();
+		await selectAll.click();
+		await expect(removeReceiptsButton).toBeDisabled();
+
+		await paginationBlock
+			.getByRole("button", { name: "1", exact: true })
+			.click();
+		await expect(receiptPreviewNamed(first.name)).toBeVisible();
+		await expect(receiptCheckbox.first()).toBeChecked();
+		await expect(receiptCheckbox.nth(1)).not.toBeChecked();
+		await expect(removeReceiptsButton).toBeEnabled();
 	});
 
 	test("Single receipt is removed without confirm", async ({

@@ -2,8 +2,14 @@ import React from "react";
 
 import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { useMutation } from "@tanstack/react-query";
+import type { ColumnDef, ReactTable, Row } from "@tanstack/react-table";
+import {
+	rowSelectionFeature,
+	tableFeatures,
+	useTable,
+} from "@tanstack/react-table";
 import { Trans, useTranslation } from "react-i18next";
-import { isNonNullish, values } from "remeda";
+import { isNonNullish, omit, values } from "remeda";
 
 import { EmptyCard } from "~app/components/empty-card";
 import {
@@ -16,6 +22,7 @@ import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useCursorPaging } from "~app/hooks/use-cursor-paging";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
+import type { ReceiptPageEntry } from "~app/trpc-types";
 import type {
 	SearchParamState,
 	SearchParamStateDefaulted,
@@ -27,67 +34,94 @@ import { ButtonLink } from "~components/link";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
-import type { ReceiptId } from "~db/ids";
 import { options as receiptsRemoveOptions } from "~mutations/receipts/remove";
 
-import { ReceiptPreview, ReceiptPreviewSkeleton } from "./receipt-preview";
+import {
+	ReceiptDetailsCell,
+	ReceiptPreview,
+	ReceiptPreviewSkeleton,
+	ReceiptSumCell,
+} from "./receipt-preview";
 
 const SEARCH_UPDATE_DEBOUNCE = 1000;
 
-const ReceiptsWrapper: React.FC<{ children: ViewReactNode }> = ({
-	children,
-}) => {
+const features = tableFeatures({ rowSelectionFeature });
+type ReceiptsTable = ReactTable<typeof features, ReceiptPageEntry>;
+export type ReceiptRow = Row<typeof features, ReceiptPageEntry>;
+
+const ReceiptHeader = () => {
 	const { t } = useTranslation("receipts");
 	return (
-		<>
-			<View className="flex-row gap-xs">
-				<View className="flex-8 p-inset-xs">
-					<Text>{t("list.table.receipt")}</Text>
-				</View>
-				<View className="flex-2 p-inset-xs">
-					<Text className="self-end">{t("list.table.sum")}</Text>
-				</View>
-				<View className="hidden flex-1 p-inset-xs sm:flex" />
-			</View>
-			<Divider />
-			<View>{children}</View>
-		</>
+		<View className="flex-8 p-inset-xs">
+			<Text>{t("list.table.receipt")}</Text>
+		</View>
 	);
 };
 
+const SumHeader = () => {
+	const { t } = useTranslation("receipts");
+	return (
+		<View className="flex-2 p-inset-xs">
+			<Text className="self-end">{t("list.table.sum")}</Text>
+		</View>
+	);
+};
+
+const columns = [
+	{ id: "receipt", header: ReceiptHeader, cell: ReceiptDetailsCell },
+	{ id: "sum", header: SumHeader, cell: ReceiptSumCell },
+] satisfies ColumnDef<typeof features, ReceiptPageEntry>[];
+
+const ReceiptsWrapper: React.FC<{
+	table?: ReceiptsTable;
+	children: ViewReactNode;
+}> = ({ table, children }) => (
+	<>
+		<View className="flex-row gap-xs">
+			{table
+				? table
+						.getFlatHeaders()
+						.map((header) => (
+							<table.FlexRender key={header.id} header={header} />
+						))
+				: columns.map(({ id, header: Header }) => <Header key={id} />)}
+			<View className="hidden flex-1 p-inset-xs sm:flex" />
+		</View>
+		<Divider />
+		<View>{children}</View>
+	</>
+);
+
 const RemoveReceiptsButton: React.FC<{
-	receiptIds: ReceiptId[];
-	selectedReceiptIds: ReceiptId[];
-	setSelectedReceiptIds: React.Dispatch<React.SetStateAction<ReceiptId[]>>;
-}> = ({ selectedReceiptIds, setSelectedReceiptIds, receiptIds }) => {
+	table: ReceiptsTable;
+}> = ({ table }) => {
 	const trpc = useTRPC();
 	const { mutate } = useMutation(
 		trpc.receipts.remove.mutationOptions(
 			useTrpcMutationOptions(receiptsRemoveOptions, {
 				onSuccess: (_, { id }) =>
-					setSelectedReceiptIds((ids) => ids.filter((item) => item !== id)),
+					table.setRowSelection((selection) => omit(selection, [id])),
 			}),
 		),
 	);
 	const pending = useTrpcMutationStates<"receipts.remove">(
 		trpc.receipts.remove.mutationKey(),
 		({ id }, mutation) =>
-			mutation.state.status === "pending" && receiptIds.includes(id),
+			mutation.state.status === "pending" && id in table.getRowModel().rowsById,
 	);
+	const selectedRows = table.getSelectedRowModel().rows;
 	const onRemoveSelected = React.useCallback(() => {
-		for (const id of receiptIds) {
-			if (selectedReceiptIds.includes(id)) {
-				mutate({ id });
-			}
+		for (const { original } of selectedRows) {
+			mutate({ id: original.id });
 		}
-	}, [mutate, receiptIds, selectedReceiptIds]);
+	}, [mutate, selectedRows]);
 	return (
 		<RemoveButton
 			onRemove={onRemoveSelected}
 			mutation={{ isPending: pending.length !== 0 }}
 			isIconOnly
-			isDisabled={selectedReceiptIds.length === 0}
-			noConfirm={selectedReceiptIds.length < 2}
+			isDisabled={selectedRows.length === 0}
+			noConfirm={selectedRows.length < 2}
 		/>
 	);
 };
@@ -118,13 +152,12 @@ export const Receipts = suspendedFallback<Props>(
 			{ limit, orderBy: sort, filters },
 			offsetState,
 		);
-		const [selectedReceiptIds, setSelectedReceiptIds] = React.useState<
-			ReceiptId[]
-		>([]);
-		const receiptIds = React.useMemo(
-			() => data.items.map(({ id }) => id),
-			[data.items],
-		);
+		const table = useTable({
+			features,
+			columns,
+			data: data.items,
+			getRowId: (receipt) => receipt.id,
+		});
 
 		if (!data.count) {
 			if (values(filters).filter(isNonNullish).length === 0) {
@@ -162,6 +195,7 @@ export const Receipts = suspendedFallback<Props>(
 			);
 		}
 
+		const { rows } = table.getRowModel();
 		return (
 			<>
 				<PaginationBlock
@@ -171,42 +205,24 @@ export const Receipts = suspendedFallback<Props>(
 					offset={offsetState[0]}
 					onPageChange={onPageChange}
 					selection={{
-						items: receiptIds,
-						selectedItems: selectedReceiptIds,
-						setSelectedItems: setSelectedReceiptIds,
+						items: rows,
+						selectedItems: table.getSelectedRowModel().rows,
+						setSelectedItems: () => table.toggleAllPageRowsSelected(),
 					}}
 					search={{
 						onValueChange: debounceUpdateFiltersQuery,
 						value: filters.query ?? "",
 					}}
-					endContent={
-						<RemoveReceiptsButton
-							selectedReceiptIds={selectedReceiptIds}
-							setSelectedReceiptIds={setSelectedReceiptIds}
-							receiptIds={receiptIds}
-						/>
-					}
+					endContent={<RemoveReceiptsButton table={table} />}
 				/>
 				<SuspendedOverlay isPending={isPending}>
-					<ReceiptsWrapper>
-						{data.items.map(({ id, highlights, matchedItems }) => (
-							<ReceiptPreview
-								key={id}
-								id={id}
-								highlights={highlights}
-								filterQuery={filters.query || ""}
-								matchedItems={matchedItems}
-								isSelected={selectedReceiptIds.includes(id)}
-								onValueChange={(nextSelected) =>
-									setSelectedReceiptIds((prevSelected) =>
-										nextSelected
-											? [...prevSelected, id]
-											: prevSelected.filter(
-													(lookupValue) => lookupValue !== id,
-												),
-									)
-								}
-							/>
+					<ReceiptsWrapper table={table}>
+						{rows.map((row) => (
+							<ReceiptPreview key={row.id} row={row}>
+								{row.getAllCells().map((cell) => (
+									<table.FlexRender key={cell.id} cell={cell} />
+								))}
+							</ReceiptPreview>
 						))}
 					</ReceiptsWrapper>
 				</SuspendedOverlay>
