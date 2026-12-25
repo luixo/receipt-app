@@ -1,4 +1,4 @@
-import { createPatch, diffLines } from "diff";
+import { diff } from "bun";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -96,15 +96,13 @@ const webRouter = await collectWebRouter(
 const nativeRouter = await collectNativeRouter(
 	path.join(rootDir, "apps/mobile/app"),
 );
-const lineDiffs = diffLines(webRouter.join("\n"), nativeRouter.join("\n"));
-if (!lineDiffs.every((line) => !line.added && !line.removed)) {
-	const diff = createPatch(
-		"routes",
-		webRouter.join("\n"),
-		nativeRouter.join("\n"),
-		"web",
-		"native",
-	);
-	console.error(diff);
+const patch = diff.createPatch(webRouter.join("\n"), nativeRouter.join("\n"), {
+	oldFileName: "routes",
+	oldHeader: "web",
+	newHeader: "native",
+	context: 4,
+});
+if (patch) {
+	console.error(patch);
 	throw new Error("Routes diff between web and native versions");
 }

@@ -9,7 +9,6 @@
 		"verify-routers": "bun verify-routers.ts"
 	},
 	"devDependencies": {
-		"@ra/coverage": "workspace:*",
-		"diff": "^9.0.0"
+		"@ra/coverage": "workspace:*"
 	}
 }

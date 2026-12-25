@@ -8,6 +8,7 @@
 
 # Node.js
 **/node_modules/
+*.tsbuildinfo
 
 # Temporary files (needed for Playwright screenshots in Docker)
 .tmp

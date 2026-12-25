@@ -24,8 +24,8 @@
 		"frontend:merge-coverage": "bun run --cwd utils/scripts merge-coverage",
 		"frontend:test": "bun run --cwd testing/playwright test",
 		"install:immutable": "bun install --frozen-lockfile",
-		"lint": "oxlint",
-		"lint:fix": "oxlint --fix",
+		"lint": "bun lint",
+		"lint:fix": "bun lint --fix",
 		"mailpit:dev": "docker run --rm -p 8025:8025 axllent/mailpit",
 		"native:dev": "bun --cwd apps/mobile expo start",
 		"native:doctor": "bun --cwd apps/mobile expo-doctor",
@@ -34,7 +34,7 @@
 		"native:run:ios": "bun --cwd apps/mobile expo run:ios",
 		"native:update-ios-version": "bun run --cwd apps/mobile update-ios-version",
 		"oxiul:verify": "oxiul verify",
-		"typecheck": "bun check",
+		"typecheck": "bun check -i",
 		"verify-routers": "bun run --cwd utils/scripts verify-routers",
 		"web:build": "bun run --cwd apps/web build",
 		"web:dev": "bun run --cwd apps/web dev",
@@ -56,9 +56,8 @@
 		"@types/react": "^19.2.11",
 		"@types/react-dom": "^19.2.3",
 		"@types/telegram-web-app": "^10.1.0",
-		"bun-types": "^1.4.5",
+		"bun-types": "^1.5.0",
 		"knip": "^6.42.0",
-		"oxlint": "^1.88.0",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"
 	},
@@ -70,7 +69,7 @@
 	"engines": {
 		"node": "26"
 	},
-	"packageManager": "bun@1.4.5",
+	"packageManager": "bun@1.5.0",
 	"catalog": {
 		"@oxiul/configs": "0.5.0",
 		"oxfmt": "^0.83.0",

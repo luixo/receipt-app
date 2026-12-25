@@ -5,7 +5,7 @@
 	"sideEffects": false,
 	"main": "config.ts",
 	"scripts": {
-		"lint": "bun --cwd ../.. oxlint"
+		"lint": "bun --cwd ../.. run lint"
 	},
 	"devDependencies": {
 		"@oxiul/configs": "catalog:",
@@ -15,7 +15,6 @@
 		"eslint-plugin-playwright": "^2.12.1",
 		"html-tags": "^5.1.0",
 		"oxlint": "^1.88.0",
-		"oxlint-plugin-eslint": "^1.88.0",
-		"oxlint-tsgolint": "^7.0.2004"
+		"oxlint-plugin-eslint": "^1.88.0"
 	}
 }
