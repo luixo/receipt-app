@@ -9,11 +9,11 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
+import { getReceiptTotal } from "~app/utils/receipt";
 import { useTRPC } from "~app/utils/trpc";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import { options as receiptsUpdateOptions } from "~mutations/receipts/update";
-import { round } from "~utils/math";
 
 type Props = {
 	receipt: Receipt;
@@ -50,9 +50,7 @@ export const ReceiptAmountInput: React.FC<Props> = ({ receipt, isLoading }) => {
 		updateReceiptMutation.isPending ||
 		isLoading ||
 		receipt.ownerPeerId !== receipt.selfPeerId;
-	const sum = round(
-		receipt.items.reduce((acc, item) => acc + item.price * item.quantity, 0),
-	);
+	const sum = getReceiptTotal(receipt.items);
 
 	return (
 		<View className="flex flex-row gap-2">

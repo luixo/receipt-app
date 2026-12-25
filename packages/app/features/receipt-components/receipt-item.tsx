@@ -10,6 +10,7 @@ import { ReceiptItemConsumerInput } from "~app/features/receipt-components/recei
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency } from "~app/utils/currency";
+import { getReceiptItemTotal } from "~app/utils/receipt";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
@@ -19,7 +20,6 @@ import { Skeleton } from "~components/skeleton";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { ViewHandle } from "~components/view.base";
-import { round } from "~utils/math";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useCanEdit, useIsOwner } from "./hooks";
@@ -124,7 +124,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 									amount: formatCurrency(
 										locale,
 										currencyCode,
-										round(item.quantity * item.price),
+										getReceiptItemTotal(item),
 									),
 								})}
 							</Text>

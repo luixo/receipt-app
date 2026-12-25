@@ -7,6 +7,7 @@ import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateReceipt,
 	defaultGenerateReceiptBase,
+	defaultGenerateReceiptItems,
 	defaultGenerateReceiptItemsWithConsumers,
 } from "~tests/frontend/generators/receipts";
 import { generateAmount } from "~tests/frontend/generators/utils";
@@ -646,6 +647,36 @@ test.describe("Selection and removal", () => {
 });
 
 test.describe("Receipt preview", () => {
+	test("Preview and receipt sum the rounded line totals", async ({
+		page,
+		mockReceipts,
+		openReceiptsScreen,
+		receiptPreviewNamed,
+	}) => {
+		const { receipts } = await mockReceipts({
+			amount: 1,
+			generateReceiptBase: (opts) => ({
+				...defaultGenerateReceiptBase(opts),
+				currencyCode: "USD",
+			}),
+			generateReceiptItems: (opts) =>
+				defaultGenerateReceiptItems(opts)
+					.slice(0, 2)
+					.map((item) => ({
+						...item,
+						price: 2.01,
+						quantity: 0.5,
+					})),
+		});
+		const [receipt] = receipts;
+		assert.ok(receipt);
+		await openReceiptsScreen({ awaitReceipts: 1 });
+		const preview = receiptPreviewNamed(receipt.name);
+		await expect(preview).toContainText("$2.02");
+		await preview.click();
+		await expect(page.getByText("2.02", { exact: true })).toBeVisible();
+	});
+
 	test("Preview shows name, sum and owner key", async ({
 		page,
 		icon,

@@ -1,5 +1,6 @@
 import { entries, fromEntries, keys, mapValues, omitBy, values } from "remeda";
 
+import { getReceiptItemSubunits } from "~app/utils/receipt";
 import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
 import { rotate } from "~utils/array";
 import { getIndexByString } from "~utils/hash";
@@ -255,8 +256,9 @@ export const getParticipantSums = (
 		sum: 0,
 		shares: payers.length === 0 ? [{ peerId: ownerPeerId, part: 1 }] : payers,
 	};
+	const subunits = fromUnitToSubunit(1);
 	for (const item of items) {
-		const sum = fromUnitToSubunit(item.price * item.quantity);
+		const sum = Number(getReceiptItemSubunits(item, subunits));
 		if (item.consumers.length !== 0) {
 			consumption.push({ itemId: item.id, sum, shares: item.consumers });
 		}

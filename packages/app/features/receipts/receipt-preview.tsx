@@ -10,6 +10,7 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { ReceiptPageEntry } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
+import { getReceiptTotal } from "~app/utils/receipt";
 import { useTRPC } from "~app/utils/trpc";
 import { Badge } from "~components/badge";
 import { Checkbox } from "~components/checkbox";
@@ -23,7 +24,6 @@ import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { ReceiptId } from "~db/ids";
 import type { Interval } from "~utils/array";
-import { round } from "~utils/math";
 
 import {
 	ReceiptPreviewSyncIcon,
@@ -163,9 +163,7 @@ export const ReceiptPreview = suspendedFallback<{
 				</Text>
 			</>
 		);
-		const sum = round(
-			receipt.items.reduce((acc, item) => acc + item.price * item.quantity, 0),
-		);
+		const sum = getReceiptTotal(receipt.items);
 		return (
 			<Link
 				to="/receipts/$id"
