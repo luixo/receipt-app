@@ -1,12 +1,4 @@
-import {
-	entries,
-	fromEntries,
-	keys,
-	mapValues,
-	omitBy,
-	unique,
-	values,
-} from "remeda";
+import { entries, fromEntries, keys, mapValues, omitBy, values } from "remeda";
 
 import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
 import { rotate } from "~utils/array";
@@ -134,86 +126,47 @@ const distributeLeftovers = (
 	return totalByPeers;
 };
 
-const getPeerSums = (
-	sum: number,
-	parts: Record<PeerId, number>,
+type Split = {
+	sum: number;
+	shares: ReceiptItem["consumers"];
+};
+
+const getDistribution = (
+	splits: Split[],
 	sortPeers: (peerA: PeerId, peerB: PeerId) => number,
 ) => {
-	const { flooredByPeers, shortagesByPeers, leftover } = getItemCalculations(
-		sum,
-		parts,
-	);
-	const distributedLeftovers = distributeLeftovers(
-		shortagesByPeers,
+	const floors: Record<PeerId, number> = {};
+	const shortages: Record<PeerId, number> = {};
+	let leftover = 0;
+	let total = 0;
+	const calculations = splits.map(({ sum, shares }) => {
+		const calculation = getItemCalculations(
+			sum,
+			fromEntries(shares.map(({ peerId, part }) => [peerId, part])),
+		);
+		total += sum;
+		leftover += calculation.leftover;
+		for (const peerId of keys(calculation.flooredByPeers)) {
+			floors[peerId] =
+				(floors[peerId] ?? 0) + (calculation.flooredByPeers[peerId] ?? 0);
+			shortages[peerId] =
+				(shortages[peerId] ?? 0) + (calculation.shortagesByPeers[peerId] ?? 0);
+		}
+		return calculation;
+	});
+	const leftovers = distributeLeftovers(
+		omitBy(shortages, (value) => value === 0) as Record<PeerId, number>,
 		leftover,
 		sortPeers,
 	);
-	return mapValues(
-		flooredByPeers,
-		(value, peerId) => value + (distributedLeftovers[peerId] ?? 0),
+	const totals = mapValues(
+		floors,
+		(sum, peerId) => sum + (leftovers[peerId] ?? 0),
 	);
-};
-
-const getPayersSums = (
-	commonPayers: ReceiptItem["consumers"],
-	items: ReceiptItem[],
-	fromUnitToSubunit: (input: number) => number,
-	sortPeers: (peerA: PeerId, peerB: PeerId) => number,
-) => {
-	const separatelyPayedItems = items.filter((item) => item.payers.length !== 0);
-	const separatelyPayedSum = separatelyPayedItems.reduce(
-		(acc, item) => acc + fromUnitToSubunit(item.price * item.quantity),
-		0,
-	);
-	const commonlyPayedItems = items.filter((item) => item.payers.length === 0);
-	const commonlyPayedSum = commonlyPayedItems.reduce(
-		(acc, item) => acc + fromUnitToSubunit(item.price * item.quantity),
-		0,
-	);
-
-	const separatelyPayedSumsByItem = separatelyPayedItems.map((item) => ({
-		itemId: item.id,
-		sums: getPeerSums(
-			fromUnitToSubunit(item.price * item.quantity),
-			fromEntries(item.payers.map(({ peerId, part }) => [peerId, part])),
-			sortPeers,
-		),
-	}));
-	const commonlyPayedSums = getPeerSums(
-		commonlyPayedSum,
-		fromEntries(commonPayers.map(({ peerId, part }) => [peerId, part])),
-		sortPeers,
-	);
-	const allPayers = unique<PeerId[]>([
-		...separatelyPayedSumsByItem.flatMap((item) => keys(item.sums)),
-		...keys(commonlyPayedSums),
-	]);
-	const payersSums = fromEntries(
-		allPayers.map((payerId) => {
-			const commonPayedSum = commonlyPayedSums[payerId] ?? 0;
-			const itemPayedSums = separatelyPayedSumsByItem.map((sumsByPeers) => ({
-				itemId: sumsByPeers.itemId,
-				sum: sumsByPeers.sums[payerId] ?? 0,
-			}));
-			return [
-				payerId,
-				{
-					common: commonPayedSum,
-					items: itemPayedSums,
-					total:
-						commonPayedSum +
-						itemPayedSums.reduce((acc, { sum }) => acc + sum, 0),
-				},
-			];
-		}),
-	);
-	if (
-		separatelyPayedSum + commonlyPayedSum !==
-		values(payersSums).reduce((acc, { total }) => acc + total, 0)
-	) {
-		throw new Error("Unexpected total payed sum differs from payer sums");
+	if (total !== values(totals).reduce((acc, sum) => acc + sum, 0)) {
+		throw new Error("Distributed shares differ from the receipt total");
 	}
-	return payersSums;
+	return { calculations, totals, leftovers };
 };
 
 /*
@@ -295,104 +248,55 @@ export const getParticipantSums = (
 	fromUnitToSubunit: (input: number) => number,
 	fromSubunitToUnit: (input: number) => number,
 ) => {
-	const itemsWithConsumers = items.filter(
-		(item) => item.consumers.length !== 0,
-	);
-	const totalSum = itemsWithConsumers.reduce(
-		(acc, item) => acc + fromUnitToSubunit(item.price * item.quantity),
-		0,
-	);
 	const sortPeersByReceipt = getSortPeersByReceipt(receiptId, participants);
-	const allParticipantsIds = fromEntries(
-		participants.map((participant) => [participant.peerId, 0]),
-	);
-	const itemCalculations = itemsWithConsumers.map((item) => ({
-		id: item.id,
-		...getItemCalculations(
-			fromUnitToSubunit(item.price * item.quantity),
-			fromEntries(item.consumers.map(({ peerId, part }) => [peerId, part])),
-		),
-	}));
-	const flooredByPeers = itemCalculations.reduce<Record<PeerId, number>>(
-		(acc, itemCalculation) =>
-			mapValues(
-				allParticipantsIds,
-				(_, peerId) =>
-					(acc[peerId] ?? 0) + (itemCalculation.flooredByPeers[peerId] ?? 0),
-			),
-		{},
-	);
-	const shortagesByPeers = itemCalculations.reduce<Record<PeerId, number>>(
-		(acc, itemCalculation) =>
-			mapValues(
-				allParticipantsIds,
-				(_, peerId) =>
-					(acc[peerId] ?? 0) + (itemCalculation.shortagesByPeers[peerId] ?? 0),
-			),
-		{},
-	);
-	const totalLeftover = itemCalculations.reduce(
-		(acc, itemCalculation) => acc + itemCalculation.leftover,
-		0,
-	);
-	const distributedLeftovers = distributeLeftovers(
-		// Not distributing leftovers amongst those who don't participate
-		omitBy(shortagesByPeers, (value) => value === 0) as Record<PeerId, number>,
-		totalLeftover,
-		sortPeersByReceipt,
-	);
-	const debtSums = mapValues(
-		flooredByPeers,
-		(value, peerId) => value + (distributedLeftovers[peerId] ?? 0),
-	);
-
-	if (totalSum !== values(debtSums).reduce((acc, sum) => acc + sum, 0)) {
-		throw new Error("Unexpected total debt sum differs from debtors sums");
+	const consumption: (Split & { itemId: ReceiptItemId })[] = [];
+	const payments: (Split & { itemId: ReceiptItemId })[] = [];
+	const common = {
+		sum: 0,
+		shares: payers.length === 0 ? [{ peerId: ownerPeerId, part: 1 }] : payers,
+	};
+	for (const item of items) {
+		const sum = fromUnitToSubunit(item.price * item.quantity);
+		if (item.consumers.length !== 0) {
+			consumption.push({ itemId: item.id, sum, shares: item.consumers });
+		}
+		if (item.payers.length === 0) {
+			common.sum += sum;
+		} else {
+			payments.push({ itemId: item.id, sum, shares: item.payers });
+		}
 	}
-
-	const surePayers =
-		payers.length === 0
-			? [
-					{
-						peerId: ownerPeerId,
-						part: 1,
-					},
-				]
-			: payers;
-	const payersSums = getPayersSums(
-		surePayers,
-		items,
-		fromUnitToSubunit,
-		sortPeersByReceipt,
-	);
+	const debts = getDistribution(consumption, sortPeersByReceipt);
+	const participantIds = new Set(participants.map(({ peerId }) => peerId));
+	if (keys(debts.totals).some((peerId) => !participantIds.has(peerId))) {
+		throw new Error("Expected every consumer to be a receipt participant");
+	}
+	// Pool fractional payments from item overrides and the receipt-wide split.
+	const paid = getDistribution([...payments, common], sortPeersByReceipt);
+	const commonPayment = paid.calculations.at(-1);
 
 	return participants.map(({ peerId }) => {
-		const payerObject = payersSums[peerId] ?? {
-			common: 0,
-			items: [],
-			total: 0,
-		};
-		const flooredDebts = itemCalculations
-			.map((item) => ({
-				itemId: item.id,
-				sum: item.flooredByPeers[peerId] ?? 0,
-				shortage: item.shortagesByPeers[peerId] ?? 0,
+		const flooredDebts = consumption
+			.map(({ itemId }, index) => ({
+				itemId,
+				sum: debts.calculations[index]?.flooredByPeers[peerId] ?? 0,
+				shortage: debts.calculations[index]?.shortagesByPeers[peerId] ?? 0,
 			}))
 			.filter(({ sum, shortage }) => sum !== 0 || shortage !== 0);
-		// Sometimes there's a rounding error around here
-		const totalPayment = Math.round(payerObject.total);
-		// Sometimes there's a rounding error around here
-		const totalDebt = Math.round(debtSums[peerId] ?? 0);
+		const totalPayment = paid.totals[peerId] ?? 0;
+		const totalDebt = debts.totals[peerId] ?? 0;
 		return {
 			peerId,
 			payment: {
-				// Sometimes there's a rounding error around here
 				total: fromSubunitToUnit(totalPayment),
-				common: fromSubunitToUnit(payerObject.common),
-				items: payerObject.items.map((item) => ({
-					...item,
-					sum: fromSubunitToUnit(item.sum),
-				})),
+				common: fromSubunitToUnit(commonPayment?.flooredByPeers[peerId] ?? 0),
+				leftover: fromSubunitToUnit(paid.leftovers[peerId] ?? 0),
+				items: payments.flatMap(({ itemId }, index) => {
+					const sum = paid.calculations[index]?.flooredByPeers[peerId];
+					return sum === undefined
+						? []
+						: [{ itemId, sum: fromSubunitToUnit(sum) }];
+				}),
 			},
 			debt: {
 				total: fromSubunitToUnit(totalDebt),
@@ -400,7 +304,7 @@ export const getParticipantSums = (
 					...item,
 					sum: fromSubunitToUnit(item.sum),
 				})),
-				leftover: fromSubunitToUnit(distributedLeftovers[peerId] ?? 0),
+				leftover: fromSubunitToUnit(debts.leftovers[peerId] ?? 0),
 			},
 			balance: fromSubunitToUnit(totalDebt - totalPayment),
 		};
