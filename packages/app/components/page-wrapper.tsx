@@ -12,10 +12,8 @@ export const PageWrapper: React.FC<{
 		<View className="w-full max-w-screen-md gap-4 web:mx-auto">{children}</View>
 	);
 	return (
-		<ScrollView className="h-full p-2 md:p-4" testID="page-scroll">
+		<ScrollView className="min-h-0 flex-1 p-2 md:p-4" testID="page-scroll">
 			{Wrapper ? <Wrapper>{slot}</Wrapper> : slot}
-			{/* Placeholder for page content not to get under the menu */}
-			<View className="h-[72px]" />
 		</ScrollView>
 	);
 };

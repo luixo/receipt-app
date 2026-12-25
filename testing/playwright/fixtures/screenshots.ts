@@ -460,9 +460,14 @@ export const screenshotsFixtures = test.extend<
 				}
 				const styleHandles: ElementHandle<HTMLStyleElement>[] = [];
 				if (fullPage) {
+					const expandContent = hideStickyMenu
+						? `:has(> [data-testid="page-scroll"]) { height: auto !important; }
+						   [data-testid="page-scroll"] { flex: none !important; }`
+						: "";
 					styleHandles.push(
 						(await page.addStyleTag({
 							content: `
+							${expandContent}
 							[data-testid="page-scroll"] { height: auto !important; overflow: visible !important }
 							body:has([data-testid="page-scroll"]) { height: auto !important; }
 							`,

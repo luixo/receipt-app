@@ -85,11 +85,11 @@ export const Page: React.FC<Props> = ({ children, elements }) => {
 	)?.PageWrapper;
 	const { bot } = useSearchParams("__root__");
 	return (
-		<>
+		<View className="h-dvh flex-col">
 			<PageWrapper wrapper={Wrapper}>{children}</PageWrapper>
 			{bot ? null : (
 				<View
-					className="fixed bottom-0 left-0 z-20 w-full flex-row bg-surface p-2 shadow-lg"
+					className="z-20 shrink-0 flex-row bg-surface p-2 shadow-lg"
 					testID="sticky-menu"
 				>
 					<View
@@ -115,6 +115,6 @@ export const Page: React.FC<Props> = ({ children, elements }) => {
 					</View>
 				</View>
 			)}
-		</>
+		</View>
 	);
 };

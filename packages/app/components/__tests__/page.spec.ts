@@ -17,6 +17,28 @@ test("Signed-out", async ({ api, page, menuLink }) => {
 	await page.expectUrl({ to: "/register" });
 });
 
+test("The scroll area ends above the menu and fills the viewport without it", async ({
+	api,
+	page,
+	stickyMenu,
+}) => {
+	api.mockUtils.noAuthPage();
+	await page.setViewportSize({ width: 320, height: 480 });
+	await page.navigate({ to: "/login" });
+	const scroll = page.getByTestId("page-scroll");
+	await expect(stickyMenu).toBeInViewport({ ratio: 1 });
+	const bottom = () =>
+		scroll.evaluate((node) => node.getBoundingClientRect().bottom);
+	await expect
+		.poll(bottom)
+		.toBe(
+			await stickyMenu.evaluate((node) => node.getBoundingClientRect().top),
+		);
+	await page.navigate({ to: "/login", search: { bot: "telegram" } });
+	await expect(stickyMenu).toBeHidden();
+	await expect.poll(bottom).toBe(480);
+});
+
 test("Signed-in", async ({ api, faker, page, stickyMenu, menuLink }) => {
 	await api.mockUtils.authPage();
 	api.mockFirst("userConnectionIntentions.getAll", {
