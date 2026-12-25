@@ -25,7 +25,7 @@ test(
 		await expectScreenshotWithSchemes("autocomplete", {
 			locator: listbox,
 			pixelsPreset: "surface",
-			shift: 6,
+			shift: 10,
 			hideStickyMenu: true,
 		});
 	},

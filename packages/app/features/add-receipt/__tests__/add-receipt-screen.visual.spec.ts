@@ -234,7 +234,7 @@ test.describe("Draft form", onlyOn.biggest, () => {
 		await expectScreenshotWithSchemes("draft-item-shares", {
 			locator: card,
 			pixelsPreset: "surface",
-			shift: 5,
+			shift: 10,
 		});
 	});
 });

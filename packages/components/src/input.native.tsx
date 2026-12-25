@@ -27,7 +27,7 @@ const input = tv({
 		input:
 			"flex-1 border-transparent bg-transparent p-0 text-base leading-[20px] shadow-none",
 		wrapper:
-			"h-12 justify-center rounded-2xl border-2 border-field-border bg-field px-3 py-2",
+			"h-12 justify-center rounded-field border-2 border-field-border bg-field px-3 py-2",
 		innerWrapper: "flex-row items-center justify-center",
 		sideContent: "max-h-6 flex-row items-center justify-center gap-2",
 		label: "text-base",
