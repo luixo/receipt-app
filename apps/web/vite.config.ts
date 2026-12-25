@@ -109,6 +109,10 @@ const config = defineConfig(({ mode }) => ({
 		}),
 		nitro({
 			preset: mode === "test" ? "node-server" : "bun",
+			compressPublicAssets: mode === "production" && {
+				brotli: true,
+				gzip: true,
+			},
 			sourcemap: mode === "test",
 			buildDir:
 				mode === "test" ? path.join(webDir, ".output/.nitro") : undefined,
