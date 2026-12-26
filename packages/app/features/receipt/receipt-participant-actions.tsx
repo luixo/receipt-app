@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -7,9 +7,12 @@ import { DebtSyncStatus } from "~app/components/app/debt-sync-status";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import type { Participant } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import type { Debt, Receipt } from "~app/trpc-types";
-import { areDebtsSynced } from "~app/utils/debts";
-import { getReceiptDebtName } from "~app/utils/receipt";
+import type { Receipt } from "~app/trpc-types";
+import {
+	areDebtsSynced,
+	getNewReceiptDebt,
+	getReceiptDebt,
+} from "~app/utils/debts";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
@@ -32,24 +35,6 @@ const ReceiptParticipantNoDebtAction: React.FC<
 	const addMutation = useMutation(
 		trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
 	);
-	const addDebt = React.useCallback(() => {
-		addMutation.mutate({
-			currencyCode: receipt.currencyCode,
-			peerId: participant.peerId,
-			amount: participant.balance,
-			timestamp: receipt.issued,
-			note: getReceiptDebtName(receipt.name),
-			receiptId: receipt.id,
-		});
-	}, [
-		addMutation,
-		participant.balance,
-		receipt.currencyCode,
-		receipt.issued,
-		receipt.name,
-		participant.peerId,
-		receipt.id,
-	]);
 
 	return (
 		<Button
@@ -57,7 +42,9 @@ const ReceiptParticipantNoDebtAction: React.FC<
 			isPending={addMutation.isPending}
 			isDisabled={addMutation.isPending}
 			isIconOnly
-			onPress={addDebt}
+			onPress={() =>
+				addMutation.mutate(getNewReceiptDebt(receipt, participant))
+			}
 		>
 			<Icon name="send" className="size-icon" />
 		</Button>
@@ -78,53 +65,16 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 		const updateMutation = useMutation(
 			trpc.debts.update.mutationOptions(
 				useTrpcMutationOptions(debtsUpdateOptions, {
-					context: {
-						currDebt: participantDebt,
-					},
+					context: { currDebt: participantDebt },
 				}),
 			),
 		);
-		const updateDebt = React.useCallback(
-			(currentDebt: Debt) => {
-				updateMutation.mutate({
-					id: currentDebt.id,
-					update: {
-						amount: participant.balance,
-						currencyCode: receipt.currencyCode,
-						timestamp: receipt.issued,
-						receiptId: receipt.id,
-					},
-				});
-			},
-			[
-				updateMutation,
-				participant.balance,
-				receipt.currencyCode,
-				receipt.issued,
-				receipt.id,
-			],
-		);
-
-		const expectedDebt = React.useMemo(
-			() => ({
-				amount: participant.balance,
-				currencyCode: receipt.currencyCode,
-				timestamp: receipt.issued,
-				updatedAt: participantDebt.updatedAt,
-			}),
-			[
-				participantDebt.updatedAt,
-				receipt.currencyCode,
-				receipt.issued,
-				participant.balance,
-			],
-		);
-
+		const expectedDebt = getReceiptDebt(receipt, participant.balance);
 		return (
 			<View className="flex flex-row items-center gap-sm empty:hidden">
 				{areDebtsSynced(expectedDebt, participantDebt) ? (
 					<DebtSyncStatus
-						debt={expectedDebt}
+						debt={participantDebt}
 						theirDebt={participantDebt.their}
 						size="lg"
 					/>
@@ -134,7 +84,12 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 						isPending={updateMutation.isPending}
 						isDisabled={updateMutation.isPending}
 						isIconOnly
-						onPress={() => updateDebt(participantDebt)}
+						onPress={() =>
+							updateMutation.mutate({
+								id: outcomingDebtId,
+								update: expectedDebt,
+							})
+						}
 					>
 						<Icon name="sync" className="size-icon" />
 					</Button>

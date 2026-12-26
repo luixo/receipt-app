@@ -5,7 +5,11 @@ import { useTranslation } from "react-i18next";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useParticipantsWithDebts } from "~app/hooks/use-participants";
 import type { Receipt } from "~app/trpc-types";
-import { isDebtInSyncWithReceipt } from "~app/utils/debts";
+import {
+	areDebtsSynced,
+	getReceiptDebt,
+	getReceiptDebtChanges,
+} from "~app/utils/debts";
 import { Icon } from "~components/icons";
 import { Skeleton } from "~components/skeleton";
 import { cn } from "~components/utils";
@@ -42,9 +46,8 @@ type Props = {
 
 export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 	({ receipt }) => {
-		const { participantsWithDebts, syncableParticipants } =
-			useParticipantsWithDebts(receipt);
-		if (receipt.items.length === 0 || participantsWithDebts.length === 0) {
+		const participants = useParticipantsWithDebts(receipt);
+		if (receipt.items.length === 0 || participants.length === 0) {
 			return null;
 		}
 		const hasNonDistributedItems = receipt.items.some(
@@ -54,20 +57,11 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 			return <SyncStatus type="unsynced" />;
 		}
 		if (receipt.selfPeerId === receipt.ownerPeerId) {
-			const syncedParticipants = syncableParticipants.filter((participant) =>
-				participant.currentDebt?.our
-					? isDebtInSyncWithReceipt(
-							{ ...receipt, participantSum: participant.balance },
-							participant.currentDebt.our,
-						)
-					: false,
-			);
-			if (syncableParticipants.length === syncedParticipants.length) {
-				return <SyncStatus type="synced" />;
-			}
-			return <SyncStatus type="unsynced" />;
+			const { toAdd, toUpdate } = getReceiptDebtChanges(receipt, participants);
+			const synced = toAdd.length === 0 && toUpdate.length === 0;
+			return <SyncStatus type={synced ? "synced" : "unsynced"} />;
 		}
-		const selfParticipant = participantsWithDebts.find(
+		const selfParticipant = participants.find(
 			(participant) => participant.peerId === receipt.selfPeerId,
 		);
 		if (!selfParticipant) {
@@ -75,17 +69,17 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 				`Expected to have yourself as self participant with foreign receipt.`,
 			);
 		}
-		if (!syncableParticipants.includes(selfParticipant)) {
+		if (selfParticipant.balance === 0) {
 			return null;
 		}
-		if (!selfParticipant.currentDebt?.our) {
+		if (!selfParticipant.currentDebt) {
 			return <SyncStatus type="unsynced" />;
 		}
 
 		if (
-			!isDebtInSyncWithReceipt(
-				{ ...receipt, participantSum: -selfParticipant.balance },
-				selfParticipant.currentDebt.our,
+			!areDebtsSynced(
+				getReceiptDebt(receipt, -selfParticipant.balance),
+				selfParticipant.currentDebt,
 			)
 		) {
 			return <SyncStatus type="desynced" />;
