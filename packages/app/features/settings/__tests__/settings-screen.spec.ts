@@ -69,11 +69,12 @@ test("Floating picker cycles through every theme and minimizes", async ({
 	await picker.getByRole("button", { name: "Minimize theme controls" }).click();
 	await expect(select).toBeHidden();
 	await expand.click();
-	await expect(select).toHaveValue("lcd");
+	const lastTheme = themes.at(-1) ?? "regular";
+	await expect(select).toHaveValue(lastTheme);
 	await picker.getByRole("button", { name: "Next theme" }).click();
 	await expect(select).toHaveValue("regular");
 	await picker.getByRole("button", { name: "Previous theme" }).click();
-	await expect(select).toHaveValue("lcd");
+	await expect(select).toHaveValue(lastTheme);
 });
 
 test.describe("Language", () => {

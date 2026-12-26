@@ -31,7 +31,17 @@
 		"log": "Ship’s log",
 		"pebble": "Pebble",
 		"mech": "Mech",
-		"lcd": "Pocket LCD"
+		"lcd": "Pocket LCD",
+		"neutral": "Minimal Neutral",
+		"linen": "Zen Linen",
+		"clay": "Claude Clay",
+		"sage": "Sage Garden",
+		"emerald": "Supabase Green",
+		"indigo": "Indigo Mono",
+		"japan-blue": "Japan Blue",
+		"astral": "Astro Violet",
+		"latte": "Catppuccin",
+		"brutalist": "Neo Brutalism"
 	},
 	"titles": {
 		"index": "Receipt App",

@@ -32,6 +32,16 @@ export const themes = [
 	"pebble",
 	"mech",
 	"lcd",
+	"neutral",
+	"linen",
+	"clay",
+	"sage",
+	"emerald",
+	"indigo",
+	"japan-blue",
+	"astral",
+	"latte",
+	"brutalist",
 ] as const;
 export const themeSchema = z
 	.enum(themes)

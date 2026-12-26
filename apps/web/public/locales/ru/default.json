@@ -31,7 +31,17 @@
 		"log": "Судовой журнал",
 		"pebble": "Pebble",
 		"mech": "Мех",
-		"lcd": "ЖК-дисплей"
+		"lcd": "ЖК-дисплей",
+		"neutral": "Минимализм",
+		"linen": "Льняной дзен",
+		"clay": "Терракота Claude",
+		"sage": "Шалфейный сад",
+		"emerald": "Зелёный Supabase",
+		"indigo": "Индиго моно",
+		"japan-blue": "Японская синь",
+		"astral": "Космический фиолетовый",
+		"latte": "Catppuccin",
+		"brutalist": "Необрутализм"
 	},
 	"titles": {
 		"index": "Чекалка",
