@@ -50,12 +50,12 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Receipt \"acies versus spoliatio\"",
-						"currencyCode": "SRD",
-						"peerId": "b4610612-3201-4bb9-91da-d468095fc0d6",
 						"amount": 51564.74,
+						"currencyCode": "SRD",
 						"timestamp": "2020-01-01",
-						"receiptId": "19ec9fea-d43c-492a-9650-fc21efcf10f4"
+						"receiptId": "19ec9fea-d43c-492a-9650-fc21efcf10f4",
+						"peerId": "b4610612-3201-4bb9-91da-d468095fc0d6",
+						"note": "Receipt \"acies versus spoliatio\""
 					}
 				}
 			}

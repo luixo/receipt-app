@@ -731,6 +731,45 @@ test.describe("Receipt preview", () => {
 		});
 	});
 
+	test("Guest preview skips a debt that only the receipt owner has", async ({
+		api,
+		mockReceipts,
+		openReceiptsScreen,
+		receiptPreviewNamed,
+	}) => {
+		const { receipts } = await mockReceipts({
+			amount: 1,
+			generateReceipt: (opts) => {
+				const [owner] = opts.peers;
+				assert.ok(owner);
+				return {
+					...defaultGenerateReceipt(opts),
+					ownerPeerId: owner.id,
+					participants: opts.receiptParticipants.map((participant) => ({
+						...participant,
+						role: participant.peerId === owner.id ? "owner" : "editor",
+					})),
+					debts: {
+						direction: "incoming",
+						id: opts.faker.string.uuid(),
+						hasMine: false,
+						hasForeign: true,
+					},
+				};
+			},
+		});
+		const [receipt] = receipts;
+		assert.ok(receipt);
+		await openReceiptsScreen({ awaitReceipts: 1 });
+		await expect(
+			receiptPreviewNamed(receipt.name).getByRole("img", {
+				name: "Not synced",
+			}),
+		).toBeVisible();
+		const actions = await api.getActions();
+		expect(actions.filter(([, key]) => key === "debts.get")).toEqual([]);
+	});
+
 	test("Receipt with undistributed items shows empty items tooltip", async ({
 		page,
 		mockReceipts,

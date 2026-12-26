@@ -1,15 +1,17 @@
-import React from "react";
-
 import { skipToken, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { pick } from "remeda";
 
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useParticipantsWithDebts } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type { Receipt } from "~app/trpc-types";
-import { isDebtInSyncWithReceipt } from "~app/utils/debts";
-import { getReceiptDebtName } from "~app/utils/receipt";
+import {
+	getNewReceiptDebt,
+	getReceiptDebt,
+	getReceiptDebtChanges,
+} from "~app/utils/debts";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
@@ -26,55 +28,8 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 	({ receipt, isPending }) => {
 		const { t } = useTranslation(["receipts", "debts"]);
 		const trpc = useTRPC();
-		const { syncableParticipants } = useParticipantsWithDebts(receipt);
-		const ourDebtsParticipants = React.useMemo(
-			() =>
-				syncableParticipants.map(({ balance, currentDebt, peerId }) => {
-					const ourDebt = currentDebt?.our;
-					if (!ourDebt) {
-						return { sum: balance, peerId };
-					}
-					return {
-						sum: balance,
-						debt: { ...ourDebt, id: currentDebt.id },
-						peerId,
-					};
-				}),
-			[syncableParticipants],
-		);
-		// Debts that are already created
-		const createdParticipants = React.useMemo(
-			() =>
-				ourDebtsParticipants.filter(
-					(
-						participant,
-					): participant is Extract<
-						typeof participant,
-						{ debt: NonNullable<object> }
-					> => Boolean(participant.debt),
-				),
-			[ourDebtsParticipants],
-		);
-		// Debts not created yet
-		const nonCreatedParticipants = React.useMemo(
-			() =>
-				ourDebtsParticipants.filter(
-					(participant) =>
-						!createdParticipants.includes(
-							participant as (typeof createdParticipants)[number],
-						),
-				),
-			[ourDebtsParticipants, createdParticipants],
-		);
-		// Debts being de-synced from the receipt
-		const desyncedParticipants = React.useMemo(
-			() =>
-				createdParticipants.filter(
-					({ sum, debt }) =>
-						!isDebtInSyncWithReceipt({ ...receipt, participantSum: sum }, debt),
-				),
-			[createdParticipants, receipt],
-		);
+		const participants = useParticipantsWithDebts(receipt);
+		const { toAdd, toUpdate } = getReceiptDebtChanges(receipt, participants);
 
 		const { mutate: addDebt } = useMutation(
 			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
@@ -83,14 +38,18 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 			trpc.debts.update.mutationOptions(
 				useTrpcMutationOptions(debtsUpdateOptions, {
 					context: ({ id }) => {
-						const participant = desyncedParticipants.find(
-							({ debt }) => debt.id === id,
-						);
-						return participant
-							? {
-									currDebt: { ...participant.debt, peerId: participant.peerId },
-								}
-							: skipToken;
+						const current = toUpdate.find(({ debt }) => debt.id === id);
+						if (!current) {
+							return skipToken;
+						}
+						// The receipt already links this debt, so skip reattaching it on success.
+						return {
+							currDebt: pick(current.debt, [
+								"peerId",
+								"amount",
+								"currencyCode",
+							]),
+						};
 					},
 				}),
 			),
@@ -107,63 +66,34 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		);
 		const isPropagating = adding.length !== 0 || updating.length !== 0;
 
-		const propagateDebts = React.useCallback(() => {
-			for (const participant of nonCreatedParticipants) {
-				addDebt({
-					note: getReceiptDebtName(receipt.name),
-					currencyCode: receipt.currencyCode,
-					peerId: participant.peerId,
-					amount: participant.sum,
-					timestamp: receipt.issued,
-					receiptId: receipt.id,
-				});
+		const syncDebts = () => {
+			for (const participant of toAdd) {
+				addDebt(getNewReceiptDebt(receipt, participant));
 			}
-			for (const participant of desyncedParticipants) {
-				updateDebt({
-					id: participant.debt.id,
-					update: {
-						amount: participant.sum,
-						currencyCode: receipt.currencyCode,
-						timestamp: receipt.issued,
-						receiptId: receipt.id,
-					},
-				});
+			for (const { debt, balance } of toUpdate) {
+				updateDebt({ id: debt.id, update: getReceiptDebt(receipt, balance) });
 			}
-		}, [
-			nonCreatedParticipants,
-			desyncedParticipants,
-			addDebt,
-			receipt.name,
-			receipt.currencyCode,
-			receipt.issued,
-			receipt.id,
-			updateDebt,
-		]);
+		};
 
 		const emptyItemsAmount = receipt.items.filter(
 			(item) => item.consumers.length === 0,
 		).length;
-		const hasDesyncedParticipants = desyncedParticipants.length !== 0;
-		const hasNonCreatedParticipants = nonCreatedParticipants.length !== 0;
+		const hasChanges = toUpdate.length !== 0;
 		const button =
-			hasDesyncedParticipants || hasNonCreatedParticipants ? (
+			hasChanges || toAdd.length !== 0 ? (
 				<Button
 					variant="secondary"
 					title={
-						hasDesyncedParticipants
+						hasChanges
 							? t("receipt.syncButton.update")
 							: t("receipt.syncButton.propagate")
 					}
 					isPending={isPropagating}
 					isDisabled={isPropagating || emptyItemsAmount !== 0 || isPending}
-					onPress={propagateDebts}
+					onPress={syncDebts}
 					isIconOnly
 				>
-					{hasDesyncedParticipants ? (
-						<Icon name="sync" className="size-icon" />
-					) : (
-						<Icon name="send" className="size-icon" />
-					)}
+					<Icon name={hasChanges ? "sync" : "send"} className="size-icon" />
 				</Button>
 			) : (
 				<Button

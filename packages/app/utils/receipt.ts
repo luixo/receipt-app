@@ -4,9 +4,6 @@ import {
 	quantitySchemaDecimal,
 } from "~app/utils/validation";
 
-export const getReceiptDebtName = (receiptName: string) =>
-	`Receipt "${receiptName}"`;
-
 type Line = { price: number; quantity: number };
 const subunitsPerUnit = 10 ** debtAmountSchemaDecimal;
 const scale = 10n ** BigInt(priceSchemaDecimal + quantitySchemaDecimal);

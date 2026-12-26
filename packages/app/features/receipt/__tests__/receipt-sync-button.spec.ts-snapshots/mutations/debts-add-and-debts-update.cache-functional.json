@@ -101,12 +101,12 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Receipt \"alienus vesica aqua\"",
-						"currencyCode": "UGX",
-						"peerId": "6864b95f-5cea-4bd8-a1c0-ff77283a54e5",
 						"amount": 26839.85,
+						"currencyCode": "UGX",
 						"timestamp": "2020-01-01",
-						"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
+						"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b",
+						"peerId": "6864b95f-5cea-4bd8-a1c0-ff77283a54e5",
+						"note": "Receipt \"alienus vesica aqua\""
 					}
 				}
 			},
@@ -121,12 +121,12 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Receipt \"alienus vesica aqua\"",
-						"currencyCode": "UGX",
-						"peerId": "ebdcd7f1-302d-4081-a2f4-65f01b85f5fe",
 						"amount": 21938.87,
+						"currencyCode": "UGX",
 						"timestamp": "2020-01-01",
-						"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b"
+						"receiptId": "68daea53-ad02-49da-9d2e-d19cc48bdc8b",
+						"peerId": "ebdcd7f1-302d-4081-a2f4-65f01b85f5fe",
+						"note": "Receipt \"alienus vesica aqua\""
 					}
 				}
 			}

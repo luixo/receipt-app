@@ -1,4 +1,5 @@
 import type { Debt, Receipt } from "~app/trpc-types";
+import type { PeerId } from "~db/ids";
 
 type DebtPartial = Pick<Debt, "amount" | "currencyCode" | "timestamp">;
 
@@ -7,12 +8,54 @@ export const areDebtsSynced = (debt: DebtPartial, theirDebt: DebtPartial) =>
 	debt.currencyCode === theirDebt.currencyCode &&
 	Temporal.PlainDate.compare(debt.timestamp, theirDebt.timestamp) === 0;
 
-export const isDebtInSyncWithReceipt = (
-	receiptDebt: Pick<Receipt, "currencyCode" | "issued" | "id"> & {
-		participantSum: number;
-	},
-	debt: DebtPartial,
-) =>
-	receiptDebt.currencyCode === debt.currencyCode &&
-	receiptDebt.participantSum === debt.amount &&
-	Temporal.PlainDate.compare(receiptDebt.issued, debt.timestamp) === 0;
+export const getReceiptDebt = (receipt: Receipt, balance: number) => ({
+	amount: balance,
+	currencyCode: receipt.currencyCode,
+	timestamp: receipt.issued,
+	receiptId: receipt.id,
+});
+
+type ParticipantBalance = { peerId: PeerId; balance: number };
+
+export const getNewReceiptDebt = (
+	receipt: Receipt,
+	{ peerId, balance }: ParticipantBalance,
+) => ({
+	...getReceiptDebt(receipt, balance),
+	peerId,
+	note: `Receipt "${receipt.name}"`,
+});
+
+export const getReceiptDebtChanges = (
+	receipt: Receipt,
+	participants: (ParticipantBalance & { currentDebt?: Debt })[],
+) => {
+	const toAdd: ParticipantBalance[] = [];
+	const toUpdate: { debt: Debt; balance: number }[] = [];
+	const toRemove: Debt[] = [];
+	if (
+		receipt.selfPeerId !== receipt.ownerPeerId ||
+		receipt.debts.direction !== "outcoming"
+	) {
+		return { toAdd, toUpdate, toRemove };
+	}
+	for (const participant of participants) {
+		const { peerId, balance, currentDebt } = participant;
+		if (peerId === receipt.selfPeerId) {
+			continue;
+		}
+		if (balance === 0) {
+			if (
+				currentDebt?.receiptId === receipt.id &&
+				currentDebt.peerId === peerId
+			) {
+				toRemove.push(currentDebt);
+			}
+		} else if (!currentDebt) {
+			toAdd.push(participant);
+		} else if (!areDebtsSynced(getReceiptDebt(receipt, balance), currentDebt)) {
+			toUpdate.push({ debt: currentDebt, balance });
+		}
+	}
+	return { toAdd, toUpdate, toRemove };
+};

@@ -55,12 +55,12 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"note": "Receipt \"quam curiositas virtus\"",
-						"currencyCode": "PTE",
-						"peerId": "eb412648-5039-492c-afa9-7a5b9568a703",
 						"amount": 27433.66,
+						"currencyCode": "PTE",
 						"timestamp": "2020-01-01",
-						"receiptId": "a9f73625-5588-4932-9aa4-243d5bc11a13"
+						"receiptId": "a9f73625-5588-4932-9aa4-243d5bc11a13",
+						"peerId": "eb412648-5039-492c-afa9-7a5b9568a703",
+						"note": "Receipt \"quam curiositas virtus\""
 					}
 				}
 			}
