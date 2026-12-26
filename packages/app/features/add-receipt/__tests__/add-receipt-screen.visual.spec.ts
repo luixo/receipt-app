@@ -179,10 +179,7 @@ test.describe("Draft form", onlyOn.biggest, () => {
 			}
 		});
 		await expectScreenshotWithSchemes("draft-participant-picker", {
-			locator: participantsPicker,
-			noStickyMenuMask: true,
-			pixelsPreset: "surface",
-			shift: 1,
+			overlay: participantsPicker,
 		});
 	});
 

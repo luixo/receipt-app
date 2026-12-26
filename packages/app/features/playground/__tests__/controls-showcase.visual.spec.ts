@@ -25,10 +25,7 @@ test(
 			"Apple",
 		);
 		await expectScreenshotWithSchemes("multi-select", {
-			locator: page.getByRole("listbox"),
-			pixelsPreset: "surface",
-			shift: 5,
-			hideStickyMenu: true,
+			overlay: page.getByRole("dialog", { name: "Fruit" }),
 		});
 	},
 );

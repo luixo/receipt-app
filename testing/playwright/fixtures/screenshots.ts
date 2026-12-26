@@ -394,20 +394,52 @@ type GetExpectedPixels = (options: {
 	boundingBox: BoundingBox;
 }) => ExpectedPixel[];
 
+type ScreenshotOptions = Omit<
+	Parameters<typeof stableScreenshot>[0],
+	"page" | "getExpectedPixels" | "locator"
+> &
+	(
+		| { locator?: Locator | Locator[]; overlay?: never }
+		| { overlay: Locator | Locator[]; locator?: never }
+	) &
+	Parameters<ReturnType<Expect>["toMatchSnapshot"]>[0] & {
+		pixelsPreset?: PixelsPreset;
+		shift?: PixelShift;
+		noStickyMenuMask?: boolean;
+		hideStickyMenu?: boolean;
+	};
+
+const getScreenshotOptions = ({ overlay, ...options }: ScreenshotOptions) => {
+	if (!overlay) {
+		return options;
+	}
+	// Playwright's rectangular masks would also cover the overlay.
+	return {
+		pixelsPreset: "surface" as const,
+		shift: 12,
+		...options,
+		locator: overlay,
+		noStickyMenuMask: true,
+		style: `${options.style ?? ""}
+			html { background: ${options.maskColor ?? "#ff00ff"} !important; }
+			body, body :not([data-screenshot-overlay], [data-screenshot-overlay] *) {
+				visibility: hidden !important;
+			}
+			[data-screenshot-overlay] { visibility: visible; }`,
+	};
+};
+
+const markOverlay = (overlay: Locator, marked: boolean) =>
+	overlay.evaluateAll((elements, enabled) => {
+		for (const element of elements) {
+			element.toggleAttribute("data-screenshot-overlay", enabled);
+		}
+	}, marked);
+
 type ScreenshotsFixtures = {
 	expectScreenshotWithSchemes: (
 		name: string,
-		options?: Omit<
-			Parameters<typeof stableScreenshot>[0],
-			"page" | "getExpectedPixels"
-		> &
-			Parameters<ReturnType<Expect>["toMatchSnapshot"]>[0] & {
-				pixelsPreset?: PixelsPreset;
-				shift?: PixelShift;
-				expandPixels?: number;
-				noStickyMenuMask?: boolean;
-				hideStickyMenu?: boolean;
-			},
+		options?: ScreenshotOptions,
 	) => Promise<void>;
 };
 
@@ -434,10 +466,10 @@ export const screenshotsFixtures = test.extend<
 		await use(
 			async (
 				name,
-				{
-					maxDiffPixelRatio,
-					maxDiffPixels = 3,
-					threshold,
+				{ maxDiffPixelRatio, maxDiffPixels = 3, threshold, ...options } = {},
+			) => {
+				const overlays = [options.overlay ?? []].flat();
+				const {
 					fullPage,
 					mask = [],
 					animations = "disabled",
@@ -449,9 +481,11 @@ export const screenshotsFixtures = test.extend<
 					expandPixels,
 					locator,
 					...restScreenshotOptions
-				} = {},
-			) => {
+				} = getScreenshotOptions(options);
 				await page.evaluate(() => document.fonts.ready);
+				for (const overlay of overlays) {
+					await overlay.first().waitFor({ state: "visible", timeout });
+				}
 				const toastTextContents = await toast.allTextContents();
 				if (toastTextContents.length !== 0 && locator !== toast) {
 					throw new Error(
@@ -482,6 +516,9 @@ export const screenshotsFixtures = test.extend<
 					);
 				}
 				try {
+					for (const overlay of overlays) {
+						await markOverlay(overlay, true);
+					}
 					const snapshotName = `${name}.webp`;
 					const stickyMenuBoundingBox =
 						noStickyMenuMask || hideStickyMenu
@@ -558,6 +595,9 @@ export const screenshotsFixtures = test.extend<
 					expect.soft(snapshot).toMatchSnapshot(snapshotName, comparison);
 				} finally {
 					try {
+						for (const overlay of overlays) {
+							await markOverlay(overlay, false);
+						}
 						for (const styleHandle of styleHandles) {
 							await styleHandle.evaluate((style) => style.remove());
 						}

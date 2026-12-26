@@ -48,12 +48,7 @@ test(
 		await page.mouse.move(0, 0);
 		const calendar = page.getByRole("dialog", { name: "Date" });
 		await expect(calendar.getByRole("grid")).toBeVisible();
-		await expectScreenshotWithSchemes("calendar", {
-			locator: calendar,
-			hideStickyMenu: true,
-			pixelsPreset: "surface",
-			shift: 12,
-		});
+		await expectScreenshotWithSchemes("calendar", { overlay: calendar });
 	},
 );
 

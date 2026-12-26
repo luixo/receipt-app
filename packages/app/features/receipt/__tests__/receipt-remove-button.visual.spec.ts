@@ -22,9 +22,7 @@ test(
 		});
 		await removeAction.click();
 		await expectScreenshotWithSchemes("confirm-removal", {
-			locator: removeDialog,
-			pixelsPreset: "surface",
-			shift: 8,
+			overlay: removeDialog,
 		});
 	},
 );

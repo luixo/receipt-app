@@ -159,11 +159,7 @@ test(
 
 		await filterButton.click();
 		await expect(modal()).toBeVisible();
-		await expectScreenshotWithSchemes("filter-modal", {
-			locator: modal(),
-			pixelsPreset: "surface",
-			shift: 16,
-		});
+		await expectScreenshotWithSchemes("filter-modal", { overlay: modal() });
 	},
 );
 
@@ -186,11 +182,7 @@ test(
 		await receiptCheckbox.nth(2).click();
 		await removeReceiptsButton.click();
 		await expect(modal()).toBeVisible();
-		await expectScreenshotWithSchemes("remove-confirm", {
-			locator: modal(),
-			pixelsPreset: "surface",
-			shift: 16,
-		});
+		await expectScreenshotWithSchemes("remove-confirm", { overlay: modal() });
 	},
 );
 

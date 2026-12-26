@@ -38,9 +38,6 @@ test("Dialog", async ({
 	await openDebtScreen(debt.id);
 	await acceptIntentionButton.click();
 	await expectScreenshotWithSchemes("dialog", {
-		locator: acceptIntentionDialog,
-		pixelsPreset: "surface",
-		shift: 8,
-		noStickyMenuMask: true,
+		overlay: acceptIntentionDialog,
 	});
 });

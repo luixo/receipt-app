@@ -105,10 +105,6 @@ export const pageFixtures = test.extend<{
 		const pageAfterEach = async () => {
 			if (javaScriptEnabled) {
 				await page.locator("hydrated").waitFor({ state: "attached" });
-				// Remove rounding for dialogs to make screenshots more stable
-				await page.addStyleTag({
-					content: '[role="dialog"] { border-radius: 0 !important }',
-				});
 			}
 		};
 

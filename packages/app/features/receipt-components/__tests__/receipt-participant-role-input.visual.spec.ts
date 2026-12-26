@@ -32,9 +32,12 @@ test(
 			pixelsPreset: "surface",
 		});
 		await role.click();
+		const popover = page
+			.getByRole("dialog")
+			.filter({ has: participantRoleOptions });
 		await expectScreenshotWithSchemes("role-open", {
-			locator: [role, participantRoleOptions],
-			pixelsPreset: "surface",
+			overlay: [role, popover],
+			shift: [100, 12],
 		});
 		await page.keyboard.press("Escape");
 		const owner = participantRows.first();

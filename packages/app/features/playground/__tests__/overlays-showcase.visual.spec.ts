@@ -16,12 +16,7 @@ test(
 	onlyOn.middle,
 	async ({ page, modal, expectScreenshotWithSchemes }) => {
 		await page.getByRole("button", { name: "Open modal" }).click();
-		await expectScreenshotWithSchemes("open-modal", {
-			locator: modal(),
-			pixelsPreset: "surface",
-			shift: 1,
-			hideStickyMenu: true,
-		});
+		await expectScreenshotWithSchemes("open-modal", { overlay: modal() });
 	},
 );
 
@@ -32,10 +27,8 @@ test(
 		// A pointer press scales the trigger while the menu is being positioned.
 		await page.getByRole("button", { name: "Open menu" }).press("ArrowDown");
 		await expectScreenshotWithSchemes("dropdown", {
-			locator: page.getByRole("menu"),
-			pixelsPreset: "surface",
+			overlay: page.getByRole("dialog", { name: "Open menu" }),
 			shift: [80, 18],
-			hideStickyMenu: true,
 		});
 	},
 );
@@ -52,12 +45,7 @@ test(
 		await expect(last).not.toBeInViewport();
 		await last.scrollIntoViewIfNeeded();
 		await expect(last).toBeInViewport();
-		await expectScreenshotWithSchemes("long-modal", {
-			locator: dialog,
-			pixelsPreset: "surface",
-			shift: 12,
-			hideStickyMenu: true,
-		});
+		await expectScreenshotWithSchemes("long-modal", { overlay: dialog });
 		await dialog.getByRole("button", { name: "Done" }).click();
 		await expect(dialog).toBeHidden();
 	},
@@ -86,12 +74,7 @@ test(
 	onlyOn.middle,
 	async ({ page, modal, expectScreenshotWithSchemes }) => {
 		await page.getByRole("button", { name: "Discard changes" }).click();
-		await expectScreenshotWithSchemes("confirm", {
-			locator: modal(),
-			pixelsPreset: "surface",
-			shift: 12,
-			hideStickyMenu: true,
-		});
+		await expectScreenshotWithSchemes("confirm", { overlay: modal() });
 	},
 );
 

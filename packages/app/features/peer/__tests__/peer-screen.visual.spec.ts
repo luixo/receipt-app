@@ -78,9 +78,7 @@ test(
 		await removePeerButton.click();
 		await expect(removePeerDialog).toBeVisible();
 		await expectScreenshotWithSchemes("remove-confirmation-dialog", {
-			locator: removePeerDialog,
-			pixelsPreset: "surface",
-			shift: 8,
+			overlay: removePeerDialog,
 		});
 	},
 );

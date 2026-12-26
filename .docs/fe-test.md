@@ -82,12 +82,14 @@ Fixture-provided locators available in every spec:
 
 ## Toast assertions
 
-- `verifyToastTexts(text | texts[], timeout?)` — asserts exactly the given toasts are visible (sorted comparison), then programmatically dismisses them. Always call this to consume toasts; leftover toasts at screenshot time throw.
+- `verifyToastTexts(text | texts[], timeout?)` — asserts exactly the given toasts are visible (sorted comparison), then programmatically dismisses them. Clear toasts before taking any screenshot other than `{ overlay: toast }`.
 - `clearToasts(n)` — dismiss N toasts without asserting text.
 
 ## Visual test quirks
 
-- `expectScreenshotWithSchemes(name, opts)` — takes a screenshot in both light and dark mode, joins them side-by-side, and compares to a named snapshot. No visible toasts are allowed before calling. Masks the sticky menu by default. Pass `locator` to clip to a specific element.
+- `expectScreenshotWithSchemes(name, opts)` — takes a screenshot in both light and dark mode, joins them side-by-side, and compares to a named snapshot. Masks the sticky menu by default. Pass `locator` to clip to a specific element.
+- For modals, confirmation dialogs and toasts, pass `overlay` instead of `locator`. This masks the page behind the overlay, including the sticky menu, while preserving rounded corners and gaps between stacked toasts. Use `expandPixels` to include shadows or controls outside the clip.
+
 - The web build bundles a pinned version of Inter. When upgrading `@fontsource-variable/inter`, check visual snapshots across browsers and keep `apps/web/public/inter-license.txt` in sync with its license.
 - When using a locator, always use a named locator fixture defined in `utils.ts` (e.g. `avatarForm`) rather than inline expressions like `page.locator("form").first()`. This keeps visual tests readable and lets fixture names serve as stable contracts.
 - Visual snapshots live in `*-snapshots/` directories next to the spec.
