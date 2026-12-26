@@ -8,7 +8,7 @@ export const procedure = authProcedure
 	.meta({
 		title: "Remove debt",
 		description:
-			"Removes a debt owned by the current  user, and the counterparty's mirrored debt unless they require manual acceptance.",
+			"Removes a debt owned by the current user, and the counterparty's mirrored debt unless they require manual acceptance.",
 	})
 	.input(
 		z.strictObject({
@@ -16,39 +16,43 @@ export const procedure = authProcedure
 		}),
 	)
 	.mutation(async ({ input, ctx }) => {
-		const { database } = ctx;
-		const debt = await database
-			.selectFrom("debts")
-			.where((eb) =>
-				eb.and({
-					"debts.id": input.id,
-					"debts.ownerUserId": ctx.auth.userId,
-				}),
+		const removed = await ctx.database
+			.with("own", (db) =>
+				db
+					.deleteFrom("debts")
+					.using("peers")
+					.where("debts.id", "=", input.id)
+					.where("debts.ownerUserId", "=", ctx.auth.userId)
+					.whereRef("peers.id", "=", "debts.peerId")
+					.whereRef("peers.ownerUserId", "=", "debts.ownerUserId")
+					.returning(["debts.id", "peers.connectedUserId"]),
 			)
-			.innerJoin("peers", (qb) =>
-				qb
-					.onRef("peers.id", "=", "debts.peerId")
-					.onRef("peers.ownerUserId", "=", "debts.ownerUserId"),
+			.with("mirror", (db) =>
+				db
+					.deleteFrom("debts")
+					.using("own")
+					.innerJoin("peers", "peers.ownerUserId", "own.connectedUserId")
+					.leftJoin(
+						"userSettings",
+						"userSettings.userId",
+						"own.connectedUserId",
+					)
+					.whereRef("debts.id", "=", "own.id")
+					.whereRef("debts.ownerUserId", "=", "own.connectedUserId")
+					.whereRef("debts.peerId", "=", "peers.id")
+					.where("peers.connectedUserId", "=", ctx.auth.userId)
+					.where("userSettings.manualAcceptDebts", "is distinct from", true)
+					.returning("debts.id"),
 			)
-			.leftJoin("userSettings", (qb) =>
-				qb.onRef("peers.connectedUserId", "=", "userSettings.userId"),
-			)
-			.select(["userSettings.manualAcceptDebts"])
-			.limit(1)
+			.selectFrom("own")
+			.leftJoin("mirror", "mirror.id", "own.id")
+			.select("mirror.id as mirrorId")
 			.executeTakeFirst();
-		if (!debt) {
+		if (!removed) {
 			throw new TRPCError({
 				code: "NOT_FOUND",
 				message: `No debt found by id "${input.id}" on  user "${ctx.auth.email}"`,
 			});
 		}
-		const reverseRemoved = !debt.manualAcceptDebts;
-		const deleteResult = await database
-			.deleteFrom("debts")
-			.where("id", "=", input.id)
-			.$if(!reverseRemoved, (qb) =>
-				qb.where("ownerUserId", "=", ctx.auth.userId),
-			)
-			.executeTakeFirst();
-		return { reverseRemoved: Number(deleteResult.numDeletedRows) > 1 };
+		return { reverseRemoved: removed.mirrorId !== null };
 	});

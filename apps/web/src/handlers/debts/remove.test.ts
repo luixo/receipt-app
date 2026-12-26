@@ -70,7 +70,10 @@ describe("debts.remove", () => {
 			await insertDebt(ctx, userId, peerId);
 
 			const { id: foreignUserId } = await insertUser(ctx);
-			const { id: foreignPeerId } = await insertPeer(ctx, foreignUserId);
+			const [, { id: foreignPeerId }] = await insertConnectedPeers(ctx, [
+				userId,
+				foreignUserId,
+			]);
 			const { id: debtId } = await insertDebt(
 				ctx,
 				foreignUserId,
@@ -87,6 +90,40 @@ describe("debts.remove", () => {
 	});
 
 	describe("functionality", () => {
+		test("only one concurrent removal by the same user succeeds", async ({
+			ctx,
+		}) => {
+			const { userId, sessionId } = await insertUserWithSession(ctx);
+			const other = await insertUser(ctx);
+			const [peer, reversePeer] = await insertConnectedPeers(ctx, [
+				userId,
+				other.id,
+			]);
+			const [{ id }] = await insertSyncedDebts(
+				ctx,
+				[userId, peer.id],
+				[other.id, reversePeer.id],
+			);
+
+			// Verify unrelated data doesn't affect the result
+			await insertDebt(ctx, userId, peer.id);
+
+			const caller = createCaller(createAuthContext(ctx, sessionId));
+			const results = await expectDatabaseDiffSnapshot(ctx, () =>
+				Promise.allSettled([
+					caller.procedure({ id }),
+					caller.procedure({ id }),
+				]),
+			);
+			expect(results).toContainEqual({
+				status: "fulfilled",
+				value: { reverseRemoved: true },
+			});
+			expect(results.find(({ status }) => status === "rejected")).toMatchObject(
+				{ reason: { code: "NOT_FOUND" } },
+			);
+		});
+
 		test("not auto-accepted by counterparty", async ({ ctx }) => {
 			const { sessionId, userId } = await insertUserWithSession(ctx);
 			const { id: foreignUserId } = await insertUser(ctx, {
@@ -134,6 +171,12 @@ describe("debts.remove", () => {
 				await insertPeer(ctx, foreignUserId);
 				await insertDebt(ctx, userId, foreignPeerId);
 				await insertDebt(ctx, foreignUserId, foreignToSelfPeerId);
+				const other = await insertUser(ctx);
+				const [, otherToSelf] = await insertConnectedPeers(ctx, [
+					userId,
+					other.id,
+				]);
+				await insertDebt(ctx, other.id, otherToSelf.id, { id: debtId });
 
 				const caller = createCaller(createAuthContext(ctx, sessionId));
 				const result = await expectDatabaseDiffSnapshot(ctx, () =>
@@ -154,7 +197,8 @@ describe("debts.remove", () => {
 				await insertUserSettings(ctx, userId, {
 					manualAcceptDebts: true,
 				});
-				await insertPeer(ctx, foreignUserId);
+				const other = await insertPeer(ctx, foreignUserId);
+				await insertDebt(ctx, foreignUserId, other.id, { id: debt.id });
 				await insertDebt(ctx, userId, foreignPeerId);
 				await insertDebt(ctx, foreignUserId, foreignToSelfPeerId);
 

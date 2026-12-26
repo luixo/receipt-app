@@ -30,3 +30,14 @@ exports[`debts.remove > functionality > not auto-accepted by counterparty 1`] = 
   },
 }
 `;
+
+exports[`debts.remove > functionality > only one concurrent removal by the same user succeeds 1`] = `
+{
+  "deleted": {
+    "debts": {
+      "id:46836825-86ab-4bcb-88ab-325a0e143160|ownerUserId:7dd606fc-080d-43bc-bbd0-d69566ba9373": undefined,
+      "id:46836825-86ab-4bcb-88ab-325a0e143160|ownerUserId:f9ac33ef-1a49-49ee-8be4-6dd8155e7b16": undefined,
+    },
+  },
+}
+`;
