@@ -17,7 +17,6 @@ export const SkeletonOutboundConnectionIntention: React.FC = () => {
 	const { t } = useTranslation("peers");
 	return (
 		<SkeletonInput
-			skeletonClassName="w-48"
 			endContent={
 				<Button
 					title={t("intentions.unlinkPeerButton")}

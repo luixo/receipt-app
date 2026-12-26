@@ -14,7 +14,7 @@ import { Button } from "~components/button";
 import { Card } from "~components/card";
 import { Divider } from "~components/divider";
 import { Modal } from "~components/modal";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
@@ -96,7 +96,7 @@ const AdminCard = suspendedFallback(
 			/>
 		);
 	},
-	<Skeleton className="h-8 w-60 rounded-sm" />,
+	<SkeletonText variant="h3" />,
 );
 
 const AdminScreenInner = suspendedFallback(

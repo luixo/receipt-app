@@ -15,7 +15,7 @@ import { useTRPC } from "~app/utils/trpc";
 import { passwordSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Input } from "~components/input";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { options as authResetPasswordOptions } from "~mutations/auth/reset-password";
 
@@ -38,7 +38,7 @@ const ResetPasswordHeader = suspendedFallback<{ token: string }>(
 		);
 		return <Text variant="h3">{intention.email}</Text>;
 	},
-	<Skeleton className="h-8 w-60 rounded-sm" />,
+	<SkeletonText variant="h3" />,
 );
 
 type Props = {

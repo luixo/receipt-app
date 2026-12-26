@@ -9,7 +9,7 @@ import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useTRPC } from "~app/utils/trpc";
 import { Button, ButtonGroup } from "~components/button";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import type { PeerId } from "~db/ids";
 
 type Props = {
@@ -75,7 +75,7 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 		{Array.from({ length: 3 }).map((_, index) => (
 			// oxlint-disable-next-line react/no-array-index-key
 			<Button key={index} variant="ghost">
-				<Skeleton className="h-6 w-12 rounded-md" />
+				<SkeletonText sample="USD" />
 			</Button>
 		))}
 	</ButtonGroup>,

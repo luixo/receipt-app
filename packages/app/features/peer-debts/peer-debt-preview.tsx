@@ -12,6 +12,7 @@ import { useTRPC } from "~app/utils/trpc";
 import { Checkbox } from "~components/checkbox";
 import { Link } from "~components/link";
 import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
@@ -60,10 +61,10 @@ export const PeerDebtPreviewSkeleton = () => (
 				<Checkbox isDisabled variant="secondary" />
 			</View>
 		}
-		amount={<Skeleton className="h-6 w-16 rounded-sm" />}
-		timestamp={<Skeleton className="h-6 w-24 rounded-sm" />}
+		amount={<SkeletonText />}
+		timestamp={<SkeletonText />}
 		synced={<Skeleton className="size-icon rounded-sm" />}
-		note={<Skeleton className="h-6 w-32 rounded-sm" />}
+		note={<SkeletonText />}
 	/>
 );
 

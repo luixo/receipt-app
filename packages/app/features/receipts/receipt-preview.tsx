@@ -16,7 +16,7 @@ import { Badge } from "~components/badge";
 import { Checkbox } from "~components/checkbox";
 import { Icon } from "~components/icons";
 import { Link } from "~components/link";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { Tooltip } from "~components/tooltip";
 import { cn } from "~components/utils";
@@ -36,9 +36,19 @@ const ReceiptPreviewShape: React.FC<
 		checkbox: ViewReactNode;
 		sum: ViewReactNode;
 		icon: ViewReactNode;
+		loading?: boolean;
 		infoTooltip?: React.ReactNode;
 	} & React.ComponentProps<typeof View>
-> = ({ title, checkbox, sum, icon, className, infoTooltip, ...props }) => {
+> = ({
+	title,
+	checkbox,
+	sum,
+	icon,
+	loading,
+	className,
+	infoTooltip,
+	...props
+}) => {
 	const hasInfoTooltip = Boolean(infoTooltip);
 	const checkboxComponent = (
 		<View className="flex min-w-8 shrink-0 items-center justify-center">
@@ -55,11 +65,16 @@ const ReceiptPreviewShape: React.FC<
 			{...props}
 		>
 			<View className="flex-row justify-between gap-xs">
-				<View className="flex-row gap-xs">
+				<View className={cn("flex-row gap-xs", loading && "min-w-0 flex-1")}>
 					<View className="items-center justify-center">
 						{checkboxComponent}
 					</View>
-					<View className="min-w-0 truncate overflow-hidden p-inset-xs">
+					<View
+						className={cn(
+							"min-w-0 truncate overflow-hidden p-inset-xs",
+							loading && "grow",
+						)}
+					>
 						{title}
 					</View>
 					<Tooltip
@@ -92,14 +107,19 @@ const ReceiptPreviewShape: React.FC<
 
 export const ReceiptPreviewSkeleton = () => (
 	<ReceiptPreviewShape
+		loading
 		title={
-			<View className="flex flex-col items-start gap-2xs">
-				<Skeleton className="h-5 w-48 rounded-sm" />
-				<Skeleton className="h-4 w-14 rounded-sm" />
+			<View className="gap-2xs">
+				<SkeletonText />
+				<SkeletonText
+					className="self-start"
+					textClassName="text-xs"
+					sample="00/00/0000"
+				/>
 			</View>
 		}
 		checkbox={<Checkbox isDisabled variant="secondary" />}
-		sum={<Skeleton className="h-5 w-16 rounded-sm" />}
+		sum={<SkeletonText sample="0.00 USD" />}
 		icon={skeletonReceiptPreviewSyncIcon}
 	/>
 );

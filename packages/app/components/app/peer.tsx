@@ -3,6 +3,7 @@ import type React from "react";
 import { getPeerAvatarProps } from "~app/components/app/peer-avatar";
 import type { Peer as PeerType } from "~app/trpc-types";
 import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { User as RawUser } from "~components/user";
 import { cn } from "~components/utils";
 import type { PeerId } from "~db/ids";
@@ -14,8 +15,14 @@ export const SkeletonPeer: React.FC<
 		{...props}
 		testID="peer-skeleton"
 		className={cn("text-foreground", className)}
-		name={<Skeleton className="h-4 w-20 rounded-sm" />}
-		description={<Skeleton className="mt-2xs h-3 w-10 rounded-sm" />}
+		name={<SkeletonText textClassName="text-sm" sample="Full name" />}
+		description={
+			<SkeletonText
+				className="mt-2xs self-start"
+				textClassName="text-xs"
+				sample="Email"
+			/>
+		}
 		avatarProps={{
 			fallback: <Skeleton className="size-full" />,
 		}}

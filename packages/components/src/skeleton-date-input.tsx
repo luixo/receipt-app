@@ -13,7 +13,6 @@ export const SkeletonDateInput: React.FC<
 	return (
 		<View>
 			<SkeletonInput
-				skeletonClassName="w-32"
 				label={label || t("components.dateInput.label")}
 				{...props}
 			/>

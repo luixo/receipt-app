@@ -27,7 +27,6 @@ export const SkeletonInboundConnectionIntention = () => {
 				<SkeletonInput
 					className="max-w-xs"
 					label={t("intentions.form.email.label")}
-					skeletonClassName="w-48"
 				/>
 				<Button variant="danger-soft" isDisabled>
 					{t("intentions.form.rejectButton")}

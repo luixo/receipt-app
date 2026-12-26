@@ -40,6 +40,7 @@ export type Props = {
 	hideLabel?: boolean;
 	description?: string;
 	startContent?: ViewReactNode;
+	startContentClassName?: string;
 	endContent?: ViewReactNode;
 	fieldError?: FieldError;
 	mutation?: MutationsProp;

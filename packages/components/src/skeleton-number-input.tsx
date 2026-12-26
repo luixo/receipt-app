@@ -1,24 +1,22 @@
 import type React from "react";
 
 import { NumberInput } from "~components/number-input";
-import { Skeleton } from "~components/skeleton";
-import { cn } from "~components/utils";
+import { SkeletonText } from "~components/skeleton-text";
 
 export const SkeletonNumberInput: React.FC<
-	Partial<
-		React.ComponentProps<typeof NumberInput> & {
-			skeletonClassName?: string;
-		}
-	>
-> = ({ startContent, skeletonClassName, ...props }) => (
+	Partial<React.ComponentProps<typeof NumberInput>>
+> = ({ startContent, ...props }) => (
 	<NumberInput
 		{...props}
 		isDisabled
 		isReadOnly
 		fractionDigits={0}
+		startContentClassName={
+			startContent === undefined ? "min-w-0 flex-1" : undefined
+		}
 		startContent={
 			startContent === undefined ? (
-				<Skeleton className={cn("h-4 w-32 rounded-md", skeletonClassName)} />
+				<SkeletonText className="flex-1" textClassName="text-sm" />
 			) : (
 				startContent
 			)

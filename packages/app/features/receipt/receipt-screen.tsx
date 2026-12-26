@@ -23,9 +23,9 @@ import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useTRPC } from "~app/utils/trpc";
 import { BackLink } from "~components/back-link";
 import { Icon } from "~components/icons";
-import { Skeleton } from "~components/skeleton";
 import { SkeletonAvatar } from "~components/skeleton-avatar";
 import { SkeletonDateInput } from "~components/skeleton-date-input";
+import { SkeletonText } from "~components/skeleton-text";
 import { View } from "~components/view";
 
 import { useActionHooks, useGetReceiptContext } from "./hooks";
@@ -161,7 +161,11 @@ export const ReceiptScreen = suspendedFallback(
 						<SkeletonAvatar />
 					</View>
 					<View className="flex flex-col justify-center gap-xs sm:flex-row">
-						<Skeleton className="h-7 w-12 self-center rounded-md" />
+						<SkeletonText
+							className="self-center"
+							textClassName="text-lg"
+							sample="0.00 USD"
+						/>
 						<ReceiptParticipantsPreviewSkeleton />
 					</View>
 				</View>

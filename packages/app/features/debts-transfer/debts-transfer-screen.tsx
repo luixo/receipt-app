@@ -28,8 +28,8 @@ import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { Overlay } from "~components/overlay";
-import { Skeleton } from "~components/skeleton";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
+import { SkeletonText } from "~components/skeleton-text";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
@@ -347,7 +347,7 @@ const DebtsListForm = suspendedFallback<{
 							// oxlint-disable-next-line react/no-array-index-key
 							key={index}
 						>
-							<Skeleton className="h-6 w-8 flex-2 rounded-md" />
+							<SkeletonText className="flex-2" />
 							<SkeletonNumberInput
 								className="flex-6"
 								startContent={

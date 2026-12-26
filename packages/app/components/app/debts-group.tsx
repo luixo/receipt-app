@@ -6,14 +6,14 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
 import { formatCurrency } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import { round } from "~utils/math";
 
 const DebtGroupElementSkeleton = () => (
-	<Skeleton className="h-6 w-20 rounded-sm" testID="debt-group-element" />
+	<SkeletonText sample="0.00 USD" testID="debt-group-element" />
 );
 
 type DebtElement = { currencyCode: CurrencyCode; sum: number };

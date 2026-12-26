@@ -12,23 +12,15 @@ import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Divider } from "~components/divider";
 import { Modal } from "~components/modal";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
-import { rotate } from "~utils/array";
-import { getIndexByString } from "~utils/hash";
 
-const widths = ["w-20", "w-20", "w-20", "w-32", "w-32", "w-48"];
-const SkeletonCurrencyButton = () => {
-	const id = React.useId();
-	return (
-		<Button variant="primary">
-			<Skeleton
-				className={`h-4 ${rotate(widths, getIndexByString(id))[0]} rounded-md`}
-			/>
-		</Button>
-	);
-};
+const SkeletonCurrencyButton = () => (
+	<Button variant="primary" className="grow" isDisabled>
+		<SkeletonText className="flex-1" textClassName="text-sm" sample="USD" />
+	</Button>
+);
 
 type LoaderProps = {
 	selectedCurrencyCode?: CurrencyCode;

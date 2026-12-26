@@ -16,7 +16,7 @@ import { Button } from "~components/button";
 import { Card } from "~components/card";
 import { Divider } from "~components/divider";
 import { Icon } from "~components/icons";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { ViewHandle } from "~components/view.base";
@@ -191,7 +191,7 @@ export const ReceiptItemSkeleton: React.FC = () => {
 	const { t } = useTranslation("receipts");
 	return (
 		<Card
-			header={<Skeleton className="h-7 w-24 rounded-md" />}
+			header={<SkeletonText className="flex-1" textClassName="text-lg" />}
 			headerClassName="justify-between gap-md"
 			bodyClassName="gap-xs"
 		>
@@ -200,7 +200,9 @@ export const ReceiptItemSkeleton: React.FC = () => {
 					t={t}
 					i18nKey="item.skeletonAmount"
 					components={{
-						skeleton: <Skeleton className="h-7 w-12 rounded-md" />,
+						skeleton: (
+							<SkeletonText className="flex-1" textClassName="text-lg" />
+						),
 					}}
 				/>
 			</View>
@@ -216,7 +218,9 @@ export const ReceiptItemSkeleton: React.FC = () => {
 							t={t}
 							i18nKey="item.consumer.skeletonAmount"
 							components={{
-								skeleton: <Skeleton className="h-7 w-10 rounded-md" />,
+								skeleton: (
+									<SkeletonText textClassName="text-lg" sample="0.00" />
+								),
 							}}
 						/>
 					</View>

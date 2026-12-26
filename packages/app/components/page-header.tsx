@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
@@ -50,11 +50,19 @@ export const PageHeader: React.FC<Props> = ({
 
 export const SkeletonPageHeader: React.FC<
 	Omit<React.ComponentProps<typeof PageHeader>, "children">
-> = ({ className, ...props }) => (
+> = ({ startContent, endContent, ...props }) => (
 	<PageHeader
 		{...props}
+		endContent={endContent}
 		startContent={
-			<Skeleton className={cn("h-10 w-40 rounded-md", className)} />
+			<>
+				{startContent}
+				<SkeletonText
+					variant="h1"
+					className="flex-1"
+					textClassName={endContent ? "max-sm:text-xl" : undefined}
+				/>
+			</>
 		}
 	/>
 );

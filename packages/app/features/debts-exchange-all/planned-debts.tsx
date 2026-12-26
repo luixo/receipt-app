@@ -21,8 +21,8 @@ import {
 	currencyRateSchemaDecimal,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
-import { Skeleton } from "~components/skeleton";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
@@ -266,17 +266,17 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 					<View className="gap-2xs" key={index}>
 						<View className="flex-row gap-md">
 							<View className="flex-1 self-center">
-								<Skeleton className="h-6 w-20 rounded-md" />
+								<SkeletonText />
 							</View>
 							<View className="flex-1">
 								<SkeletonNumberInput />
 							</View>
 							<View className="hidden flex-1 justify-center md:flex">
-								<Skeleton className="h-6 w-48 rounded-md" />
+								<SkeletonText />
 							</View>
 						</View>
 						<View className="md:hidden">
-							<Skeleton className="h-6 w-48 rounded-md" />
+							<SkeletonText />
 						</View>
 					</View>
 				))}

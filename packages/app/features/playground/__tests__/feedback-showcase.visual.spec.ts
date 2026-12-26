@@ -6,8 +6,10 @@ import { visualShowcase } from "./utils";
 const { test, cases } = visualShowcase("Feedback");
 
 for (const { name, details, group } of cases) {
-	test(name, details, ({ expectGroupScreenshot }) =>
-		expectGroupScreenshot(group),
+	test(
+		name,
+		group.title === "Skeletons" ? {} : details,
+		({ expectGroupScreenshot }) => expectGroupScreenshot(group),
 	);
 }
 

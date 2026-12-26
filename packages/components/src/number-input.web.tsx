@@ -66,6 +66,7 @@ export type Props = {
 	| "onBlur"
 	| "name"
 	| "startContent"
+	| "startContentClassName"
 	| "endContent"
 	| "isDisabled"
 	| "isReadOnly"
@@ -148,7 +149,12 @@ export const NumberInput: React.FC<Props> = ({
 			<ButtonContext value={null}>
 				<NumberField.Group className="flex flex-row">
 					{props.startContent ? (
-						<View className="flex-row items-center gap-xs px-inset-xs">
+						<View
+							className={cn(
+								"flex-row items-center gap-xs px-inset-xs",
+								props.startContentClassName,
+							)}
+						>
 							{props.startContent}
 						</View>
 					) : null}
