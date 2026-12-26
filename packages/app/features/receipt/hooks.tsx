@@ -11,7 +11,7 @@ import type {
 } from "~app/features/receipt-components/state";
 import { useParticipants } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import type { TRPCQueryInput } from "~app/trpc";
+import type { TRPCMutationKey, TRPCQueryInput } from "~app/trpc";
 import type { Receipt } from "~app/trpc-types";
 import type { CurrencyCode } from "~app/utils/currency";
 import type { EmptyMutateOptions } from "~app/utils/queries";
@@ -19,6 +19,7 @@ import { useTRPC } from "~app/utils/trpc";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view.web";
 import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
+import type { UseContextedMutationOptions } from "~mutations/context";
 import { options as receiptItemConsumersAddOptions } from "~mutations/receipt-item-consumers/add";
 import { options as receiptItemConsumersRemoveOptions } from "~mutations/receipt-item-consumers/remove";
 import { options as receiptItemConsumersUpdateOptions } from "~mutations/receipt-item-consumers/update";
@@ -32,6 +33,15 @@ import { options as receiptParticipantsAddOptions } from "~mutations/receipt-par
 import { options as receiptParticipantsRemoveOptions } from "~mutations/receipt-participants/remove";
 import { options as receiptParticipantsUpdateOptions } from "~mutations/receipt-participants/update";
 import type { AssignableRole, Role } from "~web/handlers/receipts/utils";
+
+const useBalanceEditOptions = <Path extends TRPCMutationKey>(
+	options: UseContextedMutationOptions<Path, { receiptId: ReceiptId }>,
+	receiptId: ReceiptId,
+) =>
+	useTrpcMutationOptions(options, {
+		context: { receiptId },
+		meta: { balanceEditReceiptId: receiptId },
+	});
 
 const useAddParticipant = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
@@ -51,7 +61,9 @@ const useRemoveParticipant = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const removeReceiptParticipantMutation = useMutation(
 		trpc.receiptParticipants.remove.mutationOptions(
-			useTrpcMutationOptions(receiptParticipantsRemoveOptions),
+			useTrpcMutationOptions(receiptParticipantsRemoveOptions, {
+				meta: { balanceEditReceiptId: receiptId },
+			}),
 		),
 	);
 	return React.useCallback(
@@ -86,9 +98,7 @@ const useAddPayer = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const addPayerMutation = useMutation(
 		trpc.receiptItemConsumers.add.mutationOptions(
-			useTrpcMutationOptions(receiptItemConsumersAddOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemConsumersAddOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -102,9 +112,7 @@ const useRemovePayer = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const removePayerMutation = useMutation(
 		trpc.receiptItemConsumers.remove.mutationOptions(
-			useTrpcMutationOptions(receiptItemConsumersRemoveOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemConsumersRemoveOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -118,9 +126,7 @@ const useUpdatePayerPart = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const updateParticipantMutation = useMutation(
 		trpc.receiptItemConsumers.update.mutationOptions(
-			useTrpcMutationOptions(receiptItemConsumersUpdateOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemConsumersUpdateOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -137,7 +143,9 @@ const useAddItem = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const addItemMutation = useMutation(
 		trpc.receiptItems.add.mutationOptions(
-			useTrpcMutationOptions(receiptItemsAddOptions),
+			useTrpcMutationOptions(receiptItemsAddOptions, {
+				meta: { balanceEditReceiptId: receiptId },
+			}),
 		),
 	);
 	return React.useCallback(
@@ -155,9 +163,7 @@ const useRemoveItem = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const removeReceiptItemMutation = useMutation(
 		trpc.receiptItems.remove.mutationOptions(
-			useTrpcMutationOptions(receiptItemsRemoveOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemsRemoveOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -190,9 +196,7 @@ const useUpdateItemPrice = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const updateMutation = useMutation(
 		trpc.receiptItems.update.mutationOptions(
-			useTrpcMutationOptions(receiptItemsUpdateOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemsUpdateOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -209,9 +213,7 @@ const useUpdateItemQuantity = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const updateMutation = useMutation(
 		trpc.receiptItems.update.mutationOptions(
-			useTrpcMutationOptions(receiptItemsUpdateOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemsUpdateOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -232,9 +234,7 @@ const useAddItemConsumer = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const addItemConsumerMutation = useMutation(
 		trpc.receiptItemConsumers.add.mutationOptions(
-			useTrpcMutationOptions(receiptItemConsumersAddOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemConsumersAddOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -252,9 +252,7 @@ const useRemoveItemConsumer = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const removeItemConsumerMutation = useMutation(
 		trpc.receiptItemConsumers.remove.mutationOptions(
-			useTrpcMutationOptions(receiptItemConsumersRemoveOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemConsumersRemoveOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -268,9 +266,7 @@ const useUpdateItemConsumerPart = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const updateItemConsumerMutation = useMutation(
 		trpc.receiptItemConsumers.update.mutationOptions(
-			useTrpcMutationOptions(receiptItemConsumersUpdateOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemConsumersUpdateOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -292,9 +288,7 @@ const useAddItemPayer = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const addItemPayerMutation = useMutation(
 		trpc.receiptItemPayers.add.mutationOptions(
-			useTrpcMutationOptions(receiptItemPayersAddOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemPayersAddOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -312,9 +306,7 @@ const useRemoveItemPayer = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const removeItemPayerMutation = useMutation(
 		trpc.receiptItemPayers.remove.mutationOptions(
-			useTrpcMutationOptions(receiptItemPayersRemoveOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemPayersRemoveOptions, receiptId),
 		),
 	);
 	return React.useCallback(
@@ -328,9 +320,7 @@ const useUpdateItemPayerPart = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const updateItemPayerMutation = useMutation(
 		trpc.receiptItemPayers.update.mutationOptions(
-			useTrpcMutationOptions(receiptItemPayersUpdateOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemPayersUpdateOptions, receiptId),
 		),
 	);
 	return React.useCallback(
