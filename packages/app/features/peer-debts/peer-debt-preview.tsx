@@ -17,6 +17,7 @@ import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
+import { absBigInt } from "~utils/bigint";
 
 type DebtShape = {
 	amount: ViewReactNode;
@@ -124,7 +125,11 @@ export const PeerDebtPreview = suspendedFallback<{
 							className={debt.amount >= 0 ? "text-success" : "text-danger"}
 							testID="preview-debt-amount"
 						>
-							{formatCurrency(locale, debt.currencyCode, Math.abs(debt.amount))}
+							{formatCurrency(
+								locale,
+								debt.currencyCode,
+								absBigInt(debt.amount),
+							)}
 						</Text>
 					}
 					timestamp={<Text>{formatPlainDate(debt.timestamp)}</Text>}

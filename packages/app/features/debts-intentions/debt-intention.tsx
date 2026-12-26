@@ -11,6 +11,7 @@ import { Skeleton } from "~components/skeleton";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
+import { absBigInt } from "~utils/bigint";
 
 export const SkeletonDebtIntention: React.FC<{ children?: ViewReactNode }> = ({
 	children,
@@ -53,7 +54,7 @@ export const DebtIntention: React.FC<Props> = ({
 				{formatCurrency(
 					locale,
 					intention.currencyCode,
-					Math.abs(intention.amount),
+					absBigInt(intention.amount),
 				)}
 			</Text>
 			<Text>{formatPlainDate(intention.timestamp)}</Text>
@@ -72,7 +73,7 @@ export const DebtIntention: React.FC<Props> = ({
 							{formatCurrency(
 								locale,
 								intention.current.currencyCode,
-								Math.abs(intention.current.amount),
+								absBigInt(intention.current.amount),
 							)}
 						</Text>
 						<Text>{formatPlainDate(intention.current.timestamp)}</Text>

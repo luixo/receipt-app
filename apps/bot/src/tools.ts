@@ -86,6 +86,17 @@ const replacements = new Map<z.ZodType, z.ZodType>(
 const replaceSchema = fold<z.ZodType>((untypedInput) => {
 	const input = untypedInput as unknown as z.ZodType;
 	switch (true) {
+		case zx.tagged("bigint")(input):
+			return z.codec(
+				z
+					.string()
+					.regex(/^-?\d{1,19}$/)
+					.describe(
+						"Integer minor units as a string, e.g. 1234 for USD 12.34.",
+					),
+				z.bigint(),
+				{ decode: BigInt, encode: String },
+			);
 		case zx.tagged("pipe")<z.ZodType>(input):
 			return input._zod.def.in;
 		case zx.tagged("custom")(input): {

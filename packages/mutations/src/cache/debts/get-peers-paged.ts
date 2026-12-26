@@ -53,7 +53,7 @@ const updatePeer = (
 			return peerIds;
 		}
 		// If peer will have no debts - we should update all pages
-		if (allDebts.items.every((debt) => debt.sum === 0)) {
+		if (allDebts.items.every((debt) => debt.sum === 0n)) {
 			void queryClient.invalidateQueries(procedure.queryFilter(input));
 		}
 		// If peer will have debts and they're not on the page - they might be next time

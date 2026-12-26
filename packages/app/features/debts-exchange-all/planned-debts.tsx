@@ -16,9 +16,9 @@ import { useAppForm } from "~app/utils/forms";
 import type { Locale } from "~app/utils/locale";
 import { useTRPC } from "~app/utils/trpc";
 import {
+	CURRENCY_RATE_DECIMALS,
 	currencyCodeSchema,
 	currencyRateSchema,
-	currencyRateSchemaDecimal,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Skeleton } from "~components/skeleton";
@@ -26,11 +26,10 @@ import { SkeletonNumberInput } from "~components/skeleton-number-input";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { round } from "~utils/math";
 
-type SourceDebt = { currencyCode: CurrencyCode; sum: number };
+import { exchangeMinor } from "./exchange-minor";
 
-const exchange = (sum: number, rate: number) => (rate ? round(sum / rate) : 0);
+type SourceDebt = { currencyCode: CurrencyCode; sum: bigint };
 
 const ratesSchema = z.record(
 	currencyCodeSchema,
@@ -43,13 +42,13 @@ const convertDebts = (
 	rates: Form[CurrencyCode] | undefined,
 ) =>
 	sourceDebts.map(({ sum, currencyCode }) =>
-		exchange(sum, rates?.[currencyCode] ?? 0),
+		exchangeMinor(sum, rates?.[currencyCode] ?? 0),
 	);
 
 const createFormSchema = (sourceDebts: SourceDebt[], target: CurrencyCode) =>
 	// Individual conversions must be non-zero, even when they offset each other.
 	ratesSchema.refine((rates) =>
-		convertDebts(sourceDebts, rates[target]).every((amount) => amount !== 0),
+		convertDebts(sourceDebts, rates[target]).every((amount) => amount !== 0n),
 	);
 
 const getDebt = (
@@ -62,11 +61,9 @@ const getDebt = (
 ) => {
 	if (currencyCode === selectedCurrencyCode) {
 		return {
-			amount: round(
-				convertDebts(sourceDebts, selectedRates).reduce(
-					(sum, amount) => sum + amount,
-					0,
-				),
+			amount: convertDebts(sourceDebts, selectedRates).reduce(
+				(sum, amount) => sum + amount,
+				0n,
 			),
 			currencyCode,
 			note: t("exchange.defaultNoteFrom", {
@@ -87,13 +84,13 @@ const getDebt = (
 		);
 	}
 	const selectedRate = selectedRates?.[currencyCode] ?? 0;
-	const amount = -exchange(matchedDebt.sum, selectedRate);
+	const amount = -exchangeMinor(matchedDebt.sum, selectedRate);
 	return {
 		amount: -matchedDebt.sum,
 		currencyCode,
 		note: t("exchange.defaultNoteTo", {
 			debt:
-				amount === 0
+				amount === 0n
 					? getCurrencySymbol(locale, selectedCurrencyCode)
 					: formatCurrency(locale, selectedCurrencyCode, amount),
 		}),
@@ -116,7 +113,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 		);
 		const sourceDebts = debts.items.filter(
 			({ sum, currencyCode }) =>
-				sum !== 0 && currencyCode !== selectedCurrencyCode,
+				sum !== 0n && currencyCode !== selectedCurrencyCode,
 		);
 		const to = unique(sourceDebts.map((debt) => debt.currencyCode));
 		const allCurrencyCodes = [...to, selectedCurrencyCode];
@@ -153,7 +150,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							value[selectedCurrencyCode] ?? {},
 							locale,
 						);
-						if (debt.amount === 0) {
+						if (debt.amount === 0n) {
 							return [];
 						}
 						return {
@@ -192,7 +189,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 											debt.amount >= 0 ? "text-success" : "text-danger"
 										}`}
 									>
-										{formatCurrency(locale, currencyCode, round(debt.amount))}
+										{formatCurrency(locale, currencyCode, debt.amount)}
 									</Text>
 									<View className="flex-1" testID="planned-debt-row">
 										{selected ? null : (
@@ -215,7 +212,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 																: undefined
 														}
 														minValue={0}
-														fractionDigits={currencyRateSchemaDecimal}
+														fractionDigits={CURRENCY_RATE_DECIMALS}
 														aria-label={currencyCode}
 														isRequired
 													/>

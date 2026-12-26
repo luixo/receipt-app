@@ -10,7 +10,7 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { ReceiptPageEntry } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
-import { getReceiptTotal } from "~app/utils/receipt";
+import { getItemTotal } from "~app/utils/receipt-item";
 import { useTRPC } from "~app/utils/trpc";
 import { Badge } from "~components/badge";
 import { Checkbox } from "~components/checkbox";
@@ -167,7 +167,10 @@ export const ReceiptPreview = suspendedFallback<{
 				</Text>
 			</>
 		);
-		const sum = getReceiptTotal(receipt.items);
+		const sum = receipt.items.reduce(
+			(total, item) => total + getItemTotal(item),
+			0n,
+		);
 		return (
 			<Link
 				to="/receipts/$id"

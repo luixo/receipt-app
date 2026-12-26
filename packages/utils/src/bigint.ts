@@ -1,7 +1,7 @@
 // Largest signed PostgreSQL bigint. Mirrored debts must fit in either direction.
 export const MAX_BIGINT = 9_223_372_036_854_775_807n;
 
-const absBigInt = (value: bigint) => (value < 0n ? -value : value);
+export const absBigInt = (value: bigint) => (value < 0n ? -value : value);
 
 export const numberToBigInt = (value: number, fractionDigits: number) =>
 	BigInt(value.toFixed(fractionDigits).replace(".", ""));

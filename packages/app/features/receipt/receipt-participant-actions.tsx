@@ -106,7 +106,7 @@ export const ReceiptParticipantActions: React.FC<Props> = ({
 	outcomingDebtId,
 }) => (
 	<>
-		{participant.balance === 0 ? (
+		{participant.balance === 0n ? (
 			<Icon name="zero" className="size-icon-xl" />
 		) : outcomingDebtId ? (
 			<ReceiptParticipantDebtActions

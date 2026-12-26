@@ -30,11 +30,13 @@ See `@.docs/be-test.md` for details.
 
 ## Money
 
-Store receipt prices and signed debts in `priceMinor` and `amountMinor` (`bigint`). All currencies use hundredths: `1234n` means 12.34. Changing the currency leaves the integer unchanged.
+Store receipt prices and signed debts in `priceMinor` and `amountMinor` (`bigint`). tRPC `price`, `amount` and `sum` are `bigint` minor units via SuperJSON. This migration assumes two decimal places: `1234n` means 12.34. Changing the currency leaves the integer unchanged.
 
-Until the client migration, tRPC `price`, `amount` and `sum` remain decimal numbers with the existing precision limits. Use `toMinor` on validated inputs and `toMajor` on responses only. Mirror debts and sum balances in minor units. PostgreSQL `SUM(bigint)` returns `numeric` as text. Cast bigint columns to `text` inside SQL JSON aggregates to preserve precision.
+Use `getItemTotal` from `~app/utils/receipt-item` to round each line once before summing. PostgreSQL `SUM(bigint)` returns `numeric`; convert its text directly with `BigInt`. Cast bigint columns to `text` inside SQL JSON aggregates to preserve precision.
 
-Run migration 0046 with writes paused and deploy the new server before resuming writes. It rejects fractional hundredths and multiplies legacy values by 100. Rollback requires amounts that still fit `numeric(19,4)`.
+Run migration 0046 with writes paused. It rejects fractional hundredths and multiplies legacy values by 100. Rollback requires amounts that still fit `numeric(19,4)`. Introducing currency-specific precision later requires a separate data migration for existing hundredths.
+
+The server with the decimal API can run on the migrated schema. Once 0046 is applied, switch the API, web, mobile and bot together. Let pending writes sync first: the new client discards persisted queries and paused mutations from the decimal API.
 
 ## Temporal types
 

@@ -1,27 +1,8 @@
 import React from "react";
 
-import {
-	debtAmountSchemaDecimal,
-	partSchemaDecimal,
-} from "~app/utils/validation";
+import { PART_DECIMALS } from "~app/utils/validation";
 
-const getDecimalsPower = (decimalDigits: number) => 10 ** decimalDigits;
-
-export const useDecimals = () => {
-	const decimalsPower = getDecimalsPower(debtAmountSchemaDecimal);
-	return {
-		fromSubunitToUnit: React.useCallback(
-			(input: number) => input / decimalsPower,
-			[decimalsPower],
-		),
-		fromUnitToSubunit: React.useCallback(
-			(input: number) => Math.round(input * decimalsPower),
-			[decimalsPower],
-		),
-	};
-};
-
-const partsDecimalsPower = getDecimalsPower(partSchemaDecimal);
+const partsDecimalsPower = 10 ** PART_DECIMALS;
 export const useRoundParts = () =>
 	React.useCallback(
 		(input: number) =>

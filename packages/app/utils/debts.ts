@@ -8,14 +8,14 @@ export const areDebtsSynced = (debt: DebtPartial, theirDebt: DebtPartial) =>
 	debt.currencyCode === theirDebt.currencyCode &&
 	Temporal.PlainDate.compare(debt.timestamp, theirDebt.timestamp) === 0;
 
-export const getReceiptDebt = (receipt: Receipt, balance: number) => ({
+export const getReceiptDebt = (receipt: Receipt, balance: bigint) => ({
 	amount: balance,
 	currencyCode: receipt.currencyCode,
 	timestamp: receipt.issued,
 	receiptId: receipt.id,
 });
 
-type ParticipantBalance = { peerId: PeerId; balance: number };
+type ParticipantBalance = { peerId: PeerId; balance: bigint };
 
 export const getNewReceiptDebt = (
 	receipt: Receipt,
@@ -31,7 +31,7 @@ export const getReceiptDebtChanges = (
 	participants: (ParticipantBalance & { currentDebt?: Debt })[],
 ) => {
 	const toAdd: ParticipantBalance[] = [];
-	const toUpdate: { debt: Debt; balance: number }[] = [];
+	const toUpdate: { debt: Debt; balance: bigint }[] = [];
 	const toRemove: Debt[] = [];
 	if (
 		receipt.selfPeerId !== receipt.ownerPeerId ||
@@ -44,7 +44,7 @@ export const getReceiptDebtChanges = (
 		if (peerId === receipt.selfPeerId) {
 			continue;
 		}
-		if (balance === 0) {
+		if (balance === 0n) {
 			if (
 				currentDebt?.receiptId === receipt.id &&
 				currentDebt.peerId === peerId

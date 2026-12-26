@@ -69,7 +69,7 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 				`Expected to have yourself as self participant with foreign receipt.`,
 			);
 		}
-		if (selfParticipant.balance === 0) {
+		if (selfParticipant.balance === 0n) {
 			return null;
 		}
 		if (!selfParticipant.currentDebt) {

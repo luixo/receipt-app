@@ -4,13 +4,13 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
+import { MONEY_DECIMALS } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
-	priceSchema,
-	priceSchemaDecimal,
+	QUANTITY_DECIMALS,
+	priceInputSchema,
 	quantitySchema,
-	quantitySchemaDecimal,
 	receiptItemNameSchema,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
@@ -18,12 +18,13 @@ import { Card } from "~components/card";
 import type { InputHandler } from "~components/input";
 import { emptyInputHandler } from "~components/input.base";
 import { View } from "~components/view";
+import { numberToBigInt } from "~utils/bigint";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 
 const formSchema = z.object({
 	name: receiptItemNameSchema,
-	price: priceSchema,
+	price: priceInputSchema,
 	quantity: quantitySchema,
 });
 type Form = z.infer<typeof formSchema>;
@@ -52,16 +53,21 @@ export const AddReceiptItemForm: React.FC = () => {
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
-			addItem(value.name, value.price, value.quantity, {
-				onSuccess: () => {
-					form.reset(
-						{ ...(defaultValues as Form), price: 0 },
-						{ keepDefaultValues: true },
-					);
-					// There's a race condition between a field becoming enabled again and this focus
-					setTimeout(() => nameFieldRef.current.focus(), 0);
+			addItem(
+				value.name,
+				numberToBigInt(value.price, MONEY_DECIMALS),
+				value.quantity,
+				{
+					onSuccess: () => {
+						form.reset(
+							{ ...(defaultValues as Form), price: 0 },
+							{ keepDefaultValues: true },
+						);
+						// There's a race condition between a field becoming enabled again and this focus
+						setTimeout(() => nameFieldRef.current.focus(), 0);
+					},
 				},
-			});
+			);
 		},
 	});
 
@@ -105,7 +111,7 @@ export const AddReceiptItemForm: React.FC = () => {
 									onBlur={field.handleBlur}
 									isRequired
 									minValue={0}
-									fractionDigits={priceSchemaDecimal}
+									fractionDigits={MONEY_DECIMALS}
 									label={t("item.form.price.label")}
 									fieldError={
 										field.state.meta.isDirty
@@ -126,7 +132,7 @@ export const AddReceiptItemForm: React.FC = () => {
 									onBlur={field.handleBlur}
 									isRequired
 									minValue={0}
-									fractionDigits={quantitySchemaDecimal}
+									fractionDigits={QUANTITY_DECIMALS}
 									label={t("item.form.quantity.label")}
 									variant="secondary"
 									fieldError={

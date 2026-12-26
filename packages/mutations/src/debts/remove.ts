@@ -1,5 +1,4 @@
 import type { Debt } from "~app/trpc-types";
-import { round } from "~utils/math";
 
 import {
 	update as updateDebts,
@@ -20,15 +19,15 @@ export const options: UseContextedMutationOptions<
 				getAll: (controller) =>
 					controller.update(
 						currDebt.currencyCode,
-						(sum) => round(sum - currDebt.amount),
-						() => (sum) => round(sum + currDebt.amount),
+						(sum) => sum - currDebt.amount,
+						() => (sum) => sum + currDebt.amount,
 					),
 				getAllPeer: (controller) =>
 					controller.update(
 						currDebt.peerId,
 						currDebt.currencyCode,
-						(sum) => round(sum - currDebt.amount),
-						() => (sum) => round(sum + currDebt.amount),
+						(sum) => sum - currDebt.amount,
+						() => (sum) => sum + currDebt.amount,
 					),
 				getPeersPaged: (controller) => controller.update(currDebt.peerId),
 				getByPeerPaged: undefined,

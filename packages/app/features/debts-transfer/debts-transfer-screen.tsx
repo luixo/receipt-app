@@ -15,14 +15,17 @@ import { useAddDebts } from "~app/hooks/use-add-debts";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
-import { getCurrencySymbol } from "~app/utils/currency";
+import {
+	MONEY_DECIMALS,
+	getCurrencySymbol,
+	toNumberInput,
+} from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
-	debtAmountSchema,
-	debtAmountSchemaDecimal,
+	debtAmountInputSchema,
 } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
@@ -35,9 +38,10 @@ import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
+import { numberToBigInt } from "~utils/bigint";
 
 const formSchema = z
-	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0)))
+	.record(currencyCodeSchema, debtAmountInputSchema.or(z.literal(0)))
 	.refine(
 		(record) =>
 			entries(record).some(
@@ -77,7 +81,7 @@ const DebtsListForm = suspendedFallback<{
 		);
 		const [showResolvedDebts] = useShowResolvedDebts();
 		const nonResolvedDebts = fromPeerData.items.filter(
-			(element) => element.sum !== 0,
+			(element) => element.sum !== 0n,
 		);
 		const aggregatedDebts = showResolvedDebts
 			? fromPeerData.items
@@ -85,7 +89,10 @@ const DebtsListForm = suspendedFallback<{
 
 		const allCurrenciesWithSums = React.useMemo(
 			() => [
-				...aggregatedDebts,
+				...aggregatedDebts.map(({ currencyCode, sum }) => ({
+					currencyCode,
+					sum: toNumberInput(sum),
+				})),
 				...extraCurrencyCodes.map((currencyCode) => ({
 					currencyCode,
 					sum: null,
@@ -112,10 +119,11 @@ const DebtsListForm = suspendedFallback<{
 				}
 				return submit?.(
 					allCurrenciesWithSums.flatMap(({ currencyCode }) => {
-						const amount = value[currencyCode] ?? 0;
-						if (amount === 0) {
+						const input = value[currencyCode] ?? 0;
+						if (input === 0) {
 							return [];
 						}
+						const amount = numberToBigInt(input, MONEY_DECIMALS);
 						const fromMutationVars = {
 							note: t("transfer.defaultNoteTo", {
 								peer: toPeer.publicName || toPeer.name,
@@ -141,7 +149,7 @@ const DebtsListForm = suspendedFallback<{
 		});
 		const setAllMax = React.useCallback(() => {
 			for (const { currencyCode, sum } of allCurrenciesWithSums) {
-				if (sum !== null) {
+				if (sum !== null && sum !== undefined) {
 					form.setFieldValue(transformCurrencyCode(currencyCode), sum);
 				}
 			}
@@ -197,7 +205,12 @@ const DebtsListForm = suspendedFallback<{
 										<Button
 											variant="secondary"
 											onPress={setAllMax}
-											isDisabled={isDisabled}
+											isDisabled={
+												isDisabled ||
+												allCurrenciesWithSums.some(
+													({ sum }) => sum === undefined,
+												)
+											}
 										>
 											{t("transfer.form.allMax")}
 										</Button>
@@ -221,7 +234,7 @@ const DebtsListForm = suspendedFallback<{
 														<field.NumberField
 															value={field.state.value}
 															isDisabled={isDisabled}
-															fractionDigits={debtAmountSchemaDecimal}
+															fractionDigits={MONEY_DECIMALS}
 															formatOptions={{ signDisplay: "exceptZero" }}
 															onValueChange={field.setValue}
 															name={field.name}
@@ -273,7 +286,7 @@ const DebtsListForm = suspendedFallback<{
 																	>
 																		<Icon className="size-icon" name="trash" />
 																	</Button>
-																) : (
+																) : sum === undefined ? null : (
 																	<View
 																		onPress={
 																			isDisabled

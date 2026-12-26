@@ -2,7 +2,6 @@ import type { Selectable } from "kysely";
 
 import type { DB } from "~db/types.gen";
 import type { MappedNullableObject } from "~utils/types";
-import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 
 export const procedure = authProcedure
@@ -93,7 +92,7 @@ export const procedure = authProcedure
 			items: debts.map((debt) => ({
 				id: debt.id,
 				peerId: debt.peerId,
-				amount: toMajor(-debt.amountMinor),
+				amount: -debt.amountMinor,
 				currencyCode: debt.currencyCode,
 				updatedAt: debt.updatedAt,
 				timestamp: debt.timestamp,
@@ -103,7 +102,7 @@ export const procedure = authProcedure
 					? {}
 					: {
 							current: {
-								amount: toMajor(debt.selfAmount),
+								amount: debt.selfAmount,
 								timestamp: debt.selfTimestamp,
 								currencyCode: debt.selfCurrencyCode,
 							},

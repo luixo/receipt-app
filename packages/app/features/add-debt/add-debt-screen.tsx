@@ -13,12 +13,12 @@ import { EmailVerificationCard } from "~app/features/email-verification/email-ve
 import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { MONEY_DECIMALS } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
-	debtAmountSchema,
-	debtAmountSchemaDecimal,
+	debtAmountInputSchema,
 	debtNoteSchema,
 	peerIdSchema,
 } from "~app/utils/validation";
@@ -26,10 +26,11 @@ import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
 import { options as debtsAddOptions } from "~mutations/debts/add";
+import { numberToBigInt } from "~utils/bigint";
 import { temporalSchemas } from "~utils/temporal";
 
 const formSchema = z.object({
-	amount: debtAmountSchema,
+	amount: debtAmountInputSchema,
 	direction: z.literal(["negative", "positive"]),
 	currencyCode: currencyCodeSchema,
 	peerId: peerIdSchema,
@@ -72,11 +73,12 @@ export const AddDebtScreen = () => {
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
+			const amount = numberToBigInt(value.amount, MONEY_DECIMALS);
 			addMutation.mutate({
 				note: value.note,
 				currencyCode: value.currencyCode,
 				peerId: value.peerId,
-				amount: value.amount * (value.direction === "positive" ? 1 : -1),
+				amount: value.direction === "positive" ? amount : -amount,
 				timestamp: value.timestamp,
 			});
 		},
@@ -118,7 +120,7 @@ export const AddDebtScreen = () => {
 								fieldError={
 									field.state.meta.isDirty ? field.state.meta.errors : undefined
 								}
-								fractionDigits={debtAmountSchemaDecimal}
+								fractionDigits={MONEY_DECIMALS}
 							/>
 						)}
 					</form.AppField>

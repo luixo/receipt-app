@@ -19,7 +19,7 @@ import { formatCurrency } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import type { Locale } from "~app/utils/locale";
 import { useTRPC } from "~app/utils/trpc";
-import { partSchema, partSchemaDecimal } from "~app/utils/validation";
+import { PART_DECIMALS, partSchema } from "~app/utils/validation";
 import { Accordion, AccordionItem } from "~components/accordion";
 import { Button } from "~components/button";
 import { Divider } from "~components/divider";
@@ -29,7 +29,6 @@ import { Tooltip } from "~components/tooltip";
 import { getMutationLoading } from "~components/utils";
 import { View } from "~components/view";
 import type { DebtId } from "~db/ids";
-import { round } from "~utils/math";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useIsOwner } from "./hooks";
@@ -54,7 +53,7 @@ const getParticipantError = (
 		// We don't have debt for ourselves
 		return;
 	}
-	if (participant.balance === 0) {
+	if (participant.balance === 0n) {
 		return;
 	}
 	if (!debt) {
@@ -260,7 +259,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 								onRemove={removeReceiptParticipant}
 								mutation={{ isPending }}
 								subtitle={t("participants.remove.confirmSubtitle")}
-								noConfirm={participant.balance === 0}
+								noConfirm={participant.balance === 0n}
 								isIconOnly
 							/>
 						) : null
@@ -296,16 +295,16 @@ export const ReceiptParticipant: React.FC<Props> = ({
 													{formatCurrency(
 														locale,
 														currencyCode,
-														round(participant.debt.total),
+														participant.debt.total,
 													)}
 												</Text>
-												{participant.payment.total === 0 ? null : (
+												{participant.payment.total === 0n ? null : (
 													<Text>
 														{t("participant.payedShort", {
 															amount: formatCurrency(
 																locale,
 																currencyCode,
-																round(participant.payment.total),
+																participant.payment.total,
 															),
 														})}
 													</Text>
@@ -363,7 +362,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 																	updatePayerMutationState,
 																]}
 																continuousMutations
-																fractionDigits={partSchemaDecimal}
+																fractionDigits={PART_DECIMALS}
 																endContent={
 																	<View className="flex flex-row items-center gap-2xs">
 																		<Text className="shrink-0 self-center">
@@ -427,11 +426,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 										<Text key={matchedItem.id}>
 											{t("participant.partDescription", {
 												item: matchedItem.name,
-												amount: formatCurrency(
-													locale,
-													currencyCode,
-													round(item.sum),
-												),
+												amount: formatCurrency(locale, currencyCode, item.sum),
 												extraSymbol: item.hasShortage ? "+" : "",
 											})}
 										</Text>

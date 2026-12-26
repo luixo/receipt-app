@@ -11,7 +11,7 @@ import { useRoundParts } from "~app/hooks/use-decimals";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { partSchema, partSchemaDecimal } from "~app/utils/validation";
+import { PART_DECIMALS, partSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Text } from "~components/text";
 import { View } from "~components/view";
@@ -155,7 +155,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 							field.state.meta.isDirty ? field.state.meta.errors : undefined
 						}
 						onKeyPress={onKeyDownBlur}
-						fractionDigits={partSchemaDecimal}
+						fractionDigits={PART_DECIMALS}
 						className="w-28"
 						aria-label={t("item.form.consumer.label")}
 						mutation={updateMutationState}

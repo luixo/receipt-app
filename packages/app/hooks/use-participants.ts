@@ -2,7 +2,6 @@ import React from "react";
 
 import { useSuspenseQueries } from "@tanstack/react-query";
 
-import { useDecimals } from "~app/hooks/use-decimals";
 import type { Receipt, ReceiptParticipant } from "~app/trpc-types";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import { useTRPC } from "~app/utils/trpc";
@@ -26,9 +25,8 @@ const SORT_PARTICIPANTS = (a: ReceiptParticipant, b: ReceiptParticipant) => {
 	return Temporal.ZonedDateTime.compare(a.createdAt, b.createdAt);
 };
 
-export const useParticipants = (receipt: Omit<Receipt, "name">) => {
-	const { fromUnitToSubunit, fromSubunitToUnit } = useDecimals();
-	return React.useMemo(() => {
+export const useParticipants = (receipt: Omit<Receipt, "name">) =>
+	React.useMemo(() => {
 		// Guests see ownerPeerId in their own contacts, while shares use the owner's peer IDs.
 		const owner = receipt.participants.find(({ role }) => role === "owner");
 		const participantsSums = getParticipantSums(
@@ -37,8 +35,6 @@ export const useParticipants = (receipt: Omit<Receipt, "name">) => {
 			receipt.items,
 			receipt.participants,
 			receipt.payers,
-			fromUnitToSubunit,
-			fromSubunitToUnit,
 		);
 		return receipt.participants
 			.toSorted(SORT_PARTICIPANTS)
@@ -58,8 +54,7 @@ export const useParticipants = (receipt: Omit<Receipt, "name">) => {
 					balance: matchedParticipant.balance,
 				};
 			});
-	}, [fromSubunitToUnit, fromUnitToSubunit, receipt]);
-};
+	}, [receipt]);
 
 export const useParticipantsWithDebts = (receipt: Omit<Receipt, "name">) => {
 	const participants = useParticipants(receipt);

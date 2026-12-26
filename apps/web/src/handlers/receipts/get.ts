@@ -5,7 +5,6 @@ import { z } from "zod";
 import type { DebtId, PeerId, ReceiptId, UserId } from "~db/ids";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
-import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import { receiptIdSchema } from "~web/handlers/validation";
 
@@ -198,7 +197,7 @@ const mapReceipt = (
 		...receiptRest,
 		items: regularItems.map((item) => ({
 			...item,
-			price: toMajor(item.price),
+			price: BigInt(item.price),
 			quantity: Number(item.quantity),
 			payers: item.payers.map(({ part, ...payer }) => ({
 				...payer,

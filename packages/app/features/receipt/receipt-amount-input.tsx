@@ -7,9 +7,9 @@ import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
-import { getCurrencySymbol } from "~app/utils/currency";
+import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
-import { getReceiptTotal } from "~app/utils/receipt";
+import { getItemTotal } from "~app/utils/receipt-item";
 import { useTRPC } from "~app/utils/trpc";
 import { Text } from "~components/text";
 import { View } from "~components/view";
@@ -50,11 +50,16 @@ export const ReceiptAmountInput: React.FC<Props> = ({ receipt, isLoading }) => {
 		updateReceiptMutation.isPending ||
 		isLoading ||
 		receipt.ownerPeerId !== receipt.selfPeerId;
-	const sum = getReceiptTotal(receipt.items);
+	const sum = receipt.items.reduce(
+		(total, item) => total + getItemTotal(item),
+		0n,
+	);
 
 	return (
 		<View className="flex flex-row gap-xs">
-			<Text className="text-2xl/9">{sum}</Text>
+			<Text className="text-2xl/9">
+				{formatCurrency(locale, receipt.currencyCode, sum, { showCode: false })}
+			</Text>
 			<View onPress={disabled ? undefined : openModal}>
 				<Text className="text-2xl/9">
 					{getCurrencySymbol(locale, receipt.currencyCode)}

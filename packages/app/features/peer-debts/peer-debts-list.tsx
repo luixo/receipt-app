@@ -39,7 +39,6 @@ import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
-import { round } from "~utils/math";
 
 import { PeerDebtPreview, PeerDebtPreviewSkeleton } from "./peer-debt-preview";
 
@@ -98,25 +97,24 @@ const useDividers = (debts: Debt[], peerId: PeerId) => {
 	);
 	return React.useMemo(() => {
 		const dividersCalculations = debts.reduce<{
-			sums: Partial<Record<CurrencyCode, number>>;
+			sums: Partial<Record<CurrencyCode, bigint>>;
 			resolvedCurrencies: CurrencyCode[];
 			resolvedDebtIds: DebtId[];
 			dividers: Record<DebtId, CurrencyCode>;
 		}>(
 			(acc, debt) => {
-				const prevCurrencySum = acc.sums[debt.currencyCode] ?? 0;
-				const nextCurrencySum = round(prevCurrencySum + debt.amount);
-				const nextResolvedCurrencies =
-					prevCurrencySum === 0
-						? [...acc.resolvedCurrencies, debt.currencyCode]
-						: acc.resolvedCurrencies;
+				const prevCurrencySum = acc.sums[debt.currencyCode] ?? 0n;
+				const nextCurrencySum = prevCurrencySum + debt.amount;
+				const resolved = prevCurrencySum === 0n;
+				const nextResolvedCurrencies = resolved
+					? [...acc.resolvedCurrencies, debt.currencyCode]
+					: acc.resolvedCurrencies;
 				return {
 					sums: { ...acc.sums, [debt.currencyCode]: nextCurrencySum },
 					resolvedCurrencies: nextResolvedCurrencies,
-					dividers:
-						prevCurrencySum === 0
-							? { ...acc.dividers, [debt.id]: debt.currencyCode }
-							: acc.dividers,
+					dividers: resolved
+						? { ...acc.dividers, [debt.id]: debt.currencyCode }
+						: acc.dividers,
 					resolvedDebtIds: nextResolvedCurrencies.includes(debt.currencyCode)
 						? [...acc.resolvedDebtIds, debt.id]
 						: acc.resolvedDebtIds,

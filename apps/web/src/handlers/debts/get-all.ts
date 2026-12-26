@@ -1,4 +1,3 @@
-import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 
 export const procedure = authProcedure
@@ -24,7 +23,7 @@ export const procedure = authProcedure
 		return {
 			items: debts.map(({ currencyCode, sum }) => ({
 				currencyCode,
-				sum: toMajor(sum),
+				sum: BigInt(sum),
 			})),
 		};
 	});

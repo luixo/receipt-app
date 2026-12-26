@@ -9,7 +9,6 @@ import { temporalSchemas } from "~utils/temporal";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
-import { toMinor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import {
 	currencyCodeSchema,
@@ -47,13 +46,9 @@ const updateDebtSchema = z.strictObject({
 type DebtUpdateObject = Updateable<DB["debts"]>;
 
 const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
-	const amountMinor =
-		input.update.amount === undefined
-			? undefined
-			: toMinor(input.update.amount);
 	const setObject: DebtUpdateObject = omitBy(
 		{
-			amountMinor,
+			amountMinor: input.update.amount,
 			timestamp: input.update.timestamp,
 			note: input.update.note,
 			currencyCode: input.update.currencyCode,
@@ -65,7 +60,8 @@ const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
 		{
 			...setObject,
 			note: undefined,
-			amountMinor: amountMinor === undefined ? undefined : -amountMinor,
+			amountMinor:
+				input.update.amount === undefined ? undefined : -input.update.amount,
 		},
 		(value) => value === undefined,
 	);

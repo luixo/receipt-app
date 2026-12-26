@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 
-import { MONEY_DECIMALS } from "~app/utils/currency";
+import { MONEY_DECIMALS, MONEY_INPUT_LIMIT } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { VALID_LOCALES, getValidLocale } from "~app/utils/locale";
 import { parseMinor } from "~app/utils/money-input";
 import type { PeerId, UserId } from "~db/ids";
+import { MAX_BIGINT, absBigInt } from "~utils/bigint";
 
 const constrainLength = (
 	schema: z.ZodString,
@@ -83,24 +84,18 @@ export const emailSchema = z
 	});
 
 type NumberSchemaOptions = {
+	name: string;
 	decimals: number;
 	onlyPositive?: boolean;
-	nonZero?: boolean;
-	max?:
-		| number
-		| {
-				visual: string;
-				value: number;
-		  };
+	max?: { visual: string; value: number };
 };
 
 const createNumberSchema = ({
 	name,
 	decimals,
-	onlyPositive = true,
 	max,
-	nonZero = true,
-}: NumberSchemaOptions & { name: string }) => {
+	onlyPositive = true,
+}: NumberSchemaOptions) => {
 	const divisor = Number((0.1 ** decimals).toFixed(decimals));
 	const decimalSchema = z.float32().multipleOf(divisor);
 	let schema = z
@@ -114,23 +109,17 @@ const createNumberSchema = ({
 		});
 	}
 	if (max !== undefined) {
-		schema = schema.refine(
-			(value) => Math.abs(value) <= (typeof max === "number" ? max : max.value),
-			{
-				params: {
-					i18nKey: "validation.lessThan",
-					target: name,
-					maximum: typeof max === "number" ? max : max.visual,
-				},
+		schema = schema.refine((value) => Math.abs(value) <= max.value, {
+			params: {
+				i18nKey: "validation.lessThan",
+				target: name,
+				maximum: max.visual,
 			},
-		);
-	}
-	if (nonZero) {
-		return schema.refine((x) => x !== 0, {
-			params: { i18nKey: "validation.nonZero", target: name },
 		});
 	}
-	return schema;
+	return schema.refine((x) => x !== 0, {
+		params: { i18nKey: "validation.nonZero", target: name },
+	});
 };
 
 export const moneyInputSchema = (
@@ -154,52 +143,64 @@ export const moneyInputSchema = (
 		return z.NEVER;
 	});
 
-export const priceSchemaDecimal = MONEY_DECIMALS;
-export const priceSchema = createNumberSchema({
-	name: "validation.fields.price",
-	decimals: priceSchemaDecimal,
-	max: {
-		visual: "10^15",
-		value: 10 ** 15 - 1,
+const minorSchema = (target: string) =>
+	z
+		.bigint()
+		.refine((value) => value !== 0n, {
+			params: { i18nKey: "validation.nonZero", target },
+		})
+		.refine((value) => absBigInt(value) <= MAX_BIGINT, {
+			params: { i18nKey: "validation.lessThan", target, maximum: "2^63" },
+		});
+export const priceSchema = minorSchema("validation.fields.price").refine(
+	(value) => value >= 0n,
+	{
+		params: {
+			i18nKey: "validation.greaterThanZero",
+			target: "validation.fields.price",
+		},
 	},
+);
+export const debtAmountSchema = minorSchema("validation.fields.debtAmount");
+
+const moneyInputMax = { visual: "10^13", value: MONEY_INPUT_LIMIT - 0.01 };
+export const priceInputSchema = createNumberSchema({
+	name: "validation.fields.price",
+	decimals: MONEY_DECIMALS,
+	max: moneyInputMax,
 });
-export const quantitySchemaDecimal = 5;
+export const debtAmountInputSchema = createNumberSchema({
+	name: "validation.fields.debtAmount",
+	decimals: MONEY_DECIMALS,
+	onlyPositive: false,
+	max: moneyInputMax,
+});
+export const QUANTITY_DECIMALS = 5;
 export const quantitySchema = createNumberSchema({
 	name: "validation.fields.quantity",
-	decimals: quantitySchemaDecimal,
+	decimals: QUANTITY_DECIMALS,
 	max: {
 		visual: "1 billion",
 		value: 10 ** 9,
 	},
 });
-export const partSchemaDecimal = 5;
+export const PART_DECIMALS = 5;
 export const partSchema = createNumberSchema({
 	name: "validation.fields.part",
-	decimals: partSchemaDecimal,
+	decimals: PART_DECIMALS,
 	max: {
 		visual: "1 billion",
 		value: 10 ** 9,
 	},
 });
-export const debtAmountSchemaDecimal = MONEY_DECIMALS;
-export const debtAmountSchema = createNumberSchema({
-	name: "validation.fields.debtAmount",
-	onlyPositive: false,
-	decimals: debtAmountSchemaDecimal,
-	max: {
-		visual: "10^15",
-		value: 10 ** 15 - 1,
-	},
-});
-
 export const currencyCodeSchema = flavored<CurrencyCode>(
 	z.string().toUpperCase(),
 );
 
-export const currencyRateSchemaDecimal = 6;
+export const CURRENCY_RATE_DECIMALS = 6;
 export const currencyRateSchema = createNumberSchema({
 	name: "validation.fields.currencyRate",
-	decimals: currencyRateSchemaDecimal,
+	decimals: CURRENCY_RATE_DECIMALS,
 });
 
 export const peerIdSchema = flavored<PeerId>(z.uuid());

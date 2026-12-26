@@ -5,7 +5,6 @@ import { z } from "zod";
 import type { CurrencyCode } from "~app/utils/currency";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
-import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import { peerIdSchema } from "~web/handlers/validation";
 
@@ -41,7 +40,7 @@ const getData = async (ctx: AuthorizedContext, inputs: readonly Input[]) => {
 const queueGetAllPeer = queueCallFactory<
 	AuthorizedContext,
 	Input,
-	{ items: { currencyCode: CurrencyCode; sum: number }[] }
+	{ items: { currencyCode: CurrencyCode; sum: bigint }[] }
 >((ctx) => async (inputs) => {
 	const { peers, aggregatedDebts } = await getData(ctx, inputs);
 	return inputs.map((debt) => {
@@ -64,7 +63,7 @@ const queueGetAllPeer = queueCallFactory<
 		return {
 			items: filteredDebts.map(({ currencyCode, sum }) => ({
 				currencyCode,
-				sum: toMajor(sum),
+				sum: BigInt(sum),
 			})),
 		};
 	});

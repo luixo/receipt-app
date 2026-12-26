@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useLocale } from "~app/hooks/use-locale";
 import { formatCurrency } from "~app/utils/currency";
-import { getReceiptItemTotal } from "~app/utils/receipt";
+import { getItemTotal } from "~app/utils/receipt-item";
 import { Checkbox } from "~components/checkbox";
 import { Icon } from "~components/icons";
 import { Text } from "~components/text";
@@ -50,11 +50,7 @@ export const ReceiptEmptyItems: React.FC<InnerProps> = ({ itemsRef }) => {
 				>
 					{t("item.noParticipantsItemsSection.itemLabel", {
 						name: item.name,
-						amount: formatCurrency(
-							locale,
-							currencyCode,
-							getReceiptItemTotal(item),
-						),
+						amount: formatCurrency(locale, currencyCode, getItemTotal(item)),
 					})}
 				</Checkbox>
 			))}
