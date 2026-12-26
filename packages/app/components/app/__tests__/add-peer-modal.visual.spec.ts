@@ -25,11 +25,7 @@ test(
 		await suggestInput("Select a peer").click();
 		await suggestOption("Add peer").click();
 		await expect(addPeerModal).toBeVisible();
-		await expectScreenshotWithSchemes("empty", {
-			locator: addPeerModal,
-			pixelsPreset: "surface",
-			shift: 1,
-		});
+		await expectScreenshotWithSchemes("empty", { overlay: addPeerModal });
 	},
 );
 
@@ -54,10 +50,6 @@ test(
 		await input.fill(name);
 		await suggestOption(`Add peer "${name}"`).click();
 		await expect(addPeerNameInput).toHaveValue(name);
-		await expectScreenshotWithSchemes("pre-filled", {
-			locator: addPeerModal,
-			pixelsPreset: "surface",
-			shift: 1,
-		});
+		await expectScreenshotWithSchemes("pre-filled", { overlay: addPeerModal });
 	},
 );

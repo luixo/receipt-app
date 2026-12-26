@@ -20,9 +20,7 @@ test("Currency modal open", async ({
 	await currencyInput.click();
 	await expect(currenciesPicker).toBeVisible();
 	await expectScreenshotWithSchemes("modal", {
-		locator: currenciesPicker,
+		overlay: currenciesPicker,
 		fullPage: true,
-		pixelsPreset: "surface",
-		shift: 1,
 	});
 });

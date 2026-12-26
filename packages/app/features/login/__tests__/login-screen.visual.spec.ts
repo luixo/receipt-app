@@ -113,18 +113,10 @@ test(
 		await forgotPasswordButton.click();
 		await expect(resetModal).toBeVisible();
 
-		await expectScreenshotWithSchemes("modal/open", {
-			locator: resetModal,
-			pixelsPreset: "surface",
-			shift: 1,
-		});
+		await expectScreenshotWithSchemes("modal/open", { overlay: resetModal });
 		await resetEmailField.fill(faker.internet.email());
 		await expect(resetSubmitButton).toHaveText("Send email with a reset link");
-		await expectScreenshotWithSchemes("modal/filled", {
-			locator: resetModal,
-			pixelsPreset: "surface",
-			shift: 1,
-		});
+		await expectScreenshotWithSchemes("modal/filled", { overlay: resetModal });
 	},
 );
 
@@ -162,11 +154,7 @@ test(
 		await awaitCacheKey("resetPasswordIntentions.add", { error: 1 });
 		await clearToasts();
 
-		await expectScreenshotWithSchemes("modal/error", {
-			locator: resetModal,
-			pixelsPreset: "surface",
-			shift: 1,
-		});
+		await expectScreenshotWithSchemes("modal/error", { overlay: resetModal });
 
 		const resetPause = api.createPause();
 		api.mockFirst("resetPasswordIntentions.add", async () => {
@@ -176,21 +164,13 @@ test(
 		await resetSubmitButton.click();
 		await expect(withLoader(resetSubmitButton)).toBeVisible();
 
-		await expectScreenshotWithSchemes("modal/loading", {
-			locator: resetModal,
-			pixelsPreset: "surface",
-			shift: 1,
-		});
+		await expectScreenshotWithSchemes("modal/loading", { overlay: resetModal });
 
 		resetPause.resolve();
 		await awaitCacheKey("resetPasswordIntentions.add");
 		await clearToasts();
 
-		await expectScreenshotWithSchemes("modal/success", {
-			locator: resetModal,
-			pixelsPreset: "surface",
-			shift: 1,
-		});
+		await expectScreenshotWithSchemes("modal/success", { overlay: resetModal });
 	},
 );
 
@@ -212,9 +192,7 @@ test(
 		await resetEmailField.fill("this-is-not-email-address");
 
 		await expectScreenshotWithSchemes("modal/fill-errors", {
-			locator: resetModal,
-			pixelsPreset: "surface",
-			shift: 1,
+			overlay: resetModal,
 		});
 	},
 );

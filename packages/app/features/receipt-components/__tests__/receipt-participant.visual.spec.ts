@@ -162,10 +162,8 @@ test(
 		await openParticipantsPicker();
 		await awaitCacheKey("receipts.get");
 		await expectScreenshotWithSchemes("guest-other-participants", {
-			locator: participantsPicker,
+			overlay: participantsPicker,
 			mask: [participantsPicker.getByTestId("user-avatar")],
-			pixelsPreset: "surface",
-			shift: 1,
 		});
 	},
 );

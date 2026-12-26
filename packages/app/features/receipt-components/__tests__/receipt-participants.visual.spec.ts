@@ -24,9 +24,7 @@ test(
 		await participantsPreview.click();
 		await expect(participantsPicker).toBeVisible();
 		await expectScreenshotWithSchemes("empty-owner-picker", {
-			locator: participantsPicker,
-			pixelsPreset: "surface",
-			shift: 1,
+			overlay: participantsPicker,
 		});
 	},
 );
@@ -51,10 +49,8 @@ test(
 		await openParticipantsPicker();
 		await expect(participantRows.first()).toBeVisible();
 		await expectScreenshotWithSchemes("owner-picker", {
-			locator: participantsPicker,
+			overlay: participantsPicker,
 			mask: [participantRows],
-			pixelsPreset: "surface",
-			shift: 1,
 		});
 	},
 );
@@ -95,9 +91,7 @@ test(
 		await participantsPreview.click();
 		await expect(participantsPicker).toBeVisible();
 		await expectScreenshotWithSchemes("empty-guest-picker", {
-			locator: participantsPicker,
-			pixelsPreset: "surface",
-			shift: 1,
+			overlay: participantsPicker,
 		});
 	},
 );

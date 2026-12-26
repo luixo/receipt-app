@@ -105,9 +105,10 @@ export const pageFixtures = test.extend<{
 		const pageAfterEach = async () => {
 			if (javaScriptEnabled) {
 				await page.locator("hydrated").waitFor({ state: "attached" });
-				// Remove rounding for dialogs to make screenshots more stable
+				// Keep the page from showing through the corners of unmasked popovers.
 				await page.addStyleTag({
-					content: '[role="dialog"] { border-radius: 0 !important }',
+					content:
+						'[role="dialog"]:not([data-screenshot-overlay]) { border-radius: 0 !important }',
 				});
 			}
 		};

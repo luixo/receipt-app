@@ -29,9 +29,7 @@ test(
 		await becomeButton.first().click();
 		await expect(becomeDialog).toBeVisible();
 		await expectScreenshotWithSchemes("become-confirmation", {
-			locator: becomeDialog,
-			pixelsPreset: "surface",
-			shift: 16,
+			overlay: becomeDialog,
 		});
 	},
 );
