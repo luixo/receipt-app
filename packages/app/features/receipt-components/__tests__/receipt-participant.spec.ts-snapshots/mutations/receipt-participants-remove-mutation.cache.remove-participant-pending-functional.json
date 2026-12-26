@@ -63,6 +63,9 @@
 						"receiptId": "2eb8e4b6-702b-4d55-a4b5-b72ccc1cbcda",
 						"peerId": "4a7806e1-ad78-46f1-8f2d-d85bd7d0145c"
 					}
+				},
+				"meta": {
+					"balanceEditReceiptId": "2eb8e4b6-702b-4d55-a4b5-b72ccc1cbcda"
 				}
 			}
 		]

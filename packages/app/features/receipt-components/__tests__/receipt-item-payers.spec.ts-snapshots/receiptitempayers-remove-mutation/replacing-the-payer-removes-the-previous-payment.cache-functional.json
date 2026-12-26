@@ -28,6 +28,9 @@
 						"itemId": "652d6bf7-6d78-48a9-9b62-ed5d2a43d689",
 						"peerId": "900a0b61-50d1-43d0-93a1-8877d058bdcf"
 					}
+				},
+				"meta": {
+					"balanceEditReceiptId": "0cdb0f6a-3281-47d8-a63a-2e0bd51c7b76"
 				}
 			}
 		],
@@ -45,6 +48,9 @@
 						"peerId": "52ea418c-a867-4fcd-ba81-4504dd82f4b7",
 						"part": 1
 					}
+				},
+				"meta": {
+					"balanceEditReceiptId": "0cdb0f6a-3281-47d8-a63a-2e0bd51c7b76"
 				}
 			}
 		]

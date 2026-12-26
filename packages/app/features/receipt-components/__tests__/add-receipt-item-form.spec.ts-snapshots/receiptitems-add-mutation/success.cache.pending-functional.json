@@ -32,6 +32,9 @@
 						"quantity": 8,
 						"receiptId": "4d1ae3b9-3484-41d7-8867-9010928c5539"
 					}
+				},
+				"meta": {
+					"balanceEditReceiptId": "4d1ae3b9-3484-41d7-8867-9010928c5539"
 				}
 			}
 		]
