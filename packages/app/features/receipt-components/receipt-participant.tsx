@@ -17,6 +17,7 @@ import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { Debt } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import type { Locale } from "~app/utils/locale";
 import { useTRPC } from "~app/utils/trpc";
 import { partSchema, partSchemaDecimal } from "~app/utils/validation";
 import { Accordion, AccordionItem } from "~components/accordion";
@@ -42,6 +43,8 @@ const getParticipantError = (
 	hasConnectedUser: boolean,
 	isOwner: boolean,
 	isSelfParticipant: boolean,
+	currencyCode: Debt["currencyCode"],
+	locale: Locale,
 ) => {
 	if (!isOwner && !isSelfParticipant) {
 		// We don't have data on foreign debts with a foreign receipt
@@ -62,13 +65,13 @@ const getParticipantError = (
 		};
 	}
 	const expectedSum = isOwner ? participant.balance : -participant.balance;
-	if (debt.amount !== expectedSum) {
+	if (debt.currencyCode !== currencyCode || debt.amount !== expectedSum) {
 		// Our debt is desynced from the receipt
 		return {
 			className: "text-danger",
 			content: t("participant.errors.desyncedOurs", {
-				actual: debt.amount,
-				expected: expectedSum,
+				actual: formatCurrency(locale, debt.currencyCode, debt.amount),
+				expected: formatCurrency(locale, currencyCode, expectedSum),
 			}),
 		};
 	}
@@ -83,13 +86,20 @@ const getParticipantError = (
 			content: t("participant.errors.noTheir"),
 		};
 	}
-	if (debt.amount !== debt.their.amount) {
+	if (
+		debt.currencyCode !== debt.their.currencyCode ||
+		debt.amount !== debt.their.amount
+	) {
 		// Our debt is desynced from their debt
 		return {
 			className: "text-warning",
 			content: t("participant.errors.desyncedTheir", {
-				actual: debt.their.amount,
-				expected: debt.amount,
+				actual: formatCurrency(
+					locale,
+					debt.their.currencyCode,
+					debt.their.amount,
+				),
+				expected: formatCurrency(locale, debt.currencyCode, debt.amount),
 			}),
 		};
 	}
@@ -115,7 +125,8 @@ const RenderParticipantError = suspendedFallback<{
 				)
 			: { data: null };
 		const { t } = useTranslation("receipts");
-		const { selfPeerId } = useReceiptContext();
+		const { selfPeerId, currencyCode } = useReceiptContext();
+		const locale = useLocale();
 		const error = getParticipantError(
 			t,
 			participant,
@@ -123,6 +134,8 @@ const RenderParticipantError = suspendedFallback<{
 			Boolean(peer?.connectedUser),
 			isOwner,
 			participant.peerId === selfPeerId,
+			currencyCode,
+			locale,
 		);
 		return children(error);
 	},

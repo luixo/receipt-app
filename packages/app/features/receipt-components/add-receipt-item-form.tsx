@@ -113,7 +113,7 @@ export const AddReceiptItemForm: React.FC = () => {
 											: undefined
 									}
 									variant="secondary"
-									isDisabled={isPending}
+									isDisabled={isDisabled}
 								/>
 							)}
 						</form.AppField>

@@ -15,6 +15,28 @@ import { exchangeError, test } from "./planned-debts.utils";
 import { getPlannedDebtsAmount } from "./utils";
 
 test.describe("Form", () => {
+	test("Disables settlement when a conversion rounds to zero", async ({
+		api,
+		page,
+		faker,
+		mockBase,
+		sendButton,
+	}) => {
+		const [from, currencyCode] = generateCurrencyCodes(faker, 2);
+		assert.ok(from && currencyCode);
+		const { debtPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [{ currencyCode, sum: 0.01 }],
+		});
+		api.mockFirst("currency.rates", { [currencyCode]: 3 });
+		await page.navigate({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id: debtPeer.id },
+			search: { from },
+		});
+		await expect(sendButton).toBeDisabled();
+	});
+
 	test("Prefills rates and computes amounts and notes", async ({
 		page,
 		mockDebts,

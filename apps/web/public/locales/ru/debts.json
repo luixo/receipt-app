@@ -88,9 +88,6 @@
 		},
 		"sendButton": "Отправить долги",
 		"otherButton": "Другая",
-		"validation": {
-			"invalidAmounts": "{{amount}} долг(и) недействительны"
-		},
 		"defaultNoteFrom": "Сконвертировано из {{debts}}",
 		"defaultNoteTo": "Сконвертировано в {{debt}}"
 	},

@@ -2,6 +2,7 @@ import type { AggregatedDebt, AggregatedDebts } from "~app/trpc-types";
 import type { CurrencyCode } from "~app/utils/currency";
 import type { PeerId } from "~db/ids";
 import { upsertInArray } from "~utils/array";
+import { round } from "~utils/math";
 
 import type {
 	ControllerContext,
@@ -31,7 +32,7 @@ const updateAllSums =
 const updateSum =
 	(controller: Controller, peerId: PeerId, currencyCode: CurrencyCode) =>
 	(updater: UpdateFn<number>) =>
-		withRef<AggregatedDebt | undefined>((ref) => {
+		withRef<number | undefined>((ref) => {
 			updateAllSums(
 				controller,
 				peerId,
@@ -39,12 +40,14 @@ const updateSum =
 				upsertInArray<(typeof prevDebts)[number]>(
 					prevDebts,
 					(entry) => entry.currencyCode === currencyCode,
-					(entry) => ({ ...entry, sum: updater(entry.sum) }),
+					(entry) => {
+						ref.current = entry.sum;
+						return { ...entry, sum: round(updater(entry.sum)) };
+					},
 					{ currencyCode, sum: 0 },
-					ref,
 				),
 			);
-		}).current?.sum;
+		}).current;
 
 const invalidate =
 	({ queryClient, procedure }: Controller) =>
