@@ -4,6 +4,7 @@ import { getReceiptItemSubunits } from "~app/utils/receipt";
 import { partSchemaDecimal } from "~app/utils/validation";
 import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
 import { rotate } from "~utils/array";
+import { numberToBigInt } from "~utils/bigint";
 import { getIndexByString } from "~utils/hash";
 
 type ReceiptItem = {
@@ -127,11 +128,11 @@ const getDistribution = (
 	const calculations = splits.map(({ sum, shares }) => {
 		const parts = shares.map(({ peerId, part }) => ({
 			peerId,
-			weight: BigInt(Math.round(part * 10 ** partSchemaDecimal)),
+			weight: numberToBigInt(part, partSchemaDecimal),
 		}));
 		const denominator = parts.reduce((acc, { weight }) => acc + weight, 0n);
 		const flooredByPeers: Record<PeerId, bigint> = {};
-		const shortagesByPeers: Record<PeerId, number> = {};
+		const peersWithShortage = new Set<PeerId>();
 		for (const { peerId, weight } of parts) {
 			const weighted = sum * weight;
 			const floor = weighted / denominator;
@@ -143,11 +144,10 @@ const getDistribution = (
 					numerator,
 					denominator,
 				});
-				// Only the item breakdown needs a display value.
-				shortagesByPeers[peerId] = Number(numerator) / Number(denominator);
+				peersWithShortage.add(peerId);
 			}
 		}
-		return { flooredByPeers, shortagesByPeers };
+		return { flooredByPeers, peersWithShortage };
 	});
 
 	const leftovers: Record<PeerId, bigint> = {};
@@ -299,9 +299,10 @@ export const getParticipantSums = (
 			.map(({ itemId }, index) => ({
 				itemId,
 				sum: debts.calculations[index]?.flooredByPeers[peerId] ?? 0n,
-				shortage: debts.calculations[index]?.shortagesByPeers[peerId] ?? 0,
+				hasShortage:
+					debts.calculations[index]?.peersWithShortage.has(peerId) ?? false,
 			}))
-			.filter(({ sum, shortage }) => sum !== 0n || shortage !== 0);
+			.filter(({ sum, hasShortage }) => sum !== 0n || hasShortage);
 		const totalPayment = paid.totals[peerId] ?? 0n;
 		const totalDebt = debts.totals[peerId] ?? 0n;
 		return {

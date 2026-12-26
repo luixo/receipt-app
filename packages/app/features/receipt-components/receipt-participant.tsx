@@ -419,7 +419,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 													currencyCode,
 													round(item.sum),
 												),
-												extraSymbol: item.shortage === 0 ? "" : "+",
+												extraSymbol: item.hasShortage ? "+" : "",
 											})}
 										</Text>
 									);

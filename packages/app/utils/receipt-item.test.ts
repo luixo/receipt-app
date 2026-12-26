@@ -110,6 +110,10 @@ describe("Receipt participant sums", () => {
 		const result = sums([line, line]);
 		expect(result.map(({ balance }) => balance)).toStrictEqual([0, 0, 0]);
 		for (const peer of result.slice(0, 2)) {
+			expect(peer.debt.items.map((entry) => entry.hasShortage)).toStrictEqual([
+				true,
+				true,
+			]);
 			expect(peer.payment).toStrictEqual({
 				total: 1.01,
 				common: 0,
@@ -214,7 +218,7 @@ describe("Receipt participant sums", () => {
 		).toStrictEqual([0.32, 0.13, 0]);
 		expect(sums([item(0.9, shares)])[0]?.debt).toStrictEqual({
 			total: 0.63,
-			items: [{ itemId: "0", sum: 0.63, shortage: 0 }],
+			items: [{ itemId: "0", sum: 0.63, hasShortage: false }],
 			leftover: 0,
 		});
 	});
