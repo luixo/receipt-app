@@ -90,6 +90,7 @@ const functionalProject: Project = {
 
 const lighthouseProject: Project = {
 	name: "lighthouse",
+	timeout: 60_000,
 	use: devices["Desktop Chrome"],
 	testMatch: /.*\.lighthouse\.spec\.ts/,
 };

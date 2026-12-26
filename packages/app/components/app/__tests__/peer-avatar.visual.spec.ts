@@ -53,6 +53,7 @@ test(
 		expectScreenshotWithSchemes,
 		peerAvatar,
 		mockAvatar,
+		page,
 	}) => {
 		const peer = {
 			id: faker.string.uuid(),
@@ -77,7 +78,12 @@ test(
 		});
 		await openReceipt(receipt);
 		await expectScreenshotWithSchemes("connected- user", {
-			locator: peerAvatar.last(),
+			locator: peerAvatar.filter({
+				has: page.getByRole("img", {
+					name: peer.connectedUser.email,
+					exact: true,
+				}),
+			}),
 		});
 	},
 );
