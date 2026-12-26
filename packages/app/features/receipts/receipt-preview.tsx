@@ -1,6 +1,7 @@
 import React from "react";
 
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { FlexRender, filterFn_equals } from "@tanstack/react-table";
 import { Trans, useTranslation } from "react-i18next";
 
 import { HighlightText } from "~app/components/highlight-text";
@@ -13,6 +14,7 @@ import { formatCurrency } from "~app/utils/currency";
 import { getReceiptTotal } from "~app/utils/receipt";
 import { useTRPC } from "~app/utils/trpc";
 import { Badge } from "~components/badge";
+import { Button } from "~components/button";
 import { Checkbox } from "~components/checkbox";
 import { Icon } from "~components/icons";
 import { Link } from "~components/link";
@@ -27,7 +29,11 @@ import {
 	ReceiptPreviewSyncIcon,
 	skeletonReceiptPreviewSyncIcon,
 } from "./receipt-preview-sync-icon";
-import type { ReceiptRow } from "./receipts";
+import type {
+	ReceiptColumn,
+	ReceiptColumnDef,
+	ReceiptRow,
+} from "./use-receipts-table";
 
 const ReceiptPreviewShape: React.FC<{
 	children: ViewReactNode;
@@ -40,7 +46,7 @@ const ReceiptPreviewShape: React.FC<{
 		)}
 		testID="receipt-preview"
 	>
-		<View className="flex-row justify-between gap-xs">{children}</View>
+		<View className="flex-row items-center gap-xs py-inset-xs">{children}</View>
 	</View>
 );
 
@@ -57,7 +63,7 @@ const DetailsShape: React.FC<{
 					{checkbox}
 				</View>
 			</View>
-			<View className="min-w-0 truncate overflow-hidden p-inset-xs">
+			<View className="min-w-0 shrink truncate overflow-hidden p-inset-xs">
 				{title}
 			</View>
 			<Tooltip
@@ -78,38 +84,6 @@ const DetailsShape: React.FC<{
 	);
 };
 
-const SumShape: React.FC<{ sum: ViewReactNode; icon: ViewReactNode }> = ({
-	sum,
-	icon,
-}) => (
-	<View className="flex-row gap-xs">
-		<View className="flex-row justify-end self-center p-inset-xs text-right">
-			{sum}
-		</View>
-		<View className="hidden flex-row items-center justify-center p-inset-xs sm:flex">
-			{icon}
-		</View>
-	</View>
-);
-
-export const ReceiptPreviewSkeleton = () => (
-	<ReceiptPreviewShape>
-		<DetailsShape
-			title={
-				<View className="flex flex-col items-start gap-2xs">
-					<Skeleton className="h-5 w-48 rounded-sm" />
-					<Skeleton className="h-4 w-14 rounded-sm" />
-				</View>
-			}
-			checkbox={<Checkbox isDisabled variant="secondary" />}
-		/>
-		<SumShape
-			sum={<Skeleton className="h-5 w-16 rounded-sm" />}
-			icon={skeletonReceiptPreviewSyncIcon}
-		/>
-	</ReceiptPreviewShape>
-);
-
 const PreviewContext = React.createContext<
 	{ receipt: Receipt; isSelected: boolean } | undefined
 >(undefined);
@@ -124,42 +98,11 @@ const usePreview = () => {
 
 type RowProps = { row: ReceiptRow };
 
-export const ReceiptPreview = suspendedFallback<
-	RowProps & { children: ViewReactNode }
->(
-	({ row, children }) => {
-		const trpc = useTRPC();
-		const { data: receipt } = useSuspenseQuery(
-			trpc.receipts.get.queryOptions({ id: row.original.id }),
-		);
-		const isSelected = row.getIsSelected();
-		const preview = React.useMemo(
-			() => ({ receipt, isSelected }),
-			[receipt, isSelected],
-		);
-		return (
-			<Link
-				to="/receipts/$id"
-				params={{ id: receipt.id }}
-				className="text-foreground"
-			>
-				<PreviewContext value={preview}>
-					<ReceiptPreviewShape isSelected={isSelected}>
-						{children}
-					</ReceiptPreviewShape>
-				</PreviewContext>
-			</Link>
-		);
-	},
-	<ReceiptPreviewSkeleton />,
-);
-
-export const ReceiptDetailsCell: React.FC<RowProps> = ({ row }) => {
+const ReceiptDetailsCell: React.FC<RowProps> = ({ row }) => {
 	const { id, highlights, matchedItems } = row.original;
 	const { receipt, isSelected } = usePreview();
 	const { t } = useTranslation("receipts");
 	const trpc = useTRPC();
-	const { formatPlainDate } = useFormat();
 	const lastMutationState = useTrpcMutationState<"receipts.remove">(
 		trpc.receipts.remove.mutationKey(),
 		(vars) => vars.id === id,
@@ -170,35 +113,28 @@ export const ReceiptDetailsCell: React.FC<RowProps> = ({ row }) => {
 		(item) => item.consumers.length === 0,
 	);
 	const title = (
-		<>
-			<View className="flex flex-row items-center gap-xs">
-				<Tooltip
-					content={t("receipt.emptyItems", { amount: emptyItems.length })}
-					isDisabled={emptyItems.length === 0}
-					skipMobile
+		<View className="flex flex-row items-center gap-xs">
+			<Tooltip
+				content={t("receipt.emptyItems", { amount: emptyItems.length })}
+				isDisabled={emptyItems.length === 0}
+				skipMobile
+			>
+				<Badge
+					color="warning"
+					isInvisible={emptyItems.length === 0}
+					className="translate-x-1/2 scale-75"
 				>
-					<Badge
-						color="warning"
-						isInvisible={emptyItems.length === 0}
-						className="translate-x-1/2 scale-75"
-					>
-						{highlights.length === 0 ? (
-							<Text>{receipt.name}</Text>
-						) : (
-							<HighlightText intervals={highlights}>
-								{receipt.name}
-							</HighlightText>
-						)}
-					</Badge>
-				</Tooltip>
-				{isOwner ? (
-					<Icon name="key" className="size-icon-xs text-accent" />
-				) : null}
-			</View>
-			<Text className="text-xs text-muted">
-				{formatPlainDate(receipt.issued)}
-			</Text>
-		</>
+					{highlights.length === 0 ? (
+						<Text>{receipt.name}</Text>
+					) : (
+						<HighlightText intervals={highlights}>{receipt.name}</HighlightText>
+					)}
+				</Badge>
+			</Tooltip>
+			{isOwner ? (
+				<Icon name="key" className="size-icon-xs text-accent" />
+			) : null}
+		</View>
 	);
 	return (
 		<DetailsShape
@@ -254,18 +190,154 @@ export const ReceiptDetailsCell: React.FC<RowProps> = ({ row }) => {
 	);
 };
 
-export const ReceiptSumCell = () => {
+const ReceiptHeader = () => {
+	const { t } = useTranslation("receipts");
+	return <Text className="p-inset-xs">{t("list.table.receipt")}</Text>;
+};
+
+const DateHeader: React.FC<{ column?: ReceiptColumn }> = ({ column }) => {
+	const { t } = useTranslation("receipts");
+	const newestFirst = column?.getIsSorted() !== "asc";
+	return (
+		<Button
+			size="sm"
+			variant="ghost"
+			isDisabled={!column}
+			onPress={() => column?.toggleSorting()}
+			title={
+				newestFirst
+					? t("list.sorting.newestFirst")
+					: t("list.sorting.oldestFirst")
+			}
+			endContent={
+				<Icon
+					name={newestFirst ? "sort-down" : "sort-up"}
+					className="size-icon-sm"
+				/>
+			}
+		>
+			{t("receipt.form.issued.label")}
+		</Button>
+	);
+};
+
+const DateCell = () => {
+	const { receipt } = usePreview();
+	const { formatPlainDate } = useFormat();
+	return (
+		<Text className="text-sm text-muted">
+			{formatPlainDate(receipt.issued)}
+		</Text>
+	);
+};
+
+const SumHeader = () => {
+	const { t } = useTranslation("receipts");
+	return <Text>{t("list.table.sum")}</Text>;
+};
+
+const ReceiptSumCell = () => {
 	const { receipt } = usePreview();
 	const locale = useLocale();
 	const sum = getReceiptTotal(receipt.items);
 	return (
-		<SumShape
-			sum={
-				<Text className="font-medium">
-					{formatCurrency(locale, receipt.currencyCode, sum)}
-				</Text>
-			}
-			icon={<ReceiptPreviewSyncIcon receipt={receipt} />}
-		/>
+		<Text className="font-medium">
+			{formatCurrency(locale, receipt.currencyCode, sum)}
+		</Text>
 	);
 };
+
+const SyncCell = () => (
+	<ReceiptPreviewSyncIcon receipt={usePreview().receipt} />
+);
+
+export const receiptColumns = [
+	{
+		id: "receipt",
+		header: ReceiptHeader,
+		cell: ReceiptDetailsCell,
+		filterFn: filterFn_equals,
+		meta: {
+			className: "min-w-56 flex-1",
+			skeleton: (
+				<DetailsShape
+					title={<Skeleton className="h-5 w-32 rounded-sm" />}
+					checkbox={<Checkbox isDisabled variant="secondary" />}
+				/>
+			),
+		},
+	},
+	{
+		id: "date",
+		header: DateHeader,
+		cell: DateCell,
+		sortDescFirst: true,
+		meta: {
+			className: "w-28 shrink-0 items-center",
+			skeleton: <Skeleton className="h-4 w-20 rounded-sm" />,
+		},
+	},
+	{
+		id: "sum",
+		header: SumHeader,
+		cell: ReceiptSumCell,
+		meta: {
+			className: "w-40 shrink-0 items-end p-inset-xs",
+			skeleton: <Skeleton className="h-5 w-16 rounded-sm" />,
+		},
+	},
+	{
+		id: "sync",
+		header: () => null,
+		cell: SyncCell,
+		meta: {
+			className: "w-icon-2xl shrink-0 items-center",
+			skeleton: skeletonReceiptPreviewSyncIcon,
+		},
+	},
+] satisfies ReceiptColumnDef[];
+
+export const ReceiptPreviewSkeleton = () => (
+	<ReceiptPreviewShape>
+		{receiptColumns.map(({ id, meta }) => (
+			<View key={id} className={meta.className}>
+				{meta.skeleton}
+			</View>
+		))}
+	</ReceiptPreviewShape>
+);
+
+export const ReceiptPreview = suspendedFallback<RowProps>(
+	({ row }) => {
+		const trpc = useTRPC();
+		const { data: receipt } = useSuspenseQuery(
+			trpc.receipts.get.queryOptions({ id: row.original.id }),
+		);
+		const isSelected = row.getIsSelected();
+		const preview = React.useMemo(
+			() => ({ receipt, isSelected }),
+			[receipt, isSelected],
+		);
+		return (
+			<Link
+				to="/receipts/$id"
+				params={{ id: receipt.id }}
+				className="text-foreground"
+			>
+				<PreviewContext value={preview}>
+					<ReceiptPreviewShape isSelected={isSelected}>
+						{row.getAllCells().map((cell) => (
+							<View
+								key={cell.id}
+								className={cell.column.columnDef.meta?.className}
+							>
+								<FlexRender cell={cell} />
+							</View>
+						))}
+					</ReceiptPreviewShape>
+				</PreviewContext>
+			</Link>
+		);
+	},
+	<ReceiptPreviewSkeleton />,
+);

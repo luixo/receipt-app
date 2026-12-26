@@ -1,9 +1,8 @@
-import React from "react";
+import type React from "react";
 
 import { useTranslation } from "react-i18next";
 
 import { useBooleanState } from "~app/hooks/use-boolean-state";
-import type { SearchParamState } from "~app/utils/navigation";
 import { Button } from "~components/button";
 import { Divider } from "~components/divider";
 import { Icon } from "~components/icons";
@@ -11,58 +10,36 @@ import { Modal } from "~components/modal";
 import { Select } from "~components/select";
 import { Text } from "~components/text";
 
-type Props = {
-	sortState: SearchParamState<"/_protected/receipts/", "sort">;
-	filtersState: SearchParamState<"/_protected/receipts/", "filters">;
-};
+import type { ReceiptsTable } from "./use-receipts-table";
 
-export const FilterButton: React.FC<Props> = ({
-	sortState: [sort, setSort],
-	filtersState: [filters, setFilters],
-}) => {
+type Props = { table?: ReceiptsTable };
+
+export const FilterButton: React.FC<Props> = ({ table }) => {
 	const { t } = useTranslation("receipts");
 	const [filterModalOpen, { switchValue: switchFilterModal }] =
 		useBooleanState(false);
 
-	const sortSelectOnPress = React.useCallback(
-		() =>
-			setSort((prevSort) =>
-				prevSort === "date-desc" ? "date-asc" : "date-desc",
-			),
-		[setSort],
-	);
-	const sortIconName = sort === "date-desc" ? "sort-down" : "sort-up";
-	const filterOwnerOptions: Record<"true" | "false" | "undefined", string> = {
-		undefined: t("list.filters.ownership.ownedByAnybody"),
-		true: t("list.filters.ownership.ownedByMe"),
-		false: t("list.filters.ownership.ownedNotByMe"),
-	};
-
-	const onFilterSelectionChange = React.useCallback(
-		(filterKey: keyof typeof filters, key: keyof typeof filterOwnerOptions) => {
-			switch (key) {
-				case "true":
-					setFilters((prev) => ({ ...prev, [filterKey]: true }));
-					break;
-				case "false":
-					setFilters((prev) => ({ ...prev, [filterKey]: false }));
-					break;
-				default:
-					setFilters((prev) => ({ ...prev, [filterKey]: undefined }));
-			}
+	const dateColumn = table?.getColumn("date");
+	const newestFirst = dateColumn?.getIsSorted() === "desc";
+	const receiptColumn = table?.getColumn("receipt");
+	const ownedByMe = receiptColumn?.getFilterValue();
+	const options = [
+		{ key: "mine", value: true, label: t("list.filters.ownership.ownedByMe") },
+		{
+			key: "others",
+			value: false,
+			label: t("list.filters.ownership.ownedNotByMe"),
 		},
-		[setFilters],
-	);
-
-	const onOwnedFilterSelectionChange = React.useCallback(
-		(selection: keyof typeof filterOwnerOptions) =>
-			onFilterSelectionChange("ownedByMe", selection),
-		[onFilterSelectionChange],
-	);
+		{
+			key: "all",
+			value: undefined,
+			label: t("list.filters.ownership.ownedByAnybody"),
+		},
+	];
 
 	return (
 		<>
-			<Button isIconOnly onPress={switchFilterModal}>
+			<Button isIconOnly onPress={switchFilterModal} isDisabled={!table}>
 				<Icon name="filter" className="size-icon" />
 			</Button>
 			<Modal
@@ -72,43 +49,39 @@ export const FilterButton: React.FC<Props> = ({
 			>
 				<Button
 					variant="outline"
-					onPress={sortSelectOnPress}
-					startContent={<Icon name={sortIconName} className="size-icon" />}
+					onPress={() => dateColumn?.toggleSorting()}
+					startContent={
+						<Icon
+							name={newestFirst ? "sort-down" : "sort-up"}
+							className="size-icon"
+						/>
+					}
 				>
-					{sort === "date-desc"
+					{newestFirst
 						? t("list.sorting.newestFirst")
 						: t("list.sorting.oldestFirst")}
 				</Button>
 				<Divider />
 				<Text className="text-2xl font-medium">{t("list.filters.title")}</Text>
 				<Select
-					items={(["true", "false", "undefined"] as const).map((position) => ({
-						position,
-					}))}
+					items={options}
 					label={t("list.filters.ownership.label")}
 					placeholder=""
 					renderValue={(values) =>
-						values.map(({ position }) => (
-							<Text key={position}>{filterOwnerOptions[position]}</Text>
-						))
+						values.map(({ key, label }) => <Text key={key}>{label}</Text>)
 					}
 					selectedKeys={[
-						filters.ownedByMe === undefined
-							? "undefined"
-							: filters.ownedByMe
-								? "true"
-								: "false",
+						options.find(({ value }) => value === ownedByMe)?.key ?? "all",
 					]}
-					onSelectionChange={(nextKeys) => {
-						if (!nextKeys[0]) {
-							return;
-						}
-						onOwnedFilterSelectionChange(nextKeys[0]);
-					}}
+					onSelectionChange={([key]) =>
+						receiptColumn?.setFilterValue(
+							options.find((option) => option.key === key)?.value,
+						)
+					}
 					disallowEmptySelection
-					getKey={({ position }) => position}
+					getKey={({ key }) => key}
 				>
-					{({ position }) => <Text>{filterOwnerOptions[position]}</Text>}
+					{({ label }) => <Text>{label}</Text>}
 				</Select>
 			</Modal>
 		</>

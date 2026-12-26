@@ -2,14 +2,8 @@ import React from "react";
 
 import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { useMutation } from "@tanstack/react-query";
-import type { ColumnDef, ReactTable, Row } from "@tanstack/react-table";
-import {
-	rowSelectionFeature,
-	tableFeatures,
-	useTable,
-} from "@tanstack/react-table";
 import { Trans, useTranslation } from "react-i18next";
-import { isNonNullish, omit, values } from "remeda";
+import { omit } from "remeda";
 
 import { EmptyCard } from "~app/components/empty-card";
 import {
@@ -18,78 +12,58 @@ import {
 } from "~app/components/pagination-block";
 import { SuspendedOverlay } from "~app/components/pagination-overlay";
 import { RemoveButton } from "~app/components/remove-button";
-import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { useCursorPaging } from "~app/hooks/use-cursor-paging";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
-import type { ReceiptPageEntry } from "~app/trpc-types";
-import type {
-	SearchParamState,
-	SearchParamStateDefaulted,
-} from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import { Divider } from "~components/divider";
 import { Icon } from "~components/icons";
 import { ButtonLink } from "~components/link";
+import { ScrollView } from "~components/scroll-view";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import { options as receiptsRemoveOptions } from "~mutations/receipts/remove";
 
 import {
-	ReceiptDetailsCell,
 	ReceiptPreview,
 	ReceiptPreviewSkeleton,
-	ReceiptSumCell,
+	receiptColumns,
 } from "./receipt-preview";
+import type { ReceiptsTable } from "./use-receipts-table";
+import { useReceiptLimit } from "./use-receipts-table";
 
 const SEARCH_UPDATE_DEBOUNCE = 1000;
-
-const features = tableFeatures({ rowSelectionFeature });
-type ReceiptsTable = ReactTable<typeof features, ReceiptPageEntry>;
-export type ReceiptRow = Row<typeof features, ReceiptPageEntry>;
-
-const ReceiptHeader = () => {
-	const { t } = useTranslation("receipts");
-	return (
-		<View className="flex-8 p-inset-xs">
-			<Text>{t("list.table.receipt")}</Text>
-		</View>
-	);
-};
-
-const SumHeader = () => {
-	const { t } = useTranslation("receipts");
-	return (
-		<View className="flex-2 p-inset-xs">
-			<Text className="self-end">{t("list.table.sum")}</Text>
-		</View>
-	);
-};
-
-const columns = [
-	{ id: "receipt", header: ReceiptHeader, cell: ReceiptDetailsCell },
-	{ id: "sum", header: SumHeader, cell: ReceiptSumCell },
-] satisfies ColumnDef<typeof features, ReceiptPageEntry>[];
 
 const ReceiptsWrapper: React.FC<{
 	table?: ReceiptsTable;
 	children: ViewReactNode;
 }> = ({ table, children }) => (
-	<>
-		<View className="flex-row gap-xs">
-			{table
-				? table
-						.getFlatHeaders()
-						.map((header) => (
-							<table.FlexRender key={header.id} header={header} />
+	<ScrollView
+		horizontal
+		contentContainerClassName="grow"
+		testID="receipt-table"
+	>
+		<View className="grow gap-xs">
+			<View className="flex-row items-center gap-xs">
+				{table
+					? table.getFlatHeaders().map((header) => (
+							<View
+								key={header.id}
+								className={header.column.columnDef.meta?.className}
+							>
+								<table.FlexRender header={header} />
+							</View>
 						))
-				: columns.map(({ id, header: Header }) => <Header key={id} />)}
-			<View className="hidden flex-1 p-inset-xs sm:flex" />
+					: receiptColumns.map(({ id, header: Header, meta }) => (
+							<View key={id} className={meta.className}>
+								<Header />
+							</View>
+						))}
+			</View>
+			<Divider />
+			<View>{children}</View>
 		</View>
-		<Divider />
-		<View>{children}</View>
-	</>
+	</ScrollView>
 );
 
 const RemoveReceiptsButton: React.FC<{
@@ -127,119 +101,100 @@ const RemoveReceiptsButton: React.FC<{
 };
 
 type Props = {
-	sort: SearchParamState<"/_protected/receipts/", "sort">[0];
-	filtersState: SearchParamState<"/_protected/receipts/", "filters">;
-	limitState: SearchParamStateDefaulted<"/_protected/receipts/", "limit">;
-	offsetState: SearchParamState<"/_protected/receipts/", "offset">;
+	table: ReceiptsTable;
+	isPending: boolean;
 };
 
-export const Receipts = suspendedFallback<Props>(
-	({ filtersState, sort, limitState: [limit, setLimit], offsetState }) => {
-		const { t } = useTranslation("receipts");
-		const trpc = useTRPC();
-		const [filters, setFilters] = filtersState;
-		const updateFiltersQuery = React.useCallback(
-			(nextValue: string) =>
-				setFilters((prev) => ({ ...prev, query: nextValue })),
-			[setFilters],
-		);
-		const debounceUpdateFiltersQuery = useDebouncedCallback(
-			updateFiltersQuery,
-			{ wait: SEARCH_UPDATE_DEBOUNCE },
-		);
-		const { data, onPageChange, isPending } = useCursorPaging(
-			trpc.receipts.getPaged,
-			{ limit, orderBy: sort, filters },
-			offsetState,
-		);
-		const table = useTable({
-			features,
-			columns,
-			data: data.items,
-			getRowId: (receipt) => receipt.id,
-		});
+export const Receipts: React.FC<Props> = ({ table, isPending }) => {
+	const { t } = useTranslation("receipts");
+	const { pagination, columnFilters } = table.state;
+	const query =
+		typeof table.state.globalFilter === "string"
+			? table.state.globalFilter
+			: "";
+	const debounceUpdateFiltersQuery = useDebouncedCallback(
+		(value: string) => table.setGlobalFilter(value),
+		{ wait: SEARCH_UPDATE_DEBOUNCE },
+	);
 
-		if (!data.count) {
-			if (values(filters).filter(isNonNullish).length === 0) {
-				return (
-					<Text variant="h3" className="text-center">
-						{t("list.noResults")}
-					</Text>
-				);
-			}
+	if (!table.getRowCount()) {
+		if (!query && columnFilters.length === 0) {
 			return (
-				<EmptyCard title={t("list.empty.title")}>
-					<Trans
-						t={t}
-						i18nKey="list.empty.message"
-						parent={View}
-						className="flex-row items-center justify-center"
-						components={{
-							text: (
-								<Text variant="h3" className="shrink text-xl sm:text-2xl" />
-							),
-							icon: (
-								<ButtonLink
-									to="/receipts/add"
-									title={t("list.addButton")}
-									variant="outline"
-									className="mx-xs"
-									isIconOnly
-								>
-									<Icon name="add" className="size-icon" />
-								</ButtonLink>
-							),
-						}}
-					/>
-				</EmptyCard>
+				<Text variant="h3" className="text-center">
+					{t("list.noResults")}
+				</Text>
 			);
 		}
-
-		const { rows } = table.getRowModel();
 		return (
-			<>
-				<PaginationBlock
-					totalCount={data.count}
-					limit={limit}
-					setLimit={setLimit}
-					offset={offsetState[0]}
-					onPageChange={onPageChange}
-					selection={{
-						items: rows,
-						selectedItems: table.getSelectedRowModel().rows,
-						setSelectedItems: () => table.toggleAllPageRowsSelected(),
+			<EmptyCard title={t("list.empty.title")}>
+				<Trans
+					t={t}
+					i18nKey="list.empty.message"
+					parent={View}
+					className="flex-row items-center justify-center"
+					components={{
+						text: <Text variant="h3" className="shrink text-xl sm:text-2xl" />,
+						icon: (
+							<ButtonLink
+								to="/receipts/add"
+								title={t("list.addButton")}
+								variant="outline"
+								className="mx-xs"
+								isIconOnly
+							>
+								<Icon name="add" className="size-icon" />
+							</ButtonLink>
+						),
 					}}
-					search={{
-						onValueChange: debounceUpdateFiltersQuery,
-						value: filters.query ?? "",
-					}}
-					endContent={<RemoveReceiptsButton table={table} />}
 				/>
-				<SuspendedOverlay isPending={isPending}>
-					<ReceiptsWrapper table={table}>
-						{rows.map((row) => (
-							<ReceiptPreview key={row.id} row={row}>
-								{row.getAllCells().map((cell) => (
-									<table.FlexRender key={cell.id} cell={cell} />
-								))}
-							</ReceiptPreview>
-						))}
-					</ReceiptsWrapper>
-				</SuspendedOverlay>
-			</>
+			</EmptyCard>
 		);
-	},
-	({ limitState }) => (
+	}
+
+	const { rows } = table.getRowModel();
+	return (
 		<>
-			<PaginationBlockSkeleton limit={limitState[0]} />
+			<PaginationBlock
+				totalCount={table.getRowCount()}
+				limit={pagination.pageSize}
+				setLimit={table.setPageSize}
+				offset={pagination.pageIndex * pagination.pageSize}
+				onPageChange={(page) => table.setPageIndex(page - 1)}
+				selection={{
+					items: rows,
+					selectedItems: table.getSelectedRowModel().rows,
+					setSelectedItems: () => table.toggleAllPageRowsSelected(),
+				}}
+				search={{
+					onValueChange: debounceUpdateFiltersQuery,
+					value: query,
+				}}
+				endContent={<RemoveReceiptsButton table={table} />}
+			/>
+			<SuspendedOverlay isPending={isPending}>
+				<ReceiptsWrapper table={table}>
+					{rows.map((row) => (
+						<ReceiptPreview key={row.id} row={row} />
+					))}
+				</ReceiptsWrapper>
+			</SuspendedOverlay>
+		</>
+	);
+};
+
+export const ReceiptsSkeleton = () => {
+	const [limit] = useReceiptLimit();
+	return (
+		<>
+			<PaginationBlockSkeleton limit={limit} />
 			<SuspendedOverlay isPending>
 				<ReceiptsWrapper>
-					{Array.from({ length: limitState[0] }).map((_, index) => (
+					{Array.from({ length: limit }).map((_, index) => (
 						// oxlint-disable-next-line react/no-array-index-key
 						<ReceiptPreviewSkeleton key={index} />
 					))}
 				</ReceiptsWrapper>
 			</SuspendedOverlay>
 		</>
-	),
-);
+	);
+};

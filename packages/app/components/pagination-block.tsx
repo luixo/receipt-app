@@ -2,7 +2,6 @@ import React from "react";
 
 import { SearchBar } from "~app/components/search-bar";
 import { LimitOption } from "~app/features/settings/limit-options";
-import type { SearchParamStateDefaulted } from "~app/utils/navigation";
 import { DEFAULT_LIMIT } from "~app/utils/validation";
 import { Checkbox } from "~components/checkbox";
 import { Pagination } from "~components/pagination";
@@ -47,13 +46,19 @@ function PaginationBlockShape<T>({
 				: "selected-partial"
 		: undefined;
 
-	const [searchInput, setSearchInput] = React.useState(search?.value ?? "");
+	const [draft, setDraft] = React.useState<{
+		initialValue: string;
+		value: string;
+	}>();
+	if (draft && draft.initialValue !== search?.value) {
+		setDraft(undefined);
+	}
 	const searchBar = search ? (
 		<SearchBar
 			{...search}
-			value={searchInput}
+			value={draft?.value ?? search.value}
 			onValueChange={(value) => {
-				setSearchInput(value);
+				setDraft({ initialValue: search.value, value });
 				search.onValueChange(value);
 			}}
 		/>
@@ -135,7 +140,7 @@ export const PaginationBlockSkeleton: React.FC<{ limit: number }> = ({
 );
 
 type Props<T> = Omit<ShapeProps<T>, "onLimitChange" | "onPageChange"> & {
-	setLimit: SearchParamStateDefaulted<"/_protected/debts/", "limit">[1];
+	setLimit: (limit: number) => void;
 	onPageChange: (page: number) => void;
 };
 

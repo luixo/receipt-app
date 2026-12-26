@@ -93,6 +93,42 @@ test.describe("Header aside", () => {
 });
 
 test.describe("Sorting and filters", () => {
+	test("Date header sorts the filtered page and updates the filter dialog", async ({
+		page,
+		mockReceipts,
+		filterButton,
+		sortToggleButton,
+		ownershipSelect,
+		awaitCacheKey,
+	}) => {
+		await mockReceipts({
+			amount: 12,
+			generateReceiptBase: (opts) => ({
+				...defaultGenerateReceiptBase(opts),
+				name: `Bread ${opts.index}`,
+			}),
+		});
+		const filters = { ownedByMe: true, query: "Bread" };
+		const search = { filters, offset: DEFAULT_LIMIT };
+		await page.navigate({ to: "/receipts", search });
+		await page.getByRole("button", { name: "Issued on" }).click();
+		await page.expectUrl({
+			to: "/receipts",
+			search: { ...search, sort: "date-asc" },
+		});
+		await awaitCacheKey("receipts.getPaged", {
+			input: {
+				cursor: DEFAULT_LIMIT,
+				limit: DEFAULT_LIMIT,
+				orderBy: "date-asc",
+				filters,
+			},
+		});
+		await filterButton.click();
+		await expect(sortToggleButton).toHaveText("Oldest first");
+		await expect(ownershipSelect).toHaveText("Owned by me");
+	});
+
 	test("Sort toggle refetches with reversed order", async ({
 		mockReceipts,
 		openReceiptsScreen,
@@ -240,6 +276,9 @@ test.describe("Sorting and filters", () => {
 			search: { filters: { ownedByMe: true } },
 		});
 		await expect(receiptPreview).toHaveCount(receipts.length);
+		await page.goBack();
+		await expect(searchReceiptsInput).toHaveValue(first.name);
+		await expect(receiptPreview).toHaveCount(1);
 	});
 
 	test("Search filters receipts by name", async ({
@@ -703,6 +742,32 @@ test.describe("Selection and removal", () => {
 });
 
 test.describe("Receipt preview", () => {
+	test("Narrow screens scroll the receipt header and totals together", async ({
+		page,
+		mockReceipts,
+		openReceiptsScreen,
+		receiptCheckbox,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await mockReceipts({
+			amount: 1,
+			generateReceiptBase: (opts) => ({
+				...defaultGenerateReceiptBase(opts),
+				currencyCode: "USD",
+			}),
+			generateReceiptItems: () => [],
+		});
+		await openReceiptsScreen({ awaitReceipts: 1 });
+		const total = page.getByText("$0.00", { exact: true });
+		const header = page.getByText("Sum", { exact: true });
+		await expect(receiptCheckbox).toBeInViewport();
+		await expect(header).not.toBeInViewport();
+		await page.getByTestId("receipt-table").hover();
+		await page.mouse.wheel(640, 0);
+		await expect(header).toBeInViewport({ ratio: 1 });
+		await expect(total).toBeInViewport({ ratio: 1 });
+	});
+
 	test("Preview and receipt sum the rounded line totals", async ({
 		page,
 		mockReceipts,

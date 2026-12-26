@@ -1,24 +1,23 @@
+import type React from "react";
+
 import { useTranslation } from "react-i18next";
 
 import { PageHeader } from "~app/components/page-header";
+import {
+	ErrorComponent,
+	suspendedFallback,
+} from "~app/components/suspense-wrapper";
 import { EmailVerificationCard } from "~app/features/email-verification/email-verification-card";
-import { getPathHooks } from "~app/hooks/navigation";
-import { useDefaultLimit } from "~app/hooks/use-default-limit";
 import { Icon } from "~components/icons";
 import { ButtonLink } from "~components/link";
 
 import { FilterButton } from "./filter-button";
-import { Receipts } from "./receipts";
+import { receiptColumns } from "./receipt-preview";
+import { Receipts, ReceiptsSkeleton } from "./receipts";
+import type { ReceiptsTable } from "./use-receipts-table";
+import { useReceiptsTable } from "./use-receipts-table";
 
-const { useQueryState, useDefaultedQueryState } = getPathHooks(
-	"/_protected/receipts/",
-);
-
-export const ReceiptsScreen = () => {
-	const sortState = useQueryState("sort");
-	const filtersState = useQueryState("filters");
-	const limitState = useDefaultedQueryState("limit", useDefaultLimit());
-	const offsetState = useQueryState("offset");
+const ReceiptsHeader: React.FC<{ table?: ReceiptsTable }> = ({ table }) => {
 	const { t } = useTranslation("receipts");
 	return (
 		<>
@@ -26,7 +25,7 @@ export const ReceiptsScreen = () => {
 				startContent={<Icon name="receipt" className="size-icon-xl" />}
 				aside={
 					<>
-						<FilterButton filtersState={filtersState} sortState={sortState} />
+						<FilterButton table={table} />
 						<ButtonLink
 							to="/receipts/add"
 							title={t("list.addButton")}
@@ -41,12 +40,28 @@ export const ReceiptsScreen = () => {
 				{t("list.header")}
 			</PageHeader>
 			<EmailVerificationCard />
-			<Receipts
-				filtersState={filtersState}
-				sort={sortState[0]}
-				limitState={limitState}
-				offsetState={offsetState}
-			/>
 		</>
 	);
 };
+
+export const ReceiptsScreen = suspendedFallback(
+	() => {
+		const { table, isPending } = useReceiptsTable(receiptColumns);
+		return (
+			<>
+				<ReceiptsHeader table={table} />
+				<Receipts table={table} isPending={isPending} />
+			</>
+		);
+	},
+	<>
+		<ReceiptsHeader />
+		<ReceiptsSkeleton />
+	</>,
+	(props) => (
+		<>
+			<ReceiptsHeader />
+			<ErrorComponent {...props} />
+		</>
+	),
+);
