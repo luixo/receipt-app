@@ -6,6 +6,8 @@ export type CurrencyCode = string & {
 	__flavor?: "currencyCode";
 };
 
+export const MONEY_DECIMALS = 2;
+
 export const formatCurrency = (
 	locale: Locale,
 	currencyCode: CurrencyCode,
@@ -14,8 +16,8 @@ export const formatCurrency = (
 	new Intl.NumberFormat(locale, {
 		style: "currency",
 		currency: currencyCode,
-		minimumFractionDigits: 2,
-		maximumFractionDigits: 2,
+		minimumFractionDigits: MONEY_DECIMALS,
+		maximumFractionDigits: MONEY_DECIMALS,
 	}).format(value);
 
 export const getCurrencySymbol = (

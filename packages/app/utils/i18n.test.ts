@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { createI18nContext, getValidatorMessageFactory } from "~app/utils/i18n";
 import {
 	emailSchema,
+	moneyInputSchema,
 	passwordSchema,
 	peerNameSchema,
 	priceSchema,
@@ -52,6 +53,14 @@ test.describe("Zod validation", () => {
 				priceSchema.safeParse(0.001, { error: validatorMessageRu }).error
 					?.issues[0]?.message,
 			).toBe("Цена: не более 2 знаков после запятой");
+		});
+
+		test("localized money input", () => {
+			expect(
+				moneyInputSchema("price").safeParse("0.001", {
+					error: validatorMessageRu,
+				}).error?.issues[0]?.message,
+			).toBe("Цена: введите корректную сумму, не более 2 знаков после запятой");
 		});
 	});
 

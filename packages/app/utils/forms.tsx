@@ -7,6 +7,7 @@ import {
 	useStore,
 } from "@tanstack/react-form";
 
+import { MoneyInput } from "~app/components/app/money-input";
 import { Form as RawForm } from "~components/form";
 import { Input } from "~components/input";
 import { NumberInput } from "~components/number-input";
@@ -28,6 +29,7 @@ const Form: React.FC<React.ComponentProps<typeof RawForm>> = ({
 export const { useAppForm } = createFormHook({
 	fieldComponents: {
 		TextField: Input,
+		MoneyField: MoneyInput,
 		NumberField: NumberInput,
 	},
 	formComponents: {

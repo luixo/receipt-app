@@ -46,6 +46,7 @@
 		"maxLength": "Maximum length for {{target}} is {{amount}}",
 		"invalidEmail": "Invalid email address",
 		"maxDecimals": "{{target}} should have at maximum {{decimals}} decimals",
+		"invalidMoney": "Enter a valid {{target}} with at most {{decimals}} decimal places",
 		"greaterThanZero": "{{target}} should be greater than 0",
 		"lessThan": "{{target}} should be less than {{maximum}}",
 		"nonZero": "{{target}} should be non-zero",

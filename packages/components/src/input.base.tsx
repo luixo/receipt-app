@@ -45,6 +45,7 @@ export type Props = {
 	mutation?: MutationsProp;
 	multiline?: boolean;
 	type?: React.ComponentProps<"input">["type"];
+	inputMode?: "decimal";
 	autoComplete?: "email" | "name" | "new-password" | "username";
 	continuousMutations?: boolean;
 	inputClassName?: string;
