@@ -36,12 +36,12 @@ export const options: UseContextedMutationOptions<
 						controller.update(
 							currDebt.currencyCode,
 							(sum) => sum - currDebt.amount,
-							(updatedSum) => () => updatedSum + currDebt.amount,
+							() => (sum) => sum + currDebt.amount,
 						),
 						controller.update(
 							newCurrencyCode,
 							(sum) => sum + newAmount,
-							(updatedSum) => () => updatedSum - newAmount,
+							() => (sum) => sum - newAmount,
 						),
 					),
 				getAllPeer: (controller) =>
@@ -50,13 +50,13 @@ export const options: UseContextedMutationOptions<
 							currDebt.peerId,
 							currDebt.currencyCode,
 							(sum) => sum - currDebt.amount,
-							(updatedSum) => () => updatedSum + currDebt.amount,
+							() => (sum) => sum + currDebt.amount,
 						),
 						controller.update(
 							currDebt.peerId,
 							newCurrencyCode,
 							(sum) => sum + newAmount,
-							(updatedSum) => () => updatedSum - newAmount,
+							() => (sum) => sum - newAmount,
 						),
 					),
 				getPeersPaged: (controller) => controller.update(currDebt.peerId),

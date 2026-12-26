@@ -88,9 +88,6 @@
 		},
 		"sendButton": "Send debts",
 		"otherButton": "Other",
-		"validation": {
-			"invalidAmounts": "{{amount}} debt(s) are invalid"
-		},
 		"defaultNoteFrom": "Converted from {{debts}}",
 		"defaultNoteTo": "Converted to {{debt}}"
 	},

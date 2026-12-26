@@ -156,7 +156,7 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 			);
 			await warning.hover();
 			await expect(page.getByRole("tooltip")).toHaveText(
-				`Our debt is currently "${debt.amount}", but it should be "${balance}" according to the receipt.`,
+				`Our debt is currently "${formatCurrency(localSettings.locale, debt.currencyCode, debt.amount)}", but it should be "${money(balance)}" according to the receipt.`,
 			);
 			await row.getByTestId("user-avatar").click();
 			await expect(

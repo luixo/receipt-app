@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import type { Debt } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import { localSettings } from "~tests/frontend/consts";
@@ -71,7 +72,7 @@ test.describe("Participant balance", () => {
 		const warning = row.getByTestId("participant-debt-warning");
 		await warning.hover();
 		await expect(page.getByRole("tooltip")).toHaveText(
-			`Our debt is currently "${debt.amount}", but it should be "${consumed - total / 2}" according to the receipt.`,
+			`Our debt is currently "${money(consumed)}", but it should be "${money(consumed - total / 2)}" according to the receipt.`,
 		);
 		const part = participantPayerPart(peer.name);
 		await snapshotQueries(
@@ -291,6 +292,15 @@ test.describe("Owner", () => {
 		{
 			name: "mismatched outgoing debt",
 			map: ourDesynced,
+			warning: true,
+			connected: false,
+		},
+		{
+			name: "matching amount in a different currency",
+			map: (debt: Debt) => ({
+				...debt,
+				currencyCode: debt.currencyCode === "USD" ? "EUR" : "USD",
+			}),
 			warning: true,
 			connected: false,
 		},

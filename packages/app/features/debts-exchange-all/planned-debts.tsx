@@ -1,10 +1,10 @@
-import React from "react";
+import type React from "react";
 
 import { useStore } from "@tanstack/react-form";
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { entries, unique } from "remeda";
+import { unique } from "remeda";
 import { z } from "zod";
 
 import { suspendedFallback } from "~app/components/suspense-wrapper";
@@ -28,44 +28,45 @@ import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
 import { round } from "~utils/math";
 
-const createFormSchema = (t: TFunction<"debts">) =>
-	z.record(
-		currencyCodeSchema,
-		z.record(currencyCodeSchema, currencyRateSchema).check((ctx) => {
-			const invalidAmounts = entries(ctx.value).filter(
-				([, sum]) => Number.isNaN(sum) || !Number.isFinite(sum) || sum === 0,
-			);
-			if (invalidAmounts.length !== 0) {
-				ctx.issues.push({
-					code: "custom",
-					input: invalidAmounts,
-					message: t("exchange.validation.invalidAmounts", {
-						amount: invalidAmounts
-							.map(([currencyCode]) => currencyCode)
-							.join(", "),
-					}),
-				});
-			}
-		}),
+type SourceDebt = { currencyCode: CurrencyCode; sum: number };
+
+const exchange = (sum: number, rate: number) => (rate ? round(sum / rate) : 0);
+
+const ratesSchema = z.record(
+	currencyCodeSchema,
+	z.record(currencyCodeSchema, currencyRateSchema),
+);
+type Form = z.infer<typeof ratesSchema>;
+
+const convertDebts = (
+	sourceDebts: SourceDebt[],
+	rates: Form[CurrencyCode] | undefined,
+) =>
+	sourceDebts.map(({ sum, currencyCode }) =>
+		exchange(sum, rates?.[currencyCode] ?? 0),
 	);
-type Form = z.infer<ReturnType<typeof createFormSchema>>;
+
+const createFormSchema = (sourceDebts: SourceDebt[], target: CurrencyCode) =>
+	// Individual conversions must be non-zero, even when they offset each other.
+	ratesSchema.refine((rates) =>
+		convertDebts(sourceDebts, rates[target]).every((amount) => amount !== 0),
+	);
 
 const getDebt = (
 	t: TFunction<"debts">,
 	currencyCode: CurrencyCode,
 	selectedCurrencyCode: CurrencyCode,
-	sourceDebts: { currencyCode: CurrencyCode; sum: number }[],
+	sourceDebts: SourceDebt[],
 	selectedRates: Record<CurrencyCode, number> | undefined,
 	locale: Locale,
 ) => {
 	if (currencyCode === selectedCurrencyCode) {
 		return {
-			amount: -round(
-				sourceDebts.reduce((acc, debt) => {
-					const selectedRate = selectedRates?.[debt.currencyCode] ?? 0;
-					const amount = selectedRate ? -round(debt.sum / selectedRate) : 0;
-					return acc + amount;
-				}, 0),
+			amount: round(
+				convertDebts(sourceDebts, selectedRates).reduce(
+					(sum, amount) => sum + amount,
+					0,
+				),
 			),
 			currencyCode,
 			note: t("exchange.defaultNoteFrom", {
@@ -86,14 +87,15 @@ const getDebt = (
 		);
 	}
 	const selectedRate = selectedRates?.[currencyCode] ?? 0;
-	const amount = selectedRate ? -round(matchedDebt.sum / selectedRate) : 0;
+	const amount = -exchange(matchedDebt.sum, selectedRate);
 	return {
 		amount: -matchedDebt.sum,
 		currencyCode,
 		note: t("exchange.defaultNoteTo", {
-			debt: amount
-				? formatCurrency(locale, selectedCurrencyCode, amount)
-				: getCurrencySymbol(locale, selectedCurrencyCode),
+			debt:
+				amount === 0
+					? getCurrencySymbol(locale, selectedCurrencyCode)
+					: formatCurrency(locale, selectedCurrencyCode, amount),
 		}),
 	};
 };
@@ -129,7 +131,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 						}),
 					];
 		const [rates] = useSuspenseQueries({ queries: rateQueries });
-		const formSchema = React.useMemo(() => createFormSchema(t), [t]);
+		const formSchema = createFormSchema(sourceDebts, selectedCurrencyCode);
 		const form = useAppForm({
 			defaultValues: {
 				[selectedCurrencyCode]: rates?.data ?? {},

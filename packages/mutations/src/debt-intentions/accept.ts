@@ -5,6 +5,7 @@ import {
 	updateRevert as updateRevertDebts,
 } from "../cache/debts";
 import type { UseContextedMutationOptions } from "../context";
+import { mergeUpdaterResults } from "../utils";
 
 export const options: UseContextedMutationOptions<
 	"debtIntentions.accept",
@@ -16,17 +17,34 @@ export const options: UseContextedMutationOptions<
 		() =>
 			updateRevertDebts(controllerContext, {
 				getAll: (controller) =>
-					controller.update(
-						intention.currencyCode,
-						(sum) => sum - (intention.current?.amount ?? 0) + intention.amount,
-						(snapshot) => () => snapshot,
+					mergeUpdaterResults(
+						intention.current &&
+							controller.update(
+								intention.current.currencyCode,
+								(sum) => sum - (intention.current?.amount ?? 0),
+								() => (sum) => sum + (intention.current?.amount ?? 0),
+							),
+						controller.update(
+							intention.currencyCode,
+							(sum) => sum + intention.amount,
+							() => (sum) => sum - intention.amount,
+						),
 					),
 				getAllPeer: (controller) =>
-					controller.update(
-						intention.peerId,
-						intention.currencyCode,
-						(sum) => sum - (intention.current?.amount ?? 0) + intention.amount,
-						(snapshot) => () => snapshot,
+					mergeUpdaterResults(
+						intention.current &&
+							controller.update(
+								intention.peerId,
+								intention.current.currencyCode,
+								(sum) => sum - (intention.current?.amount ?? 0),
+								() => (sum) => sum + (intention.current?.amount ?? 0),
+							),
+						controller.update(
+							intention.peerId,
+							intention.currencyCode,
+							(sum) => sum + intention.amount,
+							() => (sum) => sum - intention.amount,
+						),
 					),
 				getPeersPaged: (controller) => controller.update(intention.peerId),
 				getByPeerPaged: undefined,
