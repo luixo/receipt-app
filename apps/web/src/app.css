@@ -5,7 +5,7 @@
 
 @import "@heroui/styles";
 @import "../../../packages/app/global.css";
-@import "./yellow-shell.css";
+@import "./themes.css";
 @custom-variant dark (&:is(.dark *));
 
 html[data-density="compact"] {
