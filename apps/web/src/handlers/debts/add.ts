@@ -8,6 +8,7 @@ import { temporalSchemas } from "~utils/temporal";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { toMinor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import {
 	currencyCodeSchema,
@@ -117,11 +118,14 @@ const prepareDebts = async (
 			});
 		}
 		const local = {
-			...debt,
+			note: debt.note,
+			currencyCode: debt.currencyCode,
+			peerId: debt.peerId,
+			receiptId: debt.receiptId,
 			id: ctx.getUuid(),
 			ownerUserId: ctx.auth.userId,
 			timestamp: debt.timestamp ?? Temporal.Now.plainDateISO(),
-			amount: debt.amount.toString(),
+			amountMinor: toMinor(debt.amount),
 		};
 		const mirror =
 			peer.foreignUserId && peer.theirPeerId && !peer.manualAcceptDebts
@@ -129,7 +133,7 @@ const prepareDebts = async (
 						...local,
 						ownerUserId: peer.foreignUserId,
 						peerId: peer.theirPeerId,
-						amount: (-debt.amount).toString(),
+						amountMinor: -local.amountMinor,
 					}
 				: undefined;
 		return {
@@ -159,7 +163,7 @@ const insertDebts = async (
 				oc
 					.columns(["ownerUserId", "receiptId", "peerId"])
 					.doUpdateSet((eb) => ({
-						amount: eb.ref("excluded.amount"),
+						amountMinor: eb.ref("excluded.amountMinor"),
 						currencyCode: eb.ref("excluded.currencyCode"),
 						timestamp: eb.ref("excluded.timestamp"),
 					})),

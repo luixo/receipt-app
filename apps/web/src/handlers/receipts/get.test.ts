@@ -34,7 +34,7 @@ const getItems = (
 		.map((item) => ({
 			id: item.id,
 			name: item.name,
-			price: Number(item.price),
+			price: item.price,
 			quantity: Number(item.quantity),
 			createdAt: item.createdAt,
 			consumers: consumers

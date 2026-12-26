@@ -1,6 +1,13 @@
+import type { Kysely } from "kysely";
 import { sql } from "kysely";
 
-import type { Database } from "~db/database";
+import type { DB, Numeric } from "~db/types.gen";
+
+type Database = Kysely<
+	Omit<DB, "receiptItems"> & {
+		receiptItems: Omit<DB["receiptItems"], "priceMinor"> & { price: Numeric };
+	}
+>;
 
 const addFakeReceiptItems = async (db: Database) => {
 	await db

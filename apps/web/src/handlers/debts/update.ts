@@ -9,6 +9,7 @@ import { temporalSchemas } from "~utils/temporal";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { toMinor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import {
 	currencyCodeSchema,
@@ -46,9 +47,13 @@ const updateDebtSchema = z.strictObject({
 type DebtUpdateObject = Updateable<DB["debts"]>;
 
 const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
+	const amountMinor =
+		input.update.amount === undefined
+			? undefined
+			: toMinor(input.update.amount);
 	const setObject: DebtUpdateObject = omitBy(
 		{
-			amount: input.update.amount?.toString(),
+			amountMinor,
 			timestamp: input.update.timestamp,
 			note: input.update.note,
 			currencyCode: input.update.currencyCode,
@@ -60,10 +65,7 @@ const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
 		{
 			...setObject,
 			note: undefined,
-			amount:
-				input.update.amount === undefined
-					? undefined
-					: (-input.update.amount).toString(),
+			amountMinor: amountMinor === undefined ? undefined : -amountMinor,
 		},
 		(value) => value === undefined,
 	);
@@ -101,7 +103,7 @@ const fetchDebt = async (
 			"debts.updatedAt",
 			"debts.note",
 			"debts.currencyCode",
-			"debts.amount",
+			"debts.amountMinor",
 			"debts.timestamp",
 			"debts.receiptId",
 			"peers.connectedUserId as foreignUserId",
@@ -127,7 +129,7 @@ const updateDebt = (
 		if (!debt.manualAcceptDebts && debt.foreignUserId && debt.theirPeerId) {
 			const synced = {
 				currencyCode: debt.currencyCode,
-				amount: (-Number(debt.amount)).toString(),
+				amountMinor: -debt.amountMinor,
 				timestamp: debt.timestamp,
 				receiptId: debt.receiptId,
 				...reverseSetObject,

@@ -5,7 +5,7 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
   "added": {
     "debts": {
       "id:7d12f3b3-df37-437f-b3c7-ea2b605dc97f|ownerUserId:abe3f702-b036-4293-972b-f7c1a164d9cd": {
-        "amount": "82.5700",
+        "amountMinor": 8257n,
         "createdAt": "2020-01-01 00:00:00+00",
         "currencyCode": "XCD",
         "id": "7d12f3b3-df37-437f-b3c7-ea2b605dc97f",
@@ -17,7 +17,7 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
         "updatedAt": "2020-01-01 00:00:00+00",
       },
       "id:ff41c2ae-f6cd-42ef-a4b6-84eb43292461|ownerUserId:6cd26971-98bb-4120-808c-36555ab43ede": {
-        "amount": "-984.3000",
+        "amountMinor": -98430n,
         "createdAt": "2020-01-01 00:00:00+00",
         "currencyCode": "DJF",
         "id": "ff41c2ae-f6cd-42ef-a4b6-84eb43292461",
@@ -46,7 +46,7 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
   "added": {
     "debts": {
       "id:13990d75-a4bc-4362-b25e-584a75f1647d|ownerUserId:f0f4b79f-f569-41d9-95e6-8539b0e7f7da": {
-        "amount": "-343.5000",
+        "amountMinor": -34350n,
         "createdAt": "2020-01-01 00:00:00+00",
         "currencyCode": "AMD",
         "id": "13990d75-a4bc-4362-b25e-584a75f1647d",
@@ -88,7 +88,7 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
   "added": {
     "debts": {
       "id:5b9ec2be-0752-4699-926d-c16f8c873b2d|ownerUserId:7dbca6dd-b645-4440-a3b9-d316c23f99b7": {
-        "amount": "24.1600",
+        "amountMinor": 2416n,
         "createdAt": "2020-01-01 00:00:00+00",
         "currencyCode": "XAF",
         "id": "5b9ec2be-0752-4699-926d-c16f8c873b2d",

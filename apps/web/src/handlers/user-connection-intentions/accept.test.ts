@@ -21,17 +21,21 @@ import {
 } from "~tests/backend/utils/expect";
 import type { TestContext } from "~tests/backend/utils/test";
 import { test } from "~tests/backend/utils/test";
+import { toMinor } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./accept";
 
 type UserWithPeer = { id: UserId; foreignPeerId: PeerId };
 
-const revertDebt = (debt: InsertedDebt, otherUser: UserWithPeer) => ({
+const revertDebt = (
+	{ amount, ...debt }: InsertedDebt,
+	otherUser: UserWithPeer,
+) => ({
 	...debt,
 	ownerUserId: otherUser.id,
 	peerId: otherUser.foreignPeerId,
-	amount: (-debt.amount).toFixed(4),
+	amountMinor: -toMinor(amount),
 });
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));

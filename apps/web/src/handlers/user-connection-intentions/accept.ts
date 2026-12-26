@@ -118,7 +118,7 @@ export const procedure = authProcedure
 						.where("debts.peerId", "=", input.peerId)
 						.select([
 							"debts.id",
-							"debts.amount",
+							"debts.amountMinor",
 							"debts.currencyCode",
 							"debts.note",
 							"debts.receiptId",
@@ -133,7 +133,7 @@ export const procedure = authProcedure
 						.where("debts.peerId", "=", intention.peerId)
 						.select([
 							"debts.id",
-							"debts.amount",
+							"debts.amountMinor",
 							"debts.currencyCode",
 							"debts.note",
 							"debts.receiptId",
@@ -148,7 +148,7 @@ export const procedure = authProcedure
 				outboundDebts.map((debt) => ({
 					id: debt.id,
 					currencyCode: debt.currencyCode,
-					amount: debt.amount,
+					amountMinor: debt.amountMinor,
 					timestamp: debt.timestamp,
 					note: debt.note,
 					receiptId: debt.receiptId,
@@ -162,7 +162,7 @@ export const procedure = authProcedure
 				inboundDebts.map((debt) => ({
 					id: debt.id,
 					currencyCode: debt.currencyCode,
-					amount: debt.amount,
+					amountMinor: debt.amountMinor,
 					timestamp: debt.timestamp,
 					note: debt.note,
 					receiptId: debt.receiptId,

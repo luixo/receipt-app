@@ -13,6 +13,7 @@ import type {
 import type { BotLink, ReceiptRole } from "~db/types.gen";
 import type { TestContext } from "~tests/backend/utils/test";
 import { asFixedSizeArray } from "~utils/array";
+import { toMajor, toMinor } from "~web/handlers/money";
 
 export const assertDatabase = (ctx: TestContext) => {
 	assert(ctx.database, "This test required DB to exist");
@@ -292,6 +293,7 @@ type DebtData = {
 	id?: DebtId;
 	currencyCode?: CurrencyCode;
 	amount?: number;
+	amountMinor?: bigint;
 	timestamp?: Temporal.PlainDate;
 	createdAt?: Temporal.ZonedDateTime;
 	note?: string;
@@ -321,9 +323,13 @@ export const insertDebt = async (
 			ownerUserId,
 			peerId,
 			currencyCode: data.currencyCode || faker.finance.currencyCode(),
-			amount:
-				data.amount?.toString() ??
-				(faker.datatype.boolean() ? "" : "-") + faker.finance.amount(),
+			amountMinor:
+				data.amountMinor ??
+				toMinor(
+					data.amount ??
+						(faker.datatype.boolean() ? 1 : -1) *
+							Number(faker.finance.amount()),
+				),
 			timestamp: data.timestamp ?? Temporal.Now.plainDateISO(),
 			createdAt: data.createdAt ?? Temporal.Now.zonedDateTimeISO(),
 			note: data.note ?? faker.lorem.sentence(),
@@ -332,7 +338,7 @@ export const insertDebt = async (
 		.returning([
 			"id",
 			"currencyCode",
-			"amount",
+			"amountMinor as amount",
 			"timestamp",
 			"createdAt",
 			"note",
@@ -343,7 +349,7 @@ export const insertDebt = async (
 	return {
 		id,
 		currencyCode,
-		amount: Number(amount),
+		amount: toMajor(amount),
 		timestamp,
 		createdAt,
 		note,
@@ -467,7 +473,7 @@ export const insertReceipt = async (
 		.insertInto("receiptItems")
 		.values({
 			name: "",
-			price: "0",
+			priceMinor: 0n,
 			quantity: "0",
 			id: id as ReceiptItemId,
 			receiptId: id,
@@ -568,18 +574,18 @@ export const insertReceiptItem = async (
 			name:
 				data.name ??
 				`${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
-			price: (
+			priceMinor: toMinor(
 				data.price ??
-				faker.number.float({ min: 1, max: 10_000, multipleOf: 0.01 })
-			).toString(),
+					faker.number.float({ min: 1, max: 10_000, multipleOf: 0.01 }),
+			),
 			quantity: (
 				data.quantity ?? faker.number.int({ min: 1, max: 5 })
 			).toString(),
 			createdAt: data.createdAt ?? Temporal.Now.zonedDateTimeISO(),
 		})
-		.returning(["id", "name", "price", "quantity", "createdAt"])
+		.returning(["id", "name", "priceMinor as price", "quantity", "createdAt"])
 		.executeTakeFirstOrThrow();
-	return { id, name, price, quantity, createdAt };
+	return { id, name, price: toMajor(price), quantity, createdAt };
 };
 
 type ReceiptItemConsumerData = {

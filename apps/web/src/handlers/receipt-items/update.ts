@@ -8,6 +8,7 @@ import {
 	receiptItemNameSchema,
 } from "~app/utils/validation";
 import type { DB } from "~db/types.gen";
+import { toMinor } from "~web/handlers/money";
 import { getAccessRole } from "~web/handlers/receipts/utils";
 import { authProcedure } from "~web/handlers/trpc";
 import { receiptItemIdSchema } from "~web/handlers/validation";
@@ -80,7 +81,7 @@ export const procedure = authProcedure
 				setObject = { name: input.update.name };
 				break;
 			case "price":
-				setObject = { price: input.update.price.toString() };
+				setObject = { priceMinor: toMinor(input.update.price) };
 				break;
 			case "quantity":
 				setObject = { quantity: input.update.quantity.toString() };

@@ -2,6 +2,7 @@ import type { Selectable } from "kysely";
 
 import type { DB } from "~db/types.gen";
 import type { MappedNullableObject } from "~utils/types";
+import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 
 export const procedure = authProcedure
@@ -44,7 +45,11 @@ export const procedure = authProcedure
 					eb("selfDebts.id", "is", null),
 					eb
 						.or([
-							eb("selfDebts.amount", "<>", eb.neg(eb.ref("theirDebts.amount"))),
+							eb(
+								"selfDebts.amountMinor",
+								"<>",
+								eb.neg(eb.ref("theirDebts.amountMinor")),
+							),
 							eb(
 								"selfDebts.currencyCode",
 								"<>",
@@ -62,12 +67,12 @@ export const procedure = authProcedure
 				"theirDebts.ownerUserId",
 				"theirDebts.timestamp",
 				"theirDebts.updatedAt",
-				"theirDebts.amount",
+				"theirDebts.amountMinor",
 				"theirDebts.currencyCode",
 				"theirDebts.receiptId",
 				"peersMine.id as peerId",
 				(eb) => eb.fn.coalesce("selfDebts.note", "theirDebts.note").as("note"),
-				"selfDebts.amount as selfAmount",
+				"selfDebts.amountMinor as selfAmount",
 				"selfDebts.timestamp as selfTimestamp",
 				"selfDebts.currencyCode as selfCurrencyCode",
 			])
@@ -77,7 +82,7 @@ export const procedure = authProcedure
 				MappedNullableObject<
 					Selectable<DB["debts"]>,
 					{
-						selfAmount: "amount";
+						selfAmount: "amountMinor";
 						selfTimestamp: "timestamp";
 						selfCurrencyCode: "currencyCode";
 					}
@@ -88,21 +93,21 @@ export const procedure = authProcedure
 			items: debts.map((debt) => ({
 				id: debt.id,
 				peerId: debt.peerId,
-				amount: -Number(debt.amount),
+				amount: toMajor(-debt.amountMinor),
 				currencyCode: debt.currencyCode,
 				updatedAt: debt.updatedAt,
 				timestamp: debt.timestamp,
 				note: debt.note,
 				...(debt.receiptId ? { receiptId: debt.receiptId } : {}),
-				...(debt.selfAmount
-					? {
+				...(debt.selfAmount === null
+					? {}
+					: {
 							current: {
-								amount: Number(debt.selfAmount),
+								amount: toMajor(debt.selfAmount),
 								timestamp: debt.selfTimestamp,
 								currencyCode: debt.selfCurrencyCode,
 							},
-						}
-					: {}),
+						}),
 			})),
 		};
 	});
