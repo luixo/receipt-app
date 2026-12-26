@@ -25,7 +25,7 @@ export const getValidDebt = (peerId: PeerId = faker.string.uuid()) => ({
 });
 
 export const syncedProps = [
-	"amount",
+	"amountMinor",
 	"currencyCode",
 	"id",
 	"receiptId",

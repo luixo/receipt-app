@@ -3,6 +3,7 @@ import {
 	priceSchemaDecimal,
 	quantitySchemaDecimal,
 } from "~app/utils/validation";
+import { bigIntToNumber, numberToBigInt, roundedRatio } from "~utils/bigint";
 
 type Line = { price: number; quantity: number };
 const subunitsPerUnit = 10 ** debtAmountSchemaDecimal;
@@ -13,16 +14,16 @@ export const getReceiptItemSubunits = (
 	{ price, quantity }: Line,
 	subunits = subunitsPerUnit,
 ) => {
-	const priceUnits = BigInt(price.toFixed(priceSchemaDecimal).replace(".", ""));
-	const quantityUnits = BigInt(
-		Math.round(quantity * 10 ** quantitySchemaDecimal),
-	);
-	return (priceUnits * quantityUnits * BigInt(subunits) + scale / 2n) / scale;
+	const priceUnits = numberToBigInt(price, priceSchemaDecimal);
+	const quantityUnits = numberToBigInt(quantity, quantitySchemaDecimal);
+	return roundedRatio(priceUnits * quantityUnits * BigInt(subunits), scale);
 };
 
 export const getReceiptItemTotal = (item: Line) =>
-	Number(getReceiptItemSubunits(item)) / subunitsPerUnit;
+	bigIntToNumber(getReceiptItemSubunits(item), debtAmountSchemaDecimal);
 
 export const getReceiptTotal = (items: Line[]) =>
-	Number(items.reduce((sum, item) => sum + getReceiptItemSubunits(item), 0n)) /
-	subunitsPerUnit;
+	bigIntToNumber(
+		items.reduce((sum, item) => sum + getReceiptItemSubunits(item), 0n),
+		debtAmountSchemaDecimal,
+	);

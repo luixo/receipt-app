@@ -168,7 +168,7 @@ const updateDescribes = (getData: GetData) => {
 
 			expect(pickedSelfDebt).toStrictEqual<typeof pickedSelfDebt>({
 				...pickedForeignDebt,
-				amount: (-Number(pickedForeignDebt.amount)).toFixed(4),
+				amountMinor: -pickedForeignDebt.amountMinor,
 			});
 		}
 	});

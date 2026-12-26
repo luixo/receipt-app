@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 
+import { MONEY_DECIMALS } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { VALID_LOCALES, getValidLocale } from "~app/utils/locale";
+import { parseMinor } from "~app/utils/money-input";
 import type { PeerId, UserId } from "~db/ids";
 
 const constrainLength = (
@@ -131,7 +133,28 @@ const createNumberSchema = ({
 	return schema;
 };
 
-export const priceSchemaDecimal = 2;
+export const moneyInputSchema = (
+	target: "price" | "debtAmount",
+	signed = false,
+) =>
+	z.string().transform((text, ctx) => {
+		const value = parseMinor(text);
+		if (value !== undefined && (signed || value > 0n)) {
+			return value;
+		}
+		ctx.addIssue({
+			code: "custom",
+			params: {
+				i18nKey:
+					value === 0n ? "validation.nonZero" : "validation.invalidMoney",
+				target: `validation.fields.${target}`,
+				decimals: MONEY_DECIMALS,
+			},
+		});
+		return z.NEVER;
+	});
+
+export const priceSchemaDecimal = MONEY_DECIMALS;
 export const priceSchema = createNumberSchema({
 	name: "validation.fields.price",
 	decimals: priceSchemaDecimal,
@@ -158,7 +181,7 @@ export const partSchema = createNumberSchema({
 		value: 10 ** 9,
 	},
 });
-export const debtAmountSchemaDecimal = 2;
+export const debtAmountSchemaDecimal = MONEY_DECIMALS;
 export const debtAmountSchema = createNumberSchema({
 	name: "validation.fields.debtAmount",
 	onlyPositive: false,

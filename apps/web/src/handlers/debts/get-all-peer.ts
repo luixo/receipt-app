@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { CurrencyCode } from "~app/utils/currency";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import { peerIdSchema } from "~web/handlers/validation";
 
@@ -28,7 +29,7 @@ const getData = async (ctx: AuthorizedContext, inputs: readonly Input[]) => {
 			.select([
 				"debts.peerId",
 				"debts.currencyCode",
-				(eb) => eb.fn.sum<string>("debts.amount").as("sum"),
+				(eb) => eb.fn.sum<string>("debts.amountMinor").as("sum"),
 			])
 			.orderBy("debts.currencyCode")
 			.groupBy(["debts.currencyCode", "debts.peerId"])
@@ -63,7 +64,7 @@ const queueGetAllPeer = queueCallFactory<
 		return {
 			items: filteredDebts.map(({ currencyCode, sum }) => ({
 				currencyCode,
-				sum: Number(sum),
+				sum: toMajor(sum),
 			})),
 		};
 	});

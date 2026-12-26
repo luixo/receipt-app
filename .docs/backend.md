@@ -28,6 +28,14 @@ See `@.docs/be-test.md` for details.
 - All primary keys are generated in the application layer via `ctx.getUuid()` — the DB never generates UUIDs. Cast to the appropriate flavored type: `const id: ReceiptId = ctx.getUuid()`.
 - IDs are nominal via `string & { __flavor?: "<table>" }` in `packages/db/src/ids.ts`. Zod schemas brand them via `.transform<XId>(flavored)`. New tables require a new entry in `ids.ts` and a corresponding schema in `validation.ts`.
 
+## Money
+
+Store receipt prices and signed debts in `priceMinor` and `amountMinor` (`bigint`). All currencies use hundredths: `1234n` means 12.34. Changing the currency leaves the integer unchanged.
+
+Until the client migration, tRPC `price`, `amount` and `sum` remain decimal numbers with the existing precision limits. Use `toMinor` on validated inputs and `toMajor` on responses only. Mirror debts and sum balances in minor units. PostgreSQL `SUM(bigint)` returns `numeric` as text. Cast bigint columns to `text` inside SQL JSON aggregates to preserve precision.
+
+Run migration 0046 with writes paused and deploy the new server before resuming writes. It rejects fractional hundredths and multiplies legacy values by 100. Rollback requires amounts that still fit `numeric(19,4)`.
+
 ## Temporal types
 
 All timestamp columns deserialize to `Temporal` types (`ZonedDateTime`, `PlainDate`, etc.) via a Kysely plugin. Never pass a JS `Date` to a query; use `~utils/date` helpers (`getNow`, `subtract`, etc.). Input schemas for dates use `temporalSchemas.*`.

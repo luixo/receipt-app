@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { DebtId } from "~db/ids";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import { debtIdSchema } from "~web/handlers/validation";
 
@@ -16,7 +17,7 @@ const fetchDebts = async ({ database }: AuthorizedContext, ids: DebtId[]) =>
 		.select([
 			"debts.id",
 			"debts.ownerUserId",
-			"debts.amount",
+			"debts.amountMinor",
 			"debts.currencyCode",
 			"debts.note",
 			"debts.timestamp",
@@ -32,7 +33,7 @@ const mapDebt = (debt: Awaited<ReturnType<typeof fetchDebts>>[number]) => ({
 	peerId: debt.peerId,
 	receiptId: debt.receiptId || undefined,
 	note: debt.note,
-	amount: Number(debt.amount),
+	amount: toMajor(debt.amountMinor),
 	currencyCode: debt.currencyCode,
 	timestamp: debt.timestamp,
 	updatedAt: debt.updatedAt,

@@ -87,6 +87,7 @@ export const Input: React.FC<Props> = ({
 	onFocus,
 	autoCapitalize,
 	autoComplete,
+	inputMode,
 	isDisabled: disabledProp,
 	isInvalid,
 	...props
@@ -129,6 +130,7 @@ export const Input: React.FC<Props> = ({
 		autoFocus,
 		autoCapitalize,
 		autoComplete,
+		inputMode,
 		onBlur,
 		onFocus,
 		"aria-label": props["aria-label"] ?? (hideLabel ? label : undefined),

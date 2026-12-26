@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { DebtId, PeerId, ReceiptId, UserId } from "~db/ids";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { toMajor } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import { receiptIdSchema } from "~web/handlers/validation";
 
@@ -52,7 +53,7 @@ const fetchReceipts = async (
 					.select((ebb) => [
 						"receiptItems.id",
 						"receiptItems.name",
-						"receiptItems.price",
+						ebb.cast<string>("receiptItems.priceMinor", "text").as("price"),
 						"receiptItems.quantity",
 						"receiptItems.createdAt",
 						jsonArrayFrom(
@@ -197,7 +198,7 @@ const mapReceipt = (
 		...receiptRest,
 		items: regularItems.map((item) => ({
 			...item,
-			price: Number(item.price),
+			price: toMajor(item.price),
 			quantity: Number(item.quantity),
 			payers: item.payers.map(({ part, ...payer }) => ({
 				...payer,

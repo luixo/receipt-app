@@ -31,7 +31,7 @@ exports[`receiptItems.update > functionality > update price > foreign 1`] = `
   "updated": {
     "receiptItems": {
       "id:92190998-0b5f-4424-99ed-35892271544c": {
-        "price": "166.6500",
+        "priceMinor": 16665n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -44,7 +44,7 @@ exports[`receiptItems.update > functionality > update price > own 1`] = `
   "updated": {
     "receiptItems": {
       "id:4fbfa846-5616-44f4-ada1-73e3d14c5bf9": {
-        "price": "943.8000",
+        "priceMinor": 94380n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },

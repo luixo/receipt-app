@@ -38,7 +38,7 @@ const fetchIntentions = (ctx: AuthorizedContext, inputs: readonly Input[]) =>
 			"theirDebts.id",
 			"theirDebts.ownerUserId",
 			"theirDebts.updatedAt",
-			"theirDebts.amount",
+			"theirDebts.amountMinor",
 			"theirDebts.note",
 			"theirDebts.timestamp",
 			"theirDebts.currencyCode",
@@ -55,7 +55,7 @@ const acceptUpdatedIntentions = async (
 	ownerUserId: UserId,
 	intentions: Pick<
 		FetchedIntention,
-		"id" | "amount" | "currencyCode" | "selfId" | "timestamp"
+		"id" | "amountMinor" | "currencyCode" | "selfId" | "timestamp"
 	>[],
 ) => {
 	const updatedIntentions = intentions.filter((intention) => intention.selfId);
@@ -68,7 +68,7 @@ const acceptUpdatedIntentions = async (
 				const { id, updatedAt } = await tx
 					.updateTable("debts")
 					.set({
-						amount: (Number(intentionToUpdate.amount) * -1).toString(),
+						amountMinor: -intentionToUpdate.amountMinor,
 						currencyCode: intentionToUpdate.currencyCode,
 						timestamp: intentionToUpdate.timestamp,
 					})
@@ -98,7 +98,7 @@ export const acceptNewIntentions = async (
 		| "selfId"
 		| "foreignPeerId"
 		| "currencyCode"
-		| "amount"
+		| "amountMinor"
 		| "timestamp"
 		| "note"
 		| "receiptId"
@@ -116,7 +116,7 @@ export const acceptNewIntentions = async (
 				ownerUserId,
 				peerId: intention.foreignPeerId,
 				currencyCode: intention.currencyCode,
-				amount: (Number(intention.amount) * -1).toString(),
+				amountMinor: -intention.amountMinor,
 				timestamp: intention.timestamp,
 				note: intention.note,
 				receiptId: intention.receiptId,

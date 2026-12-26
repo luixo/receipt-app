@@ -11,6 +11,7 @@ import type { ReceiptItemId } from "~db/ids";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { toMinor } from "~web/handlers/money";
 import { getReceiptsWithAccess } from "~web/handlers/receipts/utils";
 import { authProcedure } from "~web/handlers/trpc";
 import { receiptIdSchema, roleSchema } from "~web/handlers/validation";
@@ -70,7 +71,7 @@ const getItemsOrErrors = (
 		return {
 			id,
 			name: item.name,
-			price: item.price.toString(),
+			priceMinor: toMinor(item.price),
 			quantity: item.quantity.toString(),
 			receiptId: item.receiptId,
 		};
