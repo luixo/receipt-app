@@ -8,7 +8,10 @@ import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
-import { generateCurrencyCode } from "~tests/frontend/generators/utils";
+import {
+	generateCurrencyCode,
+	generateCurrencyCodes,
+} from "~tests/frontend/generators/utils";
 
 import { test as debtsGroupFixture } from "./debts-group.utils";
 
@@ -103,7 +106,7 @@ test("All resolved debts shows the resolved message", async ({
 			defaultGenerateDebts({ ...opts, amount: 2, peerId }).map(
 				(debt, index) => ({
 					...debt,
-					amount: index === 0 ? 100 : -100,
+					amount: index === 0 ? 10_000n : -10_000n,
 					currencyCode,
 				}),
 			),
@@ -113,41 +116,30 @@ test("All resolved debts shows the resolved message", async ({
 	await expect(debtsGroup).toHaveText("All debts are resolved!");
 });
 
-test("Rounding", async ({
+test("Displays hundredths for each currency", async ({
+	faker,
 	mockDebts,
 	openPeerDebtsScreen,
 	debtsGroupElement,
 }) => {
+	const [first, second] = generateCurrencyCodes(faker, 2);
+	assert.ok(first && second);
 	const {
 		peers: [firstPeer],
 	} = await mockDebts({
 		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
-		generateDebts: (opts) => {
-			const [debt] = defaultGenerateDebts(opts);
-			assert.ok(debt);
-			return [
-				{
-					...debt,
-					id: `${debt.id.slice(0, -1)}a`,
-					currencyCode: "USD",
-					amount: 1.234,
-				},
-				{
-					...debt,
-					id: `${debt.id.slice(0, -1)}b`,
-					currencyCode: "EUR",
-					amount: 1.235,
-				},
-			];
-		},
+		generateDebts: (opts) =>
+			defaultGenerateDebts({ ...opts, amount: 2 }).map((debt, index) => ({
+				...debt,
+				currencyCode: index === 0 ? first : second,
+				amount: index === 0 ? 123n : 124n,
+			})),
 	});
 	assert.ok(firstPeer);
 	await openPeerDebtsScreen(firstPeer.id, { awaitDebts: 2 });
 
-	await expect(debtsGroupElement.first()).toHaveText(
-		formatCurrency(localSettings.locale, "USD", 1.23),
-	);
-	await expect(debtsGroupElement.last()).toHaveText(
-		formatCurrency(localSettings.locale, "EUR", 1.24),
-	);
+	await expect(debtsGroupElement).toHaveText([
+		formatCurrency(localSettings.locale, first, 123n),
+		formatCurrency(localSettings.locale, second, 124n),
+	]);
 });

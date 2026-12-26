@@ -14,7 +14,7 @@
 						"note": "Transferred to Roland Renner DVM",
 						"currencyCode": "MUR",
 						"peerId": "0719fb29-1de7-4b57-b688-a71b623c75f9",
-						"amount": -10,
+						"amount": "-1000n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -32,7 +32,7 @@
 						"note": "Transferred from Jayson Rogahn",
 						"currencyCode": "MUR",
 						"peerId": "9de6af24-a7f1-423c-9d45-29d127384942",
-						"amount": 10,
+						"amount": "1000n",
 						"timestamp": "2019-12-31"
 					}
 				}

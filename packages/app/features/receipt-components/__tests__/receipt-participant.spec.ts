@@ -52,8 +52,12 @@ test.describe("Participant balance", () => {
 		const consumed =
 			(total * payment.peerPart) / (payment.peerPart + payment.ownerPart);
 		const money = (value: number) =>
-			formatCurrency(localSettings.locale, receipt.currencyCode, value);
-		expect(debt.amount).toBe(consumed);
+			formatCurrency(
+				localSettings.locale,
+				receipt.currencyCode,
+				BigInt(value * 100),
+			);
+		expect(debt.amount).toBe(BigInt(consumed * 100));
 		api.mockFirst("receiptItemConsumers.add", {
 			createdAt: Temporal.Now.zonedDateTimeISO(),
 		});
@@ -418,7 +422,7 @@ test.describe("Guest", () => {
 					.slice(0, 1)
 					.map((item) => ({
 						...item,
-						price: 12,
+						price: 1200n,
 						quantity: 1,
 						consumers: item.consumers.map((consumer) => ({
 							...consumer,
@@ -456,7 +460,7 @@ test.describe("Guest", () => {
 		openParticipantsPicker,
 		participantRows,
 	}) => {
-		let guestBalance: number | undefined = undefined;
+		let guestBalance: bigint | undefined = undefined;
 		const { receipt, selfPeerId, receiptDebts } = await mockReceipt({
 			generateReceiptParticipants: ({ selfPeerId: self, peers: allPeers }) => {
 				const [owner, ...rest] = allPeers;
@@ -488,12 +492,10 @@ test.describe("Guest", () => {
 					opts.receiptItemsWithConsumers,
 					opts.participants,
 					opts.receiptPayers,
-					opts.fromUnitToSubunit,
-					opts.fromSubunitToUnit,
 				);
 				const selfSum = sums.find(({ peerId }) => peerId === opts.selfPeerId);
 				assert.ok(selfSum);
-				assert.ok(selfSum.balance !== 0);
+				assert.ok(selfSum.balance !== 0n);
 				guestBalance = selfSum.balance;
 				return [
 					{

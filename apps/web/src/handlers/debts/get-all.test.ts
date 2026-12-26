@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { fromEntries, mapValues } from "remeda";
+import { fromEntries } from "remeda";
 import { describe, expect } from "vitest";
 
 import type { CurrencyCode } from "~app/utils/currency";
@@ -12,13 +12,15 @@ import {
 } from "~tests/backend/utils/data";
 import { expectUnauthorizedError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { round } from "~utils/math";
+import { MAX_BIGINT } from "~utils/bigint";
 import { t } from "~web/handlers/trpc";
+import { getRandomCurrencyCode } from "~web/handlers/utils.test";
 
 import { procedure } from "./get-all";
 
 const getAmount = () =>
-	Number(faker.finance.amount()) * (faker.datatype.boolean() ? 1 : -1);
+	BigInt(faker.finance.amount().replace(".", "")) *
+	(faker.datatype.boolean() ? 1n : -1n);
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));
 
@@ -28,6 +30,21 @@ describe("debts.getAll", () => {
 	});
 
 	describe("functionality", () => {
+		test("aggregate amounts can exceed the range of one debt", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			const { id } = await insertPeer(ctx, userId);
+			const currencyCode = getRandomCurrencyCode();
+			for (const amount of [MAX_BIGINT, 2n]) {
+				await insertDebt(ctx, userId, id, { currencyCode, amount });
+			}
+			const caller = createCaller(createAuthContext(ctx, sessionId));
+			await expect(caller.procedure()).resolves.toStrictEqual({
+				items: [{ currencyCode, sum: MAX_BIGINT + 2n }],
+			});
+		});
+
 		test("empty list", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
 
@@ -85,17 +102,14 @@ describe("debts.getAll", () => {
 				result.items.map(({ currencyCode, sum }) => [currencyCode, sum]),
 			);
 
-			const expectedDebts = mapValues(
-				[...firstPeerDebts, ...secondPeerDebts].reduce<
-					Record<CurrencyCode, number>
-				>(
-					(acc, { currencyCode, amount }) => ({
-						...acc,
-						[currencyCode]: (acc[currencyCode] ?? 0) + amount,
-					}),
-					{},
-				),
-				(sum) => round(sum),
+			const expectedDebts = [...firstPeerDebts, ...secondPeerDebts].reduce<
+				Record<CurrencyCode, bigint>
+			>(
+				(acc, { currencyCode, amount }) => ({
+					...acc,
+					[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
+				}),
+				{},
 			);
 
 			expect(resultEntries).toStrictEqual<typeof resultEntries>(expectedDebts);
@@ -121,7 +135,7 @@ describe("debts.getAll", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0,
+						sum: 0n,
 					},
 				],
 			});
@@ -138,7 +152,7 @@ describe("debts.getAll", () => {
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: -2 * amount,
+				amount: -2n * amount,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
@@ -159,11 +173,11 @@ describe("debts.getAll", () => {
 
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.1,
+				amount: 10n,
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.2,
+				amount: 20n,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
@@ -172,7 +186,7 @@ describe("debts.getAll", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0.3,
+						sum: 30n,
 					},
 				],
 			});

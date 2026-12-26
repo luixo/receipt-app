@@ -9,7 +9,7 @@
 					"timestamp": "2019-12-31",
 					"note": "atrocitas viridis aveho in",
 					"receiptId": "<undefined>",
-					"amount": 7241.37,
+					"amount": "724137n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "37aac640-c23d-46bf-8ee1-b3462e212e4b"
@@ -31,7 +31,7 @@
 					"timestamp": "2019-12-30",
 					"note": "aro cur usque articulus",
 					"receiptId": "<undefined>",
-					"amount": 1581.38,
+					"amount": "158138n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "37aac640-c23d-46bf-8ee1-b3462e212e4b"
@@ -53,7 +53,7 @@
 					"timestamp": "2019-12-04",
 					"note": "bene cernuus pecus curso",
 					"receiptId": "<undefined>",
-					"amount": 6523.22,
+					"amount": "652322n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "37aac640-c23d-46bf-8ee1-b3462e212e4b"

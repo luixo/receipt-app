@@ -6,7 +6,7 @@ import { localSettings } from "~tests/frontend/consts";
 export const formatBrowserCurrency = (
 	page: Page,
 	currencyCode: CurrencyCode,
-	amount: number,
+	amount: bigint,
 ) =>
 	page.evaluate(
 		({ locale, currency, value }) =>
@@ -15,6 +15,10 @@ export const formatBrowserCurrency = (
 				currency,
 				minimumFractionDigits: 2,
 				maximumFractionDigits: 2,
-			}).format(value),
-		{ locale: localSettings.locale, currency: currencyCode, value: amount },
+			}).format(value as `${number}`),
+		{
+			locale: localSettings.locale,
+			currency: currencyCode,
+			value: `${amount}e-2`,
+		},
 	);

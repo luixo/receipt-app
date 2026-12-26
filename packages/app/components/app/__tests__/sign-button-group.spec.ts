@@ -3,6 +3,7 @@ import { mergeTests } from "@playwright/test";
 import { test as debtTest } from "~app/features/debt/__tests__/utils";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { absBigInt } from "~utils/bigint";
 import { wait } from "~utils/promise";
 
 import { test as signButtonGroupFixture } from "./sign-button-group.utils";
@@ -21,7 +22,7 @@ test("Clicking the button", async ({
 		generateDebts: (opts) =>
 			defaultGenerateDebts(opts).map((generatedDebt) => ({
 				...generatedDebt,
-				amount: Math.abs(generatedDebt.amount),
+				amount: absBigInt(generatedDebt.amount),
 			})),
 	});
 	await openDebtScreen(debt.id);
@@ -56,7 +57,7 @@ test("Loading state", async ({
 		generateDebts: (opts) =>
 			defaultGenerateDebts(opts).map((generatedDebt) => ({
 				...generatedDebt,
-				amount: Math.abs(generatedDebt.amount),
+				amount: absBigInt(generatedDebt.amount),
 			})),
 	});
 	await openDebtScreen(debt.id);

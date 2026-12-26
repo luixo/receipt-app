@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
 import { formatCurrency } from "~app/utils/currency";
+import { getItemTotal } from "~app/utils/receipt-item";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
@@ -17,7 +18,7 @@ test.describe("Editable item", () => {
 				formatCurrency(
 					localSettings.locale,
 					receipt.currencyCode,
-					item.price * item.quantity,
+					getItemTotal(item),
 				),
 			),
 		).toBeVisible();

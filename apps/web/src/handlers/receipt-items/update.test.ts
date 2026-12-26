@@ -224,7 +224,7 @@ describe("receiptItems.update", () => {
 		describe("update price", () => {
 			runTests(() => ({
 				type: "price",
-				price: Number(faker.finance.amount()),
+				price: BigInt(faker.finance.amount().replace(".", "")),
 			}));
 		});
 

@@ -21,8 +21,8 @@ describe("Accepting debt intentions", () => {
 			updatedAt: Temporal.Now.zonedDateTimeISO(),
 			note: "",
 			currencyCode: "EUR",
-			amount: 12,
-			current: { currencyCode: "USD", amount: 10, timestamp },
+			amount: 1200n,
+			current: { currencyCode: "USD", amount: 1000n, timestamp },
 		};
 		const keys = [
 			trpc.debts.getAll.queryKey(),
@@ -30,7 +30,7 @@ describe("Accepting debt intentions", () => {
 		];
 		for (const key of keys) {
 			queryClient.setQueryData(key, {
-				items: [{ currencyCode: "USD", sum: 15 }],
+				items: [{ currencyCode: "USD", sum: 1500n }],
 			});
 		}
 		const mutation = await options.onMutate?.(
@@ -42,21 +42,21 @@ describe("Accepting debt intentions", () => {
 		);
 		for (const key of keys) {
 			expect(queryClient.getQueryData(key)?.items).toStrictEqual([
-				{ currencyCode: "USD", sum: 5 },
-				{ currencyCode: "EUR", sum: 12 },
+				{ currencyCode: "USD", sum: 500n },
+				{ currencyCode: "EUR", sum: 1200n },
 			]);
 			queryClient.setQueryData(key, {
 				items: [
-					{ currencyCode: "USD", sum: 6 },
-					{ currencyCode: "EUR", sum: 13 },
+					{ currencyCode: "USD", sum: 600n },
+					{ currencyCode: "EUR", sum: 1300n },
 				],
 			});
 		}
 		mutation?.revertFn?.();
 		for (const key of keys) {
 			expect(queryClient.getQueryData(key)?.items).toStrictEqual([
-				{ currencyCode: "USD", sum: 16 },
-				{ currencyCode: "EUR", sum: 1 },
+				{ currencyCode: "USD", sum: 1600n },
+				{ currencyCode: "EUR", sum: 100n },
 			]);
 		}
 	});

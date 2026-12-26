@@ -49,10 +49,10 @@ const insertDebts = async (
 	const nonResolvedDebts = await Promise.all([
 		insertDebt(ctx, userId, peerId, {
 			currencyCode: "USD",
-			amount: 100,
+			amount: 10_000n,
 		}),
-		insertDebt(ctx, userId, peerId, { currencyCode: "USD", amount: 50 }),
-		insertDebt(ctx, userId, peerId, { currencyCode: "EUR", amount: 25 }),
+		insertDebt(ctx, userId, peerId, { currencyCode: "USD", amount: 5000n }),
+		insertDebt(ctx, userId, peerId, { currencyCode: "EUR", amount: 2500n }),
 	]);
 
 	// Create debts that resolve to zero (should be excluded by default)
@@ -270,7 +270,7 @@ describe("debts.getByPeerPaged", () => {
 						ahead: "their",
 						fn: (originalDebt) => ({
 							...originalDebt,
-							amount: originalDebt.amount + 1,
+							amount: originalDebt.amount + 100n,
 						}),
 					},
 				),
@@ -399,7 +399,7 @@ describe("debts.getByPeerPaged", () => {
 				const peerDebts = await Array.fromAsync({ length: 12 }, (_, index) =>
 					insertDebt(ctx, userId, peerId, {
 						currencyCode: index <= 1 ? "EUR" : "USD",
-						amount: index === 0 ? 100 : index === 1 ? -100 : undefined,
+						amount: index === 0 ? 10_000n : index === 1 ? -10_000n : undefined,
 					}),
 				);
 				const nonResolvedPeerDebts = mapDebts(peerDebts);

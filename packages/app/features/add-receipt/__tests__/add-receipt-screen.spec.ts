@@ -9,9 +9,15 @@ import {
 	getItemPriceInput,
 	getItemQuantityInput,
 } from "~app/features/receipt-components/__tests__/receipt-item.utils";
+import { MONEY_DECIMALS } from "~app/utils/currency";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
-import { generateCurrencyCode } from "~tests/frontend/generators/utils";
+import {
+	generateCurrencyCode,
+	generateCurrencyCodes,
+} from "~tests/frontend/generators/utils";
+import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
+import { bigIntToNumber } from "~utils/bigint";
 
 import { test as localTest } from "./utils";
 
@@ -223,6 +229,34 @@ test("Failed populated submission retains the editable draft", async ({
 });
 
 test.describe("Draft form", () => {
+	test("Currency changes keep the draft price in hundredths", async ({
+		mockBase,
+		page,
+		faker,
+		fillCurrency,
+		currencyInput,
+		addItemButton,
+		fillForm,
+		saveItemButton,
+		warningSection,
+	}) => {
+		const [initial, next] = generateCurrencyCodes(faker, 2);
+		assert.ok(initial && next);
+		await mockBase();
+		await page.navigate({ to: "/receipts/add" });
+		await fillCurrency(currencyInput, initial);
+		await addItemButton.click();
+		await fillForm({ name: faker.commerce.productName(), price: 1.25 });
+		await saveItemButton.click();
+		await expect(warningSection).toContainText(
+			await formatBrowserCurrency(page, initial, 125n),
+		);
+		await fillCurrency(currencyInput, next);
+		await expect(warningSection).toContainText(
+			await formatBrowserCurrency(page, next, 125n),
+		);
+	});
+
 	test("Saving an unassigned item shows the warning and resets the builder", async ({
 		mockBase,
 		page,
@@ -425,6 +459,8 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	const firstQuantity = faker.number.int({ min: 2, max: 5 });
 	const nextQuantity = firstQuantity + 1;
 	const items = defaultGenerateReceiptItems({ faker });
+	const receiptName = faker.lorem.words();
+	const currencyCode = generateCurrencyCode(faker);
 	const pause = api.createPause();
 	api.mockFirst("receipts.add", async ({ input }) => {
 		await pause.promise;
@@ -452,7 +488,7 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 		id: receiptId,
 		debts: { direction: "outcoming", debts: [] },
 		name: "-",
-		currencyCode: "USD",
+		currencyCode,
 		issued: Temporal.Now.plainDateISO(),
 		createdAt: Temporal.Now.zonedDateTimeISO(),
 		participants: [],
@@ -462,17 +498,16 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 		selfPeerId: self.id,
 	}));
 
-	const receiptName = faker.lorem.words();
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(receiptName);
 	const dateField = dateInput("Issued on");
 	await fillDate(dateField, Temporal.Now.plainDateISO().add({ months: 1 }));
-	await fillCurrency(currencyInput, generateCurrencyCode(faker));
+	await fillCurrency(currencyInput, currencyCode);
 	await addItemButton.click();
 	for (const item of items) {
 		await fillForm({
 			name: item.name,
-			price: item.price,
+			price: bigIntToNumber(item.price, MONEY_DECIMALS),
 			quantity: item.quantity,
 		});
 		await saveItemButton.click();

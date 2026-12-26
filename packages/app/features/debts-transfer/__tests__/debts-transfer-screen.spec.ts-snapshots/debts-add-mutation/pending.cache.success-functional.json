@@ -4,7 +4,7 @@
 			"state": {
 				"data": {
 					"id": "test-id",
-					"amount": 10,
+					"amount": "1000n",
 					"currencyCode": "KRO",
 					"peerId": "a02d8e10-6b12-42ad-b00b-1807b2931f87",
 					"timestamp": "2019-12-31",
@@ -26,7 +26,7 @@
 				"data": {
 					"items": {
 						"0": {
-							"sum": -2665.05
+							"sum": "-266505n"
 						}
 					}
 				},

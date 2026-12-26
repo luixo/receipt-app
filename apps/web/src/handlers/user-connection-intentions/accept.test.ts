@@ -21,7 +21,6 @@ import {
 } from "~tests/backend/utils/expect";
 import type { TestContext } from "~tests/backend/utils/test";
 import { test } from "~tests/backend/utils/test";
-import { toMinor } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./accept";
@@ -35,7 +34,7 @@ const revertDebt = (
 	...debt,
 	ownerUserId: otherUser.id,
 	peerId: otherUser.foreignPeerId,
-	amountMinor: -toMinor(amount),
+	amountMinor: -amount,
 });
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));

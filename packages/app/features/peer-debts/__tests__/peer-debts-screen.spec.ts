@@ -8,6 +8,7 @@ import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
+import { absBigInt } from "~utils/bigint";
 
 import { test as localTest } from "./utils";
 
@@ -38,7 +39,7 @@ test("On load", async ({
 				formatCurrency(
 					localSettings.locale,
 					firstDebt.currencyCode,
-					Math.abs(firstDebt.amount),
+					absBigInt(firstDebt.amount),
 				),
 			);
 		},
@@ -148,7 +149,7 @@ test("Show resolved button enables resolved debts", async ({
 		generateDebts: (opts) =>
 			defaultGenerateDebts({ ...opts, amount: 3 }).map((debt, index) => ({
 				...debt,
-				amount: index === 0 ? 0 : debt.amount,
+				amount: index === 0 ? 0n : debt.amount,
 				currencyCode: index === 0 ? "USD" : "EUR",
 			})),
 	});
@@ -157,7 +158,7 @@ test("Show resolved button enables resolved debts", async ({
 		({ input: { filters, cursor, limit } }) => {
 			const visibleDebts = filters?.showResolved
 				? debts
-				: debts.filter(({ amount }) => amount !== 0);
+				: debts.filter(({ amount }) => amount !== 0n);
 			return {
 				items: visibleDebts.slice(cursor, cursor + limit).map(({ id }) => id),
 				count: visibleDebts.length,
@@ -269,7 +270,7 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 			defaultGenerateDebts({ ...opts, amount: 3 }).map((debt, index) => ({
 				...debt,
 				currencyCode: "USD",
-				amount: index + 1,
+				amount: BigInt(index + 1) * 100n,
 			})),
 	});
 	const [first] = debts;
@@ -291,7 +292,7 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 	await awaitCacheKey("debts.remove", { pending: 1, success: 1 });
 	await expect(removeDebtsButton).toBeDisabled();
 	await expect(debtsGroupElement).toHaveText(
-		formatCurrency(localSettings.locale, "USD", 3),
+		formatCurrency(localSettings.locale, "USD", 300n),
 	);
 	await verifyToastTexts(["Removing 2 debts..", "Debt removed"]);
 
@@ -299,7 +300,7 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 	await awaitCacheKey("debts.remove", { error: 1 });
 	await verifyToastTexts("Cannot remove");
 	await expect(debtsGroupElement).toHaveText(
-		formatCurrency(localSettings.locale, "USD", 4),
+		formatCurrency(localSettings.locale, "USD", 400n),
 	);
 	await expect(debtCheckbox).toHaveCount(2);
 	await expect(debtCheckbox.first()).toBeChecked();

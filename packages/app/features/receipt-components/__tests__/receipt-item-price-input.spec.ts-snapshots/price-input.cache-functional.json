@@ -5,7 +5,7 @@
 				"data": {
 					"items": {
 						"0": {
-							"price": 22.67
+							"price": "2267n"
 						}
 					}
 				},
@@ -24,7 +24,7 @@
 						"id": "316251e0-d16c-4781-9047-ce01308f6b8c",
 						"update": {
 							"type": "price",
-							"price": 22.67
+							"price": "2267n"
 						}
 					}
 				}

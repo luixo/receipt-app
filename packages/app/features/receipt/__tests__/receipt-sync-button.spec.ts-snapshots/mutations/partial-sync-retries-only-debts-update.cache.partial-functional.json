@@ -4,7 +4,7 @@
 			"state": {
 				"data": {
 					"id": "added-receipt-debt",
-					"amount": 27433.66,
+					"amount": "2743366n",
 					"currencyCode": "PTE",
 					"peerId": "eb412648-5039-492c-afa9-7a5b9568a703",
 					"timestamp": "2020-01-01",
@@ -55,7 +55,7 @@
 					"isPaused": false,
 					"status": "success",
 					"variables": {
-						"amount": 27433.66,
+						"amount": "2743366n",
 						"currencyCode": "PTE",
 						"timestamp": "2020-01-01",
 						"receiptId": "a9f73625-5588-4932-9aa4-243d5bc11a13",
@@ -78,7 +78,7 @@
 					"variables": {
 						"id": "c9be5bcb-8af9-48a9-a91b-1b70c7409837",
 						"update": {
-							"amount": 22506.33,
+							"amount": "2250633n",
 							"currencyCode": "PTE",
 							"timestamp": "2020-01-01",
 							"receiptId": "a9f73625-5588-4932-9aa4-243d5bc11a13"

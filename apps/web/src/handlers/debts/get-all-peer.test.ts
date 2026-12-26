@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { TRPCError } from "@trpc/server";
-import { fromEntries, mapValues } from "remeda";
+import { fromEntries } from "remeda";
 import { describe, expect } from "vitest";
 
 import type { CurrencyCode } from "~app/utils/currency";
@@ -16,26 +16,23 @@ import {
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { round } from "~utils/math";
 import { t } from "~web/handlers/trpc";
 import { runInBand } from "~web/handlers/utils.test";
 
 import { procedure } from "./get-all-peer";
 
-const getSums = (debts: { currencyCode: CurrencyCode; amount: number }[]) =>
-	mapValues(
-		debts.reduce<Record<CurrencyCode, number>>(
-			(acc, { currencyCode, amount }) => ({
-				...acc,
-				[currencyCode]: (acc[currencyCode] ?? 0) + amount,
-			}),
-			{},
-		),
-		(sum) => round(sum),
+const getSums = (debts: { currencyCode: CurrencyCode; amount: bigint }[]) =>
+	debts.reduce<Record<CurrencyCode, bigint>>(
+		(acc, { currencyCode, amount }) => ({
+			...acc,
+			[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
+		}),
+		{},
 	);
 
 const getAmount = () =>
-	Number(faker.finance.amount()) * (faker.datatype.boolean() ? 1 : -1);
+	BigInt(faker.finance.amount().replace(".", "")) *
+	(faker.datatype.boolean() ? 1n : -1n);
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));
 
@@ -165,7 +162,7 @@ describe("debts.getAllPeer", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0,
+						sum: 0n,
 					},
 				],
 			});
@@ -182,7 +179,7 @@ describe("debts.getAllPeer", () => {
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: -2 * amount,
+				amount: -2n * amount,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
@@ -203,11 +200,11 @@ describe("debts.getAllPeer", () => {
 
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.1,
+				amount: 10n,
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.2,
+				amount: 20n,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
@@ -216,7 +213,7 @@ describe("debts.getAllPeer", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0.3,
+						sum: 30n,
 					},
 				],
 			});

@@ -90,11 +90,7 @@ export const test = base.extend<Fixtures>({
 						.map((item) => ({
 							...item,
 							name: opts.faker.commerce.productName(),
-							price: opts.faker.number.float({
-								min: 10,
-								max: 20,
-								fractionDigits: 2,
-							}),
+							price: BigInt(opts.faker.number.int({ min: 1000, max: 2000 })),
 							quantity: opts.faker.number.int({ min: 2, max: 4 }),
 						})),
 				generateReceiptParticipants: (opts) => {

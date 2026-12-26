@@ -19,10 +19,9 @@ test("money migration preserves signed cents and synchronization timestamps", as
 	const { id: userId } = await insertUser(ctx);
 	const peer = await insertPeer(ctx, userId);
 	const receipt = await insertReceipt(ctx, userId);
-	await insertReceiptItem(ctx, receipt.id, { price: 12.34 });
-	const amountMinor = -90_071_992_547_409_913n;
+	await insertReceiptItem(ctx, receipt.id, { price: 1234n });
 	const debt = await insertDebt(ctx, userId, peer.id, {
-		amountMinor,
+		amount: -90_071_992_547_409_913n,
 	});
 	await db.transaction().execute(async (tx) => {
 		await down(tx);
@@ -39,7 +38,7 @@ test("money migration preserves signed cents and synchronization timestamps", as
 		.selectFrom("debts")
 		.select(["amountMinor", "updatedAt"])
 		.executeTakeFirstOrThrow();
-	expect(result.amountMinor).toBe(amountMinor);
+	expect(result.amountMinor).toBe(debt.amount);
 	expect(result.updatedAt.equals(debt.updatedAt)).toBe(true);
 	const item = await db
 		.selectFrom("receiptItems")
@@ -56,7 +55,7 @@ test("fractional hundredths abort conversion of both tables", async ({
 	const db = assertDatabase(ctx);
 	const user = await insertUser(ctx);
 	const peer = await insertPeer(ctx, user.id);
-	await insertDebt(ctx, user.id, peer.id, { amount: -1.23 });
+	const debt = await insertDebt(ctx, user.id, peer.id);
 	await insertReceipt(ctx, user.id);
 	for (const update of [
 		sql`UPDATE "receiptItems" SET price = 1.001`,
@@ -74,5 +73,5 @@ test("fractional hundredths abort conversion of both tables", async ({
 		.selectFrom("debts")
 		.select("amountMinor")
 		.executeTakeFirstOrThrow();
-	expect(result.amountMinor).toBe(-123n);
+	expect(result.amountMinor).toBe(debt.amount);
 });

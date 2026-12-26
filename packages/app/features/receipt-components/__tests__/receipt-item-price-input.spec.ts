@@ -1,8 +1,10 @@
 import { TRPCError } from "@trpc/server";
 
-import { formatCurrency } from "~app/utils/currency";
+import { MONEY_DECIMALS, formatCurrency } from "~app/utils/currency";
+import { getItemTotal } from "~app/utils/receipt-item";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
+import { bigIntToNumber } from "~utils/bigint";
 
 import { test } from "./receipt-item.utils";
 
@@ -24,7 +26,7 @@ test("A pasted thousands separator preserves the saved price", async ({
 	await itemPrice.press("Tab");
 	await awaitCacheKey("receiptItems.update", {
 		success: 1,
-		input: { id: item.id, update: { type: "price", price: 1000 } },
+		input: { id: item.id, update: { type: "price", price: 100_000n } },
 	});
 	await expect(itemPrice).toHaveValue("1,000");
 });
@@ -44,9 +46,9 @@ test("Price input", async ({
 	await openReceipt(receipt);
 	await itemPrice.fill("0");
 	await itemPrice.press("Tab");
-	const nextPrice = faker.number.float({ min: 21, max: 30, fractionDigits: 2 });
+	const nextPrice = BigInt(faker.number.int({ min: 2100, max: 3000 }));
 	await snapshotQueries(async () => {
-		await itemPrice.fill(nextPrice.toFixed(2));
+		await itemPrice.fill(String(bigIntToNumber(nextPrice, MONEY_DECIMALS)));
 		await itemPrice.press("Tab");
 		await awaitCacheKey("receiptItems.update", {
 			success: 1,
@@ -58,7 +60,7 @@ test("Price input", async ({
 			formatCurrency(
 				localSettings.locale,
 				receipt.currencyCode,
-				nextPrice * item.quantity,
+				getItemTotal({ ...item, price: nextPrice }),
 			),
 		),
 	).toBeVisible();
@@ -85,14 +87,14 @@ test("Price update rolls back after a pending failure", async ({
 	});
 	const { receipt, item } = await mockItem();
 	await openReceipt(receipt);
-	const nextPrice = faker.number.float({ min: 21, max: 30, fractionDigits: 2 });
+	const nextPrice = BigInt(faker.number.int({ min: 2100, max: 3000 }));
 	const input = {
 		id: item.id,
 		update: { type: "price" as const, price: nextPrice },
 	};
 	await snapshotQueries(
 		async () => {
-			await itemPrice.fill(nextPrice.toFixed(2));
+			await itemPrice.fill(String(bigIntToNumber(nextPrice, MONEY_DECIMALS)));
 			await itemPrice.press("Tab");
 			await awaitCacheKey("receiptItems.update", { input, pending: 1 });
 			await requestReceived.promise;
@@ -112,7 +114,7 @@ test("Price update rolls back after a pending failure", async ({
 			formatCurrency(
 				localSettings.locale,
 				receipt.currencyCode,
-				item.price * item.quantity,
+				getItemTotal(item),
 			),
 		),
 	).toBeVisible();

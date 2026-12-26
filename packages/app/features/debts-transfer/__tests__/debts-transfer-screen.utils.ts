@@ -18,7 +18,7 @@ export const test = originalTest.extend<{
 		use(async () => {
 			const { fromPeer, toPeer } = await mockBase();
 			api.mockFirst("debts.getAllPeer", {
-				items: [{ currencyCode: "EUR", sum: 25 }],
+				items: [{ currencyCode: "EUR", sum: 2500n }],
 			});
 			let failed = false;
 			let added = 0;

@@ -13,7 +13,6 @@ import type {
 import type { BotLink, ReceiptRole } from "~db/types.gen";
 import type { TestContext } from "~tests/backend/utils/test";
 import { asFixedSizeArray } from "~utils/array";
-import { toMajor, toMinor } from "~web/handlers/money";
 
 export const assertDatabase = (ctx: TestContext) => {
 	assert(ctx.database, "This test required DB to exist");
@@ -292,8 +291,7 @@ export const insertResetPasswordIntention = async (
 type DebtData = {
 	id?: DebtId;
 	currencyCode?: CurrencyCode;
-	amount?: number;
-	amountMinor?: bigint;
+	amount?: bigint;
 	timestamp?: Temporal.PlainDate;
 	createdAt?: Temporal.ZonedDateTime;
 	note?: string;
@@ -324,12 +322,9 @@ export const insertDebt = async (
 			peerId,
 			currencyCode: data.currencyCode || faker.finance.currencyCode(),
 			amountMinor:
-				data.amountMinor ??
-				toMinor(
-					data.amount ??
-						(faker.datatype.boolean() ? 1 : -1) *
-							Number(faker.finance.amount()),
-				),
+				data.amount ??
+				(faker.datatype.boolean() ? 1n : -1n) *
+					BigInt(faker.finance.amount().replace(".", "")),
 			timestamp: data.timestamp ?? Temporal.Now.plainDateISO(),
 			createdAt: data.createdAt ?? Temporal.Now.zonedDateTimeISO(),
 			note: data.note ?? faker.lorem.sentence(),
@@ -349,7 +344,7 @@ export const insertDebt = async (
 	return {
 		id,
 		currencyCode,
-		amount: toMajor(amount),
+		amount,
 		timestamp,
 		createdAt,
 		note,
@@ -549,7 +544,7 @@ export const insertReceiptPayer = async (
 type ReceiptItemData = {
 	id?: ReceiptItemId;
 	name?: string;
-	price?: number;
+	price?: bigint;
 	quantity?: number;
 	createdAt?: Temporal.ZonedDateTime;
 };
@@ -574,10 +569,8 @@ export const insertReceiptItem = async (
 			name:
 				data.name ??
 				`${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
-			priceMinor: toMinor(
-				data.price ??
-					faker.number.float({ min: 1, max: 10_000, multipleOf: 0.01 }),
-			),
+			priceMinor:
+				data.price ?? BigInt(faker.number.int({ min: 100, max: 1_000_000 })),
 			quantity: (
 				data.quantity ?? faker.number.int({ min: 1, max: 5 })
 			).toString(),
@@ -585,7 +578,7 @@ export const insertReceiptItem = async (
 		})
 		.returning(["id", "name", "priceMinor as price", "quantity", "createdAt"])
 		.executeTakeFirstOrThrow();
-	return { id, name, price: toMajor(price), quantity, createdAt };
+	return { id, name, price, quantity, createdAt };
 };
 
 type ReceiptItemConsumerData = {

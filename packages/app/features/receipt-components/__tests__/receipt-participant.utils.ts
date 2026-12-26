@@ -76,7 +76,7 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 							.slice(0, 1)
 							.map((item) => ({
 								...item,
-								price,
+								price: BigInt(price * 100),
 								quantity,
 							})),
 					generateReceiptPayers: (opts) =>
@@ -135,7 +135,11 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 			const paid = payer === "peer" ? total : 0;
 			const balance = consumed - paid;
 			const money = (value: number) =>
-				formatCurrency(localSettings.locale, receipt.currencyCode, value);
+				formatCurrency(
+					localSettings.locale,
+					receipt.currencyCode,
+					BigInt(value * 100),
+				);
 			api.mockFirst("debts.update", {
 				updatedAt: Temporal.Now.zonedDateTimeISO(),
 				reverseUpdated: false,

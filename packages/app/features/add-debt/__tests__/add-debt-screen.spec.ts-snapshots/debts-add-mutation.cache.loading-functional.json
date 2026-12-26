@@ -10,7 +10,7 @@
 						"note": "Test debt note",
 						"currencyCode": "LYD",
 						"peerId": "d6ca5433-3c49-49cf-9fa2-1fceffedfbd2",
-						"amount": 10,
+						"amount": "1000n",
 						"timestamp": "2019-12-31"
 					}
 				}

@@ -3,10 +3,15 @@ import { TRPCError } from "@trpc/server";
 
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import { test as debtSyncStatusTest } from "~app/components/app/__tests__/debt-sync-status.utils";
-import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
+import {
+	MONEY_DECIMALS,
+	formatCurrency,
+	getCurrencySymbol,
+} from "~app/utils/currency";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { absBigInt, bigIntToNumber } from "~utils/bigint";
 
 import { test as debtControlButtonsTest } from "./debt-control-buttons.utils";
 import { test as localTest } from "./debt-screen.utils";
@@ -40,7 +45,10 @@ test("On load", async ({
 		`${formatCurrency(localSettings.locale, debt.currencyCode, debt.amount)} debt`,
 	);
 	await expect(peerPreview.filter({ hasText: debtPeer.name })).toBeVisible();
-	expect(Number(await amountInput.inputValue())).toBe(Math.abs(debt.amount));
+	const inputValue = await amountInput.inputValue();
+	expect(Number(inputValue.replaceAll(",", ""))).toBe(
+		bigIntToNumber(absBigInt(debt.amount), MONEY_DECIMALS),
+	);
 	await expectDate(dateInput(), debt.timestamp);
 	await expect(noteInput).toHaveValue(debt.note);
 	await expect(saveAmountButton).not.toBeAttached();
@@ -86,6 +94,26 @@ test("Header shows sync status and receipt link when applicable", async ({
 });
 
 test.describe("Amount", () => {
+	test("amounts outside NumberInput precision stay exact and read-only", async ({
+		mockDebt,
+		openDebtScreen,
+		amountInput,
+		page,
+	}) => {
+		const { debt } = await mockDebt({
+			generateDebts: (opts) =>
+				defaultGenerateDebts(opts).map((generated) => ({
+					...generated,
+					amount: -9_007_199_254_740_993n,
+				})),
+		});
+		await openDebtScreen(debt.id);
+		await expect(
+			page.getByText("90,071,992,547,409.93", { exact: true }),
+		).toBeVisible();
+		await expect(amountInput).not.toBeAttached();
+	});
+
 	test("invalid amount disables the save button", async ({
 		mockDebt,
 		openDebtScreen,
@@ -96,7 +124,7 @@ test.describe("Amount", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 10,
+					amount: 1000n,
 				})),
 		});
 		await openDebtScreen(debt.id);
@@ -121,7 +149,7 @@ test.describe("Amount", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 10,
+					amount: 1000n,
 				})),
 		});
 		await openDebtScreen(debt.id);
@@ -368,7 +396,7 @@ test.describe("Remove", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 0,
+					amount: 0n,
 				})),
 		});
 		await openDebtScreen(debt.id);
@@ -407,7 +435,7 @@ test.describe("Remove", () => {
 			generateDebts: (opts) =>
 				defaultGenerateDebts(opts).map((generated) => ({
 					...generated,
-					amount: 10,
+					amount: 1000n,
 				})),
 		});
 		await openDebtScreen(debt.id);

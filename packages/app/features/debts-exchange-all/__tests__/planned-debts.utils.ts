@@ -18,9 +18,9 @@ export const test = originalTest.extend<{
 			const { debtPeer } = await mockBase();
 			api.mockFirst("debts.getAllPeer", {
 				items: [
-					{ currencyCode: "EUR", sum: 20 },
-					{ currencyCode: "GBP", sum: 12 },
-					{ currencyCode: "USD", sum: 5 },
+					{ currencyCode: "EUR", sum: 2000n },
+					{ currencyCode: "GBP", sum: 1200n },
+					{ currencyCode: "USD", sum: 500n },
 				],
 			});
 			api.mockFirst("currency.rates", { EUR: 2, GBP: 3 });
