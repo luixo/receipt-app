@@ -34,11 +34,7 @@ export const EmailVerificationAlert: React.FC<Props> = ({
 			testID="email-verification-card"
 		>
 			{sentTo ? null : (
-				<Button
-					className="mt-xs self-start"
-					onPress={onResend}
-					isPending={isPending}
-				>
+				<Button onPress={onResend} isPending={isPending}>
 					{t("components.emailVerification.resendButton")}
 				</Button>
 			)}

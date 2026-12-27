@@ -23,10 +23,12 @@ export const Alert: React.FC<Props> = ({
 			<AlertRaw.Indicator />
 			<AlertRaw.Content className="min-w-0 wrap-anywhere">
 				<AlertRaw.Title>{title}</AlertRaw.Title>
-				<AlertRaw.Description id={descriptionId}>
-					{description}
-				</AlertRaw.Description>
-				{children}
+				<div className="flex flex-col items-start gap-xs">
+					<AlertRaw.Description id={descriptionId}>
+						{description}
+					</AlertRaw.Description>
+					{children}
+				</div>
 			</AlertRaw.Content>
 		</AlertRaw>
 	);

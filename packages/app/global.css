@@ -1,4 +1,8 @@
 @layer utilities {
+	.alert-dialog__header {
+		@apply flex-row items-center;
+	}
+
 	.modal__body {
 		@apply flex;
 	}
