@@ -99,7 +99,7 @@ export const test = originalTest.extend<Fixtures>({
 	debtAmount: ({ page }, use) => use(page.getByTestId("preview-debt-amount")),
 	debtPreview: ({ page }, use) => use(page.getByTestId("peer-debt-preview")),
 	removeDebtsButton: ({ paginationBlock }, use) =>
-		use(paginationBlock.getByTestId("remove-button")),
+		use(paginationBlock.getByRole("button", { name: "Remove selected debts" })),
 	showResolvedButton: ({ page }, use) =>
 		use(page.getByRole("button", { name: "Show resolved debts" })),
 	debtCheckbox: ({ debtPreview }, use) =>

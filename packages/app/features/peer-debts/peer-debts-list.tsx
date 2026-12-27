@@ -269,6 +269,7 @@ const RemoveDebtsButton: React.FC<{
 	selectedDebtIds: DebtId[];
 	setSelectedDebtIds: React.Dispatch<React.SetStateAction<DebtId[]>>;
 }> = ({ selectedDebtIds, setSelectedDebtIds, debtIds }) => {
+	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
 	const queryClient = useQueryClient();
 	const { mutate } = useMutation(
@@ -299,6 +300,7 @@ const RemoveDebtsButton: React.FC<{
 	}, [mutate, debtIds, selectedDebtIds]);
 	return (
 		<RemoveButton
+			aria-label={t("peer.buttons.removeSelected")}
 			onRemove={onRemoveSelected}
 			mutation={{ isPending: pending.length !== 0 }}
 			isIconOnly

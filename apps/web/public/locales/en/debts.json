@@ -96,6 +96,7 @@
 		"buttons": {
 			"transfer": "Transfer debts",
 			"add": "Add debt",
+			"removeSelected": "Remove selected debts",
 			"edit": "Edit peer"
 		},
 		"modal": {

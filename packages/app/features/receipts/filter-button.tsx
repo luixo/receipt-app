@@ -62,7 +62,11 @@ export const FilterButton: React.FC<Props> = ({
 
 	return (
 		<>
-			<Button isIconOnly onPress={switchFilterModal}>
+			<Button
+				isIconOnly
+				aria-label={t("list.filterButton")}
+				onPress={switchFilterModal}
+			>
 				<Icon name="filter" className="size-icon" />
 			</Button>
 			<Modal

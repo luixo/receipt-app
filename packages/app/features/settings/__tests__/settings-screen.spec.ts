@@ -19,12 +19,15 @@ test.describe("Language", () => {
 		page,
 		api,
 		languageSelectButton,
+		showResolvedDebtsSwitch,
 		cookieManager,
 	}) => {
 		await api.mockUtils.authPage();
 		api.mockFirst("userSettings.get", { manualAcceptDebts: false });
 		await page.navigate({ to: "/settings" });
 		await expect(languageSelectButton).toHaveText("English");
+		const toggle = showResolvedDebtsSwitch.getByRole("switch");
+		await expect(toggle).toHaveAccessibleName("Show resolved debts");
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 			"Settings",
 		);
@@ -42,6 +45,7 @@ test.describe("Language", () => {
 		await languageSelectButton.click();
 		await page.getByRole("option", { name: "Русский", exact: true }).click();
 		await expect(languageSelectButton).toHaveText("Русский");
+		await expect(toggle).toHaveAccessibleName("Нулевые долги");
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 			"Настройки",
 		);

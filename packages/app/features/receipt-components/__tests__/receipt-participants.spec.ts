@@ -24,6 +24,7 @@ test("Payer preview shows five avatars and the remaining count", async ({
 			}),
 	});
 	await openReceipt(receipt);
+	await expect(populatedParticipantsPreview).toContainText("paid by");
 	await expect(
 		populatedParticipantsPreview.getByTestId("user-avatar"),
 	).toHaveCount(5);

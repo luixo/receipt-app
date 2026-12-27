@@ -2,6 +2,8 @@
 	"list": {
 		"header": "Receipts",
 		"addButton": "Add receipt",
+		"filterButton": "Filter receipts",
+		"removeSelectedButton": "Remove selected receipts",
 		"empty": {
 			"title": "You have no receipts",
 			"message": "<text>Press </text><icon /><text> to add a receipt</text>"
@@ -67,7 +69,7 @@
 		}
 	},
 	"participants": {
-		"payedBy": "<text>payed by</text><by />",
+		"payedBy": "<text>paid by</text><by />",
 		"payedFor": "<text>for</text><for />",
 		"addButton": "Add participants",
 		"picker": {
@@ -88,9 +90,9 @@
 	},
 	"participant": {
 		"title": "Participant {{peerId}}",
-		"payedInfix": "Payed",
-		"payerPart": "Payed {{amount}} in total",
-		"payedShort": "Payed {{amount}}",
+		"payedInfix": "Paid",
+		"payerPart": "Paid {{amount}} in total",
+		"payedShort": "Paid {{amount}}",
 		"consumerPart": "Spent {{amount}} in total",
 		"partDescription": "{{item}} - {{amount}}{{extraSymbol}}",
 		"role": {

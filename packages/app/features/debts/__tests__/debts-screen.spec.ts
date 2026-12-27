@@ -109,6 +109,9 @@ test("Show resolved debts toggle filters debts", async ({
 	await page.navigate({ to: "/debts" });
 
 	await expect(showResolvedDebtsSwitch).toBeVisible();
+	await expect(page.getByRole("switch")).toHaveAccessibleName(
+		"Show resolved debts",
+	);
 	await expect(showResolvedDebtsSwitch).not.toBeChecked();
 
 	await snapshotQueries(

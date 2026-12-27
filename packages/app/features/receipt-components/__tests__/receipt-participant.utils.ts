@@ -148,11 +148,11 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 			const row = participantRow(peer.name);
 			const warning = row.getByTestId("participant-debt-warning");
 			await expect(warning).toHaveText(money(consumed));
-			await expect(row.getByText(/^Payed/)).toHaveText(
-				paid ? [`Payed ${money(paid)}`] : [],
+			await expect(row.getByText(/^Paid/)).toHaveText(
+				paid ? [`Paid ${money(paid)}`] : [],
 			);
-			await expect(participantRows.first().getByText(/^Payed/)).toHaveText(
-				paid ? [] : [`Payed ${money(total)}`],
+			await expect(participantRows.first().getByText(/^Paid/)).toHaveText(
+				paid ? [] : [`Paid ${money(total)}`],
 			);
 			await warning.hover();
 			await expect(page.getByRole("tooltip")).toHaveText(

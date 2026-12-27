@@ -59,6 +59,7 @@ const RemoveReceiptsButton: React.FC<{
 	selectedReceiptIds: ReceiptId[];
 	setSelectedReceiptIds: React.Dispatch<React.SetStateAction<ReceiptId[]>>;
 }> = ({ selectedReceiptIds, setSelectedReceiptIds, receiptIds }) => {
+	const { t } = useTranslation("receipts");
 	const trpc = useTRPC();
 	const { mutate } = useMutation(
 		trpc.receipts.remove.mutationOptions(
@@ -85,6 +86,7 @@ const RemoveReceiptsButton: React.FC<{
 	}
 	return (
 		<RemoveButton
+			aria-label={t("list.removeSelectedButton")}
 			onRemove={onRemoveSelected}
 			mutation={{ isPending: pending.length !== 0 }}
 			isIconOnly

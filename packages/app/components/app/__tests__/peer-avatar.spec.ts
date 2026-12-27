@@ -20,7 +20,7 @@ test("Renders a generated avatar for a peer without a connected  user", async ({
 	const { receipt } = await mockReceipt({
 		generatePeers: () => [peer],
 		generateReceiptItems: () => [],
-		// The only payer, so their (non-dimmed) avatar is the "payed by" preview.
+		// The only payer, so their (non-dimmed) avatar is the "paid by" preview.
 		generateReceiptPayers: () => [
 			{ peerId: peer.id, part: 1, createdAt: Temporal.Now.zonedDateTimeISO() },
 		],

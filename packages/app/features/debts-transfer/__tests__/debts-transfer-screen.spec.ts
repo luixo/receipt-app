@@ -465,6 +465,9 @@ test.describe("Show resolved debts option", () => {
 		});
 		await awaitCacheKey("debts.getAllPeer");
 		await expect(page.getByTestId("show-resolved-debts-switch")).toBeVisible();
+		await expect(page.getByRole("switch")).toHaveAccessibleName(
+			"Show resolved debts",
+		);
 	});
 
 	test("Hides option when no resolved debts", async ({

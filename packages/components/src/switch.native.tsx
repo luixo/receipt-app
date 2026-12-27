@@ -33,6 +33,7 @@ const switchVariants = tv({
 });
 
 export const Switch: React.FC<Props> = ({
+	"aria-label": ariaLabel,
 	isSelected,
 	onValueChange,
 	thumbIcon,
@@ -47,6 +48,7 @@ export const Switch: React.FC<Props> = ({
 	const thumbStyle = useResolveClassNames(thumbClassName || "");
 	return (
 		<SwitchRaw
+			aria-label={ariaLabel}
 			isSelected={isSelected}
 			onSelectedChange={isReadOnly ? undefined : onValueChange}
 			isDisabled={isDisabled}

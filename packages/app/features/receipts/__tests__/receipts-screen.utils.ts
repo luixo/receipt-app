@@ -27,8 +27,8 @@ export const test = receiptsTest.extend<Fixtures>({
 
 	headerAside: ({ page }, use) => use(page.getByTestId("header-aside")),
 
-	filterButton: ({ headerAside, icon }, use) =>
-		use(headerAside.getByRole("button").filter({ has: icon("filter") })),
+	filterButton: ({ headerAside }, use) =>
+		use(headerAside.getByRole("button", { name: "Filter receipts" })),
 
 	addReceiptButton: ({ headerAside }, use) =>
 		use(headerAside.getByRole("link", { name: "Add receipt" })),
@@ -42,7 +42,9 @@ export const test = receiptsTest.extend<Fixtures>({
 		use(receiptPreview.getByTestId("checkbox")),
 
 	removeReceiptsButton: ({ paginationBlock }, use) =>
-		use(paginationBlock.getByTestId("remove-button")),
+		use(
+			paginationBlock.getByRole("button", { name: "Remove selected receipts" }),
+		),
 
 	searchReceiptsInput: ({ paginationBlock }, use) =>
 		use(paginationBlock.getByTestId("search-bar").visible()),

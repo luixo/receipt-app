@@ -174,6 +174,9 @@ test("Show resolved button enables resolved debts", async ({
 	await expect(showResolvedButton).toBeVisible();
 	await expect(debtPreview).toHaveCount(2);
 	await showResolvedButton.click();
+	await expect(
+		page.getByRole("switch", { name: "Show resolved debts" }),
+	).toBeChecked();
 	await awaitCacheKey("debts.getByPeerPaged", {
 		input: {
 			cursor: 0,

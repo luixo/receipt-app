@@ -72,8 +72,9 @@ test.describe("Participant balance", () => {
 			await row.getByRole("button", { name: "+ payer" }).click();
 			await awaitCacheKey("receiptItemConsumers.add", 1);
 		});
+		await expect(row.getByText("Paid", { exact: true })).toBeVisible();
 		await expect(
-			row.getByText(`Payed ${money(total / 2)} in total`),
+			row.getByText(`Paid ${money(total / 2)} in total`),
 		).toBeVisible();
 		const warning = row.getByTestId("participant-debt-warning");
 		await warning.hover();
@@ -94,7 +95,7 @@ test.describe("Participant balance", () => {
 			{ name: "balanced" },
 		);
 		await expect(
-			row.getByText(`Payed ${money(consumed)} in total`),
+			row.getByText(`Paid ${money(consumed)} in total`),
 		).toBeVisible();
 		await expect(warning).toBeVisible();
 		await expect(
@@ -534,12 +535,12 @@ test.describe("Guest", () => {
 		});
 		await openReceipt(receipt);
 		await openParticipantsPicker();
-		await expect(participantRow(owner.name)).toContainText("Payed $12.00");
+		await expect(participantRow(owner.name)).toContainText("Paid $12.00");
 		const selfRow = participantRow(guest.name);
 		await expect(selfRow.getByTestId("participant-debt-warning")).toHaveText(
 			"$6.00",
 		);
-		await expect(selfRow.getByText(/^Payed/)).not.toBeAttached();
+		await expect(selfRow.getByText(/^Paid/)).not.toBeAttached();
 	});
 
 	test("Guest own debt compares against the negative participant balance", async ({

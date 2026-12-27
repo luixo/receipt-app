@@ -2,6 +2,8 @@
 	"list": {
 		"header": "Чеки",
 		"addButton": "Добавить чек",
+		"filterButton": "Фильтровать чеки",
+		"removeSelectedButton": "Удалить выбранные чеки",
 		"empty": {
 			"title": "У вас нет чеков",
 			"message": "<text>Нажмите </text><icon /><text> чтобы добавить чек</text>"
