@@ -3,6 +3,7 @@ import React from "react";
 import { AlertDialog as AlertDialogRaw } from "@heroui/react";
 
 import { Icon } from "~components/icons";
+import { Text } from "~components/text";
 
 import type { Props } from "./alert-dialog.base";
 
@@ -26,10 +27,12 @@ export const AlertDialog: React.FC<Props> = ({
 				className="flex w-full min-w-0 flex-col gap-sm rounded-3xl bg-surface p-inset-lg shadow-md"
 			>
 				<div className="flex items-center gap-xs">
-					<div className="flex size-10 items-center justify-center rounded-full bg-danger/10 text-danger">
+					<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger">
 						<Icon name="warning" className="size-icon-md" />
 					</div>
-					<h3 className="text-xl font-medium">{heading}</h3>
+					<Text variant="h3" className="wrap-anywhere">
+						{heading}
+					</Text>
 				</div>
 				<div
 					id={descriptionId}

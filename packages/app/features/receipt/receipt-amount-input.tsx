@@ -54,9 +54,9 @@ export const ReceiptAmountInput: React.FC<Props> = ({ receipt, isLoading }) => {
 
 	return (
 		<View className="flex flex-row gap-xs">
-			<Text className="text-2xl/9">{sum}</Text>
+			<Text className="text-2xl">{sum}</Text>
 			<View onPress={disabled ? undefined : openModal}>
-				<Text className="text-2xl/9">
+				<Text className="text-2xl">
 					{getCurrencySymbol(locale, receipt.currencyCode)}
 				</Text>
 			</View>

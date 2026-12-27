@@ -87,7 +87,9 @@ test.describe("Header aside", () => {
 
 		await filterButton.click();
 		await expect(modal()).toBeVisible();
-		await expect(modal().getByText("Filters")).toBeVisible();
+		await expect(
+			modal().getByRole("heading", { name: "Filters" }),
+		).toBeVisible();
 		await expect(sortToggleButton).toHaveText("Newest first");
 		await expect(ownershipSelect).toHaveText("Owned by anybody");
 	});

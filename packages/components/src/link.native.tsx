@@ -75,7 +75,7 @@ export const Link: React.FC<Props> = ({
 				});
 			}}
 		>
-			{typeof children === "string" ? (
+			{typeof children === "string" || typeof children === "number" ? (
 				<Text className={cn("text-blue-500 active:opacity-80", className)}>
 					{children}
 				</Text>

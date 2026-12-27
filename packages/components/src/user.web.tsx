@@ -1,43 +1,34 @@
 import type React from "react";
 
 import { Avatar } from "~components/avatar";
-import type { Props as AvatarProps } from "~components/avatar";
 import { cn } from "~components/utils";
 
-export type Props = {
-	avatarProps?: AvatarProps;
-	name: React.ReactElement | string;
-	description?: React.ReactElement | string;
-	testID?: string;
-	className?: string;
-	onPress?: () => void;
-};
+import type { Props } from "./user.base";
+import { UserDetails } from "./user.base";
+
+export type { Props } from "./user.base";
 
 export const User: React.FC<Props> = ({
 	avatarProps,
+	name,
+	description,
 	testID,
+	className,
 	onPress,
-	...props
 }) => {
 	const Component = onPress ? "button" : "div";
 	return (
 		<Component
 			{...(onPress ? { type: "button" as const } : {})}
-			aria-label={
-				onPress && typeof props.name === "string" ? props.name : undefined
-			}
+			aria-label={onPress && typeof name === "string" ? name : undefined}
 			onClick={onPress}
 			data-testid={testID}
-			className={cn("relative flex items-center gap-xs", props.className)}
+			className={cn("relative flex items-center gap-xs", className)}
 		>
 			<Avatar {...avatarProps} aria-hidden={!avatarProps?.onPress} />
-			<div className="min-w-0 wrap-anywhere">
-				<div className="text-sm">{props.name}</div>
-				{/* oxlint-disable-next-line typescript/strict-boolean-expressions */}
-				{props.description ? (
-					<div className="text-xs text-muted">{props.description}</div>
-				) : null}
-			</div>
+			<span className="flex min-w-0 flex-col wrap-anywhere">
+				<UserDetails name={name} description={description} />
+			</span>
 		</Component>
 	);
 };

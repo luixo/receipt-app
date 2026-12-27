@@ -80,7 +80,7 @@ export const FilterButton: React.FC<Props> = ({
 						: t("list.sorting.oldestFirst")}
 				</Button>
 				<Divider />
-				<Text className="text-2xl font-medium">{t("list.filters.title")}</Text>
+				<Text variant="h3">{t("list.filters.title")}</Text>
 				<Select
 					items={(["true", "false", "undefined"] as const).map((position) => ({
 						position,

@@ -33,7 +33,9 @@ export const ErrorMessage: React.FC<Props> = ({
 		>
 			<Text className="whitespace-pre-wrap">{message}</Text>
 			{stack ? (
-				<Text className="text-sm whitespace-pre-wrap">{stack}</Text>
+				<Text variant="body-sm" className="whitespace-pre-wrap">
+					{stack}
+				</Text>
 			) : null}
 		</AlertDialog>
 	);

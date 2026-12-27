@@ -27,9 +27,7 @@ export const AddPeerModal: React.FC<Props> = ({
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			className="max-w-xl"
-			header={
-				<Text className="text-xl">{t("components.addPeerModal.title")}</Text>
-			}
+			header={<Text variant="h3">{t("components.addPeerModal.title")}</Text>}
 			bodyClassName="flex flex-col gap-md py-inset-lg"
 		>
 			<AddPeerForm

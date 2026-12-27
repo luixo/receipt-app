@@ -43,7 +43,7 @@ exports[`user.resendEmail > functionality > email is resent 2`] = `
       <tbody>
         <tr>
           <td
-            style='background-color:rgb(234,235,237);margin:0;font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";font-size:14px;line-height:1.4'>
+            style='background-color:rgb(234,235,237);margin:0;font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji"'>
             <table
               align="center"
               width="100%"

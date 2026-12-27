@@ -26,7 +26,9 @@ test("Pre-fills the name field with the typed search value", async ({
 	await input.click();
 	await input.fill(name);
 	await suggestOption(`Add peer "${name}"`).click();
-	await expect(addPeerModal).toBeVisible();
+	await expect(
+		addPeerModal.getByRole("heading", { name: "Add peer" }),
+	).toBeVisible();
 	await expect(addPeerNameInput).toHaveValue(name);
 
 	await addPeerCloseButton.click();

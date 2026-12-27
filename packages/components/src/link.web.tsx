@@ -9,6 +9,7 @@ import { ButtonContent } from "~components/button.web";
 import { CardContent } from "~components/card.web";
 import type { Props as CardProps } from "~components/card.web";
 import { InteractiveParentContext } from "~components/interactive-parent-context.web";
+import { Text } from "~components/text";
 import { cn } from "~components/utils";
 
 import type { RightJoinProps } from "./link.base";
@@ -39,7 +40,13 @@ const RawLink = ({
 			className,
 		)}
 	>
-		<InteractiveParentContext value>{children}</InteractiveParentContext>
+		<InteractiveParentContext value>
+			{typeof children === "string" || typeof children === "number" ? (
+				<Text>{children}</Text>
+			) : (
+				children
+			)}
+		</InteractiveParentContext>
 	</a>
 );
 export type Props = Omit<LinkProps, "children"> & {

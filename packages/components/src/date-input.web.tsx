@@ -87,7 +87,7 @@ export const DateInput: React.FC<Props> = ({
 								segment={segment}
 								className={
 									segment.isEditable
-										? "min-w-6 text-center leading-6"
+										? "flex min-h-icon min-w-icon items-center justify-center"
 										: undefined
 								}
 							/>

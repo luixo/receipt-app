@@ -27,9 +27,7 @@ export const AlertDialog: React.FC<Props> = ({
 				<View className="mb-sm size-10 items-center justify-center rounded-full bg-danger/10">
 					<Icon name="warning" className="size-icon-md text-danger" />
 				</View>
-				<Text variant="h3" className="text-base font-medium">
-					{heading}
-				</Text>
+				<Text variant="h3">{heading}</Text>
 				<View className="mt-xs text-muted">
 					<>{children}</>
 				</View>

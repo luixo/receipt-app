@@ -162,7 +162,7 @@ export const ReceiptPreview = suspendedFallback<{
 						<Icon name="key" className="size-icon-xs text-accent" />
 					) : null}
 				</View>
-				<Text className="text-xs text-muted">
+				<Text variant="body-xs" className="text-muted">
 					{formatPlainDate(receipt.issued)}
 				</Text>
 			</>

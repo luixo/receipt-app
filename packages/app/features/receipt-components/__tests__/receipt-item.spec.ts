@@ -88,7 +88,7 @@ test.describe("Guest item", () => {
 			bounds.y + bounds.height / 2,
 		);
 		await expect(page.getByRole("grid")).toBeHidden();
-		await expect(card.getByText(item.name)).toBeVisible();
+		await expect(card.getByRole("heading", { name: item.name })).toBeVisible();
 		await expect(itemName).toHaveCount(0);
 		await expect(itemPrice).toHaveCount(0);
 		await expect(itemQuantity).toHaveCount(0);

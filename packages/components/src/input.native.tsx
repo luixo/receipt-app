@@ -24,14 +24,11 @@ const input = tv({
 	slots: {
 		outer: "min-w-80",
 		base: "",
-		input:
-			"flex-1 border-transparent bg-transparent p-0 text-base/5 shadow-none",
+		input: "flex-1 border-transparent bg-transparent p-0 shadow-none",
 		wrapper:
 			"h-12 justify-center rounded-field border-(length:--stroke-strong) border-field-border bg-field px-inset-sm py-inset-xs",
 		innerWrapper: "flex-row items-center justify-center",
 		sideContent: "max-h-icon flex-row items-center justify-center gap-xs",
-		label: "text-base",
-		description: "",
 	},
 	variants: {
 		variant: {
@@ -161,9 +158,7 @@ const InnerInput = ({
 			>
 				{label && !hideLabel ? (
 					<Label>
-						<Text className={slots.label({ className: messageClassName })}>
-							{label}
-						</Text>
+						<Text className={messageClassName}>{label}</Text>
 					</Label>
 				) : null}
 				<View className="flex-1 shrink-0">
@@ -217,11 +212,7 @@ const InnerInput = ({
 					</View>
 					{description ? (
 						<Description>
-							<Text
-								className={slots.description({ className: messageClassName })}
-							>
-								{description}
-							</Text>
+							<Text className={messageClassName}>{description}</Text>
 						</Description>
 					) : null}
 					{errorMessage ? (

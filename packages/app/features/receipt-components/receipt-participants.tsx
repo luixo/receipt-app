@@ -171,9 +171,9 @@ export const ReceiptParticipants: React.FC<{
 				className="max-w-xl"
 				testID="participants-picker"
 				header={
-					<View className="flex-row gap-xs">
+					<View className="flex-row items-center gap-xs">
 						<Icon name="user" className="size-icon" />
-						<Text className="text-xl">{t("participants.picker.title")}</Text>
+						<Text variant="h3">{t("participants.picker.title")}</Text>
 					</View>
 				}
 				bodyClassName="flex flex-col gap-md py-inset-lg"

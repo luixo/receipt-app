@@ -24,7 +24,9 @@ test("Lists top currencies", async ({
 	await page.navigate({ to: "/debts/add" });
 
 	await currencyInput.click();
-	await expect(currenciesPicker).toBeVisible();
+	await expect(
+		currenciesPicker.getByRole("heading", { name: "Please choose currency" }),
+	).toBeVisible();
 	await expect(currencyButton()).toHaveCount(CURRENCY_CODES.length);
 	await expect(divider).toBeVisible();
 

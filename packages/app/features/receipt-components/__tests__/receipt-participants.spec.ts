@@ -48,7 +48,12 @@ test("Populated preview opens the picker with pointer and keyboard", async ({
 		0,
 	);
 	await populatedParticipantsPreview.click();
-	await expect(participantsPicker).toBeVisible();
+	await expect(
+		participantsPicker.getByRole("heading", {
+			name: "Participants",
+			exact: true,
+		}),
+	).toBeVisible();
 	await page.keyboard.press("Escape");
 	for (const key of ["Enter", "Space"]) {
 		await expect(participantsPicker).toBeHidden();

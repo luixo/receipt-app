@@ -66,7 +66,7 @@ const MenuItemComponent: React.FC<MenuElement & { selected: boolean }> = ({
 		<Badge>
 			<Icon name={iconName} className="size-icon" />
 		</Badge>
-		<Text className="text-sm/8">{text}</Text>
+		<Text variant="body-sm">{text}</Text>
 	</Link>
 );
 

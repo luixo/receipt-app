@@ -2,6 +2,7 @@ import type React from "react";
 
 import { Checkbox as CheckboxRaw } from "heroui-native/checkbox";
 
+import { Icon } from "~components/icons";
 import { Text } from "~components/text";
 import { TextWrapper } from "~components/text.native";
 import { View } from "~components/view";
@@ -41,8 +42,12 @@ export const Checkbox: React.FC<Props> = ({
 					{typeof icon === "function"
 						? icon({ isSelected, isIndeterminate })
 						: (icon ??
-							// oxlint-disable-next-line react/jsx-no-literals
-							(isIndeterminate ? <Text className="leading-0">-</Text> : null))}
+							(isIndeterminate ? (
+								<Icon
+									name="minus"
+									className="size-icon-sm text-accent-foreground"
+								/>
+							) : null))}
 				</CheckboxRaw.Indicator>
 			</TextWrapper>
 		</CheckboxRaw>

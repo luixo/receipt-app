@@ -1,5 +1,7 @@
 import { Toast, toast } from "@heroui/react";
 
+import { Text } from "~components/text";
+
 export type ToastProviderProps = React.PropsWithChildren;
 
 export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => (
@@ -31,7 +33,9 @@ export const addToast = ({
 }: AddProps) =>
 	toast(title, {
 		description: description ? (
-			<span data-testid="toast-description">{description}</span>
+			<Text variant="body-sm" testID="toast-description">
+				{description}
+			</Text>
 		) : undefined,
 		timeout: timeout === Infinity ? 0 : timeout,
 		variant: color,

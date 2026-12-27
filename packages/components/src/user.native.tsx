@@ -1,10 +1,11 @@
 import type React from "react";
 
 import { Avatar } from "~components/avatar";
-import { Text } from "~components/text";
 import type { Props } from "~components/user";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
+
+import { UserDetails } from "./user.base";
 
 export const User: React.FC<Props> = ({
 	avatarProps,
@@ -21,16 +22,7 @@ export const User: React.FC<Props> = ({
 	>
 		<Avatar {...avatarProps} />
 		<View className="shrink">
-			{typeof name === "string" ? (
-				<Text className="text-sm">{name}</Text>
-			) : (
-				name
-			)}
-			{typeof description === "string" ? (
-				<Text className="text-xs text-muted">{description}</Text>
-			) : (
-				description
-			)}
+			<UserDetails name={name} description={description} />
 		</View>
 	</View>
 );

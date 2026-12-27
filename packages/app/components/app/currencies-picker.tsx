@@ -145,9 +145,7 @@ export const CurrenciesPicker: React.FC<WrapperProps> = ({
 			bodyClassName="flex flex-col"
 			testID="currencies-picker"
 			header={
-				<Text className="text-2xl font-medium">
-					{t("components.currenciesPicker.title")}
-				</Text>
+				<Text variant="h3">{t("components.currenciesPicker.title")}</Text>
 			}
 		>
 			<CurrenciesPickerLoader topQueryOptions={topQueryOptions} {...props} />

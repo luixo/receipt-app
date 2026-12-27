@@ -121,7 +121,9 @@ test("Edit button opens the peer modal", async ({ page, mockDebts, modal }) => {
 	const { debtPeer } = await mockDebts();
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
 	await page.getByRole("button", { name: "Edit peer" }).click();
-	await expect(modal("Edit peer")).toBeVisible();
+	await expect(
+		modal("Edit peer").getByRole("heading", { name: "Edit peer" }),
+	).toBeVisible();
 });
 
 test("Empty list shows the filtered empty state", async ({

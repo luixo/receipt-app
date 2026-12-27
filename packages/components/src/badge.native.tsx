@@ -8,7 +8,7 @@ const badge = tv({
 	slots: {
 		base: "relative self-start",
 		badge:
-			"absolute top-0 right-0 z-10 box-border min-h-icon min-w-icon translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-(length:--stroke-strong) border-background text-sm font-medium",
+			"absolute top-0 right-0 z-10 box-border min-h-icon min-w-icon translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-(length:--stroke-strong) border-background font-medium",
 	},
 	variants: {
 		color: {
@@ -60,7 +60,7 @@ export const Badge: React.FC<Props> = ({
 			{children}
 			{isInvisible ? null : (
 				<View className={slots.badge({ className })}>
-					{content ? <Text>{content}</Text> : null}
+					{content ? <Text variant="body-sm">{content}</Text> : null}
 				</View>
 			)}
 		</View>

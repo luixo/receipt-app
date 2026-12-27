@@ -48,7 +48,9 @@ export const SettingsScreen = () => {
 			<Divider />
 			<RefreshSettings />
 			<View className="absolute right-0 bottom-0 translate-y-full py-inset-xs">
-				<AppVersion textProps={{ className: "text-default text-sm" }} />
+				<AppVersion
+					textProps={{ variant: "body-sm", className: "text-default" }}
+				/>
 			</View>
 		</>
 	);

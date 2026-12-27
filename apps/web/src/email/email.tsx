@@ -50,7 +50,7 @@ export const EmailLayout: React.FC<Props> = ({
 			<Html lang="en">
 				<Head />
 				<Preview>{title}</Preview>
-				<Body className="bg-canvas m-0 font-sans text-sm leading-[1.4]">
+				<Body className="bg-canvas m-0 font-sans">
 					<Container className="mx-auto block w-full max-w-145 p-2.5">
 						<Heading className="text-ink m-[20px_0] text-center text-[35px] font-light capitalize">
 							{t("header")}

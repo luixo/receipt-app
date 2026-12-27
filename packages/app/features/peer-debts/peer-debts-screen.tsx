@@ -77,7 +77,7 @@ const Header: React.FC<HeaderProps> = ({ peerId }) => {
 			<Modal
 				isOpen={editModalOpen}
 				onOpenChange={closeEditModal}
-				header={<Text className="text-xl">{t("peer.modal.editTitle")}</Text>}
+				header={<Text variant="h3">{t("peer.modal.editTitle")}</Text>}
 				bodyClassName="flex flex-col gap-md py-inset-lg"
 				label={t("peer.modal.editTitle")}
 			>

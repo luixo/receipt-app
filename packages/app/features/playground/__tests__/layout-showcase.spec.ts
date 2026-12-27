@@ -11,6 +11,9 @@ test("Inline error offers retry without blocking the page", async ({
 	const error = page.getByRole("alertdialog", {
 		name: "Could not save receipt",
 	});
+	await expect(error.getByRole("heading", { level: 3 })).toHaveText(
+		"Could not save receipt",
+	);
 	await expect(error).toHaveAccessibleDescription(
 		"Check your connection and try again.",
 	);
