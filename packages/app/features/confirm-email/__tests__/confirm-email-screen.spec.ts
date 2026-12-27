@@ -150,6 +150,6 @@ test("Navigating back to the home page", async ({ page, api, faker }) => {
 	await page.getByRole("link", { name: "To home page" }).click();
 	await page.expectUrl({ to: "/receipts" });
 	await expect(
-		page.getByRole("heading", { name: "No receipts under given filters" }),
+		page.getByRole("heading", { name: "You have no receipts" }),
 	).toBeVisible();
 });

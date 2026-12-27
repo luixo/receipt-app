@@ -71,7 +71,7 @@ function PaginationBlockShape<T>({
 				testID="pagination-block"
 			>
 				<View className="flex w-full flex-row items-center justify-between gap-xs sm:w-auto">
-					{selection ? (
+					{selection && selection.items.length !== 0 ? (
 						<View className="flex items-center justify-center p-inset-xs">
 							<Checkbox
 								isSelected={selectedStatus !== "empty"}
@@ -112,7 +112,7 @@ function PaginationBlockShape<T>({
 							{searchBar}
 						</View>
 					) : null}
-					{endContent}
+					{totalCount > 0 ? endContent : null}
 					{totalCount <= DEFAULT_LIMIT ? null : (
 						<LimitOption
 							limit={limit}
@@ -151,7 +151,7 @@ export function PaginationBlock<T>({
 	setLimit,
 	...props
 }: Props<T>) {
-	return totalCount ? (
+	return totalCount || props.search ? (
 		<PaginationBlockShape<T>
 			totalCount={totalCount}
 			onLimitChange={setLimit}

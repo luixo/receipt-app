@@ -2,7 +2,6 @@ import type React from "react";
 
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
-import { isNonNullish, values } from "remeda";
 
 import { DebtsGroupSkeleton } from "~app/components/app/debts-group";
 import { LoadablePeer } from "~app/components/app/loadable-peer";
@@ -74,16 +73,18 @@ export const Debts = suspendedFallback<Props>(
 		const { t } = useTranslation("debts");
 		const [showResolvedDebts] = useShowResolvedDebts();
 		const [limit, setLimit] = limitState;
-		const filters = {};
 		const trpc = useTRPC();
 		const { data, onPageChange, isPending } = useCursorPaging(
 			trpc.debts.getPeersPaged,
-			{ limit, filters: { showResolved: showResolvedDebts, ...filters } },
+			{ limit, filters: { showResolved: showResolvedDebts } },
 			offsetState,
+		);
+		const { data: allDebts } = useSuspenseQuery(
+			trpc.debts.getAll.queryOptions(),
 		);
 
 		if (!data.count) {
-			if (values(filters).filter(isNonNullish).length === 0) {
+			if (!showResolvedDebts && allDebts.items.length !== 0) {
 				return (
 					<Text variant="h3" className="text-center">
 						{t("list.filters.noResults")}

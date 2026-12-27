@@ -48,15 +48,17 @@ test.describe("On load", () => {
 		page,
 		mockReceipts,
 		openReceiptsScreen,
+		emptyCard,
 		snapshotQueries,
 	}) => {
 		await mockReceipts({ amount: 0 });
 		await snapshotQueries(async () => {
 			await openReceiptsScreen();
 		});
-		await expect(page.getByRole("heading", { level: 3 })).toHaveText(
-			"No receipts under given filters",
-		);
+		await emptyCard("You have no receipts")
+			.getByRole("link", { name: "Add receipt" })
+			.click();
+		await page.expectUrl({ to: "/receipts/add" });
 	});
 });
 
@@ -223,9 +225,10 @@ test.describe("Sorting and filters", () => {
 		}
 	});
 
-	test("Clearing search preserves the ownership filter", async ({
+	test("Clearing an unmatched search preserves the ownership filter", async ({
 		page,
 		mockReceipts,
+		paginationBlock,
 		searchReceiptsInput,
 		receiptPreview,
 	}) => {
@@ -237,11 +240,41 @@ test.describe("Sorting and filters", () => {
 			search: { filters: { ownedByMe: true, query: first.name } },
 		});
 		await expect(receiptPreview).toHaveCount(1);
-		await searchReceiptsInput.clear();
+
+		const query = "non-existing-receipt";
+		await searchReceiptsInput.fill(query);
+		await expect(
+			page.getByText("No receipts under given filters"),
+		).toBeVisible();
+		await expect(searchReceiptsInput).toHaveValue(query);
+		await paginationBlock.getByRole("button", { name: "Clear input" }).click();
 		await page.expectUrl({
 			to: "/receipts",
 			search: { filters: { ownedByMe: true } },
 		});
+		await expect(receiptPreview).toHaveCount(receipts.length);
+	});
+
+	test("An ownership filter with no matches can be reset", async ({
+		page,
+		mockReceipts,
+		filterButton,
+		ownershipSelect,
+		modalCross,
+		receiptPreview,
+	}) => {
+		const { receipts } = await mockReceipts();
+		await page.navigate({
+			to: "/receipts",
+			search: { filters: { ownedByMe: false } },
+		});
+		await expect(
+			page.getByText("No receipts under given filters"),
+		).toBeVisible();
+		await filterButton.click();
+		await ownershipSelect.click();
+		await page.getByText("Owned by anybody", { exact: true }).click();
+		await modalCross.click();
 		await expect(receiptPreview).toHaveCount(receipts.length);
 	});
 
@@ -299,32 +332,29 @@ test.describe("Sorting and filters", () => {
 		}
 	});
 
-	test("Search with no matches shows empty card with add button", async ({
+	test("A search with no matches can be edited to show receipts", async ({
 		page,
 		mockReceipts,
 		openReceiptsScreen,
 		searchReceiptsInput,
-		emptyCard,
-		awaitCacheKey,
+		receiptPreviewNamed,
+		removeReceiptsButton,
 	}) => {
-		await mockReceipts();
+		const { receipts } = await mockReceipts();
+		const [first] = receipts;
+		assert.ok(first);
 		await openReceiptsScreen();
 
 		const query = "non-existing-receipt";
 		await searchReceiptsInput.fill(query);
-		await awaitCacheKey("receipts.getPaged", {
-			input: {
-				limit: DEFAULT_LIMIT,
-				orderBy: "date-desc",
-				filters: { query },
-				cursor: 0,
-			},
-		});
-		await expect(emptyCard("You have no receipts")).toBeVisible();
-		await emptyCard("You have no receipts")
-			.getByRole("link", { name: "Add receipt" })
-			.click();
-		await page.expectUrl({ to: "/receipts/add" });
+		const noResults = page.getByText("No receipts under given filters");
+		await expect(noResults).toBeVisible();
+		await expect(searchReceiptsInput).toHaveValue(query);
+		await expect(removeReceiptsButton).toBeHidden();
+
+		await searchReceiptsInput.fill(first.name);
+		await expect(receiptPreviewNamed(first.name)).toBeVisible();
+		await expect(noResults).toBeHidden();
 	});
 });
 

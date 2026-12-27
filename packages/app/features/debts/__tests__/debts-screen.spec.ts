@@ -40,8 +40,10 @@ test.describe("On load", () => {
 	});
 
 	test("with no debts", async ({
+		api,
 		page,
 		mockDebts,
+		emptyCard,
 		awaitCacheKey,
 		snapshotQueries,
 	}) => {
@@ -53,9 +55,40 @@ test.describe("On load", () => {
 			await page.navigate({ to: "/debts" });
 			await awaitCacheKey("debts.getPeersPaged");
 		});
-		await expect(page.getByRole("heading", { level: 3 })).toHaveText(
-			"No debts under given filters",
+		api.mockFirst("currency.top", () => ({ items: [] }));
+		api.mockFirst("peers.suggestTop", () => ({ items: [] }));
+		await emptyCard("You have no debts")
+			.getByRole("link", { name: "Add debt" })
+			.click();
+		await page.expectUrl({ to: "/debts/add" });
+	});
+
+	test("with only resolved debts hidden", async ({
+		api,
+		page,
+		mockDebts,
+		showResolvedDebtsSwitch,
+		peerDebtsPreview,
+	}) => {
+		const { peers } = await mockDebts({
+			generateDebts: (opts) =>
+				defaultGenerateDebts({ ...opts, amount: 2 }).map((debt, index) => ({
+					...debt,
+					currencyCode: "USD",
+					amount: index === 0 ? 10 : -10,
+				})),
+		});
+		api.mockFirst("debts.getPeersPaged", ({ input, next }) =>
+			input.filters?.showResolved
+				? next()
+				: { count: 0, cursor: input.cursor, items: [] },
 		);
+		await page.navigate({ to: "/debts" });
+		const noResults = page.getByText("No debts under given filters");
+		await expect(noResults).toBeVisible();
+		await showResolvedDebtsSwitch.click();
+		await expect(peerDebtsPreview).toHaveCount(peers.length);
+		await expect(noResults).toBeHidden();
 	});
 });
 

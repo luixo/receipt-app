@@ -120,10 +120,10 @@ test("Full screen with no receipts", async ({
 });
 
 test("No results with filters", async ({
+	page,
 	mockReceipts,
 	openReceiptsScreen,
 	searchReceiptsInput,
-	emptyCard,
 	awaitCacheKey,
 	expectScreenshotWithSchemes,
 }) => {
@@ -140,7 +140,7 @@ test("No results with filters", async ({
 			cursor: 0,
 		},
 	});
-	await expect(emptyCard("You have no receipts")).toBeVisible();
+	await expect(page.getByText("No receipts under given filters")).toBeVisible();
 	await expectScreenshotWithSchemes("no-results");
 });
 

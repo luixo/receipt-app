@@ -3,7 +3,6 @@ import React from "react";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { useMutation } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
-import { isNonNullish, values } from "remeda";
 
 import { EmptyCard } from "~app/components/empty-card";
 import {
@@ -126,14 +125,7 @@ export const Receipts = suspendedFallback<Props>(
 			[data.items],
 		);
 
-		if (!data.count) {
-			if (values(filters).filter(isNonNullish).length === 0) {
-				return (
-					<Text variant="h3" className="text-center">
-						{t("list.noResults")}
-					</Text>
-				);
-			}
+		if (!data.count && !filters.query && filters.ownedByMe === undefined) {
 			return (
 				<EmptyCard title={t("list.empty.title")}>
 					<Trans
@@ -190,29 +182,35 @@ export const Receipts = suspendedFallback<Props>(
 						/>
 					}
 				/>
-				<SuspendedOverlay isPending={isPending}>
-					<ReceiptsWrapper>
-						{data.items.map(({ id, highlights, matchedItems }) => (
-							<ReceiptPreview
-								key={id}
-								id={id}
-								highlights={highlights}
-								filterQuery={filters.query || ""}
-								matchedItems={matchedItems}
-								isSelected={selectedReceiptIds.includes(id)}
-								onValueChange={(nextSelected) =>
-									setSelectedReceiptIds((prevSelected) =>
-										nextSelected
-											? [...prevSelected, id]
-											: prevSelected.filter(
-													(lookupValue) => lookupValue !== id,
-												),
-									)
-								}
-							/>
-						))}
-					</ReceiptsWrapper>
-				</SuspendedOverlay>
+				{data.count ? (
+					<SuspendedOverlay isPending={isPending}>
+						<ReceiptsWrapper>
+							{data.items.map(({ id, highlights, matchedItems }) => (
+								<ReceiptPreview
+									key={id}
+									id={id}
+									highlights={highlights}
+									filterQuery={filters.query || ""}
+									matchedItems={matchedItems}
+									isSelected={selectedReceiptIds.includes(id)}
+									onValueChange={(nextSelected) =>
+										setSelectedReceiptIds((prevSelected) =>
+											nextSelected
+												? [...prevSelected, id]
+												: prevSelected.filter(
+														(lookupValue) => lookupValue !== id,
+													),
+										)
+									}
+								/>
+							))}
+						</ReceiptsWrapper>
+					</SuspendedOverlay>
+				) : (
+					<Text variant="h3" className="text-center">
+						{t("list.noResults")}
+					</Text>
+				)}
 			</>
 		);
 	},
