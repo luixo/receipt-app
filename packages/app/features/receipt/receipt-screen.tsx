@@ -67,11 +67,10 @@ export const ReceiptScreen = suspendedFallback(
 		const [isEditing, { setFalse: unsetEditing, setTrue: setEditing }] =
 			useBooleanState();
 		const isOwner = receipt.selfPeerId === receipt.ownerPeerId;
-		const disabled = !isOwner || deleteLoading;
 		const actionsHooks = useActionHooks(receipt);
 		const getReceiptContext = useGetReceiptContext(
 			receipt,
-			disabled,
+			deleteLoading,
 			(participant) =>
 				isOwner && receipt.selfPeerId !== participant.peerId ? (
 					<ReceiptParticipantActions
@@ -100,7 +99,7 @@ export const ReceiptScreen = suspendedFallback(
 						) : null
 					}
 					endContent={
-						disabled ? null : isEditing ? (
+						!isOwner || deleteLoading ? null : isEditing ? (
 							<ReceiptNameInput
 								receipt={receipt}
 								isLoading={deleteLoading}

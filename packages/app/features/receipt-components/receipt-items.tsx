@@ -12,6 +12,7 @@ import type { ReceiptItemId } from "~db/ids";
 
 import { AddReceiptItemForm } from "./add-receipt-item-form";
 import { useReceiptContext } from "./context";
+import { useCanEdit } from "./hooks";
 import { ReceiptEmptyItems } from "./receipt-empty-items";
 import { ReceiptItem, ReceiptItemSkeleton } from "./receipt-item";
 
@@ -34,9 +35,10 @@ export const SkeletonAddReceiptItemController = () => {
 const AddReceiptItemController: React.FC = () => {
 	const { t } = useTranslation("receipts");
 	const { receiptDisabled } = useReceiptContext();
+	const canEdit = useCanEdit();
 	const [isOpen, { setTrue: openForm }] = useBooleanState();
 
-	if (isOpen) {
+	if (isOpen && canEdit) {
 		return <AddReceiptItemForm />;
 	}
 	return (
@@ -44,7 +46,7 @@ const AddReceiptItemController: React.FC = () => {
 			variant="primary"
 			onPress={openForm}
 			className="w-full"
-			isDisabled={receiptDisabled}
+			isDisabled={receiptDisabled || !canEdit}
 		>
 			<Trans
 				t={t}

@@ -32,7 +32,7 @@ import type { DebtId } from "~db/ids";
 import { round } from "~utils/math";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
-import { useIsOwner } from "./hooks";
+import { useCanEdit, useIsOwner } from "./hooks";
 import { ReceiptParticipantRoleInput } from "./receipt-participant-role-input";
 import type { Participant } from "./state";
 
@@ -153,11 +153,18 @@ export const ReceiptParticipant: React.FC<Props> = ({
 }) => {
 	const { t } = useTranslation("receipts");
 	const trpc = useTRPC();
-	const { receiptId, currencyCode, renderParticipantActions, items, payers } =
-		useReceiptContext();
+	const {
+		receiptId,
+		receiptDisabled,
+		currencyCode,
+		renderParticipantActions,
+		items,
+		payers,
+	} = useReceiptContext();
 	const { removeParticipant, updatePayerPart, addPayer, removePayer } =
 		useActionsHooksContext();
 	const isOwner = useIsOwner();
+	const canEditPayers = useCanEdit() && !receiptDisabled;
 
 	const currentPart =
 		payers.find((payer) => payer.peerId === participant.peerId)?.part ?? 0;
@@ -192,7 +199,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 		defaultValues: { value: currentPart },
 		validators: { onChange: z.object({ value: partSchema.or(z.literal(0)) }) },
 		onSubmit: ({ value }) => {
-			if (value.value === currentPart) {
+			if (!canEditPayers || value.value === currentPart) {
 				return;
 			}
 			if (value.value === 0) {
@@ -258,6 +265,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 							<RemoveButton
 								aria-label={t("participants.remove.label")}
 								onRemove={removeReceiptParticipant}
+								isDisabled={receiptDisabled}
 								mutation={{ isPending }}
 								subtitle={t("participants.remove.confirmSubtitle")}
 								noConfirm={participant.balance === 0}
@@ -322,8 +330,11 @@ export const ReceiptParticipant: React.FC<Props> = ({
 						<View className="flex flex-col justify-between gap-md sm:flex-row sm:items-center">
 							<View className="flex flex-row items-center gap-xs">
 								<form.Subscribe selector={(state) => state.values.value}>
-									{(currentValue) =>
-										currentValue === 0 ? (
+									{(currentValue) => {
+										if (!canEditPayers) {
+											return null;
+										}
+										return currentValue === 0 ? (
 											<>
 												<Button onPress={onAddPayer}>
 													{t("participant.form.addPayerButton")}
@@ -382,8 +393,8 @@ export const ReceiptParticipant: React.FC<Props> = ({
 													</form.AppField>
 												</PartButtons>
 											</>
-										)
-									}
+										);
+									}}
 								</form.Subscribe>
 							</View>
 							<View className="flex flex-row items-center gap-xs self-end">

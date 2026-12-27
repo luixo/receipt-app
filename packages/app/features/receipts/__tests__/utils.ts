@@ -184,7 +184,7 @@ export const test = originalTest.extend<Fixtures>({
 				api.mockFirst(
 					"peers.getForeign",
 					({ input, next }) =>
-						peers.find((peer) => peer.id === input.id) || next(),
+						[selfPeer, ...peers].find((peer) => peer.id === input.id) || next(),
 				);
 				if (allDebts.length !== 0) {
 					api.mockFirst("debts.get", ({ input }) => {

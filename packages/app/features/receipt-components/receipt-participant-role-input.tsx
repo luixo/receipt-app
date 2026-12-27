@@ -12,6 +12,7 @@ import { View } from "~components/view";
 import type { AssignableRole, Role } from "~web/handlers/receipts/utils";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
+import { useIsOwner } from "./hooks";
 import type { Participant } from "./state";
 
 const ROLES: Record<AssignableRole, true> = { editor: true, viewer: true };
@@ -25,6 +26,7 @@ export const ReceiptParticipantRoleInput: React.FC<Props> = ({
 }) => {
 	const { t } = useTranslation("receipts");
 	const { receiptId, receiptDisabled } = useReceiptContext();
+	const isOwner = useIsOwner();
 	const { updateParticipantRole } = useActionsHooksContext();
 	const trpc = useTRPC();
 	const removeParticipantMutationState =
@@ -60,6 +62,7 @@ export const ReceiptParticipantRoleInput: React.FC<Props> = ({
 			label={t("participant.role.select.label")}
 			placeholder=""
 			isDisabled={
+				!isOwner ||
 				receiptDisabled ||
 				participant.role === "owner" ||
 				removeParticipantMutationState?.status === "pending"

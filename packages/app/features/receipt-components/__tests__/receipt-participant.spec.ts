@@ -417,6 +417,77 @@ test.describe("Owner", () => {
 });
 
 test.describe("Guest", () => {
+	test("Viewers can inspect payments without controls to add or change payers", async ({
+		api,
+		mockItem,
+		openReceipt,
+		openParticipantsPicker,
+		participantRow,
+		participantRole,
+		participantPayerPart,
+	}) => {
+		const { receipt, peers } = await mockItem({ role: "viewer" });
+		const [owner, other] = peers;
+		assert.ok(owner && other);
+		api.mockFirst("receipts.get", {
+			...receipt,
+			payers: [{ peerId: owner.id, part: 1, createdAt: receipt.createdAt }],
+		});
+		await openReceipt(receipt);
+		await openParticipantsPicker();
+		const payer = participantRow(owner.name);
+		await payer.getByTestId("user-avatar").click();
+		await expect(payer.getByText(/in total/)).toBeVisible();
+		await expect(participantPayerPart(owner.name)).not.toBeAttached();
+		await expect(payer.getByTestId("part-buttons")).not.toBeAttached();
+
+		const nonPayer = participantRow(other.name);
+		await nonPayer.getByTestId("user-avatar").click();
+		await expect(participantRole(other.name)).toHaveAttribute(
+			"data-disabled",
+			"true",
+		);
+		await expect(
+			nonPayer.getByRole("button", { name: "+ payer" }),
+		).not.toBeAttached();
+	});
+
+	test("Editors can add receipt payers but cannot manage participants", async ({
+		api,
+		mockItem,
+		openReceipt,
+		openParticipantsPicker,
+		participantRow,
+		participantRole,
+		participantSuggestion,
+		removeParticipantButton,
+		participantPayerPart,
+		awaitCacheKey,
+	}) => {
+		const { receipt, peers } = await mockItem({ role: "editor" });
+		const [, other] = peers;
+		assert.ok(other);
+		api.mockFirst("receiptItemConsumers.add", {
+			createdAt: Temporal.Now.zonedDateTimeISO(),
+		});
+		await openReceipt(receipt);
+		await openParticipantsPicker();
+		const row = participantRow(other.name);
+		await row.getByTestId("user-avatar").click();
+		await expect(participantRole(other.name)).toHaveAttribute(
+			"data-disabled",
+			"true",
+		);
+		await expect(participantSuggestion).not.toBeAttached();
+		await expect(removeParticipantButton).not.toBeAttached();
+		await row.getByRole("button", { name: "+ payer" }).click();
+		await awaitCacheKey("receiptItemConsumers.add", {
+			input: { itemId: receipt.id, peerId: other.id, part: 1 },
+			success: 1,
+		});
+		await expect(participantPayerPart(other.name)).toBeEditable();
+	});
+
 	test("Guest sees the owner's default payment and a warning for their own missing debt", async ({
 		faker,
 		mockReceipt,

@@ -1,22 +1,16 @@
 import { useReceiptContext } from "./context";
 
-const useSelfRole = () => {
-	const { participants, selfPeerId, ownerPeerId } = useReceiptContext();
-	if (selfPeerId === ownerPeerId) {
-		return "owner";
-	}
-	return (
-		participants.find((participant) => participant.peerId === selfPeerId)
-			?.role ?? "viewer"
-	);
+export const useIsOwner = () => {
+	const { selfPeerId, ownerPeerId } = useReceiptContext();
+	return selfPeerId === ownerPeerId;
 };
 
 export const useCanEdit = () => {
-	const selfRole = useSelfRole();
-	return selfRole !== "viewer";
-};
-
-export const useIsOwner = () => {
-	const selfRole = useSelfRole();
-	return selfRole === "owner";
+	const { participants, selfPeerId } = useReceiptContext();
+	return (
+		useIsOwner() ||
+		participants.some(
+			({ peerId, role }) => peerId === selfPeerId && role === "editor",
+		)
+	);
 };

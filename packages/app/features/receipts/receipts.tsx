@@ -1,7 +1,7 @@
 import React from "react";
 
 import { useDebouncedCallback } from "@tanstack/react-pacer";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueries } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 
 import { EmptyCard } from "~app/components/empty-card";
@@ -80,6 +80,9 @@ const RemoveReceiptsButton: React.FC<{
 			}
 		}
 	}, [mutate, receiptIds, selectedReceiptIds]);
+	if (receiptIds.length === 0) {
+		return null;
+	}
 	return (
 		<RemoveButton
 			onRemove={onRemoveSelected}
@@ -120,10 +123,17 @@ export const Receipts = suspendedFallback<Props>(
 		const [selectedReceiptIds, setSelectedReceiptIds] = React.useState<
 			ReceiptId[]
 		>([]);
-		const receiptIds = React.useMemo(
-			() => data.items.map(({ id }) => id),
-			[data.items],
-		);
+		const receiptIds = useQueries({
+			queries: data.items.map(({ id }) =>
+				trpc.receipts.get.queryOptions({ id }, { enabled: false }),
+			),
+			combine: (queries) =>
+				queries.flatMap(({ data: receipt }) =>
+					receipt && receipt.selfPeerId === receipt.ownerPeerId
+						? [receipt.id]
+						: [],
+				),
+		});
 
 		if (!data.count && !filters.query && filters.ownedByMe === undefined) {
 			return (

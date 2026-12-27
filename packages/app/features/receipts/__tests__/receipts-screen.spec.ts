@@ -5,6 +5,7 @@ import { DEFAULT_LIMIT, LIMITS } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebtsFromReceipt } from "~tests/frontend/generators/debts";
+import type { GenerateReceipt } from "~tests/frontend/generators/receipts";
 import {
 	defaultGenerateReceipt,
 	defaultGenerateReceiptBase,
@@ -16,6 +17,29 @@ import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
 import { round } from "~utils/math";
 
 import { test } from "./receipts-screen.utils";
+
+const foreignFirst: GenerateReceipt = (opts) => {
+	const receipt = defaultGenerateReceipt(opts);
+	if (opts.index !== 0) {
+		return receipt;
+	}
+	const [owner] = opts.peers;
+	assert.ok(owner);
+	return {
+		...receipt,
+		ownerPeerId: owner.id,
+		participants: receipt.participants.map((participant) => ({
+			...participant,
+			role: participant.peerId === owner.id ? "owner" : "editor",
+		})),
+		debts: {
+			direction: "incoming",
+			id: undefined,
+			hasMine: false,
+			hasForeign: false,
+		},
+	};
+};
 
 test.describe("On load", () => {
 	test("with receipts", async ({
@@ -472,6 +496,53 @@ test.describe("Selection and removal", () => {
 		await expect(removeReceiptsButton).toBeDisabled();
 	});
 
+	test("Select all and remove skip receipts owned by others", async ({
+		api,
+		mockReceipts,
+		openReceiptsScreen,
+		receiptPreviewNamed,
+		paginationBlock,
+		removeReceiptsButton,
+		awaitCacheKey,
+	}) => {
+		const { receipts } = await mockReceipts({
+			amount: 2,
+			generateReceipt: foreignFirst,
+		});
+		const [foreign, owned] = receipts;
+		assert.ok(foreign && owned);
+		await openReceiptsScreen({ awaitReceipts: receipts.length });
+		const foreignCheckbox = receiptPreviewNamed(foreign.name).getByRole(
+			"checkbox",
+		);
+		const ownedCheckbox = receiptPreviewNamed(owned.name).getByRole("checkbox");
+		await expect(foreignCheckbox).toBeDisabled();
+		const selectAll = paginationBlock.getByTestId("checkbox");
+		await selectAll.click();
+		await expect(ownedCheckbox).toBeChecked();
+		await expect(foreignCheckbox).not.toBeChecked();
+
+		api.mockFirst("receipts.remove", undefined);
+		api.mockFirst("receipts.getPaged", {
+			count: 1,
+			cursor: 0,
+			items: [{ id: foreign.id, highlights: [], matchedItems: [] }],
+		});
+		await removeReceiptsButton.click();
+		await awaitCacheKey("receipts.remove", {
+			input: { id: owned.id },
+			success: 1,
+		});
+		await expect(receiptPreviewNamed(owned.name)).not.toBeAttached();
+		await expect(foreignCheckbox).toBeDisabled();
+		await expect(selectAll).not.toBeAttached();
+		await expect(removeReceiptsButton).not.toBeAttached();
+		const actions = await api.getActions();
+		expect(actions.filter(([, key]) => key === "receipts.remove")).toHaveLength(
+			1,
+		);
+	});
+
 	test("Select-all checkbox toggles all receipts", async ({
 		mockReceipts,
 		openReceiptsScreen,
@@ -747,23 +818,7 @@ test.describe("Receipt preview", () => {
 	}) => {
 		const { receipts } = await mockReceipts({
 			amount: 3,
-			generateReceipt: (opts) => {
-				const defaultReceipt = defaultGenerateReceipt(opts);
-				const [firstPeer] = opts.peers;
-				assert.ok(firstPeer);
-				return opts.index === 0
-					? {
-							...defaultReceipt,
-							ownerPeerId: firstPeer.id,
-							debts: {
-								direction: "incoming",
-								id: undefined,
-								hasMine: false,
-								hasForeign: false,
-							},
-						}
-					: defaultReceipt;
-			},
+			generateReceipt: foreignFirst,
 		});
 		const [firstReceipt] = receipts;
 		assert.ok(firstReceipt);

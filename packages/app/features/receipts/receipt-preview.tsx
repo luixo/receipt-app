@@ -115,7 +115,7 @@ export const ReceiptPreview = suspendedFallback<{
 	({
 		id,
 		highlights,
-		isSelected,
+		isSelected: selected,
 		onValueChange,
 		matchedItems,
 		filterQuery,
@@ -130,9 +130,10 @@ export const ReceiptPreview = suspendedFallback<{
 			trpc.receipts.remove.mutationKey(),
 			(vars) => vars.id === id,
 		);
-		const isRemoving = lastMutationState?.status === "pending";
 		const locale = useLocale();
 		const isOwner = receipt.selfPeerId === receipt.ownerPeerId;
+		const isDisabled = !isOwner || lastMutationState?.status === "pending";
+		const isSelected = isOwner && selected;
 		const emptyItems = receipt.items.filter(
 			(item) => item.consumers.length === 0,
 		);
@@ -180,8 +181,8 @@ export const ReceiptPreview = suspendedFallback<{
 					checkbox={
 						<Checkbox
 							isSelected={isSelected}
-							onValueChange={isRemoving ? undefined : onValueChange}
-							isDisabled={isRemoving}
+							onValueChange={isDisabled ? undefined : onValueChange}
+							isDisabled={isDisabled}
 							variant="secondary"
 						/>
 					}

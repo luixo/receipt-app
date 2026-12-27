@@ -5,7 +5,11 @@ import { formatCurrency } from "~app/utils/currency";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
-import { test } from "./receipt-item.utils";
+import {
+	getItemNameInput,
+	getItemPriceInput,
+	test,
+} from "./receipt-item.utils";
 
 test.describe("Editable item", () => {
 	test("One consumer", async ({ mockItem, openReceipt, card, itemName }) => {
@@ -73,6 +77,7 @@ test.describe("Guest item", () => {
 		itemQuantity,
 		itemPayers,
 		itemConsumers,
+		itemMenu,
 	}) => {
 		const { receipt, item } = await mockItem({ role: "viewer" });
 		await openReceipt(receipt);
@@ -94,23 +99,70 @@ test.describe("Guest item", () => {
 		await expect(itemQuantity).toHaveCount(0);
 		await expect(itemPayers).toHaveCount(0);
 		await expect(itemConsumers).toHaveCount(0);
+		await expect(itemMenu).not.toBeAttached();
+		await expect(
+			page.getByRole("button", { name: "Item", exact: true }),
+		).toBeDisabled();
 		await expect(
 			card.getByRole("button", { name: "Consumed by everyone" }),
 		).toHaveCount(0);
 	});
 
-	test("Editor view", async ({
+	test("Editors can update and add items but cannot manage the receipt", async ({
+		api,
+		page,
+		faker,
+		dateInput,
+		icon,
 		mockItem,
 		openReceipt,
 		itemName,
+		itemPrice,
+		itemQuantity,
 		itemPayers,
 		itemConsumers,
+		itemPart,
+		awaitCacheKey,
 	}) => {
-		const { receipt } = await mockItem({ role: "editor" });
+		const { receipt, item } = await mockItem({ role: "editor" });
+		api.mockFirst("receiptItems.update", undefined);
+		api.mockFirst("receiptItems.add", {
+			id: faker.string.uuid(),
+			createdAt: Temporal.Now.zonedDateTimeISO(),
+		});
 		await openReceipt(receipt);
-		await expect(itemName).toBeVisible();
-		await expect(itemPayers).toBeVisible();
-		await expect(itemConsumers).toBeVisible();
+		await expect(dateInput()).toBeDisabled();
+		await expect(icon("pencil")).toBeHidden();
+		await expect(
+			page.getByTestId("header-aside").getByRole("button"),
+		).toBeHidden();
+		await expect(itemPrice).toBeEditable();
+		await expect(itemQuantity).toBeEditable();
+		await expect(itemPayers).toBeEnabled();
+		await expect(itemConsumers).toBeEnabled();
+		await expect(itemPart(1, 2).first()).toBeEnabled();
+		await itemName.fill("Edited item");
+		await itemName.press("Tab");
+		await awaitCacheKey("receiptItems.update", {
+			input: { id: item.id, update: { type: "name", name: "Edited item" } },
+			success: 1,
+		});
+
+		await page.getByRole("button", { name: "Item", exact: true }).click();
+		const form = page.getByRole("form", { name: "Add receipt item" });
+		await getItemNameInput(form).fill("New item");
+		await getItemPriceInput(form).fill("12");
+		await getItemPriceInput(form).press("Tab");
+		await form.getByRole("button", { name: /Save/ }).click();
+		await awaitCacheKey("receiptItems.add", {
+			input: {
+				receiptId: receipt.id,
+				name: "New item",
+				price: 12,
+				quantity: 1,
+			},
+			success: 1,
+		});
 	});
 });
 
