@@ -466,6 +466,34 @@ test.describe("Selection and removal", () => {
 		await expect(removeReceiptsButton).toBeDisabled();
 	});
 
+	test("Select-all and removal reflect only the visible page", async ({
+		mockReceipts,
+		openReceiptsScreen,
+		paginationBlock,
+		removeReceiptsButton,
+		receiptCheckbox,
+	}) => {
+		await mockReceipts({ amount: DEFAULT_LIMIT * 2 });
+		await openReceiptsScreen({ awaitReceipts: DEFAULT_LIMIT });
+		const selectAll = paginationBlock.getByTestId("checkbox");
+		await selectAll.click();
+		await expect(selectAll).toBeChecked();
+		await paginationBlock
+			.getByRole("button", { name: "2", exact: true })
+			.click();
+		await expect(selectAll).not.toBeChecked();
+		await expect(removeReceiptsButton).toBeDisabled();
+		await selectAll.click();
+		await expect(receiptCheckbox.first()).toBeChecked();
+		await selectAll.click();
+		await expect(removeReceiptsButton).toBeDisabled();
+		await paginationBlock
+			.getByRole("button", { name: "1", exact: true })
+			.click();
+		await expect(selectAll).toBeChecked();
+		await expect(receiptCheckbox.first()).toBeChecked();
+	});
+
 	test("Single receipt is removed without confirm", async ({
 		api,
 		mockReceipts,

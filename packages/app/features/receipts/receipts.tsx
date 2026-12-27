@@ -162,6 +162,9 @@ export const Receipts = suspendedFallback<Props>(
 			);
 		}
 
+		const pageSelection = receiptIds.filter((id) =>
+			selectedReceiptIds.includes(id),
+		);
 		return (
 			<>
 				<PaginationBlock
@@ -172,7 +175,7 @@ export const Receipts = suspendedFallback<Props>(
 					onPageChange={onPageChange}
 					selection={{
 						items: receiptIds,
-						selectedItems: selectedReceiptIds,
+						selectedItems: pageSelection,
 						setSelectedItems: setSelectedReceiptIds,
 					}}
 					search={{
@@ -181,7 +184,7 @@ export const Receipts = suspendedFallback<Props>(
 					}}
 					endContent={
 						<RemoveReceiptsButton
-							selectedReceiptIds={selectedReceiptIds}
+							selectedReceiptIds={pageSelection}
 							setSelectedReceiptIds={setSelectedReceiptIds}
 							receiptIds={receiptIds}
 						/>

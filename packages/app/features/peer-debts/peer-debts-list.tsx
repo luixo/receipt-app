@@ -338,6 +338,9 @@ export const PeerDebtsList = suspendedFallback<{
 			currentCursor: offsetState[0],
 		});
 		const [selectedDebtIds, setSelectedDebtIds] = React.useState<DebtId[]>([]);
+		const pageSelection = data.items.filter((id) =>
+			selectedDebtIds.includes(id),
+		);
 
 		if (data.count === 0 && values(filters).filter(isNonNullish).length === 0) {
 			return <Text className="text-center">{t("peer.filters.empty")}</Text>;
@@ -353,12 +356,12 @@ export const PeerDebtsList = suspendedFallback<{
 					onPageChange={onPageChange}
 					selection={{
 						items: data.items,
-						selectedItems: selectedDebtIds,
+						selectedItems: pageSelection,
 						setSelectedItems: setSelectedDebtIds,
 					}}
 					endContent={
 						<RemoveDebtsButton
-							selectedDebtIds={selectedDebtIds}
+							selectedDebtIds={pageSelection}
 							setSelectedDebtIds={setSelectedDebtIds}
 							debtIds={data.items}
 						/>

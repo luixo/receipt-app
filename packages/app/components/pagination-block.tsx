@@ -77,9 +77,14 @@ function PaginationBlockShape<T>({
 								isSelected={selectedStatus !== "empty"}
 								isIndeterminate={selectedStatus === "selected-partial"}
 								onValueChange={() =>
-									selection.setSelectedItems(
-										selectedStatus === "selected-full" ? [] : selection.items,
-									)
+									selection.setSelectedItems((previous) => {
+										const otherPages = previous.filter(
+											(item) => !selection.items.includes(item),
+										);
+										return selectedStatus === "selected-full"
+											? otherPages
+											: [...otherPages, ...selection.items];
+									})
 								}
 								variant="secondary"
 							/>

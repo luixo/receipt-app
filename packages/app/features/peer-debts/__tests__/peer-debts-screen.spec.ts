@@ -314,6 +314,8 @@ test("Pagination loads the next page", async ({
 	faker,
 	mockBase,
 	paginationBlock,
+	removeDebtsButton,
+	debtCheckbox,
 	awaitCacheKey,
 	snapshotQueries,
 }) => {
@@ -338,6 +340,9 @@ test("Pagination loads the next page", async ({
 	await page.navigate({ to: "/debts/peer/$id", params: { id: debtPeer.id } });
 	await awaitCacheKey("debts.getByPeerPaged");
 	await expect(paginationBlock).toBeVisible();
+	const selectAll = paginationBlock.getByTestId("checkbox");
+	await selectAll.click();
+	await expect(debtCheckbox.first()).toBeChecked();
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
@@ -354,4 +359,6 @@ test("Pagination loads the next page", async ({
 		},
 		{ name: "pagination", skipCache: true, skipQueries: true },
 	);
+	await expect(selectAll).not.toBeChecked();
+	await expect(removeDebtsButton).toBeDisabled();
 });
