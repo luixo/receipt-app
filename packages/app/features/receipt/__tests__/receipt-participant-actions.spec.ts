@@ -8,8 +8,76 @@ import {
 	ourDesynced,
 	remapDebts,
 	theirDesynced,
+	theirNonExistent,
 } from "~tests/frontend/generators/debts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
+import { defaultGenerateReceipt } from "~tests/frontend/generators/receipts";
+
+test("Only bulk sync removes a zero-balance debt without a counterparty copy", async ({
+	api,
+	page,
+	mockReceipt,
+	openReceipt,
+	openParticipantsPicker,
+	participantRow,
+	awaitCacheKey,
+}) => {
+	const { receipt, peers, receiptDebts } = await mockReceipt({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+		generateDebts: (opts) =>
+			remapDebts(theirNonExistent)(defaultGenerateDebtsFromReceipt(opts)),
+		generateReceipt: (opts) => ({ ...defaultGenerateReceipt(opts), items: [] }),
+	});
+	const [peer] = peers;
+	const [debt] = receiptDebts;
+	assert.ok(peer && debt);
+	api.mockFirst("debts.remove", { reverseRemoved: false });
+	await openReceipt(receipt);
+	const sync = page.getByRole("button", { name: "Update debts" });
+	await expect(sync).toBeEnabled();
+	await openParticipantsPicker();
+	const row = participantRow(peer.name);
+	await row.getByTestId("user-avatar").click();
+	await expect(row.getByRole("button", { name: "Pick role" })).toBeVisible();
+	await expect(
+		row.getByRole("button", { name: "Remove debt for a peer" }),
+	).not.toBeAttached();
+	await page.keyboard.press("Escape");
+	await sync.click();
+	await awaitCacheKey("debts.remove", { input: { id: debt.id }, success: 1 });
+	await expect(page.getByRole("button", { name: "Synced" })).toBeDisabled();
+});
+
+test("Unassigned items block both individual and bulk debt removal", async ({
+	page,
+	mockReceipt,
+	openReceipt,
+	openParticipantsPicker,
+	participantRow,
+}) => {
+	const { receipt, peers } = await mockReceipt({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+		generateReceipt: (opts) => ({
+			...defaultGenerateReceipt(opts),
+			items: opts.receiptItemsWithConsumers.map((item) => ({
+				...item,
+				consumers: [],
+			})),
+		}),
+	});
+	const [peer] = peers;
+	assert.ok(peer);
+	await openReceipt(receipt);
+	await expect(
+		page.getByRole("button", { name: "Update debts" }),
+	).toBeDisabled();
+	await openParticipantsPicker();
+	const row = participantRow(peer.name);
+	await row.getByTestId("user-avatar").click();
+	await expect(
+		row.getByRole("button", { name: "Remove debt for a peer" }),
+	).toBeDisabled();
+});
 
 test("Owner sends a missing debt to a peer with receipt metadata", async ({
 	api,
