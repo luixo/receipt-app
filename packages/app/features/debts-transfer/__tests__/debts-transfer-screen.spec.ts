@@ -1,8 +1,13 @@
 import { mergeTests } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
+import { values } from "remeda";
 
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
+import {
+	MAX_DEBT_NOTE_LENGTH,
+	MAX_USERNAME_LENGTH,
+} from "~app/utils/validation";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
@@ -479,6 +484,45 @@ test.describe("Show resolved debts option", () => {
 });
 
 test.describe("'debts.add' mutation", () => {
+	test("Limits both transfer notes for maximum-length peer names", async ({
+		api,
+		mockBase,
+		openDebtsTransferScreen,
+		allMaxButton,
+		submitButton,
+		awaitCacheKey,
+	}) => {
+		const { fromPeer, toPeer } = await mockBase();
+		api.mockUtils.mockPeers(
+			{ ...fromPeer, name: "🍏".repeat(MAX_USERNAME_LENGTH) },
+			{ ...toPeer, publicName: "🍐".repeat(MAX_USERNAME_LENGTH) },
+		);
+		api.mockFirst("debts.getAllPeer", {
+			items: [{ currencyCode: "EUR", sum: 25 }],
+		});
+		const notes: Record<string, string> = {};
+		api.mockFirst("debts.add", ({ input }) => {
+			notes[input.peerId] = input.note;
+			return {
+				id: `transfer-${input.peerId}`,
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseAccepted: false,
+			};
+		});
+		await openDebtsTransferScreen({
+			fromPeerId: fromPeer.id,
+			toPeerId: toPeer.id,
+		});
+		await allMaxButton.click();
+		await submitButton.click();
+		await awaitCacheKey("debts.add", 2);
+		expect(notes[fromPeer.id]).toMatch(/^Transferred to 🍐+…$/u);
+		expect(notes[toPeer.id]).toMatch(/^Transferred from 🍏+…$/u);
+		for (const note of values(notes)) {
+			expect(Array.from(note)).toHaveLength(MAX_DEBT_NOTE_LENGTH);
+		}
+	});
+
 	test("Partial transfer retries only the failed source debt", async ({
 		api,
 		page,

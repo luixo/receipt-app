@@ -17,6 +17,7 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
+import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
@@ -121,18 +122,22 @@ const DebtsListForm = suspendedFallback<{
 							return [];
 						}
 						const fromMutationVars = {
-							note: t("transfer.defaultNoteTo", {
-								peer: toPeer.publicName || toPeer.name,
-							}),
+							note: truncateGeneratedDebtNote(
+								t("transfer.defaultNoteTo", {
+									peer: toPeer.publicName || toPeer.name,
+								}),
+							),
 							currencyCode,
 							peerId: fromPeerId,
 							amount: -amount,
 							timestamp,
 						};
 						const toMutationVars = {
-							note: t("transfer.defaultNoteFrom", {
-								peer: fromPeer.publicName || fromPeer.name,
-							}),
+							note: truncateGeneratedDebtNote(
+								t("transfer.defaultNoteFrom", {
+									peer: fromPeer.publicName || fromPeer.name,
+								}),
+							),
 							currencyCode,
 							peerId: toPeer.id,
 							amount,

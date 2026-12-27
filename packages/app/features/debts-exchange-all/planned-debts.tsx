@@ -12,6 +12,7 @@ import type { useAddDebts } from "~app/hooks/use-add-debts";
 import { useLocale } from "~app/hooks/use-locale";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
+import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import type { Locale } from "~app/utils/locale";
 import { useTRPC } from "~app/utils/trpc";
@@ -83,13 +84,15 @@ const getDebt = (
 				),
 			),
 			currencyCode,
-			note: t("exchange.defaultNoteFrom", {
-				debts: sourceDebts
-					.map(({ currencyCode: sourceCurrencyCode, sum }) =>
-						formatCurrency(locale, sourceCurrencyCode, sum),
-					)
-					.join(", "),
-			}),
+			note: truncateGeneratedDebtNote(
+				t("exchange.defaultNoteFrom", {
+					debts: sourceDebts
+						.map(({ currencyCode: sourceCurrencyCode, sum }) =>
+							formatCurrency(locale, sourceCurrencyCode, sum),
+						)
+						.join(", "),
+				}),
+			),
 		};
 	}
 	const matchedDebt = sourceDebts.find(
@@ -105,12 +108,14 @@ const getDebt = (
 	return {
 		amount: -matchedDebt.sum,
 		currencyCode,
-		note: t("exchange.defaultNoteTo", {
-			debt:
-				amount === 0
-					? getCurrencySymbol(locale, selectedCurrencyCode)
-					: formatCurrency(locale, selectedCurrencyCode, amount),
-		}),
+		note: truncateGeneratedDebtNote(
+			t("exchange.defaultNoteTo", {
+				debt:
+					amount === 0
+						? getCurrencySymbol(locale, selectedCurrencyCode)
+						: formatCurrency(locale, selectedCurrencyCode, amount),
+			}),
+		),
 	};
 };
 

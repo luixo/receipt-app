@@ -1,5 +1,15 @@
 import type { Debt, Receipt } from "~app/trpc-types";
+import { MAX_DEBT_NOTE_LENGTH } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
+
+export const truncateGeneratedDebtNote = (note: string, ending = "…") => {
+	const characters = Array.from(note);
+	if (characters.length <= MAX_DEBT_NOTE_LENGTH) {
+		return note;
+	}
+	const limit = MAX_DEBT_NOTE_LENGTH - Array.from(ending).length;
+	return characters.slice(0, limit).join("") + ending;
+};
 
 type DebtPartial = Pick<Debt, "amount" | "currencyCode" | "timestamp">;
 
@@ -23,7 +33,7 @@ export const getNewReceiptDebt = (
 ) => ({
 	...getReceiptDebt(receipt, balance),
 	peerId,
-	note: `Receipt "${receipt.name}"`,
+	note: truncateGeneratedDebtNote(`Receipt "${receipt.name}"`, '…"'),
 });
 
 export const getReceiptDebtChanges = (

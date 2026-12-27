@@ -1,7 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
+import { fromEntries } from "remeda";
 
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
+import { MAX_DEBT_NOTE_LENGTH } from "~app/utils/validation";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
@@ -15,6 +17,40 @@ import { exchangeError, test } from "./planned-debts.utils";
 import { getPlannedDebtsAmount } from "./utils";
 
 test.describe("Form", () => {
+	test("Limits the conversion note when many currencies are exchanged", async ({
+		api,
+		faker,
+		mockBase,
+		page,
+		plannedDebtsForm,
+	}) => {
+		const { debtPeer } = await mockBase();
+		const [from, ...sources] = generateCurrencyCodes(faker, 21);
+		assert.ok(from);
+		api.mockFirst("debts.getAllPeer", {
+			items: sources.map((currencyCode) => ({
+				currencyCode,
+				sum: 1_000_000_000,
+			})),
+		});
+		api.mockFirst(
+			"currency.rates",
+			fromEntries(sources.map((code) => [code, 1] as const)),
+		);
+		await page.navigate({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id: debtPeer.id },
+			search: { from },
+		});
+		const note = await plannedDebtsForm
+			.getByText(/^Converted from /)
+			.first()
+			.textContent();
+		assert.ok(note);
+		expect(Array.from(note)).toHaveLength(MAX_DEBT_NOTE_LENGTH);
+		expect(note).toMatch(/…$/);
+	});
+
 	test("Disables settlement when a conversion rounds to zero", async ({
 		api,
 		page,

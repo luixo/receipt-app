@@ -4,6 +4,10 @@ import { isNonNullish } from "remeda";
 
 import type { Debt } from "~app/trpc-types";
 import { getParticipantSums } from "~app/utils/receipt-item";
+import {
+	MAX_DEBT_NOTE_LENGTH,
+	MAX_RECEIPT_NAME_LENGTH,
+} from "~app/utils/validation";
 import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateDebtsFromReceipt,
@@ -143,6 +147,37 @@ test.describe("Propagate debts button", () => {
 });
 
 test.describe("Mutations", () => {
+	test("Sync limits the debt note for a maximum-length receipt name", async ({
+		api,
+		mockReceipt,
+		openReceipt,
+		propagateDebtsButton,
+		awaitCacheKey,
+	}) => {
+		const { receipt } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+			generateDebts: () => [],
+			generateReceipt: (opts) => ({
+				...defaultGenerateReceipt(opts),
+				name: "🧾".repeat(MAX_RECEIPT_NAME_LENGTH),
+			}),
+		});
+		let note = "";
+		api.mockFirst("debts.add", ({ input }) => {
+			({ note } = input);
+			return {
+				id: "added-receipt-debt",
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseAccepted: false,
+			};
+		});
+		await openReceipt(receipt);
+		await propagateDebtsButton.click();
+		await awaitCacheKey("debts.add");
+		expect(Array.from(note)).toHaveLength(MAX_DEBT_NOTE_LENGTH);
+		expect(note).toMatch(/^Receipt "🧾+…"$/u);
+	});
+
 	test("Sync removes the debt after the last item is removed", async ({
 		api,
 		page,
