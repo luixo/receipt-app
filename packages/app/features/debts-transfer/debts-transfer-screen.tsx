@@ -2,7 +2,7 @@ import React from "react";
 
 import { skipToken, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { entries, pullObject } from "remeda";
+import { entries, pullObject, uniqueBy } from "remeda";
 import { z } from "zod";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
@@ -84,13 +84,17 @@ const DebtsListForm = suspendedFallback<{
 			: nonResolvedDebts;
 
 		const allCurrenciesWithSums = React.useMemo(
-			() => [
-				...aggregatedDebts,
-				...extraCurrencyCodes.map((currencyCode) => ({
-					currencyCode,
-					sum: null,
-				})),
-			],
+			() =>
+				uniqueBy(
+					[
+						...aggregatedDebts,
+						...extraCurrencyCodes.map((currencyCode) => ({
+							currencyCode,
+							sum: null,
+						})),
+					],
+					({ currencyCode }) => currencyCode,
+				),
 			[aggregatedDebts, extraCurrencyCodes],
 		);
 		const locale = useLocale();

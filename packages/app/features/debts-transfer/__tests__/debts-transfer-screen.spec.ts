@@ -200,6 +200,53 @@ test.describe("Form validation", () => {
 });
 
 test.describe("Currency management", () => {
+	test("An extra currency transfers once when its balance becomes visible", async ({
+		api,
+		mockBase,
+		openDebtsTransferScreen,
+		showResolvedDebtsSwitch,
+		addCurrencyButton,
+		currencyButton,
+		amountInput,
+		amountRow,
+		submitButton,
+		verifyToastTexts,
+	}) => {
+		const { fromPeer, toPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [{ currencyCode: "EUR", sum: 0 }],
+		});
+		api.mockFirst("currency.top", { items: [] });
+		const amounts: number[] = [];
+		api.mockFirst("debts.add", ({ input }) => {
+			amounts.push(input.amount);
+			return {
+				id: `transfer-${amounts.length}`,
+				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				reverseAccepted: false,
+			};
+		});
+		await openDebtsTransferScreen({
+			fromPeerId: fromPeer.id,
+			toPeerId: toPeer.id,
+		});
+		await addCurrencyButton.click();
+		await currencyButton("EUR").click();
+		await showResolvedDebtsSwitch.click();
+		await expect(amountRow("EUR")).toHaveCount(1);
+		await expect(amountRow("EUR").getByText("Max")).toBeVisible();
+		await showResolvedDebtsSwitch.click();
+		const euro = amountInput("EUR");
+		for (const amount of ["12", "7"]) {
+			await euro.fill(amount);
+			await euro.press("Tab");
+			await submitButton.click();
+			await verifyToastTexts("2 debts added");
+			await expect(amountRow("EUR")).toHaveCount(1);
+		}
+		expect(amounts).toEqual([-12, 12, -7, 7]);
+	});
+
 	test("Removing the only nonzero currency revalidates a dirty remaining field", async ({
 		api,
 		icon,
