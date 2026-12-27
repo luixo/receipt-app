@@ -2,7 +2,7 @@ import type React from "react";
 
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { z } from "zod";
+import type { z } from "zod";
 
 import { EmptyCard } from "~app/components/empty-card";
 import { ErrorMessage } from "~app/components/error-message";
@@ -12,22 +12,13 @@ import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { passwordSchema } from "~app/utils/validation";
+import { passwordConfirmationSchema as formSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Input } from "~components/input";
 import { Skeleton } from "~components/skeleton";
 import { Text } from "~components/text";
 import { options as authResetPasswordOptions } from "~mutations/auth/reset-password";
 
-const formSchema = z
-	.object({
-		password: passwordSchema,
-		passwordRetype: passwordSchema,
-	})
-	.refine((obj) => obj.password === obj.passwordRetype, {
-		path: ["passwordRetype"],
-		message: "Passwords don't match",
-	});
 type Form = z.infer<typeof formSchema>;
 
 const ResetPasswordHeader = suspendedFallback<{ token: string }>(

@@ -35,6 +35,13 @@ export const passwordSchema = constrainLength(z.string(), {
 	target: "validation.fields.password",
 });
 
+export const passwordConfirmationSchema = z
+	.object({ password: passwordSchema, passwordRetype: passwordSchema })
+	.refine(({ password, passwordRetype }) => password === passwordRetype, {
+		path: ["passwordRetype"],
+		params: { i18nKey: "validation.passwordMismatch" },
+	});
+
 export const MIN_RECEIPT_NAME_LENGTH = 2;
 export const MAX_RECEIPT_NAME_LENGTH = 255;
 

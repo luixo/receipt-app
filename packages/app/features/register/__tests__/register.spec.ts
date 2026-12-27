@@ -25,6 +25,24 @@ test("Invalid form disables submit button", async ({
 	await expect(registerButton).toBeDisabled();
 });
 
+test("Different valid passwords block registration until they match", async ({
+	page,
+	api,
+	registerButton,
+	fields,
+	fillValidFields,
+}) => {
+	api.mockUtils.noAuthPage();
+	await page.navigate({ to: "/register" });
+	await fillValidFields();
+	await fields.passwordRetype.fill("other-password");
+	await expect(registerButton).toBeDisabled();
+	await expect(page.getByText("Passwords don't match")).toBeVisible();
+	await fields.password.fill("other-password");
+	await expect(registerButton).toBeEnabled();
+	await expect(page.getByText("Passwords don't match")).toBeHidden();
+});
+
 test("'auth.register' mutation", async ({
 	page,
 	api,

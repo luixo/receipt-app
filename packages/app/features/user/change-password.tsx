@@ -2,26 +2,22 @@ import type React from "react";
 
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { z } from "zod";
+import type { z } from "zod";
 
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { passwordSchema } from "~app/utils/validation";
+import {
+	passwordConfirmationSchema,
+	passwordSchema,
+} from "~app/utils/validation";
 import { Button } from "~components/button";
 import { options as userChangePasswordOptions } from "~mutations/user/change-password";
 
-const formSchema = z
-	.object({
-		prevPassword: passwordSchema,
-		password: passwordSchema,
-		passwordRetype: passwordSchema,
-	})
-	.refine((obj) => obj.password === obj.passwordRetype, {
-		path: ["passwordRetype"],
-		message: "Passwords don't match",
-	});
+const formSchema = passwordConfirmationSchema.safeExtend({
+	prevPassword: passwordSchema,
+});
 
 type Form = z.infer<typeof formSchema>;
 

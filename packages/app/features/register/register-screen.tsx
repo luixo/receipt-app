@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { omit } from "remeda";
-import { z } from "zod";
+import type { z } from "zod";
 
 import { PageHeader } from "~app/components/page-header";
 import { useNavigate } from "~app/hooks/navigation";
@@ -10,17 +10,15 @@ import { useAppForm } from "~app/utils/forms";
 import { noBatchContext, useTRPC } from "~app/utils/trpc";
 import {
 	emailSchema,
-	passwordSchema,
+	passwordConfirmationSchema,
 	peerNameSchema,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { options as authRegisterOptions } from "~mutations/auth/register";
 
-const formSchema = z.object({
+const formSchema = passwordConfirmationSchema.safeExtend({
 	email: emailSchema,
 	name: peerNameSchema,
-	password: passwordSchema,
-	passwordRetype: passwordSchema,
 });
 type Form = z.infer<typeof formSchema>;
 
