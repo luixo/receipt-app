@@ -145,6 +145,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 				await owner.click();
 				await awaitCacheKey("receiptItemPayers.remove", { input, pending: 1 });
 				await requestReceived.promise;
+				await expect(itemPayers).toBeDisabled();
 				await expect(itemPayers).toContainText(ownerName);
 			},
 			{ name: "pending" },
@@ -154,6 +155,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 				pause.resolve();
 				await awaitCacheKey("receiptItemPayers.remove", { input, error: 1 });
 				await verifyToastTexts(`Error removing payer: ${mockErrorMessage}`);
+				await expect(itemPayers).toBeEnabled();
 				await expect(itemPayers).toContainText(payer.name);
 			},
 			{ name: "error" },
@@ -219,6 +221,7 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 					.click();
 				await awaitCacheKey("receiptItemPayers.add", { input, pending: 1 });
 				await requestReceived.promise;
+				await expect(itemPayers).toBeDisabled();
 			},
 			{ name: "pending" },
 		);
@@ -227,6 +230,7 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 				pause.resolve();
 				await awaitCacheKey("receiptItemPayers.add", { input, error: 1 });
 				await verifyToastTexts(`Error adding payer: ${mockErrorMessage}`);
+				await expect(itemPayers).toBeEnabled();
 			},
 			{ name: "error" },
 		);

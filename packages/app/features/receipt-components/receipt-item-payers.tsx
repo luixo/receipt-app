@@ -40,16 +40,16 @@ export const ReceiptItemPayers: React.FC<Props> = ({ item, className }) => {
 		),
 	);
 
-	const addConsumerMutationStates =
-		useTrpcMutationStates<"receiptItemConsumers.add">(
-			trpc.receiptItemConsumers.add.mutationKey(),
-			({ itemId }) => itemId === item.id,
-		);
-	const removeConsumerMutationStates =
-		useTrpcMutationStates<"receiptItemConsumers.remove">(
-			trpc.receiptItemConsumers.remove.mutationKey(),
-			({ itemId }) => itemId === item.id,
-		);
+	const pendingAdds = useTrpcMutationStates<"receiptItemPayers.add">(
+		trpc.receiptItemPayers.add.mutationKey(),
+		({ itemId }, mutation) =>
+			itemId === item.id && mutation.state.status === "pending",
+	);
+	const pendingRemovals = useTrpcMutationStates<"receiptItemPayers.remove">(
+		trpc.receiptItemPayers.remove.mutationKey(),
+		({ itemId }, mutation) =>
+			itemId === item.id && mutation.state.status === "pending",
+	);
 
 	const defaultOwnerOnly = item.payers.length === 0;
 	return (
@@ -60,12 +60,7 @@ export const ReceiptItemPayers: React.FC<Props> = ({ item, className }) => {
 			// Single selection drops extra keys on mount. Keep one-click replacement for a sole payer.
 			selectionMode={addedParticipantsIds.length > 1 ? "multiple" : "single"}
 			selectedKeys={defaultOwnerOnly ? ownerPeerIds : addedParticipantsIds}
-			disabledKeys={
-				addConsumerMutationStates.some(({ status }) => status === "pending") ||
-				removeConsumerMutationStates.some(({ status }) => status === "pending")
-					? possibleParticipantIds
-					: undefined
-			}
+			isDisabled={pendingAdds.length !== 0 || pendingRemovals.length !== 0}
 			onSelectionChange={(keys) => {
 				const nextSelected = keys.some((id) => ownerPeerIds.includes(id))
 					? []
