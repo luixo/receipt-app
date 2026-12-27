@@ -5,6 +5,27 @@ import { onlyOn } from "~tests/frontend/tags";
 
 import { test } from "./utils";
 
+test(
+	"Yellow shell themes",
+	onlyOn.smallest,
+	async ({ api, page, expectScreenshotWithSchemes }) => {
+		api.mockUtils.noAuthPage();
+		await page.navigate({ to: "/login" });
+		await page.getByRole("button", { name: "Show theme controls" }).click();
+		for (const name of ["Decker", "MacPaint"]) {
+			await page
+				.getByRole("combobox", { name: "Theme" })
+				.selectOption({ label: name });
+			await expectScreenshotWithSchemes(name, {
+				noStickyMenuMask: true,
+				// The shell stays yellow; wait for the panel to change modes.
+				pixelsPreset: "retroPanel",
+				shift: [16, 64],
+			});
+		}
+	},
+);
+
 test("Telegram login alert", async ({
 	api,
 	page,

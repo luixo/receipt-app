@@ -14,13 +14,22 @@ import {
 } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
+import { useTranslation } from "react-i18next";
 import { fromEntries, keys, omit } from "remeda";
 
+import { ColorModeSwitch } from "~app/components/color-mode-switch";
 import type { LinksContextType } from "~app/contexts/links-context";
 import { LinksContext } from "~app/contexts/links-context";
 import { useColorModes } from "~app/hooks/use-color-modes";
 import { InnerProvider } from "~app/providers/inner";
 import type { StoreValues } from "~app/utils/store-data";
+import { useStoreValue } from "~app/utils/store-data";
+import {
+	THEME_STORE_NAME,
+	themeSchema,
+	themes,
+} from "~app/utils/store/color-modes";
+import { Icon } from "~components/icons";
 import { ToastProvider } from "~components/toast";
 import appCss from "~web/app.css?url";
 import { useHydratedMark } from "~web/hooks/use-hydrated-mark";
@@ -63,8 +72,74 @@ const getNativeCss = () => {
 	return getStyleElement({ suppressHydrationWarning: true });
 };
 
+const ThemePicker = () => {
+	const { t } = useTranslation("default");
+	const [theme, setTheme] = useStoreValue(THEME_STORE_NAME);
+	const [expanded, setExpanded] = React.useState(false);
+	const step = (offset: number) => {
+		void setTheme(
+			(current) =>
+				themes.at((themes.indexOf(current) + offset) % themes.length) ??
+				"regular",
+		);
+	};
+	return (
+		<fieldset
+			data-theme-picker=""
+			aria-label={t("theme.label")}
+			className="fixed right-inset-xs z-30 flex min-w-0 items-center gap-2xs rounded-lg border border-border bg-overlay p-inset-2xs font-sans text-overlay-foreground shadow-lg"
+		>
+			{expanded ? (
+				<>
+					<button
+						type="button"
+						aria-label={t("theme.previous")}
+						onClick={() => step(-1)}
+					>
+						<Icon name="arrow-left" className="size-icon-sm" />
+					</button>
+					<select
+						aria-label={t("theme.label")}
+						value={theme}
+						className="min-w-0 cursor-pointer bg-overlay text-sm font-semibold"
+						onChange={(event) => {
+							void setTheme(themeSchema.parse(event.currentTarget.value));
+						}}
+					>
+						{themes.map((name) => (
+							<option key={name} value={name}>
+								{t(`theme.${name}`)}
+							</option>
+						))}
+					</select>
+					<button
+						type="button"
+						aria-label={t("theme.next")}
+						onClick={() => step(1)}
+					>
+						<Icon name="arrow-right" className="size-icon-sm" />
+					</button>
+					<ColorModeSwitch
+						testID="theme-picker-mode"
+						label={t("theme.toggleMode")}
+					/>
+				</>
+			) : null}
+			<button
+				type="button"
+				aria-expanded={expanded}
+				aria-label={expanded ? t("theme.minimize") : t("theme.expand")}
+				onClick={() => setExpanded(!expanded)}
+			>
+				<Icon name={expanded ? "minus" : "settings"} className="size-icon-md" />
+			</button>
+		</fieldset>
+	);
+};
+
 const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 	const { isTest } = Route.useLoaderData();
+	const [theme] = useStoreValue(THEME_STORE_NAME);
 	const {
 		selected: [selectedColorMode],
 		system: [systemColorMode],
@@ -74,6 +149,7 @@ const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 		<html
 			lang="en"
 			className={colorMode}
+			data-skin={theme === "regular" ? undefined : theme}
 			data-reduce-motion={isTest || undefined}
 		>
 			<head>
@@ -82,7 +158,8 @@ const RootDocument: React.FC<React.PropsWithChildren> = ({ children }) => {
 				<link rel="stylesheet" href={appCss} />
 				<HeadContent />
 			</head>
-			<body>
+			<body className="flex-col">
+				<ThemePicker />
 				<main className="font-sans">{children}</main>
 				<Scripts />
 			</body>

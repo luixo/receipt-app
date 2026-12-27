@@ -4,7 +4,9 @@ import { Icon } from "~components/icons";
 
 export const ColorModeSwitch: React.FC<{
 	className?: string;
-}> = ({ className }) => {
+	testID?: string;
+	label?: string;
+}> = ({ className, testID = "color-mode-button", label }) => {
 	const {
 		system: [systemColorMode],
 		selected: [
@@ -16,7 +18,8 @@ export const ColorModeSwitch: React.FC<{
 	const colorMode = selectedColorMode ?? systemColorMode;
 	return (
 		<Button
-			testID="color-mode-button"
+			testID={testID}
+			aria-label={label}
 			isIconOnly
 			variant="outline"
 			onPress={() => {

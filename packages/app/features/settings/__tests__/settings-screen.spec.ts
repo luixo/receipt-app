@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import {
 	SELECTED_COLOR_MODE_STORE_NAME,
 	SYSTEM_COLOR_MODE_STORE_NAME,
+	themes,
 } from "~app/utils/store/color-modes";
 import { LANGUAGE_STORE_NAME } from "~app/utils/store/language";
 import { LIMIT_STORE_NAME } from "~app/utils/store/limit";
@@ -13,6 +14,68 @@ import { expect } from "~tests/frontend/fixtures";
 import { test } from "./utils";
 
 test.use({ freezeBrowserTime: false });
+
+test("Theme picker preserves the selection on reload", async ({
+	page,
+	api,
+}) => {
+	await api.mockUtils.authPage();
+	api.mockFirst("userSettings.get", { manualAcceptDebts: false });
+	await page.navigate({ to: "/settings" });
+	const picker = page.getByRole("group", { name: "Theme" });
+	const expand = picker.getByRole("button", { name: "Show theme controls" });
+	const select = picker.getByRole("combobox", { name: "Theme" });
+	const toggle = picker.getByRole("button", { name: "Toggle dark mode" });
+	const panel = page.getByRole("main");
+	await page.emulateMedia({ colorScheme: "light" });
+	await expand.click();
+	await expect(select).toHaveValue("regular");
+	await toggle.click();
+	for (const name of ["decker", "macpaint"]) {
+		await select.selectOption(name);
+		await expect(page.locator("html")).toHaveAttribute("data-skin", name);
+		await page.reload();
+		await expand.click();
+		await expect(select).toHaveValue(name);
+		await expect(panel).toHaveCSS("background-color", "rgb(16, 16, 16)");
+		await expect(page.locator("body")).toHaveCSS(
+			"background-color",
+			"rgb(255, 203, 33)",
+		);
+	}
+	await toggle.click();
+	await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
+	await select.selectOption("regular");
+	await expect(page.locator("html")).not.toHaveAttribute("data-skin");
+});
+
+test("Floating picker cycles through every theme and minimizes", async ({
+	api,
+	page,
+}) => {
+	api.mockUtils.noAuthPage();
+	await page.setViewportSize({ width: 320, height: 500 });
+	await page.navigate({ to: "/login" });
+	const picker = page.getByRole("group", { name: "Theme" });
+	const expand = picker.getByRole("button", { name: "Show theme controls" });
+	const select = picker.getByRole("combobox");
+	await expand.click();
+	for (const name of themes.slice(1)) {
+		await picker.getByRole("button", { name: "Next theme" }).click();
+		await expect(select).toHaveValue(name);
+		await expect(picker).toBeInViewport({ ratio: 1 });
+		await expect(page.locator("html")).toHaveAttribute("data-skin", name);
+	}
+	await picker.getByRole("button", { name: "Minimize theme controls" }).click();
+	await expect(select).toBeHidden();
+	await expand.click();
+	const lastTheme = themes.at(-1) ?? "regular";
+	await expect(select).toHaveValue(lastTheme);
+	await picker.getByRole("button", { name: "Next theme" }).click();
+	await expect(select).toHaveValue("regular");
+	await picker.getByRole("button", { name: "Previous theme" }).click();
+	await expect(select).toHaveValue(lastTheme);
+});
 
 test.describe("Language", () => {
 	test("user can switch language", async ({
