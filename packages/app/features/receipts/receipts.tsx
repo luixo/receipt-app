@@ -1,6 +1,5 @@
 import React from "react";
 
-import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { useMutation, useQueries } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -13,6 +12,7 @@ import { SuspendedOverlay } from "~app/components/pagination-overlay";
 import { RemoveButton } from "~app/components/remove-button";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useCursorPaging } from "~app/hooks/use-cursor-paging";
+import { useDebouncedSearch } from "~app/hooks/use-debounced-search";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import type {
@@ -108,14 +108,10 @@ export const Receipts = suspendedFallback<Props>(
 		const { t } = useTranslation("receipts");
 		const trpc = useTRPC();
 		const [filters, setFilters] = filtersState;
-		const updateFiltersQuery = React.useCallback(
-			(nextValue: string) =>
-				setFilters((prev) => ({ ...prev, query: nextValue })),
-			[setFilters],
-		);
-		const debounceUpdateFiltersQuery = useDebouncedCallback(
-			updateFiltersQuery,
-			{ wait: SEARCH_UPDATE_DEBOUNCE },
+		const [search, setSearch] = useDebouncedSearch(
+			filters.query ?? "",
+			(query) => setFilters((prev) => ({ ...prev, query })),
+			SEARCH_UPDATE_DEBOUNCE,
 		);
 		const { data, onPageChange, isPending } = useCursorPaging(
 			trpc.receipts.getPaged,
@@ -182,10 +178,7 @@ export const Receipts = suspendedFallback<Props>(
 						selectedItems: pageSelection,
 						setSelectedItems: setSelectedReceiptIds,
 					}}
-					search={{
-						onValueChange: debounceUpdateFiltersQuery,
-						value: filters.query ?? "",
-					}}
+					search={{ value: search, onValueChange: setSearch }}
 					endContent={
 						<RemoveReceiptsButton
 							selectedReceiptIds={pageSelection}

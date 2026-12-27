@@ -249,6 +249,38 @@ test.describe("Sorting and filters", () => {
 		}
 	});
 
+	test("Clearing search keeps ownership and Back cancels pending edits", async ({
+		page,
+		mockReceipts,
+		searchReceiptsInput,
+		receiptPreview,
+	}) => {
+		await page.clock.install();
+		const { receipts } = await mockReceipts();
+		const [first] = receipts;
+		assert.ok(first);
+		const search = { filters: { ownedByMe: true, query: first.name } };
+		await page.navigate({ to: "/receipts", search });
+		await expect(receiptPreview).toHaveCount(1);
+		await searchReceiptsInput.clear();
+		await page.clock.fastForward(1000);
+		await page.expectUrl({
+			to: "/receipts",
+			search: { filters: { ownedByMe: true } },
+		});
+		await expect(receiptPreview).toHaveCount(receipts.length);
+
+		await searchReceiptsInput.fill("pending");
+		await expect(searchReceiptsInput).toHaveValue("pending");
+		await page.goBack();
+		await expect(searchReceiptsInput).toHaveValue(first.name);
+		await page.clock.runFor(1100);
+		await page.expectUrl({ to: "/receipts", search });
+		await expect(receiptPreview).toHaveCount(1);
+		await page.goForward();
+		await expect(searchReceiptsInput).toHaveValue("");
+	});
+
 	test("Clearing an unmatched search preserves the ownership filter", async ({
 		page,
 		mockReceipts,
