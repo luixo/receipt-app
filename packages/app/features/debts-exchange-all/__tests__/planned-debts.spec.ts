@@ -37,6 +37,41 @@ test.describe("Form", () => {
 		await expect(sendButton).toBeDisabled();
 	});
 
+	test("Opposite half-cent conversions round equally and cancel out", async ({
+		api,
+		mockBase,
+		page,
+		plannedDebtsForm,
+		sendButton,
+	}) => {
+		const { debtPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [
+				{ currencyCode: "EUR", sum: 10.25 },
+				{ currencyCode: "GBP", sum: -10.25 },
+				{ currencyCode: "CAD", sum: -2.01 },
+				{ currencyCode: "CHF", sum: 2.01 },
+			],
+		});
+		api.mockFirst("currency.rates", { EUR: 2, GBP: 2, CAD: 2, CHF: 2 });
+		await page.navigate({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id: debtPeer.id },
+			search: { from: "USD" },
+		});
+		for (const amount of ["$5.13", "-$5.13", "$1.01", "-$1.01"]) {
+			await expect(
+				plannedDebtsForm
+					.getByText(`Converted to ${amount}`, { exact: true })
+					.first(),
+			).toBeVisible();
+		}
+		await expect(
+			plannedDebtsForm.getByText("$0.00", { exact: true }),
+		).toBeVisible();
+		await expect(sendButton).toBeEnabled();
+	});
+
 	test("Prefills rates and computes amounts and notes", async ({
 		page,
 		mockDebts,

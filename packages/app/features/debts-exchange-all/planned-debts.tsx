@@ -19,6 +19,7 @@ import {
 	currencyCodeSchema,
 	currencyRateSchema,
 	currencyRateSchemaDecimal,
+	debtAmountSchemaDecimal,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Skeleton } from "~components/skeleton";
@@ -30,7 +31,20 @@ import { round } from "~utils/math";
 
 type SourceDebt = { currencyCode: CurrencyCode; sum: number };
 
-const exchange = (sum: number, rate: number) => (rate ? round(sum / rate) : 0);
+const rateScale = 10 ** currencyRateSchemaDecimal;
+const subunits = 10 ** debtAmountSchemaDecimal;
+
+const exchange = (sum: number, rate: number) => {
+	const scaledRate = Math.round(rate * rateScale);
+	if (!Number.isFinite(scaledRate) || scaledRate <= 0) {
+		return 0;
+	}
+	// Divide in subunits so exact half cents round away from zero on both sides.
+	const amount = BigInt(Math.round(Math.abs(sum) * subunits));
+	const divisor = BigInt(scaledRate);
+	const converted = (amount * BigInt(rateScale) + divisor / 2n) / divisor;
+	return (Math.sign(sum) * Number(converted)) / subunits;
+};
 
 const ratesSchema = z.record(
 	currencyCodeSchema,
