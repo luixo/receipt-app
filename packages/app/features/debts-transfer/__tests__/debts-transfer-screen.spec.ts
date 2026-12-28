@@ -463,6 +463,32 @@ test.describe("Show resolved debts option", () => {
 		await expect(submitButton).toBeEnabled();
 	});
 
+	test("A fully settled peer can still show and hide their currencies", async ({
+		api,
+		mockBase,
+		openDebtsTransferScreen,
+		showResolvedDebtsSwitch,
+		amountInput,
+		allMaxButton,
+		transferForm,
+	}) => {
+		const { fromPeer, toPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [{ currencyCode: "USD", sum: 0 }],
+		});
+		await openDebtsTransferScreen({
+			fromPeerId: fromPeer.id,
+			toPeerId: toPeer.id,
+		});
+		await expect(transferForm).toContainText("All debts are settled");
+		await expect(allMaxButton).toBeHidden();
+		await showResolvedDebtsSwitch.click();
+		await expect(amountInput("USD")).toBeEditable();
+		await showResolvedDebtsSwitch.click();
+		await expect(amountInput("USD")).toBeHidden();
+		await expect(showResolvedDebtsSwitch).toBeVisible();
+	});
+
 	test("Shows option when there are resolved debts", async ({
 		mockDebtsTransfer,
 		openDebtsTransferScreen,

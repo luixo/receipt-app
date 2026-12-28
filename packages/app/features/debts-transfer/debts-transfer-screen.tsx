@@ -80,6 +80,8 @@ const DebtsListForm = suspendedFallback<{
 		const nonResolvedDebts = fromPeerData.items.filter(
 			(element) => element.sum !== 0,
 		);
+		const hasResolvedDebts =
+			fromPeerData.items.length !== nonResolvedDebts.length;
 		const aggregatedDebts = showResolvedDebts
 			? fromPeerData.items
 			: nonResolvedDebts;
@@ -198,22 +200,27 @@ const DebtsListForm = suspendedFallback<{
 						testID="debts-transfer-form"
 					>
 						<View className="flex gap-xs">
-							{allCurrenciesWithSums.length === 0 ? (
+							{!hasResolvedDebts && allCurrenciesWithSums.length === 0 ? (
 								<Text>{t("transfer.form.noDebts")}</Text>
 							) : (
 								<>
 									<View className="flex-row gap-md self-end">
-										{fromPeerData.items.length ===
-										nonResolvedDebts.length ? null : (
+										{hasResolvedDebts ? (
 											<ShowResolvedDebtsOption isDisabled={isDisabled} />
+										) : null}
+										{allCurrenciesWithSums.length === 0 ? (
+											<Text className="self-center">
+												{t("transfer.form.allSettled")}
+											</Text>
+										) : (
+											<Button
+												variant="secondary"
+												onPress={setAllMax}
+												isDisabled={isDisabled}
+											>
+												{t("transfer.form.allMax")}
+											</Button>
 										)}
-										<Button
-											variant="secondary"
-											onPress={setAllMax}
-											isDisabled={isDisabled}
-										>
-											{t("transfer.form.allMax")}
-										</Button>
 									</View>
 									{allCurrenciesWithSums.map(({ currencyCode, sum }) => (
 										<form.AppField

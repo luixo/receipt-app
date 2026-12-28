@@ -55,6 +55,7 @@
 			"allMax": "All max",
 			"addCurrencyButton": "Add a currency",
 			"noDebts": "No debts yet",
+			"allSettled": "All debts are settled",
 			"submit": "Transfer debt(s)",
 			"from": {
 				"label": "From"

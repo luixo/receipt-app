@@ -55,6 +55,7 @@
 			"allMax": "Все целиком",
 			"addCurrencyButton": "Добавить валюту",
 			"noDebts": "Долгов пока нет",
+			"allSettled": "Все долги погашены",
 			"submit": "Перевести долг(и)",
 			"from": {
 				"label": "К"
