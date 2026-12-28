@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useMutation, useQueries } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 
 import { EmptyCard } from "~app/components/empty-card";
@@ -30,6 +30,7 @@ import type { ReceiptId } from "~db/ids";
 import { options as receiptsRemoveOptions } from "~mutations/receipts/remove";
 
 import { ReceiptPreview, ReceiptPreviewSkeleton } from "./receipt-preview";
+import { useOwnedReceiptIds } from "./use-owned-receipt-ids";
 
 const SEARCH_UPDATE_DEBOUNCE = 1000;
 
@@ -121,17 +122,7 @@ export const Receipts = suspendedFallback<Props>(
 		const [selectedReceiptIds, setSelectedReceiptIds] = React.useState<
 			ReceiptId[]
 		>([]);
-		const receiptIds = useQueries({
-			queries: data.items.map(({ id }) =>
-				trpc.receipts.get.queryOptions({ id }, { enabled: false }),
-			),
-			combine: (queries) =>
-				queries.flatMap(({ data: receipt }) =>
-					receipt && receipt.selfPeerId === receipt.ownerPeerId
-						? [receipt.id]
-						: [],
-				),
-		});
+		const receiptIds = useOwnedReceiptIds(data.items);
 
 		if (!data.count && !filters.query && filters.ownedByMe === undefined) {
 			return (

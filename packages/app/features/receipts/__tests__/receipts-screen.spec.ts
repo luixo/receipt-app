@@ -48,6 +48,7 @@ test.describe("On load", () => {
 		openReceiptsScreen,
 		snapshotQueries,
 		receiptPreviewNamed,
+		removeReceiptsButton,
 	}) => {
 		const { receipts } = await mockReceipts();
 		await snapshotQueries(
@@ -63,6 +64,8 @@ test.describe("On load", () => {
 				for (const receipt of receipts) {
 					await expect(receiptPreviewNamed(receipt.name)).toBeVisible();
 				}
+				await expect(removeReceiptsButton).toBeDisabled();
+				expect(await page.pageErrors()).toEqual([]);
 			},
 			{ blacklistKeys: ["peers.get", "peers.getForeign"] },
 		);
