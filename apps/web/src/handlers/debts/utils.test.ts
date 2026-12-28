@@ -8,20 +8,26 @@ import {
 } from "~app/utils/validation";
 import type { PeerId, ReceiptId } from "~db/ids";
 import { createAuthContext } from "~tests/backend/utils/context";
-import { insertUserWithSession } from "~tests/backend/utils/data";
+import {
+	getRandomMoney,
+	insertUserWithSession,
+} from "~tests/backend/utils/data";
 import { expectTRPCError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import type { UnauthorizedContext } from "~web/handlers/context";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { getRandomCurrencyCode } from "~web/handlers/utils.test";
 
 export const getRandomAmount = () =>
-	(faker.datatype.boolean() ? 1 : -1) * Number(faker.finance.amount());
+	(faker.datatype.boolean() ? 1n : -1n) * getRandomMoney();
 
 export const getValidDebt = (peerId: PeerId = faker.string.uuid()) => ({
 	note: faker.lorem.words(),
 	currencyCode: getRandomCurrencyCode(),
 	peerId,
-	amount: Number(faker.finance.amount()) * (faker.datatype.boolean() ? 1 : -1),
+	amount: transformBigintToNumber(
+		getRandomMoney() * (faker.datatype.boolean() ? 1n : -1n),
+	),
 });
 
 export const syncedProps = [

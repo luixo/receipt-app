@@ -288,10 +288,13 @@ export const insertResetPasswordIntention = async (
 	return { token, expiresTimestamp };
 };
 
+export const getRandomMoney = () =>
+	faker.number.bigInt({ min: 1, max: 100_000 });
+
 type DebtData = {
 	id?: DebtId;
 	currencyCode?: CurrencyCode;
-	amount?: number;
+	amount?: bigint;
 	timestamp?: Temporal.PlainDate;
 	createdAt?: Temporal.ZonedDateTime;
 	note?: string;
@@ -305,16 +308,7 @@ export const insertDebt = async (
 	data: DebtData = {},
 ) => {
 	const database = assertDatabase(ctx);
-	const {
-		id,
-		currencyCode,
-		amount,
-		timestamp,
-		createdAt,
-		note,
-		updatedAt,
-		receiptId,
-	} = await database
+	return database
 		.insertInto("debts")
 		.values({
 			id: data.id || ctx.getTestUuid(),
@@ -322,8 +316,7 @@ export const insertDebt = async (
 			peerId,
 			currencyCode: data.currencyCode || faker.finance.currencyCode(),
 			amount:
-				data.amount?.toString() ??
-				(faker.datatype.boolean() ? "" : "-") + faker.finance.amount(),
+				data.amount ?? (faker.datatype.boolean() ? 1n : -1n) * getRandomMoney(),
 			timestamp: data.timestamp ?? Temporal.Now.plainDateISO(),
 			createdAt: data.createdAt ?? Temporal.Now.zonedDateTimeISO(),
 			note: data.note ?? faker.lorem.sentence(),
@@ -340,16 +333,6 @@ export const insertDebt = async (
 			"receiptId",
 		])
 		.executeTakeFirstOrThrow();
-	return {
-		id,
-		currencyCode,
-		amount: Number(amount),
-		timestamp,
-		createdAt,
-		note,
-		updatedAt,
-		receiptId,
-	};
 };
 
 export type InsertedDebt = Awaited<ReturnType<typeof insertDebt>>;
@@ -467,7 +450,7 @@ export const insertReceipt = async (
 		.insertInto("receiptItems")
 		.values({
 			name: "",
-			price: "0",
+			price: 0n,
 			quantity: "0",
 			id: id as ReceiptItemId,
 			receiptId: id,
@@ -543,7 +526,7 @@ export const insertReceiptPayer = async (
 type ReceiptItemData = {
 	id?: ReceiptItemId;
 	name?: string;
-	price?: number;
+	price?: bigint;
 	quantity?: number;
 	createdAt?: Temporal.ZonedDateTime;
 };
@@ -560,7 +543,7 @@ export const insertReceiptItem = async (
 		.executeTakeFirstOrThrow(
 			() => new Error(`Expected to have receipt id ${receiptId} in tests`),
 		);
-	const { id, name, price, quantity, createdAt } = await database
+	return database
 		.insertInto("receiptItems")
 		.values({
 			receiptId,
@@ -568,10 +551,8 @@ export const insertReceiptItem = async (
 			name:
 				data.name ??
 				`${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
-			price: (
-				data.price ??
-				faker.number.float({ min: 1, max: 10_000, multipleOf: 0.01 })
-			).toString(),
+			price:
+				data.price ?? BigInt(faker.number.int({ min: 100, max: 1_000_000 })),
 			quantity: (
 				data.quantity ?? faker.number.int({ min: 1, max: 5 })
 			).toString(),
@@ -579,7 +560,6 @@ export const insertReceiptItem = async (
 		})
 		.returning(["id", "name", "price", "quantity", "createdAt"])
 		.executeTakeFirstOrThrow();
-	return { id, name, price, quantity, createdAt };
 };
 
 type ReceiptItemConsumerData = {

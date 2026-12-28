@@ -31,7 +31,7 @@ const revertDebt = (debt: InsertedDebt, otherUser: UserWithPeer) => ({
 	...debt,
 	ownerUserId: otherUser.id,
 	peerId: otherUser.foreignPeerId,
-	amount: (-debt.amount).toFixed(4),
+	amount: -debt.amount,
 });
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));

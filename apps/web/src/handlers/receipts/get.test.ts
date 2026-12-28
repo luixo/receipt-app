@@ -21,6 +21,7 @@ import {
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./get";
@@ -34,7 +35,7 @@ const getItems = (
 		.map((item) => ({
 			id: item.id,
 			name: item.name,
-			price: Number(item.price),
+			price: transformBigintToNumber(item.price),
 			quantity: Number(item.quantity),
 			createdAt: item.createdAt,
 			consumers: consumers

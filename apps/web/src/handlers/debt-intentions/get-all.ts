@@ -2,6 +2,7 @@ import type { Selectable } from "kysely";
 
 import type { DB } from "~db/types.gen";
 import type { MappedNullableObject } from "~utils/types";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 
 export const procedure = authProcedure
@@ -88,21 +89,21 @@ export const procedure = authProcedure
 			items: debts.map((debt) => ({
 				id: debt.id,
 				peerId: debt.peerId,
-				amount: -Number(debt.amount),
+				amount: transformBigintToNumber(-debt.amount),
 				currencyCode: debt.currencyCode,
 				updatedAt: debt.updatedAt,
 				timestamp: debt.timestamp,
 				note: debt.note,
 				...(debt.receiptId ? { receiptId: debt.receiptId } : {}),
-				...(debt.selfAmount
-					? {
+				...(debt.selfAmount === null
+					? {}
+					: {
 							current: {
-								amount: Number(debt.selfAmount),
+								amount: transformBigintToNumber(debt.selfAmount),
 								timestamp: debt.selfTimestamp,
 								currencyCode: debt.selfCurrencyCode,
 							},
-						}
-					: {}),
+						}),
 			})),
 		};
 	});

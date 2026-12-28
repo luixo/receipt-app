@@ -12,6 +12,7 @@ import {
 } from "~tests/backend/utils/data";
 import { expectUnauthorizedError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 import { getRandomCurrencyCode } from "~web/handlers/utils.test";
 
@@ -40,7 +41,7 @@ describe("debt-intenions.getAll", () => {
 					ahead: "our",
 					fn: (originalDebt) => ({
 						...originalDebt,
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 100n,
 					}),
 				},
 			);
@@ -67,7 +68,7 @@ describe("debt-intenions.getAll", () => {
 					ahead: "our",
 					fn: (originalDebt) => ({
 						...originalDebt,
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 100n,
 					}),
 				},
 			);
@@ -84,7 +85,7 @@ describe("debt-intenions.getAll", () => {
 					fn: (originalDebt) => ({
 						...originalDebt,
 						currencyCode: getRandomCurrencyCode(),
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 100n,
 						timestamp: Temporal.PlainDate.from("2020-04-01"),
 						createdAt: Temporal.ZonedDateTime.from(
 							"2020-05-01T00:00:00.000[GMT]",
@@ -113,14 +114,14 @@ describe("debt-intenions.getAll", () => {
 					{
 						id: debtToUpdate.id,
 						peerId,
-						amount: -foreignDebtToUpdate.amount,
+						amount: transformBigintToNumber(-foreignDebtToUpdate.amount),
 						currencyCode: foreignDebtToUpdate.currencyCode,
 						updatedAt: foreignDebtToUpdate.updatedAt,
 						timestamp: foreignDebtToUpdate.timestamp,
 						note: debtToUpdate.note,
 						receiptId: foreignDebtToUpdate.receiptId || undefined,
 						current: {
-							amount: debtToUpdate.amount,
+							amount: transformBigintToNumber(debtToUpdate.amount),
 							timestamp: debtToUpdate.timestamp,
 							currencyCode: debtToUpdate.currencyCode,
 						},
@@ -128,7 +129,7 @@ describe("debt-intenions.getAll", () => {
 					{
 						id: debtToCreate.id,
 						peerId,
-						amount: -debtToCreate.amount,
+						amount: transformBigintToNumber(-debtToCreate.amount),
 						currencyCode: debtToCreate.currencyCode,
 						updatedAt: debtToCreate.updatedAt,
 						timestamp: debtToCreate.timestamp,

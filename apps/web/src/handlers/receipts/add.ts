@@ -105,7 +105,7 @@ const insertItems = async (
 			.values({
 				id: receiptIdAsItemId,
 				name: "",
-				price: "0",
+				price: 0n,
 				quantity: "0",
 				receiptId,
 			})

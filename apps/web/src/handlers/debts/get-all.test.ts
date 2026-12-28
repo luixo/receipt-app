@@ -5,6 +5,7 @@ import { describe, expect } from "vitest";
 import type { CurrencyCode } from "~app/utils/currency";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
+	getRandomMoney,
 	insertDebt,
 	insertPeer,
 	insertUser,
@@ -12,13 +13,13 @@ import {
 } from "~tests/backend/utils/data";
 import { expectUnauthorizedError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { round } from "~utils/math";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./get-all";
 
 const getAmount = () =>
-	Number(faker.finance.amount()) * (faker.datatype.boolean() ? 1 : -1);
+	getRandomMoney() * (faker.datatype.boolean() ? 1n : -1n);
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));
 
@@ -87,15 +88,15 @@ describe("debts.getAll", () => {
 
 			const expectedDebts = mapValues(
 				[...firstPeerDebts, ...secondPeerDebts].reduce<
-					Record<CurrencyCode, number>
+					Record<CurrencyCode, bigint>
 				>(
 					(acc, { currencyCode, amount }) => ({
 						...acc,
-						[currencyCode]: (acc[currencyCode] ?? 0) + amount,
+						[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
 					}),
 					{},
 				),
-				(sum) => round(sum),
+				transformBigintToNumber,
 			);
 
 			expect(resultEntries).toStrictEqual<typeof resultEntries>(expectedDebts);
@@ -138,7 +139,7 @@ describe("debts.getAll", () => {
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: -2 * amount,
+				amount: -2n * amount,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
@@ -147,7 +148,7 @@ describe("debts.getAll", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: -amount,
+						sum: transformBigintToNumber(-amount),
 					},
 				],
 			});
@@ -159,11 +160,11 @@ describe("debts.getAll", () => {
 
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.1,
+				amount: 10n,
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.2,
+				amount: 20n,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));

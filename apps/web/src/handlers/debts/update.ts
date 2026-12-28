@@ -9,6 +9,7 @@ import { temporalSchemas } from "~utils/temporal";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { transformNumberToBigint } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import {
 	currencyCodeSchema,
@@ -46,9 +47,13 @@ const updateDebtSchema = z.strictObject({
 type DebtUpdateObject = Updateable<DB["debts"]>;
 
 const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
+	const amount =
+		input.update.amount === undefined
+			? undefined
+			: transformNumberToBigint(input.update.amount);
 	const setObject: DebtUpdateObject = omitBy(
 		{
-			amount: input.update.amount?.toString(),
+			amount,
 			timestamp: input.update.timestamp,
 			note: input.update.note,
 			currencyCode: input.update.currencyCode,
@@ -60,10 +65,7 @@ const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
 		{
 			...setObject,
 			note: undefined,
-			amount:
-				input.update.amount === undefined
-					? undefined
-					: (-input.update.amount).toString(),
+			amount: amount === undefined ? undefined : -amount,
 		},
 		(value) => value === undefined,
 	);
@@ -127,7 +129,7 @@ const updateDebt = (
 		if (!debt.manualAcceptDebts && debt.foreignUserId && debt.theirPeerId) {
 			const synced = {
 				currencyCode: debt.currencyCode,
-				amount: (-Number(debt.amount)).toString(),
+				amount: -debt.amount,
 				timestamp: debt.timestamp,
 				receiptId: debt.receiptId,
 				...reverseSetObject,

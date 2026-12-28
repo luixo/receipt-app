@@ -24,7 +24,7 @@ export interface BotLink {
 }
 
 export interface Debt {
-  amount: Numeric;
+  amount: bigint;
   createdAt: Generated<Temporal.ZonedDateTime>;
   currencyCode: CurrencyCode;
   id: DebtId;
@@ -68,7 +68,7 @@ export interface ReceiptItem {
   createdAt: Generated<Temporal.ZonedDateTime>;
   id: ReceiptItemId;
   name: string;
-  price: Numeric;
+  price: bigint;
   quantity: Numeric;
   receiptId: ReceiptId;
   updatedAt: Generated<Temporal.ZonedDateTime>;

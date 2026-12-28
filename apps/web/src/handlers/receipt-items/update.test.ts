@@ -4,6 +4,7 @@ import { describe } from "vitest";
 import type { TRPCMutationInput } from "~app/trpc";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
+	getRandomMoney,
 	insertConnectedPeers,
 	insertPeer,
 	insertReceipt,
@@ -20,6 +21,7 @@ import {
 } from "~tests/backend/utils/expect";
 import type { TestContext } from "~tests/backend/utils/test";
 import { test } from "~tests/backend/utils/test";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./update";
@@ -224,7 +226,7 @@ describe("receiptItems.update", () => {
 		describe("update price", () => {
 			runTests(() => ({
 				type: "price",
-				price: Number(faker.finance.amount()),
+				price: transformBigintToNumber(getRandomMoney()),
 			}));
 		});
 

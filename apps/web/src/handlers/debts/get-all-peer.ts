@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { CurrencyCode } from "~app/utils/currency";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import { peerIdSchema } from "~web/handlers/validation";
 
@@ -63,7 +64,7 @@ const queueGetAllPeer = queueCallFactory<
 		return {
 			items: filteredDebts.map(({ currencyCode, sum }) => ({
 				currencyCode,
-				sum: Number(sum),
+				sum: transformBigintToNumber(BigInt(sum)),
 			})),
 		};
 	});

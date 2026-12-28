@@ -68,7 +68,7 @@ const acceptUpdatedIntentions = async (
 				const { id, updatedAt } = await tx
 					.updateTable("debts")
 					.set({
-						amount: (Number(intentionToUpdate.amount) * -1).toString(),
+						amount: -intentionToUpdate.amount,
 						currencyCode: intentionToUpdate.currencyCode,
 						timestamp: intentionToUpdate.timestamp,
 					})
@@ -116,7 +116,7 @@ export const acceptNewIntentions = async (
 				ownerUserId,
 				peerId: intention.foreignPeerId,
 				currencyCode: intention.currencyCode,
-				amount: (Number(intention.amount) * -1).toString(),
+				amount: -intention.amount,
 				timestamp: intention.timestamp,
 				note: intention.note,
 				receiptId: intention.receiptId,

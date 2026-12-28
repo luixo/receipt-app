@@ -35,6 +35,7 @@ const removeFakeReceiptItems = async (db: Database) => {
 		.deleteFrom("receiptItems")
 		.where((eb) =>
 			eb.and({
+				// @ts-expect-error Price was numeric until migration 0046.
 				price: "0",
 				quantity: "0",
 			}),

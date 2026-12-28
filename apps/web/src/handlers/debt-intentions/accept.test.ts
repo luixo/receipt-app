@@ -4,6 +4,7 @@ import { describe, expect } from "vitest";
 
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
+	getRandomMoney,
 	insertConnectedPeers,
 	insertDebt,
 	insertPeer,
@@ -148,7 +149,7 @@ describe("debtIntentions.accept", () => {
 					fn: (originalDebt) => ({
 						...originalDebt,
 						currencyCode: getRandomCurrencyCode(),
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 100n,
 						timestamp: Temporal.PlainDate.from("2020-04-01"),
 						createdAt: Temporal.ZonedDateTime.from(
 							"2020-05-01T00:00:00.000[GMT]",
@@ -192,7 +193,7 @@ describe("debtIntentions.accept", () => {
 					fn: (originalDebt) => ({
 						...originalDebt,
 						currencyCode: getRandomCurrencyCode(),
-						amount: Number(faker.finance.amount()),
+						amount: getRandomMoney(),
 						timestamp: Temporal.PlainDate.from("2020-04-01"),
 						createdAt: Temporal.ZonedDateTime.from(
 							"2020-05-01T00:00:00.000[GMT]",
@@ -248,7 +249,7 @@ describe("debtIntentions.accept", () => {
 					fn: (originalDebt) => ({
 						...originalDebt,
 						currencyCode: getRandomCurrencyCode(),
-						amount: Number(faker.finance.amount()),
+						amount: getRandomMoney(),
 						timestamp: Temporal.PlainDate.from("2020-04-01"),
 						createdAt: Temporal.ZonedDateTime.from(
 							"2020-05-01T00:00:00.000[GMT]",
@@ -267,7 +268,7 @@ describe("debtIntentions.accept", () => {
 					fn: (originalDebt) => ({
 						...originalDebt,
 						currencyCode: getRandomCurrencyCode(),
-						amount: originalDebt.amount + 1,
+						amount: originalDebt.amount + 100n,
 						timestamp: Temporal.PlainDate.from("2020-04-01"),
 						createdAt: Temporal.ZonedDateTime.from(
 							"2020-05-01T00:00:00.000[GMT]",

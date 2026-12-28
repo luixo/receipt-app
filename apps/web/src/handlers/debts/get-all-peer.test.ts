@@ -6,6 +6,7 @@ import { describe, expect } from "vitest";
 import type { CurrencyCode } from "~app/utils/currency";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
+	getRandomMoney,
 	insertDebt,
 	insertPeer,
 	insertUser,
@@ -16,26 +17,26 @@ import {
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { round } from "~utils/math";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 import { runInBand } from "~web/handlers/utils.test";
 
 import { procedure } from "./get-all-peer";
 
-const getSums = (debts: { currencyCode: CurrencyCode; amount: number }[]) =>
+const getSums = (debts: { currencyCode: CurrencyCode; amount: bigint }[]) =>
 	mapValues(
-		debts.reduce<Record<CurrencyCode, number>>(
+		debts.reduce<Record<CurrencyCode, bigint>>(
 			(acc, { currencyCode, amount }) => ({
 				...acc,
-				[currencyCode]: (acc[currencyCode] ?? 0) + amount,
+				[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
 			}),
 			{},
 		),
-		(sum) => round(sum),
+		transformBigintToNumber,
 	);
 
 const getAmount = () =>
-	Number(faker.finance.amount()) * (faker.datatype.boolean() ? 1 : -1);
+	getRandomMoney() * (faker.datatype.boolean() ? 1n : -1n);
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));
 
@@ -182,7 +183,7 @@ describe("debts.getAllPeer", () => {
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: -2 * amount,
+				amount: -2n * amount,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
@@ -191,7 +192,7 @@ describe("debts.getAllPeer", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: -amount,
+						sum: transformBigintToNumber(-amount),
 					},
 				],
 			});
@@ -203,11 +204,11 @@ describe("debts.getAllPeer", () => {
 
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.1,
+				amount: 10n,
 			});
 			await insertDebt(ctx, userId, peerId, {
 				currencyCode: "USD",
-				amount: 0.2,
+				amount: 20n,
 			});
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));

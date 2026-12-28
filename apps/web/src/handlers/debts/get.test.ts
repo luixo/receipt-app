@@ -15,6 +15,7 @@ import {
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./get";
@@ -100,7 +101,7 @@ describe("debts.get", () => {
 				timestamp: debt.timestamp,
 				note: debt.note,
 				receiptId: debt.receiptId || undefined,
-				amount: debt.amount,
+				amount: transformBigintToNumber(debt.amount),
 				updatedAt: debt.updatedAt,
 				their: undefined,
 			});
@@ -120,7 +121,7 @@ describe("debts.get", () => {
 						ahead: "their",
 						fn: (originalDebt) => ({
 							...originalDebt,
-							amount: originalDebt.amount + 1,
+							amount: originalDebt.amount + 100n,
 						}),
 					},
 				);
@@ -138,13 +139,13 @@ describe("debts.get", () => {
 					timestamp: debt.timestamp,
 					note: debt.note,
 					receiptId: debt.receiptId || undefined,
-					amount: debt.amount,
+					amount: transformBigintToNumber(debt.amount),
 					updatedAt: debt.updatedAt,
 					their: {
 						updatedAt: foreignDebt.updatedAt,
 						currencyCode: foreignDebt.currencyCode,
 						timestamp: foreignDebt.timestamp,
-						amount: -foreignDebt.amount,
+						amount: transformBigintToNumber(-foreignDebt.amount),
 					},
 				});
 			});

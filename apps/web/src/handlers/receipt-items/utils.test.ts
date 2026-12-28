@@ -7,15 +7,19 @@ import {
 } from "~app/utils/validation";
 import type { ReceiptItemId } from "~db/ids";
 import { createAuthContext } from "~tests/backend/utils/context";
-import { insertUserWithSession } from "~tests/backend/utils/data";
+import {
+	getRandomMoney,
+	insertUserWithSession,
+} from "~tests/backend/utils/data";
 import { expectTRPCError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import type { UnauthorizedContext } from "~web/handlers/context";
+import { transformBigintToNumber } from "~web/handlers/money";
 
 export const getValidReceiptItem = (receiptId = faker.string.uuid()) => ({
 	receiptId,
 	name: faker.lorem.words(),
-	price: Number(faker.finance.amount()),
+	price: transformBigintToNumber(getRandomMoney()),
 	quantity: faker.number.int({ min: 1, max: 100 }),
 });
 

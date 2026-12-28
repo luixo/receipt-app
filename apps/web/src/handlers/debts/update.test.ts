@@ -24,12 +24,13 @@ import {
 } from "~tests/backend/utils/expect";
 import type { TestContext } from "~tests/backend/utils/test";
 import { test } from "~tests/backend/utils/test";
+import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 import { getRandomCurrencyCode, runInBand } from "~web/handlers/utils.test";
 
 import { procedure } from "./update";
 import {
-	getRandomAmount,
+	getRandomAmount as getRandomDebtAmount,
 	syncedProps,
 	verifyAmount,
 	verifyCurrencyCode,
@@ -39,6 +40,7 @@ import {
 } from "./utils.test";
 
 const createCaller = t.createCallerFactory(t.router({ procedure }));
+const getRandomAmount = () => transformBigintToNumber(getRandomDebtAmount());
 
 type GetData = (opts: {
 	ctx: TestContext;
@@ -168,7 +170,7 @@ const updateDescribes = (getData: GetData) => {
 
 			expect(pickedSelfDebt).toStrictEqual<typeof pickedSelfDebt>({
 				...pickedForeignDebt,
-				amount: (-Number(pickedForeignDebt.amount)).toFixed(4),
+				amount: -pickedForeignDebt.amount,
 			});
 		}
 	});
