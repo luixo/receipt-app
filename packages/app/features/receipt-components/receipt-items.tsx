@@ -103,10 +103,11 @@ export const ReceiptItemsSkeleton: React.FC<{ amount: number }> = ({
 		[amount],
 	);
 	return (
-		<>
+		<View className="gap-md">
+			<SkeletonAddReceiptItemController />
 			{items.map((index) => (
 				<ReceiptItemSkeleton key={index} />
 			))}
-		</>
+		</View>
 	);
 };

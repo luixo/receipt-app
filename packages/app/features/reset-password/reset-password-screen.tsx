@@ -11,11 +11,12 @@ import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { passwordConfirmationSchema as formSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Input } from "~components/input";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { options as authResetPasswordOptions } from "~mutations/auth/reset-password";
 
@@ -29,7 +30,7 @@ const ResetPasswordHeader = suspendedFallback<{ token: string }>(
 		);
 		return <Text variant="h3">{intention.email}</Text>;
 	},
-	<Skeleton className="h-8 w-60 rounded-sm" />,
+	<SkeletonText variant="h3" sample={skeletonSamples.email} />,
 );
 
 type Props = {

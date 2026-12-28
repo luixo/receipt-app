@@ -14,7 +14,6 @@ import { Button } from "~components/button";
 import { Card } from "~components/card";
 import { Divider } from "~components/divider";
 import { Modal } from "~components/modal";
-import { Skeleton } from "~components/skeleton";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
@@ -57,7 +56,10 @@ const BecomeModal: React.FC<ModalProps> = ({
 };
 
 const SkeletonAdminUserCard: React.FC = () => (
-	<Card bodyClassName="flex-row items-start justify-between">
+	<Card
+		testID="admin-user-card-skeleton"
+		bodyClassName="flex-row items-start justify-between"
+	>
 		<SkeletonPeer />
 	</Card>
 );
@@ -96,7 +98,7 @@ const AdminCard = suspendedFallback(
 			/>
 		);
 	},
-	<Skeleton className="h-8 w-60 rounded-sm" />,
+	<SkeletonAdminUserCard />,
 );
 
 const AdminScreenInner = suspendedFallback(
@@ -125,7 +127,7 @@ const AdminScreenInner = suspendedFallback(
 			? users.items.find((element) => element.user.email === pretendUser.email)
 			: null;
 		return (
-			<View testID="admin-cards" className="flex flex-col items-stretch gap-xs">
+			<>
 				{pretendUserUser ? (
 					<>
 						<AdminUserCard {...pretendUserUser} />
@@ -160,16 +162,16 @@ const AdminScreenInner = suspendedFallback(
 					email={modalEmail || "unknown"}
 					setMockedEmail={setPretendEmail}
 				/>
-			</View>
+			</>
 		);
 	},
-	<View className="flex flex-col items-stretch gap-xs px-inset-2xs py-inset-sm">
+	<>
 		<SkeletonAdminUserCard />
 		<Divider />
 		<SkeletonAdminUserCard />
 		<SkeletonAdminUserCard />
 		<SkeletonAdminUserCard />
-	</View>,
+	</>,
 );
 
 export const AdminScreen = () => {
@@ -177,7 +179,7 @@ export const AdminScreen = () => {
 	return (
 		<>
 			<PageHeader>{t("pageHeader")}</PageHeader>
-			<View>
+			<View testID="admin-cards" className="flex flex-col items-stretch gap-xs">
 				<AdminScreenInner />
 			</View>
 		</>

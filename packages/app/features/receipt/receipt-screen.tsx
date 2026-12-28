@@ -20,12 +20,14 @@ import {
 } from "~app/features/receipt-components/receipt-participants";
 import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { BackLink } from "~components/back-link";
 import { Icon } from "~components/icons";
 import { Skeleton } from "~components/skeleton";
 import { SkeletonAvatar } from "~components/skeleton-avatar";
 import { SkeletonDateInput } from "~components/skeleton-date-input";
+import { SkeletonText } from "~components/skeleton-text";
 import { View } from "~components/view";
 
 import { useActionHooks, useGetReceiptContext } from "./hooks";
@@ -153,14 +155,19 @@ export const ReceiptScreen = suspendedFallback(
 		const { t } = useTranslation("receipts");
 		return (
 			<>
-				<Header>{t("receipt.loading")}</Header>
+				<Header endContent={<Skeleton className="size-icon rounded-sm" />}>
+					{t("receipt.loading")}
+				</Header>
 				<View className="items-start gap-xs">
 					<View className="flex w-full flex-row items-start justify-between gap-xs">
-						<SkeletonDateInput />
+						<SkeletonDateInput inputClassName="w-0" />
 						<SkeletonAvatar />
 					</View>
-					<View className="flex flex-col justify-center gap-xs sm:flex-row">
-						<Skeleton className="h-7 w-12 self-center rounded-md" />
+					<View className="flex flex-col items-start justify-center gap-xs sm:flex-row sm:items-center">
+						<SkeletonText
+							textClassName="text-2xl"
+							sample={skeletonSamples.amount}
+						/>
 						<ReceiptParticipantsPreviewSkeleton />
 					</View>
 				</View>

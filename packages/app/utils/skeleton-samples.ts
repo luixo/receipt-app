@@ -16,4 +16,7 @@ export const skeletonSamples = {
 		"42.50 USD → 39.10 EUR",
 		"1,200 USD → 185,100 JPY",
 	],
+	item: ["Tea", "Garlic bread", "Margherita pizza", "Sparkling water", "Soup"],
+	price: ["5", "12.50", "108.95", "1,200"],
+	part: ["1", "2", "0.25", "12", "1.5"],
 } as const;

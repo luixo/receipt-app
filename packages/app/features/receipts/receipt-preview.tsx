@@ -11,12 +11,13 @@ import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { ReceiptPageEntry } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
 import { getReceiptTotal } from "~app/utils/receipt";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { Badge } from "~components/badge";
 import { Checkbox } from "~components/checkbox";
 import { Icon } from "~components/icons";
 import { Link } from "~components/link";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { Tooltip } from "~components/tooltip";
 import { cn } from "~components/utils";
@@ -79,13 +80,18 @@ export const ReceiptPreviewSkeleton = () => (
 		title={
 			<>
 				<View className="min-h-icon-lg justify-center">
-					<Skeleton className="h-5 w-32 rounded-sm" />
+					<SkeletonText sample={skeletonSamples.note} />
 				</View>
-				<Skeleton className="h-4 w-20 rounded-sm" />
+				<SkeletonText variant="body-xs" sample="02/29/2024" />
 			</>
 		}
 		checkbox={<Checkbox isDisabled variant="secondary" />}
-		sum={<Skeleton className="h-5 w-16 rounded-sm" />}
+		sum={
+			<SkeletonText
+				textClassName="font-medium"
+				sample={skeletonSamples.amount}
+			/>
+		}
 		icon={skeletonReceiptPreviewSyncIcon}
 	/>
 );

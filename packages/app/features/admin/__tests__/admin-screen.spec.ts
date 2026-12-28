@@ -220,7 +220,8 @@ test("client navigation to admin shows loading skeleton while admin.users is pen
 			await page.getByRole("link", { name: "Admin" }).click();
 			await page.expectUrl({ to: "/admin" });
 			await awaitCacheKey("admin.users", { pending: 1 });
-			await expect(page.getByTestId("peer-skeleton").first()).toBeVisible();
+			const skeleton = page.getByTestId("admin-user-card-skeleton").first();
+			await expect(skeleton).toBeVisible();
 			pause.resolve();
 			await awaitCacheKey("admin.users", { success: 1 });
 			await expect(adminCards).toHaveCount(3);

@@ -11,12 +11,12 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency } from "~app/utils/currency";
 import { getReceiptItemTotal } from "~app/utils/receipt";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
-import { Divider } from "~components/divider";
 import { Icon } from "~components/icons";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { ViewHandle } from "~components/view.base";
@@ -191,20 +191,23 @@ export const ReceiptItemSkeleton: React.FC = () => {
 	const { t } = useTranslation("receipts");
 	return (
 		<Card
-			header={<Skeleton className="h-7 w-24 rounded-md" />}
-			headerClassName="justify-between gap-md"
+			headerClassName="flex flex-col items-start justify-between gap-xs"
+			header={
+				<>
+					<SkeletonText sample={skeletonSamples.item} variant="h4" />
+					<View className="flex-row flex-wrap items-center gap-xs">
+						<Trans
+							t={t}
+							i18nKey="item.skeletonAmount"
+							components={{
+								skeleton: <SkeletonText sample={skeletonSamples.price} />,
+							}}
+						/>
+					</View>
+				</>
+			}
 			bodyClassName="gap-xs"
 		>
-			<View className="flex-row items-center gap-xs">
-				<Trans
-					t={t}
-					i18nKey="item.skeletonAmount"
-					components={{
-						skeleton: <Skeleton className="h-7 w-12 rounded-md" />,
-					}}
-				/>
-			</View>
-			<Divider />
 			{consumersSkeletonItems.map((index) => (
 				<View
 					key={index}
@@ -216,7 +219,7 @@ export const ReceiptItemSkeleton: React.FC = () => {
 							t={t}
 							i18nKey="item.consumer.skeletonAmount"
 							components={{
-								skeleton: <Skeleton className="h-7 w-10 rounded-md" />,
+								skeleton: <SkeletonText sample={skeletonSamples.part} />,
 							}}
 						/>
 					</View>
