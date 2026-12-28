@@ -11,6 +11,7 @@
 		"@logtape/pretty": "^2.4.3",
 		"@tanstack/router-core": "catalog:",
 		"expo-crypto": "~57.0.3",
+		"pure-rand": "^8.4.2",
 		"superjson": "catalog:",
 		"zod": "catalog:"
 	}
