@@ -248,6 +248,8 @@ test.describe("Currency management", () => {
 			await submitButton.click();
 			await verifyToastTexts("2 debts added");
 			await expect(amountRow("EUR")).toHaveCount(1);
+			await expect(euro).toHaveValue("0");
+			await expect(submitButton).toBeDisabled();
 		}
 		expect(amounts).toEqual([-12, 12, -7, 7]);
 	});
@@ -586,6 +588,8 @@ test.describe("'debts.add' mutation", () => {
 		await expect(amountInput("EUR")).toBeEditable();
 		await expect(peersSuggest.getByRole("button")).toHaveCount(2);
 		await verifyToastTexts("Debt added");
+		await expect(amountInput("EUR")).toHaveValue("0");
+		await expect(submitButton).toBeDisabled();
 		const actions = await api.getActions();
 		const writes = actions
 			.filter(([, key]) => key === "debts.add")
@@ -662,6 +666,8 @@ test.describe("'debts.add' mutation", () => {
 		await submitButton.click();
 		await verifyToastTexts("2 debts added");
 		await expect(errorMessage()).not.toBeAttached();
+		await expect(firstDebtAmountInput).toHaveValue("0");
+		await expect(submitButton).toBeDisabled();
 		expect(amounts).toEqual([-15, 15]);
 	});
 

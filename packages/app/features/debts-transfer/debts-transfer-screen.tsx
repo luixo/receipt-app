@@ -110,7 +110,7 @@ const DebtsListForm = suspendedFallback<{
 				onChange: formSchema,
 				onSubmit: formSchema,
 			},
-			onSubmit: ({ value }) => {
+			onSubmit: ({ value, formApi }) => {
 				const timestamp = Temporal.Now.plainDateISO();
 				if (!toPeer) {
 					throw new Error(`Expected to have target peer`);
@@ -145,6 +145,10 @@ const DebtsListForm = suspendedFallback<{
 						};
 						return [fromMutationVars, toMutationVars];
 					}),
+					() => {
+						formApi.reset();
+						void formApi.validate("change");
+					},
 				);
 			},
 		});
