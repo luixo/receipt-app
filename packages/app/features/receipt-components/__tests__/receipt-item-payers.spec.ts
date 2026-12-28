@@ -2,8 +2,13 @@ import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
 import { expect } from "~tests/frontend/fixtures";
+import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
+import {
+	defaultGenerateReceiptBase,
+	defaultGenerateReceiptItemsWithConsumers,
+} from "~tests/frontend/generators/receipts";
 
-import { test } from "./receipt-item.utils";
+import { test } from "./receipt-participant.utils";
 
 test.describe(`"receiptItemPayers.remove" mutation`, () => {
 	test("Opening an item with two payers preserves both payments", async ({
@@ -51,6 +56,57 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		});
 		await expect(itemPayers).toContainText(remaining.name);
 		await expect(itemPayers).not.toContainText(removed.name);
+	});
+
+	test("Deselecting a payer keeps unequal owner and peer shares", async ({
+		api,
+		mockReceipt,
+		openReceipt,
+		itemPayers,
+		page,
+		awaitCacheKey,
+		openParticipantsPicker,
+		participantRow,
+	}) => {
+		api.mockFirst("receiptItemPayers.remove", undefined);
+		const { receipt, peers, selfName } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 2 }),
+			generateReceiptBase: (opts) => ({
+				...defaultGenerateReceiptBase(opts),
+				currencyCode: "USD",
+			}),
+			generateReceiptItemsWithConsumers: (opts) =>
+				defaultGenerateReceiptItemsWithConsumers(opts)
+					.slice(0, 1)
+					.map((item) => ({
+						...item,
+						price: 12,
+						quantity: 1,
+						payers: opts.participants.map(({ peerId, role, createdAt }) => ({
+							peerId,
+							part: role === "owner" ? 2 : 1,
+							createdAt,
+						})),
+					})),
+		});
+		const [item] = receipt.items;
+		const [remaining, removed] = peers;
+		assert.ok(item && remaining && removed);
+		await openReceipt(receipt);
+		await expect(itemPayers.getByTestId("user-avatar")).toHaveCount(3);
+		await itemPayers.click();
+		await page.getByRole("option", { name: removed.name, exact: true }).click();
+		const input = { itemId: item.id, peerId: removed.id };
+		await awaitCacheKey("receiptItemPayers.remove", { input, success: 1 });
+		const actions = await api.getActions();
+		expect(
+			actions.filter(([, key]) => key.startsWith("receiptItemPayers.")),
+		).toEqual([["client", "receiptItemPayers.remove", input]]);
+		await expect(itemPayers.getByTestId("user-avatar")).toHaveCount(2);
+		await page.keyboard.press("Escape");
+		await openParticipantsPicker();
+		await expect(participantRow(selfName)).toContainText("Paid $8.00");
+		await expect(participantRow(remaining.name)).toContainText("Paid $4.00");
 	});
 
 	test("Choosing the owner clears both explicit payers", async ({

@@ -62,9 +62,11 @@ export const ReceiptItemPayers: React.FC<Props> = ({ item, className }) => {
 			selectedKeys={defaultOwnerOnly ? ownerPeerIds : addedParticipantsIds}
 			isDisabled={pendingAdds.length !== 0 || pendingRemovals.length !== 0}
 			onSelectionChange={(keys) => {
-				const nextSelected = keys.some((id) => ownerPeerIds.includes(id))
-					? []
-					: keys;
+				const choseDefaultOwner = keys.some(
+					(id) =>
+						ownerPeerIds.includes(id) && !addedParticipantsIds.includes(id),
+				);
+				const nextSelected = choseDefaultOwner ? [] : keys;
 				for (const id of addedParticipantsIds.filter(
 					(candidateId) => !nextSelected.includes(candidateId),
 				)) {
