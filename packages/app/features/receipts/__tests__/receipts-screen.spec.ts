@@ -551,6 +551,23 @@ test.describe("Pagination", () => {
 		await expect(paginationBlock).toBeVisible();
 	});
 
+	test("An out-of-range offset redirects to the last page", async ({
+		page,
+		mockPagedReceipts,
+		receiptPreview,
+		paginationBlock,
+	}) => {
+		await mockPagedReceipts();
+		await page.navigate({ to: "/receipts", search: { offset: 50 } });
+		await page.expectUrl({ to: "/receipts", search: { offset: 20 } });
+		await expect(receiptPreview).toHaveCount(5);
+		await paginationBlock
+			.getByRole("button", { name: "2", exact: true })
+			.click();
+		await page.expectUrl({ to: "/receipts", search: { offset: 10 } });
+		await expect(receiptPreview).toHaveCount(10);
+	});
+
 	test("Loading state shows spinner on page change", async ({
 		api,
 		mockPagedReceipts,

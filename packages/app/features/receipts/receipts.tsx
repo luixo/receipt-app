@@ -11,10 +11,7 @@ import {
 import { SuspendedOverlay } from "~app/components/pagination-overlay";
 import { RemoveButton } from "~app/components/remove-button";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { getPathHooks } from "~app/hooks/navigation";
-import { useCursorPaging } from "~app/hooks/use-cursor-paging";
 import { useDebouncedSearch } from "~app/hooks/use-debounced-search";
-import { useDefaultLimit } from "~app/hooks/use-default-limit";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
 import { useTRPC } from "~app/utils/trpc";
@@ -30,14 +27,9 @@ import { options as receiptsRemoveOptions } from "~mutations/receipts/remove";
 
 import { ReceiptHeader } from "./receipt-header";
 import { ReceiptPreview, ReceiptPreviewSkeleton } from "./receipt-preview";
-import { useOwnedReceiptIds } from "./use-owned-receipt-ids";
+import { useReceiptLimit, useReceiptsTable } from "./use-receipts-table";
 
 const SEARCH_UPDATE_DEBOUNCE = 1000;
-const { useQueryState, useDefaultedQueryState } = getPathHooks(
-	"/_protected/receipts/",
-);
-const useReceiptLimit = () =>
-	useDefaultedQueryState("limit", useDefaultLimit());
 
 const ReceiptsWrapper: React.FC<{
 	header?: ViewReactNode;
@@ -109,32 +101,31 @@ const RemoveReceiptsButton: React.FC<{
 export const Receipts = suspendedFallback(
 	() => {
 		const { t } = useTranslation("receipts");
-		const trpc = useTRPC();
-		const [sort, setSort] = useQueryState("sort");
-		const [currentFilters, setFilters] = useQueryState("filters", {
-			offset: 0,
-		});
-		const [limit, setLimit] = useReceiptLimit();
-		const offsetState = useQueryState("offset");
+		const {
+			table,
+			isPending,
+			isFiltering,
+			ownedIds,
+			filters,
+			setFilters,
+			sort,
+			setSort,
+		} = useReceiptsTable();
+		const { pagination } = table.state;
+		const count = table.getRowCount();
 		const [search, setSearch] = useDebouncedSearch(
-			currentFilters.query ?? "",
+			filters.query ?? "",
 			(query) => setFilters((prev) => ({ ...prev, query })),
 			SEARCH_UPDATE_DEBOUNCE,
 		);
-		// Keep the search input mounted while the new results suspend.
-		const filters = React.useDeferredValue(currentFilters);
-		const isFiltering =
-			filters.query !== currentFilters.query ||
-			filters.ownedByMe !== currentFilters.ownedByMe;
-		const { data, onPageChange, isPending } = useCursorPaging(
-			trpc.receipts.getPaged,
-			{ limit, orderBy: sort, filters },
-			offsetState,
-		);
 		const [selection, setSelection] = React.useState<ReceiptId[]>([]);
-		const ownedIds = useOwnedReceiptIds(isFiltering ? [] : data.items);
 
-		if (!data.count && !filters.query && filters.ownedByMe === undefined) {
+		if (
+			!isFiltering &&
+			!count &&
+			!filters.query &&
+			filters.ownedByMe === undefined
+		) {
 			return (
 				<EmptyCard title={t("list.empty.title")}>
 					<Trans
@@ -177,12 +168,12 @@ export const Receipts = suspendedFallback(
 		return (
 			<>
 				<PaginationBlock
-					totalCount={data.count}
+					totalCount={count}
 					isDisabled={isFiltering}
-					limit={limit}
-					setLimit={setLimit}
-					offset={offsetState[0]}
-					onPageChange={onPageChange}
+					limit={pagination.pageSize}
+					setLimit={table.setPageSize}
+					offset={pagination.pageIndex * pagination.pageSize}
+					onPageChange={(page) => table.setPageIndex(page - 1)}
 					selection={{
 						items: ownedIds,
 						selectedItems: selectedIds,
@@ -200,11 +191,11 @@ export const Receipts = suspendedFallback(
 					}
 				/>
 				{isFiltering ? (
-					<ReceiptsSkeleton limit={limit} />
+					<ReceiptsSkeleton limit={pagination.pageSize} />
 				) : (
 					<SuspendedOverlay isPending={isPending}>
 						<ReceiptsWrapper header={header}>
-							{data.items.map((entry) => (
+							{table.getRowModel().rows.map(({ original: entry }) => (
 								<ReceiptPreview
 									key={entry.id}
 									entry={entry}
@@ -219,7 +210,7 @@ export const Receipts = suspendedFallback(
 								/>
 							))}
 						</ReceiptsWrapper>
-						{data.count === 0 ? (
+						{count === 0 ? (
 							<Text variant="h3" className="text-center">
 								{t("list.noResults")}
 							</Text>
