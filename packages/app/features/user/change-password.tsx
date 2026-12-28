@@ -21,12 +21,14 @@ const formSchema = passwordConfirmationSchema.safeExtend({
 
 type Form = z.infer<typeof formSchema>;
 
-const ChangePasswordForm: React.FC = () => {
+const ChangePasswordForm: React.FC<{ onSuccess: () => void }> = ({
+	onSuccess,
+}) => {
 	const { t } = useTranslation("user");
 	const trpc = useTRPC();
 	const changePasswordMutation = useMutation(
 		trpc.user.changePassword.mutationOptions(
-			useTrpcMutationOptions(userChangePasswordOptions),
+			useTrpcMutationOptions(userChangePasswordOptions, { onSuccess }),
 		),
 	);
 
@@ -115,8 +117,10 @@ const ChangePasswordForm: React.FC = () => {
 
 export const ChangePasswordScreen = () => {
 	const { t } = useTranslation("user");
-	const [changePasswordShown, { setTrue: showChangePassword }] =
-		useBooleanState();
+	const [
+		changePasswordShown,
+		{ setTrue: showChangePassword, setFalse: hideChangePassword },
+	] = useBooleanState();
 
 	if (!changePasswordShown) {
 		return (
@@ -126,5 +130,5 @@ export const ChangePasswordScreen = () => {
 		);
 	}
 
-	return <ChangePasswordForm />;
+	return <ChangePasswordForm onSuccess={hideChangePassword} />;
 };

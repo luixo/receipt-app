@@ -174,6 +174,8 @@ test.describe("Password change", () => {
 
 	test("'user.changePassword' mutation", async ({
 		api,
+		changePasswordShowButton,
+		passwordForm,
 		prevPasswordField,
 		passwordField,
 		passwordRetypeField,
@@ -225,10 +227,16 @@ test.describe("Password change", () => {
 			async () => {
 				pause.resolve();
 				await awaitCacheKey("user.changePassword");
-				await expect(buttonWithLoader).toBeHidden();
+				await verifyToastTexts("Password changed");
+				await expect(passwordForm).not.toBeAttached();
 			},
 			{ name: "success", skipQueries: true },
 		);
+		await changePasswordShowButton.click();
+		await expect(prevPasswordField).toHaveValue("");
+		await expect(passwordField).toHaveValue("");
+		await expect(passwordRetypeField).toHaveValue("");
+		await expect(submitPasswordButton).toBeDisabled();
 	});
 });
 

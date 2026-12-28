@@ -6,6 +6,11 @@ export const options: UseContextedMutationOptions<"user.changePassword"> = {
 		({ queryClient, trpc }) =>
 		() =>
 			queryClient.invalidateQueries(trpc.auth.getBotLink.queryFilter()),
+	successToastOptions:
+		({ t }) =>
+		() => ({
+			text: t("toasts.changePassword.success", { ns: "user" }),
+		}),
 	errorToastOptions:
 		({ t }) =>
 		(errors) => ({

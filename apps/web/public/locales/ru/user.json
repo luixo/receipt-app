@@ -43,6 +43,7 @@
 			"error": "Ошибка при обновлении имени: {{errors, uniqueErrors}}"
 		},
 		"changePassword": {
+			"success": "Пароль изменён",
 			"error": "Ошибка при смене пароля: {{errors, uniqueErrors}}"
 		},
 		"logout": {

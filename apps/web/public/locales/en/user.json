@@ -43,6 +43,7 @@
 			"error": "Error updating your name: {{errors, uniqueErrors}}"
 		},
 		"changePassword": {
+			"success": "Password changed",
 			"error": "Error changing password: {{errors, uniqueErrors}}"
 		},
 		"logout": {
