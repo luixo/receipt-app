@@ -82,6 +82,18 @@ export const AddDebtScreen = () => {
 		},
 	});
 
+	React.useEffect(() => {
+		if (form.getFieldValue("peerId") === peerId) {
+			return;
+		}
+		if (peerId) {
+			form.setFieldValue("peerId", peerId, { dontRunListeners: true });
+		} else {
+			form.resetField("peerId");
+			void form.validate("change");
+		}
+	}, [form, peerId]);
+
 	const onDirectionUpdate = React.useCallback(
 		(direction: Direction) => form.setFieldValue("direction", direction),
 		[form],
@@ -135,11 +147,6 @@ export const AddDebtScreen = () => {
 					<form.AppField
 						name="peerId"
 						listeners={{
-							onMount: ({ fieldApi }) => {
-								if (peerId) {
-									fieldApi.setValue(peerId);
-								}
-							},
 							onChange: ({ value }) => setPeerId(value),
 						}}
 					>

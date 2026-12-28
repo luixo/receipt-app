@@ -40,6 +40,40 @@ test("peerId query param pre-selects peer", async ({
 	).toBeVisible();
 });
 
+test("Back and Forward update the selected peer and keep the draft", async ({
+	page,
+	addButton,
+	amountInput,
+	noteInput,
+	mockBase,
+	awaitCacheKey,
+	fillValidForm,
+}) => {
+	const { peers } = await mockBase();
+	const [peer] = peers;
+	assert.ok(peer);
+	const selectedPeer = page.getByTestId("peer").filter({ hasText: peer.name });
+
+	await page.navigate({ to: "/debts/add" });
+	await awaitCacheKey("currency.top");
+	await awaitCacheKey("peers.suggestTop");
+	await fillValidForm(peer);
+	await page.expectUrl({ to: "/debts/add", search: { peerId: peer.id } });
+	await expect(addButton).toBeEnabled();
+
+	await page.goBack();
+	await page.expectUrl({ to: "/debts/add" });
+	await expect(selectedPeer).toBeHidden();
+	await expect(addButton).toBeDisabled();
+	await expect(amountInput).toHaveValue("10");
+	await expect(noteInput).toHaveValue("Test debt note");
+
+	await page.goForward();
+	await page.expectUrl({ to: "/debts/add", search: { peerId: peer.id } });
+	await expect(selectedPeer).toBeVisible();
+	await expect(addButton).toBeEnabled();
+});
+
 test.describe("Invalid form disables submit button", () => {
 	test("on invalid amount", async ({
 		page,
