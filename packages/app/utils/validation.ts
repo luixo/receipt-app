@@ -75,7 +75,7 @@ export const MAX_QUERY_LENGTH = 255;
 export const MIN_DEBT_NOTE_LENGTH = 1;
 export const MAX_DEBT_NOTE_LENGTH = 255;
 
-export const debtNoteSchema = constrainLength(z.string(), {
+export const debtNoteSchema = constrainLength(z.string().trim(), {
 	min: MIN_DEBT_NOTE_LENGTH,
 	max: MAX_DEBT_NOTE_LENGTH,
 	target: "validation.fields.note",

@@ -176,7 +176,7 @@ test.describe("Amount", () => {
 });
 
 test.describe("Note", () => {
-	test("empty note disables the save button", async ({
+	test("empty or whitespace-only note disables the save button", async ({
 		mockDebt,
 		openDebtScreen,
 		noteInput,
@@ -187,6 +187,8 @@ test.describe("Note", () => {
 
 		await noteInput.fill("");
 		await expect(saveNoteButton).toBeVisible();
+		await expect(saveNoteButton).toBeDisabled();
+		await noteInput.fill("   ");
 		await expect(saveNoteButton).toBeDisabled();
 	});
 

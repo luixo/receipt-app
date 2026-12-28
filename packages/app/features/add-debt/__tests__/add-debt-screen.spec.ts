@@ -63,7 +63,7 @@ test.describe("Invalid form disables submit button", () => {
 		await expect(addButton).toBeDisabled();
 	});
 
-	test("on empty note", async ({
+	test("on empty or whitespace-only note", async ({
 		page,
 		addButton,
 		noteInput,
@@ -81,6 +81,8 @@ test.describe("Invalid form disables submit button", () => {
 		await fillValidForm(peer);
 
 		await noteInput.fill("");
+		await expect(addButton).toBeDisabled();
+		await noteInput.fill(" \u00A0 ");
 		await expect(addButton).toBeDisabled();
 	});
 
