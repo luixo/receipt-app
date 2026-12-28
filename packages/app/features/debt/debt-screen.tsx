@@ -91,10 +91,10 @@ const DebtCurrencyInput = suspendedFallback<{
 		);
 		const saveCurrencyCode = React.useCallback(
 			(nextCurrencyCode: CurrencyCode) => {
+				closeModal();
 				if (nextCurrencyCode === debt.currencyCode) {
 					return;
 				}
-				closeModal();
 				updateReceiptMutation.mutate({
 					id: debt.id,
 					update: { currencyCode: nextCurrencyCode },
@@ -116,6 +116,7 @@ const DebtCurrencyInput = suspendedFallback<{
 					{getCurrencySymbol(locale, debt.currencyCode)}
 				</Button>
 				<CurrenciesPicker
+					selectedCurrencyCode={debt.currencyCode}
 					onChange={saveCurrencyCode}
 					modalOpen={isModalOpen}
 					switchModalOpen={switchModalOpen}

@@ -280,6 +280,24 @@ test.describe("Date", () => {
 });
 
 test.describe("Currency", () => {
+	test("Picking the current currency closes the picker without saving", async ({
+		api,
+		mockDebt,
+		openDebtScreen,
+		currencyTriggerButton,
+		currencyButton,
+		currenciesPicker,
+	}) => {
+		const { debt } = await mockDebt();
+		api.mockFirst("currency.top", { items: [] });
+		await openDebtScreen(debt.id);
+		await currencyTriggerButton.click();
+		await currencyButton(debt.currencyCode).click();
+		await expect(currenciesPicker).toBeHidden();
+		const actions = await api.getActions();
+		expect(actions.some(([, key]) => key === "debts.update")).toBe(false);
+	});
+
 	test("'debts.update' mutation", async ({
 		api,
 		mockDebt,
