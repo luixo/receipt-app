@@ -73,6 +73,51 @@ test.describe("Form", () => {
 		await expect(sendButton).toBeDisabled();
 	});
 
+	test("Blocks an oversized target total until the rates are corrected", async ({
+		api,
+		page,
+		mockBase,
+		rateInput,
+		sendButton,
+	}) => {
+		const { debtPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [
+				{ currencyCode: "EUR", sum: 500_000_000 },
+				{ currencyCode: "GBP", sum: 500_000_000 },
+			],
+		});
+		api.mockFirst("currency.rates", { EUR: 0.000001, GBP: 0.000001 });
+		await page.navigate({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id: debtPeer.id },
+			search: { from: "USD" },
+		});
+		await expect(sendButton).toBeDisabled();
+		await rateInput("EUR").fill("2");
+		await rateInput("EUR").press("Tab");
+		await expect(sendButton).toBeEnabled();
+	});
+
+	test("Blocks an oversized source balance even when the target fits", async ({
+		api,
+		page,
+		mockBase,
+		sendButton,
+	}) => {
+		const { debtPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [{ currencyCode: "EUR", sum: -(10 ** 15) }],
+		});
+		api.mockFirst("currency.rates", { EUR: 2 });
+		await page.navigate({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id: debtPeer.id },
+			search: { from: "USD" },
+		});
+		await expect(sendButton).toBeDisabled();
+	});
+
 	test("Opposite half-cent conversions round equally and cancel out", async ({
 		api,
 		mockBase,

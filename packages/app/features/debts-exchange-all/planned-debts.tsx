@@ -20,6 +20,7 @@ import {
 	currencyCodeSchema,
 	currencyRateSchema,
 	currencyRateSchemaDecimal,
+	debtAmountSchema,
 	debtAmountSchemaDecimal,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
@@ -61,11 +62,21 @@ const convertDebts = (
 		exchange(sum, rates?.[currencyCode] ?? 0),
 	);
 
+const getTargetAmount = (converted: number[]) =>
+	round(converted.reduce((sum, amount) => sum + amount, 0));
+
 const createFormSchema = (sourceDebts: SourceDebt[], target: CurrencyCode) =>
-	// Individual conversions must be non-zero, even when they offset each other.
-	ratesSchema.refine((rates) =>
-		convertDebts(sourceDebts, rates[target]).every((amount) => amount !== 0),
-	);
+	ratesSchema.refine((rates) => {
+		const converted = convertDebts(sourceDebts, rates[target]);
+		const total = getTargetAmount(converted);
+		return (
+			converted.every((amount) => amount !== 0) &&
+			sourceDebts.every(
+				({ sum }) => debtAmountSchema.safeParse(-sum).success,
+			) &&
+			(total === 0 || debtAmountSchema.safeParse(total).success)
+		);
+	});
 
 const getDebt = (
 	t: TFunction<"debts">,
@@ -77,12 +88,7 @@ const getDebt = (
 ) => {
 	if (currencyCode === selectedCurrencyCode) {
 		return {
-			amount: round(
-				convertDebts(sourceDebts, selectedRates).reduce(
-					(sum, amount) => sum + amount,
-					0,
-				),
-			),
+			amount: getTargetAmount(convertDebts(sourceDebts, selectedRates)),
 			currencyCode,
 			note: truncateGeneratedDebtNote(
 				t("exchange.defaultNoteFrom", {
