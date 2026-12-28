@@ -30,15 +30,10 @@ export const DebtsExchangeAllScreen = () => {
 	const { id: peerId } = useParams();
 	const fromState = useQueryState("from");
 	const [selectedCurrencyCode, setSelectedCurrencyCode] = fromState;
-	const { submit, retry, states } = useAddDebts(
+	const { submit, retry, status } = useAddDebts(
 		selectedCurrencyCode ? `${peerId}:${selectedCurrencyCode}` : undefined,
 	);
-	const isPending = states.some(({ status }) => status === "pending");
-	const isPartial =
-		!isPending &&
-		states.some(({ status }) => status === "success") &&
-		states.some(({ status }) => status === "error");
-	const isDisabled = isPending || isPartial;
+	const isDisabled = status === "pending" || status === "partial";
 	const [
 		modalOpen,
 		{ switchValue: switchModalOpen, setFalse: closeModal, setTrue: openModal },
@@ -52,17 +47,14 @@ export const DebtsExchangeAllScreen = () => {
 	);
 	const navigate = useNavigate();
 	React.useEffect(() => {
-		if (
-			states.length !== 0 &&
-			states.every(({ status }) => status === "success")
-		) {
+		if (status === "success") {
 			navigate({
 				to: "/debts/peer/$id",
 				params: { id: peerId },
 				replace: true,
 			});
 		}
-	}, [states, navigate, peerId]);
+	}, [status, navigate, peerId]);
 	return (
 		<>
 			<PageHeader
@@ -75,7 +67,11 @@ export const DebtsExchangeAllScreen = () => {
 				className="gap-md"
 				testID={isDisabled ? "suspended-overlay" : undefined}
 				overlay={
-					isPending ? <Spinner size="lg" /> : isPartial ? <View /> : null
+					status === "pending" ? (
+						<Spinner size="lg" />
+					) : status === "partial" ? (
+						<View />
+					) : null
 				}
 			>
 				<PeerDebtsGroup className="self-center" peerId={peerId} />
@@ -102,13 +98,13 @@ export const DebtsExchangeAllScreen = () => {
 							key={peerId}
 							peerId={peerId}
 							selectedCurrencyCode={selectedCurrencyCode}
-							submit={isPartial ? undefined : submit}
+							submit={status === "partial" ? undefined : submit}
 							isDisabled={isDisabled}
 						/>
 					</>
 				) : null}
 			</Overlay>
-			{isPartial ? (
+			{status === "partial" ? (
 				<Button
 					onPress={() => {
 						void retry();

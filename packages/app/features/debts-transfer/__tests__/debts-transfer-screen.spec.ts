@@ -662,6 +662,34 @@ test.describe("'debts.add' mutation", () => {
 		]);
 	});
 
+	test("A transfer still retries only the debit after mutation cache expiry", async ({
+		api,
+		page,
+		openTransferForRetry,
+		submitButton,
+		retryButton,
+		amountInput,
+		awaitCacheKey,
+	}) => {
+		await page.clock.install();
+		await openTransferForRetry();
+		const amounts: number[] = [];
+		api.mockFirst("debts.add", ({ input, next }) => {
+			amounts.push(input.amount);
+			return next();
+		});
+		await submitButton.click();
+		await awaitCacheKey("debts.add", { success: 1, error: 1 });
+		await expect(retryButton).toBeEnabled();
+		await page.clock.fastForward("05:01");
+		await expect(submitButton).not.toBeAttached();
+		await expect(amountInput("EUR")).toBeDisabled();
+		await retryButton.click();
+		await expect(amountInput("EUR")).toHaveValue("0");
+		await expect(submitButton).toBeDisabled();
+		expect(amounts).toEqual([-10, 10, -10]);
+	});
+
 	test("error", async ({
 		api,
 		mockDebtsTransfer,

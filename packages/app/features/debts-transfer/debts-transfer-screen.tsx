@@ -408,15 +408,10 @@ const { useQueryState } = getPathHooks("/_protected/debts/transfer");
 export const DebtsTransferScreen = () => {
 	const [fromId, setFromId] = useQueryState("from");
 	const [toId, setToId] = useQueryState("to");
-	const { submit, retry, states } = useAddDebts(
+	const { submit, retry, status } = useAddDebts(
 		fromId && toId ? `${fromId}:${toId}` : undefined,
 	);
-	const isPending = states.some(({ status }) => status === "pending");
-	const isPartial =
-		!isPending &&
-		states.some(({ status }) => status === "success") &&
-		states.some(({ status }) => status === "error");
-	const isDisabled = isPending || isPartial;
+	const isDisabled = status === "pending" || status === "partial";
 	const { t } = useTranslation("debts");
 	const onFromClick = React.useCallback(
 		(peerId: PeerId) => setFromId(fromId === peerId ? undefined : peerId),
@@ -444,7 +439,11 @@ export const DebtsTransferScreen = () => {
 				className="gap-md"
 				testID={isDisabled ? "suspended-overlay" : undefined}
 				overlay={
-					isPending ? <Spinner size="lg" /> : isPartial ? <View /> : null
+					status === "pending" ? (
+						<Spinner size="lg" />
+					) : status === "partial" ? (
+						<View />
+					) : null
 				}
 			>
 				<View className="flex-row gap-xs self-center">
@@ -477,12 +476,12 @@ export const DebtsTransferScreen = () => {
 						key={fromId}
 						fromPeerId={fromId}
 						toPeerId={toId}
-						submit={isPartial ? undefined : submit}
+						submit={status === "partial" ? undefined : submit}
 						isDisabled={isDisabled}
 					/>
 				) : null}
 			</Overlay>
-			{isPartial ? (
+			{status === "partial" ? (
 				<Button
 					onPress={() => {
 						void retry();

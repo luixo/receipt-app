@@ -546,7 +546,8 @@ test.describe("Mutations", () => {
 		expect(currencies).toEqual(["GBP"]);
 	});
 
-	test("An expired retry stays on the exchange screen", async ({
+	test("An exchange still retries only the failed currency after mutation cache expiry", async ({
+		api,
 		page,
 		openExchangeForRetry,
 		sendButton,
@@ -556,18 +557,21 @@ test.describe("Mutations", () => {
 	}) => {
 		await page.clock.install();
 		const id = await openExchangeForRetry();
+		const currencies: string[] = [];
+		api.mockFirst("debts.add", ({ input, next }) => {
+			currencies.push(input.currencyCode);
+			return next();
+		});
 		await sendButton.click();
 		await verifyToastTexts(["2 debts added", exchangeError]);
 		await expect(retryButton).toBeEnabled();
 
 		await page.clock.fastForward("05:01");
-		await expect(retryButton).not.toBeAttached();
-		await expect(plannedDebtsForm.getByRole("textbox").first()).toBeEditable();
-		await page.expectUrl({
-			to: "/debts/peer/$id/exchange/all",
-			params: { id },
-			search: { from: "USD" },
-		});
+		await expect(sendButton).not.toBeAttached();
+		await expect(plannedDebtsForm.getByRole("textbox").first()).toBeDisabled();
+		await retryButton.click();
+		await page.expectUrl({ to: "/debts/peer/$id", params: { id } });
+		expect(currencies).toEqual(["EUR", "GBP", "USD", "GBP"]);
 	});
 
 	test("Retries the original destination amount after all sources are settled", async ({
