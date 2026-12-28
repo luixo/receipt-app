@@ -8,9 +8,7 @@ type CookieManager = {
 		name: K,
 		value: StoreValues[K],
 	) => Promise<void>;
-	getCookie: <K extends keyof StoreValues>(
-		name: K,
-	) => Promise<(Omit<Cookie, "value"> & { value: StoreValues[K] }) | undefined>;
+	getCookie: (name: keyof StoreValues) => Promise<Cookie | undefined>;
 };
 
 type BrowserFixtures = {
@@ -44,17 +42,7 @@ export const browserFixtures = test.extend<BrowserFixtures>({
 
 			getCookie: async (name) => {
 				const cookies = await browserContext.cookies();
-				const cookie = cookies.find(
-					(cookieLookup) => cookieLookup.name === name,
-				);
-				if (cookie === undefined) {
-					return undefined;
-				}
-				const { value, ...rest } = cookie;
-				return {
-					...rest,
-					value: value as StoreValues[typeof name],
-				};
+				return cookies.find((cookieLookup) => cookieLookup.name === name);
 			},
 		});
 	},
