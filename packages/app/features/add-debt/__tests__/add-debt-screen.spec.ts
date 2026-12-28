@@ -107,6 +107,27 @@ test.describe("Invalid form disables submit button", () => {
 		await expect(addButton).toBeDisabled();
 	});
 
+	test("on deselecting the peer from a valid form", async ({
+		page,
+		addButton,
+		mockBase,
+		awaitCacheKey,
+		fillValidForm,
+	}) => {
+		const {
+			peers: [peer],
+		} = await mockBase();
+		assert.ok(peer);
+		await page.navigate({ to: "/debts/add" });
+		await awaitCacheKey("currency.top");
+		await awaitCacheKey("peers.suggestTop");
+		await fillValidForm(peer);
+		await expect(addButton).toBeEnabled();
+		await page.getByTestId("peer").filter({ hasText: peer.name }).click();
+		await page.expectUrl({ to: "/debts/add" });
+		await expect(addButton).toBeDisabled();
+	});
+
 	test("on missing currency", async ({
 		page,
 		addButton,

@@ -121,6 +121,7 @@ test.describe(`"receiptItems.add" mutation`, () => {
 		);
 		await expect(itemPrice).toHaveValue("0");
 		await expect(itemQuantity).toHaveValue("1");
+		await expect(saveItemButton).toBeDisabled();
 		await expect(itemCards).toHaveCount(1);
 		await expect(warningRow(name)).toBeChecked();
 	});

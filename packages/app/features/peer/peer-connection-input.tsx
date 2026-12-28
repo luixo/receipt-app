@@ -148,7 +148,7 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 											title={t("peer.connection.link.title")}
 											variant="outline"
 											isPending={connectPeerMutation.isPending}
-											isDisabled={!canSubmit}
+											isDisabled={!field.state.value || !canSubmit}
 											onPress={() => {
 												void field.form.handleSubmit();
 											}}

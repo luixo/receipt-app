@@ -197,6 +197,7 @@ test.describe("Connection", () => {
 		await openPeerScreen(targetPeer.id);
 
 		await connectButton.click();
+		await expect(linkButton).toBeDisabled();
 		await connectionEmailInput.fill("not-an-email");
 		await expect(linkButton).toBeDisabled();
 
@@ -265,6 +266,9 @@ test.describe("Connection", () => {
 			{ name: "cancel" },
 		);
 		await expect(connectButton).toBeVisible();
+		await connectButton.click();
+		await expect(connectionEmailInput).toHaveValue("");
+		await expect(linkButton).toBeDisabled();
 	});
 
 	test("unlinks a connected peer", async ({

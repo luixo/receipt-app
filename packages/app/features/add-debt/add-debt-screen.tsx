@@ -150,6 +150,7 @@ export const AddDebtScreen = () => {
 								onPeerClick={(nextPeerId) => {
 									if (nextPeerId === field.state.value) {
 										form.resetField("peerId");
+										void form.validate("change");
 										// Unfortunately, resetting field doesn't emit a listener event
 										setPeerId(undefined);
 									} else {

@@ -139,7 +139,9 @@ export const AddReceiptItemForm: React.FC = () => {
 							)}
 						</form.AppField>
 					</View>
-					<form.Subscribe selector={(state) => state.canSubmit}>
+					<form.Subscribe
+						selector={(state) => state.isDirty && state.canSubmit}
+					>
 						{(canSubmit) => (
 							<Button
 								isDisabled={!canSubmit || isDisabled}
