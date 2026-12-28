@@ -11,6 +11,7 @@ import {
 import { SuspendedOverlay } from "~app/components/pagination-overlay";
 import { RemoveButton } from "~app/components/remove-button";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
+import { getPathHooks } from "~app/hooks/navigation";
 import { useCursorPaging } from "~app/hooks/use-cursor-paging";
 import { useDebouncedSearch } from "~app/hooks/use-debounced-search";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
@@ -23,37 +24,36 @@ import { useTRPC } from "~app/utils/trpc";
 import { Divider } from "~components/divider";
 import { Icon } from "~components/icons";
 import { ButtonLink } from "~components/link";
+import { ScrollView } from "~components/scroll-view";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { ReceiptId } from "~db/ids";
 import { options as receiptsRemoveOptions } from "~mutations/receipts/remove";
 
+import { ReceiptHeader } from "./receipt-header";
 import { ReceiptPreview, ReceiptPreviewSkeleton } from "./receipt-preview";
 import { useOwnedReceiptIds } from "./use-owned-receipt-ids";
 
 const SEARCH_UPDATE_DEBOUNCE = 1000;
+const { useQueryState } = getPathHooks("/_protected/receipts/");
 
-const ReceiptsWrapper: React.FC<{ children: ViewReactNode }> = ({
-	children,
-}) => {
-	const { t } = useTranslation("receipts");
-	return (
-		<>
-			<View className="flex-row gap-xs">
-				<View className="flex-8 p-inset-xs">
-					<Text>{t("list.table.receipt")}</Text>
-				</View>
-				<View className="flex-2 p-inset-xs">
-					<Text className="self-end">{t("list.table.sum")}</Text>
-				</View>
-				<View className="hidden flex-1 p-inset-xs sm:flex" />
-			</View>
+const ReceiptsWrapper: React.FC<{
+	header?: ViewReactNode;
+	children: ViewReactNode;
+}> = ({ header, children }) => (
+	<ScrollView
+		horizontal
+		contentContainerClassName="grow"
+		testID="receipt-table"
+	>
+		<View className="grow gap-xs">
+			{header ?? <ReceiptHeader />}
 			<Divider />
 			<View>{children}</View>
-		</>
-	);
-};
+		</View>
+	</ScrollView>
+);
 
 const ReceiptsSkeleton: React.FC<{ limit: number }> = ({ limit }) => (
 	<SuspendedOverlay isPending>
@@ -106,16 +106,16 @@ const RemoveReceiptsButton: React.FC<{
 };
 
 type Props = {
-	sort: SearchParamState<"/_protected/receipts/", "sort">[0];
 	filtersState: SearchParamState<"/_protected/receipts/", "filters">;
 	limitState: SearchParamStateDefaulted<"/_protected/receipts/", "limit">;
 	offsetState: SearchParamState<"/_protected/receipts/", "offset">;
 };
 
 export const Receipts = suspendedFallback<Props>(
-	({ filtersState, sort, limitState: [limit, setLimit], offsetState }) => {
+	({ filtersState, limitState: [limit, setLimit], offsetState }) => {
 		const { t } = useTranslation("receipts");
 		const trpc = useTRPC();
+		const [sort, setSort] = useQueryState("sort");
 		const [currentFilters, setFilters] = filtersState;
 		const [search, setSearch] = useDebouncedSearch(
 			currentFilters.query ?? "",
@@ -165,6 +165,12 @@ export const Receipts = suspendedFallback<Props>(
 		}
 
 		const selectedIds = ownedIds.filter((id) => selection.includes(id));
+		const header = (
+			<ReceiptHeader
+				newestFirst={sort === "date-desc"}
+				onSort={() => setSort(sort === "date-desc" ? "date-asc" : "date-desc")}
+			/>
+		);
 		return (
 			<>
 				<PaginationBlock
@@ -192,9 +198,9 @@ export const Receipts = suspendedFallback<Props>(
 				/>
 				{isFiltering ? (
 					<ReceiptsSkeleton limit={limit} />
-				) : data.count ? (
+				) : (
 					<SuspendedOverlay isPending={isPending}>
-						<ReceiptsWrapper>
+						<ReceiptsWrapper header={header}>
 							{data.items.map((entry) => (
 								<ReceiptPreview
 									key={entry.id}
@@ -210,11 +216,12 @@ export const Receipts = suspendedFallback<Props>(
 								/>
 							))}
 						</ReceiptsWrapper>
+						{data.count === 0 ? (
+							<Text variant="h3" className="text-center">
+								{t("list.noResults")}
+							</Text>
+						) : null}
 					</SuspendedOverlay>
-				) : (
-					<Text variant="h3" className="text-center">
-						{t("list.noResults")}
-					</Text>
 				)}
 			</>
 		);

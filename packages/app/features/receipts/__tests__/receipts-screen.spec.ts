@@ -72,7 +72,7 @@ test.describe("On load", () => {
 				await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 					"Receipts",
 				);
-				await expect(page.getByText("Receipt", { exact: true })).toBeVisible();
+				await expect(page.getByText("Name", { exact: true })).toBeVisible();
 				await expect(page.getByText("Sum", { exact: true })).toBeVisible();
 				for (const receipt of receipts) {
 					await expect(receiptPreviewNamed(receipt.name)).toBeVisible();
@@ -121,7 +121,6 @@ test.describe("Header aside", () => {
 		openReceiptsScreen,
 		filterButton,
 		modal,
-		sortToggleButton,
 		ownershipSelect,
 	}) => {
 		await mockReceipts();
@@ -132,16 +131,41 @@ test.describe("Header aside", () => {
 		await expect(
 			modal().getByRole("heading", { name: "Filters" }),
 		).toBeVisible();
-		await expect(sortToggleButton).toHaveText("Newest first");
 		await expect(ownershipSelect).toHaveText("Owned by anybody");
 	});
 });
 
 test.describe("Sorting and filters", () => {
+	test("Name header sorts by issue date without changing the page or filters", async ({
+		page,
+		icon,
+		mockReceipts,
+		sortToggleButton,
+		awaitCacheKey,
+	}) => {
+		await mockReceipts({ amount: 25, generateReceiptBase: lunchReceipts(14) });
+		const filters = { ownedByMe: true, query: "Lunch" };
+		const search = { filters, offset: DEFAULT_LIMIT };
+		await page.navigate({ to: "/receipts", search });
+		await sortToggleButton.click();
+		await page.expectUrl({
+			to: "/receipts",
+			search: { ...search, sort: "date-asc" },
+		});
+		await awaitCacheKey("receipts.getPaged", {
+			input: {
+				cursor: DEFAULT_LIMIT,
+				limit: DEFAULT_LIMIT,
+				orderBy: "date-asc",
+				filters,
+			},
+		});
+		await expect(sortToggleButton.locator(icon("sort-up"))).toBeVisible();
+	});
+
 	test("Sort toggle refetches with reversed order", async ({
 		mockReceipts,
 		openReceiptsScreen,
-		filterButton,
 		sortToggleButton,
 		awaitCacheKey,
 		snapshotQueries,
@@ -149,8 +173,9 @@ test.describe("Sorting and filters", () => {
 		await mockReceipts();
 		await openReceiptsScreen();
 
-		await filterButton.click();
-		await expect(sortToggleButton).toHaveText("Newest first");
+		await expect(sortToggleButton).toHaveAccessibleName(
+			"Name Issued on: Newest first",
+		);
 
 		await snapshotQueries(
 			async () => {
@@ -166,7 +191,9 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "oldest-first" },
 		);
-		await expect(sortToggleButton).toHaveText("Oldest first");
+		await expect(sortToggleButton).toHaveAccessibleName(
+			"Name Issued on: Oldest first",
+		);
 
 		await snapshotQueries(
 			async () => {
@@ -182,7 +209,9 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "newest-first" },
 		);
-		await expect(sortToggleButton).toHaveText("Newest first");
+		await expect(sortToggleButton).toHaveAccessibleName(
+			"Name Issued on: Newest first",
+		);
 	});
 
 	test("Ownership filter shows only own or foreign receipts", async ({

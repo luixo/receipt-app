@@ -23,41 +23,35 @@ import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 
+import { ReceiptColumns } from "./receipt-columns";
 import {
 	ReceiptPreviewSyncIcon,
 	skeletonReceiptPreviewSyncIcon,
 } from "./receipt-preview-sync-icon";
 
-const ReceiptPreviewShape: React.FC<
-	{
-		title: ViewReactNode;
-		checkbox: ViewReactNode;
-		sum: ViewReactNode;
-		icon: ViewReactNode;
-		infoTooltip?: React.ReactNode;
-	} & React.ComponentProps<typeof View>
-> = ({ title, checkbox, sum, icon, className, infoTooltip, ...props }) => {
+const ReceiptPreviewShape: React.FC<{
+	title: ViewReactNode;
+	checkbox: ViewReactNode;
+	sum: ViewReactNode;
+	icon: ViewReactNode;
+	infoTooltip?: React.ReactNode;
+	isSelected?: boolean;
+}> = ({ title, checkbox, sum, icon, isSelected, infoTooltip }) => {
 	const hasInfoTooltip = Boolean(infoTooltip);
-	const checkboxComponent = (
-		<View className="flex min-w-8 shrink-0 items-center justify-center">
-			{checkbox}
-		</View>
-	);
 	return (
 		<View
 			className={cn(
-				"w-full overflow-hidden first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
-				className,
+				"w-full overflow-hidden py-inset-xs first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
+				isSelected ? "bg-accent/20" : undefined,
 			)}
 			testID="receipt-preview"
-			{...props}
 		>
-			<View className="flex-row justify-between gap-xs">
-				<View className="flex-row gap-xs">
-					<View className="items-center justify-center">
-						{checkboxComponent}
+			<ReceiptColumns sum={sum} sync={icon}>
+				<View className="flex-row items-start gap-xs">
+					<View className="size-icon-lg shrink-0 items-center justify-center">
+						{checkbox}
 					</View>
-					<View className="min-w-0 truncate overflow-hidden p-inset-xs">
+					<View className="min-w-0 shrink truncate overflow-hidden px-inset-xs">
 						{title}
 					</View>
 					<Tooltip
@@ -75,15 +69,7 @@ const ReceiptPreviewShape: React.FC<
 						/>
 					</Tooltip>
 				</View>
-				<View className="flex-row gap-xs">
-					<View className="flex-row justify-end self-center p-inset-xs text-right">
-						{sum}
-					</View>
-					<View className="hidden flex-row items-center justify-center p-inset-xs sm:flex">
-						{icon}
-					</View>
-				</View>
-			</View>
+			</ReceiptColumns>
 		</View>
 	);
 };
@@ -91,10 +77,12 @@ const ReceiptPreviewShape: React.FC<
 export const ReceiptPreviewSkeleton = () => (
 	<ReceiptPreviewShape
 		title={
-			<View className="flex flex-col items-start gap-2xs">
-				<Skeleton className="h-5 w-48 rounded-sm" />
-				<Skeleton className="h-4 w-14 rounded-sm" />
-			</View>
+			<>
+				<View className="min-h-icon-lg justify-center">
+					<Skeleton className="h-5 w-32 rounded-sm" />
+				</View>
+				<Skeleton className="h-4 w-20 rounded-sm" />
+			</>
 		}
 		checkbox={<Checkbox isDisabled variant="secondary" />}
 		sum={<Skeleton className="h-5 w-16 rounded-sm" />}
@@ -128,7 +116,7 @@ export const ReceiptPreview = suspendedFallback<{
 		);
 		const title = (
 			<>
-				<View className="flex flex-row items-center gap-xs">
+				<View className="min-h-icon-lg flex-row items-center gap-xs">
 					<Tooltip
 						content={t("receipt.emptyItems", { amount: emptyItems.length })}
 						isDisabled={emptyItems.length === 0}
@@ -165,7 +153,7 @@ export const ReceiptPreview = suspendedFallback<{
 				className="text-foreground"
 			>
 				<ReceiptPreviewShape
-					className={isSelected ? "bg-accent/20" : undefined}
+					isSelected={isSelected}
 					title={title}
 					checkbox={
 						<Checkbox

@@ -53,7 +53,7 @@ export const test = receiptsTest.extend<Fixtures>({
 		use(receiptPreview.getByTestId("badge")),
 
 	sortToggleButton: ({ page }, use) =>
-		use(page.getByRole("button", { name: /^(?<order>Newest|Oldest) first$/ })),
+		use(page.getByRole("button", { name: "Name Issued on" })),
 
 	ownershipSelect: ({ page }, use) =>
 		use(page.getByRole("button", { name: "Owned by me filter" })),

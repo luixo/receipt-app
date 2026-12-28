@@ -10,7 +10,7 @@
 		},
 		"noResults": "No receipts under given filters",
 		"table": {
-			"receipt": "Receipt",
+			"receipt": "Name",
 			"sum": "Sum"
 		},
 		"sorting": {

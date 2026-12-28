@@ -15,7 +15,6 @@ const { useQueryState, useDefaultedQueryState } = getPathHooks(
 );
 
 export const ReceiptsScreen = () => {
-	const sortState = useQueryState("sort");
 	const filtersState = useQueryState("filters", { offset: 0 });
 	const limitState = useDefaultedQueryState("limit", useDefaultLimit());
 	const offsetState = useQueryState("offset");
@@ -26,7 +25,7 @@ export const ReceiptsScreen = () => {
 				startContent={<Icon name="receipt" className="size-icon-xl" />}
 				aside={
 					<>
-						<FilterButton filtersState={filtersState} sortState={sortState} />
+						<FilterButton filtersState={filtersState} />
 						<ButtonLink
 							to="/receipts/add"
 							title={t("list.addButton")}
@@ -43,7 +42,6 @@ export const ReceiptsScreen = () => {
 			<EmailVerificationCard />
 			<Receipts
 				filtersState={filtersState}
-				sort={sortState[0]}
 				limitState={limitState}
 				offsetState={offsetState}
 			/>
