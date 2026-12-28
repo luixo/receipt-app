@@ -37,8 +37,8 @@ const useParticipantSyncState = (receipt: Receipt, debtId?: DebtId) => {
 	const { receiptDisabled } = useReceiptContext();
 	const sync = useReceiptDebtSyncState(receipt, debtId);
 	return {
-		...sync,
-		isDisabled: receiptDisabled,
+		isPending: sync.isPending,
+		isDisabled: receiptDisabled || sync.hasPendingEdits,
 	};
 };
 
@@ -78,7 +78,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 		const { data: participantDebt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: outcomingDebtId }),
 		);
-		const { isPending, isDisabled, hasPendingEdits } = useParticipantSyncState(
+		const { isPending, isDisabled } = useParticipantSyncState(
 			receipt,
 			outcomingDebtId,
 		);
@@ -109,7 +109,6 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 					isDisabled={
 						isDisabled ||
 						isPending ||
-						hasPendingEdits ||
 						participantDebt.receiptId !== receipt.id ||
 						participantDebt.peerId !== participant.peerId ||
 						receipt.items.some((item) => item.consumers.length === 0)

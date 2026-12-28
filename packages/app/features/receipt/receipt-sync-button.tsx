@@ -127,7 +127,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 						isPropagating ||
 						emptyItemsAmount !== 0 ||
 						isPending ||
-						(toRemove.length !== 0 && hasPendingEdits)
+						hasPendingEdits
 					}
 					onPress={() => {
 						void syncDebts();

@@ -51,7 +51,7 @@ export const useReceiptDebtSyncState = (receipt: Receipt, debtId?: DebtId) => {
 				? debtIds.includes(input.id)
 				: !debtId && input.receiptId === receipt.id),
 	);
-	// An optimistic edit can temporarily make a participant's balance zero.
+	// Optimistic item edits can still roll back before the server accepts them.
 	const edits = useIsMutating({
 		predicate: ({ meta }) => meta?.balanceEditReceiptId === receipt.id,
 	});
@@ -201,9 +201,7 @@ const useUpdateItemName = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const updateMutation = useMutation(
 		trpc.receiptItems.update.mutationOptions(
-			useTrpcMutationOptions(receiptItemsUpdateOptions, {
-				context: { receiptId },
-			}),
+			useBalanceEditOptions(receiptItemsUpdateOptions, receiptId),
 		),
 	);
 	return React.useCallback(

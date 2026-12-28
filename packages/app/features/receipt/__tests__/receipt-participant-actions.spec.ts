@@ -13,6 +13,48 @@ import {
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import { defaultGenerateReceipt } from "~tests/frontend/generators/receipts";
 
+test("Bulk and individual sends wait for an item price edit to settle", async ({
+	api,
+	page,
+	mockReceipt,
+	openReceipt,
+	openParticipantsPicker,
+	participantRow,
+	awaitCacheKey,
+}) => {
+	const { receipt, peers } = await mockReceipt({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+		generateDebts: () => [],
+	});
+	const [peer] = peers;
+	assert.ok(peer);
+	const edit = api.createPause();
+	api.mockFirst("receiptItems.update", async () => {
+		await edit.promise;
+		throw new TRPCError({ code: "FORBIDDEN", message: "Price not saved" });
+	});
+	await openReceipt(receipt);
+	const bulk = page.getByRole("button", { name: "Propagate debts" });
+	await expect(bulk).toBeEnabled();
+	const price = page
+		.getByRole("textbox", { name: "Receipt item price" })
+		.first();
+	await price.fill("2000");
+	await price.press("Tab");
+	await awaitCacheKey("receiptItems.update", { pending: 1 });
+	await expect(bulk).toBeDisabled();
+	await openParticipantsPicker();
+	const row = participantRow(peer.name);
+	await row.getByTestId("user-avatar").click();
+	const send = row.getByRole("button", { name: "Send debt to a peer" });
+	await expect(send).toBeDisabled();
+	edit.resolve();
+	await awaitCacheKey("receiptItems.update", { error: 1 });
+	await expect(send).toBeEnabled();
+	await page.keyboard.press("Escape");
+	await expect(bulk).toBeEnabled();
+});
+
 test("Only bulk sync removes a zero-balance debt without a counterparty copy", async ({
 	api,
 	page,
