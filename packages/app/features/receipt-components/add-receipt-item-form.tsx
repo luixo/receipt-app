@@ -92,6 +92,7 @@ export const AddReceiptItemForm: React.FC = () => {
 									}
 									variant="secondary"
 									mutation={addItemMutationState}
+									isDisabled={isDisabled}
 									ref={nameFieldRef}
 								/>
 							)}

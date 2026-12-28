@@ -26,7 +26,7 @@ type Props = {
 
 export const ReceiptItemConsumers: React.FC<Props> = ({ item, className }) => {
 	const { t } = useTranslation("receipts");
-	const { participants } = useReceiptContext();
+	const { participants, receiptDisabled } = useReceiptContext();
 	const { addItemConsumer, removeItemConsumer } = useActionsHooksContext();
 	const isOwner = useIsOwner();
 	const canEdit = useCanEdit();
@@ -76,6 +76,7 @@ export const ReceiptItemConsumers: React.FC<Props> = ({ item, className }) => {
 			label={t("item.consumer.label")}
 			placeholder={t("item.consumer.placeholder")}
 			selectionMode="multiple"
+			isDisabled={receiptDisabled}
 			selectedKeys={addedParticipantsIds}
 			disabledKeys={[
 				...addConsumerMutationStates

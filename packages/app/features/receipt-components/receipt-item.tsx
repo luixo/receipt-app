@@ -39,7 +39,7 @@ type Props = {
 
 export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 	const { t } = useTranslation("receipts");
-	const { currencyCode, participants, confirmItemRemoval } =
+	const { currencyCode, participants, confirmItemRemoval, receiptDisabled } =
 		useReceiptContext();
 	const { addItemConsumer, removeItem } = useActionsHooksContext();
 	const canEdit = useCanEdit();
@@ -52,6 +52,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 		(vars) => vars.id === item.id,
 	);
 	const isRemovalPending = removeItemMutationState?.status === "pending";
+	const isDisabled = receiptDisabled || isRemovalPending;
 
 	const participantsIds = React.useMemo(
 		() => participants.map(({ peerId }) => peerId),
@@ -91,6 +92,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 									<Button
 										variant="secondary"
 										size="sm"
+										isDisabled={isDisabled}
 										onPress={onAddEveryItemParticipant}
 									>
 										{t("item.participants.everyone")}
@@ -102,7 +104,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 									label={t("item.removeButton.label")}
 									noConfirm={!confirmItemRemoval || item.consumers.length === 0}
 									onRemove={() => removeItem(item.id)}
-									mutation={{ isPending: isRemovalPending }}
+									mutation={{ isPending: isDisabled }}
 									subtitle={t("item.removeButton.confirmSubtitle")}
 									testID="receipt-item-menu"
 								/>

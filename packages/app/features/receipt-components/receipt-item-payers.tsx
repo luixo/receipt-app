@@ -21,7 +21,7 @@ type Props = {
 
 export const ReceiptItemPayers: React.FC<Props> = ({ item, className }) => {
 	const { t } = useTranslation("receipts");
-	const { participants } = useReceiptContext();
+	const { participants, receiptDisabled } = useReceiptContext();
 	const { addItemPayer, removeItemPayer } = useActionsHooksContext();
 	const isOwner = useIsOwner();
 	const canEdit = useCanEdit();
@@ -60,7 +60,11 @@ export const ReceiptItemPayers: React.FC<Props> = ({ item, className }) => {
 			// Single selection drops extra keys on mount. Keep one-click replacement for a sole payer.
 			selectionMode={addedParticipantsIds.length > 1 ? "multiple" : "single"}
 			selectedKeys={defaultOwnerOnly ? ownerPeerIds : addedParticipantsIds}
-			isDisabled={pendingAdds.length !== 0 || pendingRemovals.length !== 0}
+			isDisabled={
+				receiptDisabled ||
+				pendingAdds.length !== 0 ||
+				pendingRemovals.length !== 0
+			}
 			onSelectionChange={(keys) => {
 				const choseDefaultOwner = keys.some(
 					(id) =>

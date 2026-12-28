@@ -25,10 +25,15 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 	switchModal,
 }) => {
 	const { t } = useTranslation("receipts");
-	const { participants, ownerPeerId, payers } = useReceiptContext();
+	const { participants, ownerPeerId, payers, receiptDisabled } =
+		useReceiptContext();
 	const isOwner = useIsOwner();
 	if (participants.length === 0) {
-		return <Button onPress={switchModal}>{t("participants.addButton")}</Button>;
+		return (
+			<Button onPress={switchModal} isDisabled={receiptDisabled}>
+				{t("participants.addButton")}
+			</Button>
+		);
 	}
 	const payerParticipants = participants.filter(({ peerId }) =>
 		payers.some((payer) => payer.peerId === peerId),
@@ -43,6 +48,7 @@ const ReceiptParticipantsPreview: React.FC<{ switchModal: () => void }> = ({
 			variant="ghost"
 			className="h-auto flex-col gap-xs p-0 text-left font-normal whitespace-normal xs:flex-row"
 			aria-label={t("participants.picker.label")}
+			isDisabled={receiptDisabled}
 			onPress={switchModal}
 			testID="participants-preview"
 		>

@@ -60,6 +60,7 @@ const ContextedAddReceipt = suspendedFallback<{
 	itemsState: UseStateReturn<Item[]>;
 	participantsState: UseStateReturn<Participant[]>;
 	payersState: UseStateReturn<Payer[]>;
+	isPending: boolean;
 }>(
 	({
 		formStore,
@@ -67,6 +68,7 @@ const ContextedAddReceipt = suspendedFallback<{
 		itemsState: [items, setItems],
 		participantsState: [rawParticipants, setParticipants],
 		payersState: [payers, setPayers],
+		isPending,
 	}) => {
 		const trpc = useTRPC();
 		const { data: user } = useSuspenseQuery(trpc.user.get.queryOptions());
@@ -96,6 +98,7 @@ const ContextedAddReceipt = suspendedFallback<{
 			payers,
 			items,
 			participants,
+			isPending,
 		);
 		return (
 			<ReceiptContext value={addReceiptContext}>
@@ -238,6 +241,7 @@ export const AddReceipt = () => {
 				itemsState={itemsState}
 				participantsState={participantsState}
 				payersState={payersState}
+				isPending={addReceiptMutation.isPending}
 			/>
 			<form.Subscribe selector={(state) => state.canSubmit}>
 				{(canSubmit) => (

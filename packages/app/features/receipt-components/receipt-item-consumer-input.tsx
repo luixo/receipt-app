@@ -109,9 +109,15 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 
 	const wrap = React.useCallback(
 		(children: React.ReactElement) => (
-			<PartButtons updatePart={updateConsumerPart}>{children}</PartButtons>
+			<PartButtons
+				updatePart={updateConsumerPart}
+				downDisabled={isDisabled}
+				upDisabled={isDisabled}
+			>
+				{children}
+			</PartButtons>
 		),
-		[updateConsumerPart],
+		[updateConsumerPart, isDisabled],
 	);
 
 	const roundParts = useRoundParts();

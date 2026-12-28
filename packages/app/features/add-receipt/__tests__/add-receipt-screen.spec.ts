@@ -192,6 +192,7 @@ test("Failed populated submission retains the editable draft", async ({
 	addButton,
 	addItemButton,
 	fillForm,
+	addItemForm,
 	saveItemButton,
 	itemCards,
 	warningSection,
@@ -209,10 +210,27 @@ test("Failed populated submission retains the editable draft", async ({
 		price: faker.number.int({ min: 5, max: 30 }),
 	});
 	await saveItemButton.click();
-	api.mockFirst("receipts.add", () => {
+	const pause = api.createPause();
+	api.mockFirst("receipts.add", async () => {
+		await pause.promise;
 		throw new TRPCError({ code: "FORBIDDEN", message: "Please retry draft" });
 	});
 	await addButton.click();
+	await awaitCacheKey("receipts.add", { pending: 1 });
+	const controls = [
+		getItemNameInput(addItemForm),
+		getItemNameInput(itemCards),
+		getItemPriceInput(itemCards),
+		getItemQuantityInput(itemCards),
+		itemCards.getByTestId("receipt-item-menu"),
+		itemCards.getByRole("button", { name: "Choose a payer" }),
+		itemCards.getByRole("button", { name: "Choose consumers" }),
+		page.getByRole("button", { name: "Add participants" }),
+	];
+	for (const control of controls) {
+		await expect(control).toBeDisabled();
+	}
+	pause.resolve();
 	await awaitCacheKey("receipts.add", { error: 1 });
 	await verifyToastTexts(`Error adding "${receiptName}": Please retry draft`);
 	await page.expectUrl({ to: "/receipts/add" });
@@ -220,6 +238,9 @@ test("Failed populated submission retains the editable draft", async ({
 	await expect(itemCards).toHaveCount(1);
 	await expect(warningSection).toContainText(itemName);
 	await expect(addButton).toBeEnabled();
+	for (const control of controls) {
+		await expect(control).toBeEnabled();
+	}
 });
 
 test.describe("Draft form", () => {
@@ -522,6 +543,11 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 			await addButton.click();
 			await awaitCacheKey("receipts.add", { pending: 1 });
 			await verifyToastTexts(`Adding receipt "${receiptName}"..`);
+			await expect(participantsPreview).toBeDisabled();
+			await expect(first.getByTestId("part-buttons-up").first()).toBeDisabled();
+			await expect(
+				first.getByTestId("part-buttons-down").first(),
+			).toBeDisabled();
 		},
 		{
 			name: "populated-loading",
