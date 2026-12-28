@@ -2,26 +2,39 @@ import React from "react";
 
 import { useDebouncer } from "@tanstack/react-pacer";
 
+import { querySchema } from "~app/utils/validation";
+
 export const useDebouncedSearch = (
-	query: string,
-	onChange: (value: string) => void,
+	query: string | undefined,
+	onChange: (value: string | undefined) => void,
 	wait: number,
 ) => {
-	const [search, setSearch] = React.useState(query);
+	const [search, setSearch] = React.useState(query ?? "");
 	const [previousQuery, setPreviousQuery] = React.useState(query);
-	const { maybeExecute, cancel } = useDebouncer(onChange, { wait });
+	const [submittedQuery, setSubmittedQuery] = React.useState(query);
+	const { maybeExecute, cancel } = useDebouncer(
+		(value: string | undefined) => {
+			setSubmittedQuery(value);
+			onChange(value);
+		},
+		{ wait },
+	);
 
-	// Back/Forward must win over an edit that hasn't reached the URL yet.
+	// Only Back/Forward should replace the draft when the URL changes.
 	if (previousQuery !== query) {
 		setPreviousQuery(query);
-		setSearch(query);
+		if (submittedQuery !== query) {
+			setSubmittedQuery(query);
+			setSearch(query ?? "");
+		}
 	}
 
 	React.useEffect(() => {
-		if (search === query) {
+		const nextQuery = querySchema.safeParse(search).data;
+		if (nextQuery === query) {
 			cancel();
 		} else {
-			maybeExecute(search);
+			maybeExecute(nextQuery);
 		}
 	}, [search, query, maybeExecute, cancel]);
 

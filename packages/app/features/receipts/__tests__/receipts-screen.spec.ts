@@ -290,6 +290,34 @@ test.describe("Sorting and filters", () => {
 		}
 	});
 
+	test("Shortening a search restores receipts without erasing the draft", async ({
+		page,
+		mockReceipts,
+		openReceiptsScreen,
+		searchReceiptsInput,
+		receiptPreview,
+	}) => {
+		await page.clock.install();
+		await mockReceipts({ amount: 4, generateReceiptBase: lunchReceipts(4) });
+		await openReceiptsScreen({ awaitReceipts: 4 });
+		await searchReceiptsInput.fill("Zzz");
+		await page.clock.fastForward(1100);
+		await expect(
+			page.getByText("No receipts under given filters"),
+		).toBeVisible();
+
+		await searchReceiptsInput.fill("Zz");
+		await page.clock.fastForward(1100);
+		await expect(receiptPreview).toHaveCount(4);
+		await expect(searchReceiptsInput).toHaveValue("Zz");
+
+		await page.goBack();
+		await expect(searchReceiptsInput).toHaveValue("Zzz");
+		await searchReceiptsInput.fill("Z");
+		await page.goForward();
+		await expect(searchReceiptsInput).toHaveValue("");
+	});
+
 	test("Clearing search keeps ownership and Back cancels pending edits", async ({
 		page,
 		mockReceipts,
@@ -455,6 +483,32 @@ test.describe("Sorting and filters", () => {
 });
 
 test.describe("Pagination", () => {
+	test("A one-character draft resets the page and keeps ownership", async ({
+		page,
+		mockReceipts,
+		searchReceiptsInput,
+		receiptPreview,
+	}) => {
+		await page.clock.install();
+		await mockReceipts({ amount: 15, generateReceiptBase: lunchReceipts(14) });
+		await page.navigate({
+			to: "/receipts",
+			search: {
+				filters: { ownedByMe: true, query: "Lunch" },
+				offset: DEFAULT_LIMIT,
+			},
+		});
+		await expect(receiptPreview).toHaveCount(4);
+		await searchReceiptsInput.fill("L");
+		await page.clock.fastForward(1100);
+		await page.expectUrl({
+			to: "/receipts",
+			search: { filters: { ownedByMe: true } },
+		});
+		await expect(receiptPreview.first()).toContainText("Lunch 0");
+		await expect(searchReceiptsInput).toHaveValue("L");
+	});
+
 	test("Search starts on the first page and history restores the previous page", async ({
 		page,
 		mockReceipts,

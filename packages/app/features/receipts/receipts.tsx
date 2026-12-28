@@ -111,7 +111,7 @@ export const Receipts = suspendedFallback(
 		const { pagination, rowSelection } = table.state;
 		const count = table.getRowCount();
 		const [search, setSearch] = useDebouncedSearch(
-			filters.query ?? "",
+			filters.query,
 			table.setGlobalFilter,
 			SEARCH_UPDATE_DEBOUNCE,
 		);
