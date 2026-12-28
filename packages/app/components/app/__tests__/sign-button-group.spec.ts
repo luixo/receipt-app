@@ -1,6 +1,6 @@
 import { mergeTests } from "@playwright/test";
 
-import { test as debtTest } from "~app/features/debt/__tests__/utils";
+import { test as debtTest } from "~app/features/debt/__tests__/debt-screen.utils";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import { wait } from "~utils/promise";
@@ -45,6 +45,7 @@ test("Clicking the button", async ({
 
 test("Loading state", async ({
 	api,
+	amountInput,
 	mockDebt,
 	openDebtScreen,
 	signButtonPositive,
@@ -67,12 +68,14 @@ test("Loading state", async ({
 		return { updatedAt: debt.updatedAt, reverseUpdated: false };
 	});
 	await signButtonNegative.click();
+	await expect(amountInput).toBeDisabled();
 	await expect(signButtonPositive).toBeDisabled();
 	await expect(signButtonNegative).toBeDisabled();
 	await expect(withLoader(signButtonNegative)).toBeVisible();
 
 	updatePause.resolve();
 	await awaitCacheKey("debts.update");
+	await expect(amountInput).toBeEnabled();
 	await expect(signButtonPositive).toBeEnabled();
 	await expect(signButtonNegative).toBeEnabled();
 });

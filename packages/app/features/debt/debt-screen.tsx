@@ -1,6 +1,10 @@
 import React from "react";
 
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import {
+	useIsMutating,
+	useMutation,
+	useSuspenseQuery,
+} from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
@@ -146,6 +150,7 @@ const DebtAmountInput = suspendedFallback<{
 			trpc.debts.update.mutationOptions(
 				useTrpcMutationOptions(debtsUpdateOptions, {
 					context: { currDebt: debt },
+					meta: { amountEditDebtId: debtId },
 				}),
 			),
 		);
@@ -401,6 +406,7 @@ const DebtSignButtonGroup = suspendedFallback<{
 			trpc.debts.update.mutationOptions(
 				useTrpcMutationOptions(debtsUpdateOptions, {
 					context: { currDebt: debt },
+					meta: { amountEditDebtId: debtId },
 				}),
 			),
 		);
@@ -492,13 +498,17 @@ const { useParams } = getPathHooks("/_protected/debts/$id");
 export const DebtScreen = () => {
 	const { id } = useParams();
 	const [removing, setRemoving] = React.useState(false);
+	const amountEdits = useIsMutating({
+		predicate: ({ meta }) => meta?.amountEditDebtId === id,
+	});
+	const amountDisabled = removing || amountEdits !== 0;
 
 	return (
 		<>
 			<DebtHeader debtId={id} />
 			<DebtPeer debtId={id} />
-			<DebtSignButtonGroup debtId={id} disabled={removing} />
-			<DebtAmountInput debtId={id} isLoading={removing} />
+			<DebtSignButtonGroup debtId={id} disabled={amountDisabled} />
+			<DebtAmountInput debtId={id} isLoading={amountDisabled} />
 			<DebtDateInput debtId={id} isLoading={removing} />
 			<DebtNoteInput debtId={id} isLoading={removing} />
 			<DebtRemoveButton

@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import { test as debtSyncStatusTest } from "~app/components/app/__tests__/debt-sync-status.utils";
+import { test as signButtonGroupTest } from "~app/components/app/__tests__/sign-button-group.utils";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
@@ -16,6 +17,7 @@ const test = mergeTests(
 	currenciesPickerTest,
 	debtControlButtonsTest,
 	debtSyncStatusTest,
+	signButtonGroupTest,
 );
 
 test("On load", async ({
@@ -113,6 +115,8 @@ test.describe("Amount", () => {
 		openDebtScreen,
 		amountInput,
 		saveAmountButton,
+		signButtonNegative,
+		signButtonPositive,
 		snapshotQueries,
 		awaitCacheKey,
 		verifyToastTexts,
@@ -161,6 +165,8 @@ test.describe("Amount", () => {
 		);
 		await expect(saveAmountButton).not.toBeAttached();
 		await expect(amountInput).toBeDisabled();
+		await expect(signButtonNegative).toBeDisabled();
+		await expect(signButtonPositive).toBeDisabled();
 
 		await snapshotQueries(
 			async () => {
@@ -171,6 +177,8 @@ test.describe("Amount", () => {
 			{ name: "success", skipQueries: true },
 		);
 		await expect(amountInput).toBeEnabled();
+		await expect(signButtonNegative).toBeEnabled();
+		await expect(signButtonPositive).toBeEnabled();
 		expect(Number(await amountInput.inputValue())).toBe(25);
 	});
 });
