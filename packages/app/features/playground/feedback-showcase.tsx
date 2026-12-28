@@ -10,12 +10,12 @@ import { DateInput } from "~components/date-input";
 import { Icon } from "~components/icons";
 import { Input } from "~components/input";
 import { NumberInput } from "~components/number-input";
-import { Skeleton } from "~components/skeleton";
 import { SkeletonAvatar } from "~components/skeleton-avatar";
 import { SkeletonDateInput } from "~components/skeleton-date-input";
 import { SkeletonInput } from "~components/skeleton-input";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
 import { SkeletonSwitch } from "~components/skeleton-switch";
+import { SkeletonText } from "~components/skeleton-text";
 import { Switch } from "~components/switch";
 import { Text } from "~components/text";
 import { addToast, closeToastById } from "~components/toast";
@@ -159,15 +159,19 @@ type Props = {
 
 const Pair: React.FC<Props> = ({ children: [loading, loaded] }) => (
 	<View className="flex-row items-start gap-sm">
-		<View className="min-w-0 flex-1">{loading}</View>
-		<View className="min-w-0 flex-1">{loaded}</View>
+		<View testID="loading-example" className="min-w-0 flex-1">
+			{loading}
+		</View>
+		<View testID="loaded-example" className="min-w-0 flex-1">
+			{loaded}
+		</View>
 	</View>
 );
 
 const SkeletonExample = () => (
 	<Pair>
-		<Skeleton className="h-6 w-24 rounded-md" />
-		<Text className="h-6 w-24">Dinner</Text>
+		<SkeletonText sample="Dinner" />
+		<Text>Dinner</Text>
 	</Pair>
 );
 
@@ -184,7 +188,7 @@ const SkeletonDateInputExample = () => {
 	);
 	return (
 		<Pair>
-			<SkeletonDateInput hideLabel className="min-w-0" />
+			<SkeletonDateInput className="min-w-0" />
 			<DateInput value={date} onValueChange={setDate} className="min-w-0" />
 		</Pair>
 	);
@@ -192,18 +196,14 @@ const SkeletonDateInputExample = () => {
 
 const SkeletonInputExample = () => (
 	<Pair>
-		<SkeletonInput label="Name" className="min-w-0" skeletonClassName="w-16" />
+		<SkeletonInput sample="Ada" label="Name" className="min-w-0" />
 		<Input label="Name" defaultValue="Ada" className="min-w-0" />
 	</Pair>
 );
 
 const SkeletonNumberInputExample = () => (
 	<Pair>
-		<SkeletonNumberInput
-			label="Price"
-			className="min-w-0"
-			skeletonClassName="w-16"
-		/>
+		<SkeletonNumberInput label="Price" className="min-w-0" />
 		<NumberInput
 			label="Price"
 			defaultValue={42.5}

@@ -15,6 +15,7 @@ import { ChangePasswordScreen } from "~app/features/user/change-password";
 import { useNavigate } from "~app/hooks/navigation";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { noBatchContext, useTRPC } from "~app/utils/trpc";
 import { peerNameSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
@@ -83,7 +84,12 @@ const UserNameInput = suspendedFallback(
 	},
 	() => {
 		const { t } = useTranslation("user");
-		return <SkeletonInput label={t("form.name.label")} />;
+		return (
+			<SkeletonInput
+				sample={skeletonSamples.name}
+				label={t("form.name.label")}
+			/>
+		);
 	},
 );
 
@@ -99,6 +105,7 @@ const UserHeader: React.FC = suspendedFallback(
 	},
 	<SkeletonPageHeader
 		startContent={<Icon name="user" className="size-icon-xl" />}
+		sampleText={skeletonSamples.name}
 	/>,
 );
 

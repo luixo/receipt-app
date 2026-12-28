@@ -26,6 +26,7 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	debtAmountSchema,
@@ -204,13 +205,10 @@ const DebtAmountInput = suspendedFallback<{
 		const { t } = useTranslation("debts");
 		return (
 			<SkeletonNumberInput
-				label={t("debt.form.amount.label")}
+				aria-label={t("debt.form.amount.label")}
+				sample={skeletonSamples.number}
+				endContent={<SkeletonCurrencyInput />}
 				variant="secondary"
-				endContent={
-					<Button variant="ghost" isIconOnly>
-						{t("debt.form.amount.suffix")}
-					</Button>
-				}
 			/>
 		);
 	},
@@ -321,7 +319,13 @@ const DebtNoteInput = suspendedFallback<{
 	},
 	() => {
 		const { t } = useTranslation("debts");
-		return <SkeletonInput aria-label={t("debt.form.note.label")} multiline />;
+		return (
+			<SkeletonInput
+				sample={skeletonSamples.note}
+				aria-label={t("debt.form.note.label")}
+				multiline
+			/>
+		);
 	},
 );
 

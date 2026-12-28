@@ -28,8 +28,7 @@
 		"form": {
 			"amount": {
 				"label": "Debt amount",
-				"saveButton": "Save debt amount",
-				"suffix": "USD"
+				"saveButton": "Save debt amount"
 			},
 			"note": {
 				"label": "Debt note",

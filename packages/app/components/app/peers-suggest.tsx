@@ -15,6 +15,7 @@ import { Peer } from "~app/components/app/peer";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useDebouncedValue } from "~app/hooks/use-debounced-value";
 import type { TRPCQueryInput } from "~app/trpc";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { Autocomplete } from "~components/autocomplete";
 import { Button } from "~components/button";
@@ -27,11 +28,14 @@ import { AddPeerModal } from "./add-peer-modal";
 
 export const SkeletonPeersSuggest: React.FC<
 	Partial<React.ComponentProps<typeof PeersSuggest>>
-> = ({ wrapperProps }) => {
+> = ({ wrapperProps, label }) => {
 	const { t } = useTranslation("default");
 	return (
 		<View className="items-start gap-md" {...wrapperProps}>
-			<SkeletonInput label={t("components.peersSuggest.label")} />
+			<SkeletonInput
+				sample={skeletonSamples.name}
+				label={label ?? t("components.peersSuggest.label")}
+			/>
 		</View>
 	);
 };

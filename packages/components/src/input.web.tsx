@@ -80,6 +80,7 @@ export const Input: React.FC<Props> = ({
 	errorMessage,
 	description: descriptionProp,
 	startContent,
+	startContentClassName,
 	endContent: endContentProp,
 	className,
 	isClearable,
@@ -154,7 +155,9 @@ export const Input: React.FC<Props> = ({
 			) : hasGroup ? (
 				<InputGroup variant={variant}>
 					{startContent ? (
-						<InputGroup.Prefix>{startContent}</InputGroup.Prefix>
+						<InputGroup.Prefix className={startContentClassName}>
+							{startContent}
+						</InputGroup.Prefix>
 					) : null}
 					<InputGroup.Input {...inputProps} />
 					<InputGroup.Suffix className={cn("gap-xs")}>

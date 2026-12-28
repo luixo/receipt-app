@@ -7,6 +7,7 @@ import { z } from "zod";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { emailSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
@@ -166,6 +167,11 @@ export const PeerConnectionInput: React.FC<Props> = suspendedFallback(
 	},
 	() => {
 		const { t } = useTranslation("peers");
-		return <SkeletonInput label={t("peer.connection.email.label")} />;
+		return (
+			<SkeletonInput
+				sample={skeletonSamples.email}
+				label={t("peer.connection.email.label")}
+			/>
+		);
 	},
 );

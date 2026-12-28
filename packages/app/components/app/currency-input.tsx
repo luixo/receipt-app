@@ -9,18 +9,20 @@ import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { getCurrencyDescription } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import type { currencyCodeSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Input } from "~components/input";
-import { SkeletonInput } from "~components/skeleton-input";
+import { SkeletonText } from "~components/skeleton-text";
 import { getMutationLoading } from "~components/utils";
 import type { MutationsProp } from "~components/utils";
 
-export const SkeletonCurrencyInput = () => {
-	const { t } = useTranslation("default");
-	return <SkeletonInput label={t("components.currencyInput.currency")} />;
-};
+export const SkeletonCurrencyInput = () => (
+	<Button variant="ghost" isDisabled isIconOnly>
+		<SkeletonText variant="body-sm" sample={skeletonSamples.currency} />
+	</Button>
+);
 
 const useAutoLoadCurrency = (
 	topQueryOptions: React.ComponentProps<

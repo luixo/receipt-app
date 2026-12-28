@@ -18,6 +18,7 @@ export { Lucide as IconFamily } from "@react-native-vector-icons/lucide";
 const Lucide = withUniwind(LucideRaw);
 
 export const glyphMapping = {
+	calendar: "calendar",
 	refresh: "refresh-cw",
 	sync: "refresh-cw",
 	unsync: "refresh-cw-off",

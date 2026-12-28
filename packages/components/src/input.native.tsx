@@ -117,6 +117,7 @@ const InnerInput = ({
 	label,
 	hideLabel,
 	startContent,
+	startContentClassName,
 	endContent,
 	multiline,
 	isRequired,
@@ -166,7 +167,9 @@ const InnerInput = ({
 						<View className={slots.innerWrapper()}>
 							{startContent ? (
 								<View
-									className={slots.sideContent({ className: "pr-inset-xs" })}
+									className={slots.sideContent({
+										className: ["pr-inset-xs", startContentClassName],
+									})}
 								>
 									{startContent}
 								</View>

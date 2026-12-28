@@ -9,6 +9,7 @@ import {
 } from "~app/components/app/peers-suggest";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { InboundIntention } from "~app/trpc-types";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { ConfirmDialog } from "~components/confirm-dialog";
@@ -25,9 +26,10 @@ export const SkeletonInboundConnectionIntention = () => {
 		<View className="gap-xs">
 			<View className="flex flex-row justify-between">
 				<SkeletonInput
-					className="max-w-xs"
+					sample={skeletonSamples.email}
+					className="max-w-xs min-w-0 shrink"
+					inputClassName="w-0"
 					label={t("intentions.form.email.label")}
-					skeletonClassName="w-48"
 				/>
 				<Button variant="danger-soft" isDisabled>
 					{t("intentions.form.rejectButton")}

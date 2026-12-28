@@ -14,6 +14,7 @@ import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { peerNameSchema } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
@@ -93,7 +94,12 @@ const PeerNameInput = suspendedFallback<NameProps>(
 	},
 	() => {
 		const { t } = useTranslation("peers");
-		return <SkeletonInput label={t("peer.name.label")} />;
+		return (
+			<SkeletonInput
+				sample={skeletonSamples.name}
+				label={t("peer.name.label")}
+			/>
+		);
 	},
 );
 
@@ -198,7 +204,12 @@ const PeerPublicNameInput = suspendedFallback<PublicNameProps>(
 	},
 	() => {
 		const { t } = useTranslation("peers");
-		return <SkeletonInput label={t("peer.publicName.label")} />;
+		return (
+			<SkeletonInput
+				sample={skeletonSamples.name}
+				label={t("peer.publicName.label")}
+			/>
+		);
 	},
 );
 

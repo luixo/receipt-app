@@ -7,6 +7,7 @@ import {
 	ArrowLeft,
 	ArrowLeftRight,
 	ArrowRight,
+	Calendar,
 	ChartCandlestick,
 	Check,
 	ChevronDown,
@@ -49,6 +50,7 @@ import { keys } from "remeda";
 import { cn } from "~components/utils";
 
 const mapping = {
+	calendar: Calendar,
 	refresh: RefreshCw,
 	sync: RefreshCw,
 	unsync: RefreshCwOff,

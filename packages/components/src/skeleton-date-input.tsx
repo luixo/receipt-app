@@ -2,21 +2,24 @@ import type React from "react";
 
 import { useTranslation } from "react-i18next";
 
-import type { Input } from "~components/input";
+import { Icon } from "~components/icons";
 import { SkeletonInput } from "~components/skeleton-input";
-import { View } from "~components/view";
+import { cn } from "~components/utils";
 
 export const SkeletonDateInput: React.FC<
-	{ label?: string } & React.ComponentProps<typeof Input>
-> = ({ label, ...props }) => {
+	Pick<
+		React.ComponentProps<typeof SkeletonInput>,
+		"label" | "className" | "inputClassName"
+	>
+> = ({ label, inputClassName, ...props }) => {
 	const { t } = useTranslation("default");
 	return (
-		<View>
-			<SkeletonInput
-				skeletonClassName="w-32"
-				label={label || t("components.dateInput.label")}
-				{...props}
-			/>
-		</View>
+		<SkeletonInput
+			sample="02 / 29 / 2024"
+			inputClassName={cn("web:text-sm", inputClassName)}
+			aria-label={label || t("components.dateInput.label")}
+			endContent={<Icon name="calendar" className="size-icon-sm text-muted" />}
+			{...props}
+		/>
 	);
 };

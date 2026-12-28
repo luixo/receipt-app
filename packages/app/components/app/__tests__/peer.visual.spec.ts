@@ -38,7 +38,7 @@ test(
 		await expectScreenshotWithSchemes("no- user", {
 			locator: peer.filter({ hasText: firstPeer.name }),
 			mask: [peerAvatar],
-			shift: [40, 0],
+			shift: [50, 0],
 		});
 	},
 );
@@ -77,7 +77,7 @@ test(
 		await expectScreenshotWithSchemes("connected- user", {
 			locator: peer.filter({ hasText: firstPeer.name }),
 			mask: [peerAvatar],
-			shift: [40, 0],
+			shift: [50, 0],
 		});
 	},
 );

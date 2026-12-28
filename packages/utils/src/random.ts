@@ -20,10 +20,10 @@ export const useRandom = () => {
 type RandomInteger = ReturnType<typeof useRandom>;
 
 const shuffle = <T>(items: readonly T[], random: RandomInteger) =>
-	items.reduce<T[]>(
-		(shuffled, item) => shuffled.splice(random(0, shuffled.length), 0, item),
-		[],
-	);
+	items.reduce<T[]>((shuffled, item) => {
+		shuffled.splice(random(0, shuffled.length), 0, item);
+		return shuffled;
+	}, []);
 
 export const sample = <T>(
 	items: readonly T[],
