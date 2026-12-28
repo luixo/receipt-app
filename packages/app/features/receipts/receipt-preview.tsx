@@ -22,8 +22,6 @@ import { Tooltip } from "~components/tooltip";
 import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
-import type { ReceiptId } from "~db/ids";
-import type { Interval } from "~utils/array";
 
 import {
 	ReceiptPreviewSyncIcon,
@@ -105,21 +103,12 @@ export const ReceiptPreviewSkeleton = () => (
 );
 
 export const ReceiptPreview = suspendedFallback<{
-	id: ReceiptId;
-	highlights: Interval[];
+	entry: ReceiptPageEntry;
 	isSelected: boolean;
 	onValueChange: (nextValue: boolean) => void;
-	matchedItems: ReceiptPageEntry["matchedItems"];
-	filterQuery: string;
 }>(
-	({
-		id,
-		highlights,
-		isSelected: selected,
-		onValueChange,
-		matchedItems,
-		filterQuery,
-	}) => {
+	({ entry, isSelected: selected, onValueChange }) => {
+		const { id, highlights, matchedItems } = entry;
 		const { t } = useTranslation("receipts");
 		const trpc = useTRPC();
 		const { data: receipt } = useSuspenseQuery(
@@ -150,12 +139,12 @@ export const ReceiptPreview = suspendedFallback<{
 							isInvisible={emptyItems.length === 0}
 							className="translate-x-1/2 scale-75"
 						>
-							{filterQuery ? (
+							{highlights.length === 0 ? (
+								<Text>{receipt.name}</Text>
+							) : (
 								<HighlightText intervals={highlights}>
 									{receipt.name}
 								</HighlightText>
-							) : (
-								<Text>{receipt.name}</Text>
 							)}
 						</Badge>
 					</Tooltip>

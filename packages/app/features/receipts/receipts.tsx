@@ -67,33 +67,30 @@ const ReceiptsSkeleton: React.FC<{ limit: number }> = ({ limit }) => (
 );
 
 const RemoveReceiptsButton: React.FC<{
-	receiptIds: ReceiptId[];
-	selectedReceiptIds: ReceiptId[];
-	setSelectedReceiptIds: React.Dispatch<React.SetStateAction<ReceiptId[]>>;
-}> = ({ selectedReceiptIds, setSelectedReceiptIds, receiptIds }) => {
+	ownedIds: ReceiptId[];
+	selectedIds: ReceiptId[];
+	onRemoved: (id: ReceiptId) => void;
+}> = ({ ownedIds, selectedIds, onRemoved }) => {
 	const { t } = useTranslation("receipts");
 	const trpc = useTRPC();
 	const { mutate } = useMutation(
 		trpc.receipts.remove.mutationOptions(
 			useTrpcMutationOptions(receiptsRemoveOptions, {
-				onSuccess: (_, { id }) =>
-					setSelectedReceiptIds((ids) => ids.filter((item) => item !== id)),
+				onSuccess: (_, { id }) => onRemoved(id),
 			}),
 		),
 	);
 	const pending = useTrpcMutationStates<"receipts.remove">(
 		trpc.receipts.remove.mutationKey(),
 		({ id }, mutation) =>
-			mutation.state.status === "pending" && receiptIds.includes(id),
+			mutation.state.status === "pending" && ownedIds.includes(id),
 	);
 	const onRemoveSelected = React.useCallback(() => {
-		for (const id of receiptIds) {
-			if (selectedReceiptIds.includes(id)) {
-				mutate({ id });
-			}
+		for (const id of selectedIds) {
+			mutate({ id });
 		}
-	}, [mutate, receiptIds, selectedReceiptIds]);
-	if (receiptIds.length === 0) {
+	}, [mutate, selectedIds]);
+	if (ownedIds.length === 0) {
 		return null;
 	}
 	return (
@@ -102,8 +99,8 @@ const RemoveReceiptsButton: React.FC<{
 			onRemove={onRemoveSelected}
 			mutation={{ isPending: pending.length !== 0 }}
 			isIconOnly
-			isDisabled={selectedReceiptIds.length === 0}
-			noConfirm={selectedReceiptIds.length < 2}
+			isDisabled={selectedIds.length === 0}
+			noConfirm={selectedIds.length < 2}
 		/>
 	);
 };
@@ -135,10 +132,8 @@ export const Receipts = suspendedFallback<Props>(
 			{ limit, orderBy: sort, filters },
 			offsetState,
 		);
-		const [selectedReceiptIds, setSelectedReceiptIds] = React.useState<
-			ReceiptId[]
-		>([]);
-		const receiptIds = useOwnedReceiptIds(isFiltering ? [] : data.items);
+		const [selection, setSelection] = React.useState<ReceiptId[]>([]);
+		const ownedIds = useOwnedReceiptIds(isFiltering ? [] : data.items);
 
 		if (!data.count && !filters.query && filters.ownedByMe === undefined) {
 			return (
@@ -169,9 +164,7 @@ export const Receipts = suspendedFallback<Props>(
 			);
 		}
 
-		const pageSelection = receiptIds.filter((id) =>
-			selectedReceiptIds.includes(id),
-		);
+		const selectedIds = ownedIds.filter((id) => selection.includes(id));
 		return (
 			<>
 				<PaginationBlock
@@ -182,16 +175,18 @@ export const Receipts = suspendedFallback<Props>(
 					offset={offsetState[0]}
 					onPageChange={onPageChange}
 					selection={{
-						items: receiptIds,
-						selectedItems: pageSelection,
-						setSelectedItems: setSelectedReceiptIds,
+						items: ownedIds,
+						selectedItems: selectedIds,
+						setSelectedItems: setSelection,
 					}}
 					search={{ value: search, onValueChange: setSearch }}
 					endContent={
 						<RemoveReceiptsButton
-							selectedReceiptIds={pageSelection}
-							setSelectedReceiptIds={setSelectedReceiptIds}
-							receiptIds={receiptIds}
+							ownedIds={ownedIds}
+							selectedIds={selectedIds}
+							onRemoved={(id) =>
+								setSelection((ids) => ids.filter((item) => item !== id))
+							}
 						/>
 					}
 				/>
@@ -200,21 +195,16 @@ export const Receipts = suspendedFallback<Props>(
 				) : data.count ? (
 					<SuspendedOverlay isPending={isPending}>
 						<ReceiptsWrapper>
-							{data.items.map(({ id, highlights, matchedItems }) => (
+							{data.items.map((entry) => (
 								<ReceiptPreview
-									key={id}
-									id={id}
-									highlights={highlights}
-									filterQuery={filters.query || ""}
-									matchedItems={matchedItems}
-									isSelected={selectedReceiptIds.includes(id)}
-									onValueChange={(nextSelected) =>
-										setSelectedReceiptIds((prevSelected) =>
-											nextSelected
-												? [...prevSelected, id]
-												: prevSelected.filter(
-														(lookupValue) => lookupValue !== id,
-													),
+									key={entry.id}
+									entry={entry}
+									isSelected={selection.includes(entry.id)}
+									onValueChange={(selected) =>
+										setSelection((ids) =>
+											selected
+												? [...ids, entry.id]
+												: ids.filter((id) => id !== entry.id),
 										)
 									}
 								/>
