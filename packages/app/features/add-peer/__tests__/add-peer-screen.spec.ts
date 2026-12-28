@@ -78,6 +78,9 @@ test("'peers.add' mutation", async ({
 	);
 	await page.expectUrl({ to: "/peers/add" });
 
+	// Clearing a previously entered address should create an unconnected peer.
+	await emailInput.fill("friend@example.com");
+	await emailInput.clear();
 	const createPause = api.createPause();
 	api.mockFirst("peers.add", async () => {
 		await createPause.promise;

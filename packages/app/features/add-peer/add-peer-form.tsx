@@ -44,7 +44,8 @@ export const AddPeerForm: React.FC<Props> = ({ initialValue, onSuccess }) => {
 			onChange: formSchema,
 			onSubmit: formSchema,
 		},
-		onSubmit: ({ value }) => addPeerMutation.mutate(value),
+		onSubmit: ({ value: { name, email } }) =>
+			addPeerMutation.mutate(email ? { name, email } : { name }),
 	});
 
 	return (
