@@ -6,6 +6,7 @@ import { entries, pullObject, uniqueBy } from "remeda";
 import { z } from "zod";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
+import { useSkeletonCurrencyCodes } from "~app/components/app/debts-group";
 import { PeersSuggest } from "~app/components/app/peers-suggest";
 import { PageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
@@ -29,8 +30,8 @@ import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { Overlay } from "~components/overlay";
-import { Skeleton } from "~components/skeleton";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
+import { SkeletonText } from "~components/skeleton-text";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
@@ -362,34 +363,38 @@ const DebtsListForm = suspendedFallback<{
 	},
 	() => {
 		const { t } = useTranslation("debts");
+		const currencyCodes = useSkeletonCurrencyCodes();
+		const locale = useLocale();
 		return (
 			<View className="flex flex-col gap-md">
 				<View className="flex gap-xs">
-					<Button variant="secondary" className="self-end">
+					<Button variant="secondary" className="self-end" isDisabled>
 						{t("transfer.form.allMax")}
 					</Button>
-					{Array.from({ length: 3 }).map((_, index) => (
+					{currencyCodes.map((currencyCode) => (
 						<View
 							className="flex items-center gap-xs sm:flex-row"
-							// oxlint-disable-next-line react/no-array-index-key
-							key={index}
+							key={currencyCode}
+							testID="debts-transfer-amount-skeleton"
 						>
-							<Skeleton className="h-6 w-8 flex-2 rounded-md" />
+							<SkeletonText
+								className="sm:flex-2"
+								sample={getCurrencySymbol(locale, currencyCode)}
+							/>
 							<SkeletonNumberInput
-								className="flex-6"
+								className="rounded-xl border-(length:--stroke-strong) border-transparent sm:flex-6"
 								startContent={
 									<View className="size-icon-sm rounded-sm bg-default" />
 								}
 								defaultValue={0}
-								endContent={
-									<View className="cursor-pointer">
-										<Text>{t("transfer.form.max")}</Text>
-									</View>
-								}
+								endContent={<Text>{t("transfer.form.max")}</Text>}
 							/>
 						</View>
 					))}
 				</View>
+				<Button className="self-start" variant="secondary" isDisabled>
+					{t("transfer.form.addCurrencyButton")}
+				</Button>
 				<Button isDisabled>{t("transfer.form.submit")}</Button>
 			</View>
 		);

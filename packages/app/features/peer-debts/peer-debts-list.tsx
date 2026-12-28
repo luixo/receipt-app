@@ -399,7 +399,7 @@ export const PeerDebtsList = suspendedFallback<{
 					{Array.from({ length: limitState[0] }).map((_, index) => (
 						// oxlint-disable-next-line react/no-array-index-key
 						<React.Fragment key={index}>
-							<Divider />
+							{index === 0 ? null : <Divider />}
 							<PeerDebtPreviewSkeleton />
 						</React.Fragment>
 					))}

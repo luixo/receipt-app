@@ -17,5 +17,5 @@ export const AllDebtsGroup = suspendedFallback<
 		const { data: debts } = useSuspenseQuery(trpc.debts.getAll.queryOptions());
 		return <DebtsGroup debts={debts.items} {...props} />;
 	},
-	<DebtsGroupSkeleton amount={3} />,
+	({ className }) => <DebtsGroupSkeleton className={className} />,
 );

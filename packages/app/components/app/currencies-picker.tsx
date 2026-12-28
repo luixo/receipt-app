@@ -12,23 +12,20 @@ import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Divider } from "~components/divider";
 import { Modal } from "~components/modal";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
-import { rotate } from "~utils/array";
-import { getIndexByString } from "~utils/hash";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { sample, useRandom } from "~utils/random";
 
-const widths = ["w-20", "w-20", "w-20", "w-32", "w-32", "w-48"];
-const SkeletonCurrencyButton = () => {
-	const id = React.useId();
-	return (
-		<Button variant="primary">
-			<Skeleton
-				className={`h-4 ${rotate(widths, getIndexByString(id))[0]} rounded-md`}
-			/>
-		</Button>
-	);
-};
+const SkeletonCurrencyButton: React.FC<{
+	sampleText: string;
+	isSelected?: boolean;
+}> = ({ sampleText, isSelected }) => (
+	<Button variant={isSelected ? "primary" : "outline"} isDisabled>
+		<SkeletonText variant="body-sm" sample={sampleText} />
+	</Button>
+);
 
 type LoaderProps = {
 	selectedCurrencyCode?: CurrencyCode;
@@ -109,19 +106,30 @@ const CurrenciesPickerLoader = suspendedFallback<LoaderProps>(
 			</View>
 		);
 	},
-	() => (
-		<View className="flex-row flex-wrap gap-xs">
-			{Array.from({ length: 3 }).map((_, index) => (
-				// oxlint-disable-next-line react/no-array-index-key
-				<SkeletonCurrencyButton key={index} />
-			))}
-			<Divider className="my-xs" />
-			{Array.from({ length: 10 }).map((_, index) => (
-				// oxlint-disable-next-line react/no-array-index-key
-				<SkeletonCurrencyButton key={index} />
-			))}
-		</View>
-	),
+	() => {
+		const locale = useLocale();
+		const random = useRandom();
+		const topCount = 3;
+		const currencyCodes = sample(CURRENCY_CODES, topCount + 10, random);
+		return (
+			<View className="flex-row flex-wrap gap-xs">
+				{currencyCodes.slice(0, topCount).map((currencyCode, index) => (
+					<SkeletonCurrencyButton
+						key={currencyCode}
+						isSelected={index === 0}
+						sampleText={getCurrencyDescription(locale, currencyCode)}
+					/>
+				))}
+				<Divider className="my-xs" />
+				{currencyCodes.slice(topCount).map((currencyCode) => (
+					<SkeletonCurrencyButton
+						key={currencyCode}
+						sampleText={getCurrencyDescription(locale, currencyCode)}
+					/>
+				))}
+			</View>
+		);
+	},
 );
 
 type WrapperProps = LoaderProps & {

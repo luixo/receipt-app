@@ -30,7 +30,7 @@ import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
 
 const cardClassName =
-	"flex flex-row flex-wrap items-end justify-between gap-md md:flex-row md:items-center";
+	"flex flex-column items-start flex-wrap md:items-center justify-between gap-md md:flex-row md:flex-nowrap";
 
 const DebtsWrapper: React.FC<{ children: ViewReactNode }> = ({ children }) => (
 	<View className="gap-xs">{children}</View>
@@ -55,10 +55,11 @@ const PeerDebtsCard: React.FC<{ peerId: PeerId }> = ({ peerId }) => {
 			bodyClassName={cardClassName}
 			testID="peer-debts-preview"
 		>
-			<LoadablePeer id={peerId} />
-			<View className="flex flex-row items-center justify-center gap-xs">
-				<PeerDebtsGroup peerId={peerId} className="shrink-0" />
-			</View>
+			<LoadablePeer id={peerId} className="shrink-0" />
+			<PeerDebtsGroup
+				peerId={peerId}
+				className="max-w-full justify-end self-end md:self-auto"
+			/>
 		</CardLink>
 	);
 };
@@ -150,9 +151,7 @@ export const Debts = suspendedFallback<Props>(
 							bodyClassName={cardClassName}
 						>
 							<SkeletonPeer />
-							<View className="flex flex-row items-center justify-center gap-xs">
-								<DebtsGroupSkeleton className="shrink-0" amount={3} />
-							</View>
+							<DebtsGroupSkeleton className="max-w-full" />
 						</Card>
 					))}
 				</DebtsWrapper>

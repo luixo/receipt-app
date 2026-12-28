@@ -20,5 +20,5 @@ export const PeerDebtsGroup = suspendedFallback<
 		);
 		return <DebtsGroup debts={debts.items} {...props} />;
 	},
-	<DebtsGroupSkeleton amount={3} />,
+	({ className }) => <DebtsGroupSkeleton className={className} />,
 );

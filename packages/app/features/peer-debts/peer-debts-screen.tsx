@@ -120,7 +120,7 @@ const PeerDebtsGroupWithButtons = suspendedFallback<{
 		);
 	},
 	<View className="flex-row items-center justify-center">
-		<DebtsGroupSkeleton amount={3} />
+		<DebtsGroupSkeleton />
 	</View>,
 );
 

@@ -1,15 +1,14 @@
-import React from "react";
-
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { useSkeletonCurrencyCodes } from "~app/components/app/debts-group";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useLocale } from "~app/hooks/use-locale";
 import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useTRPC } from "~app/utils/trpc";
 import { Button, ButtonGroup } from "~components/button";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import type { PeerId } from "~db/ids";
 
 type Props = {
@@ -71,12 +70,32 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 			</ButtonGroup>
 		);
 	},
-	<ButtonGroup className="flex-wrap" testID="currencies-group-skeleton">
-		{Array.from({ length: 3 }).map((_, index) => (
-			// oxlint-disable-next-line react/no-array-index-key
-			<Button key={index} variant="ghost">
-				<Skeleton className="h-6 w-12 rounded-md" />
-			</Button>
-		))}
-	</ButtonGroup>,
+	({ selectedCurrencyCode }) => {
+		const { t } = useTranslation("debts");
+		const locale = useLocale();
+		const currencyCodes = useSkeletonCurrencyCodes();
+		return (
+			<ButtonGroup
+				variant="outline"
+				isDisabled
+				className="flex-wrap"
+				testID="currencies-group-skeleton"
+			>
+				{currencyCodes.map((currencyCode, index) => (
+					<Button
+						key={currencyCode}
+						variant={
+							selectedCurrencyCode && index === 0 ? "primary" : undefined
+						}
+					>
+						<SkeletonText
+							variant="body-sm"
+							sample={getCurrencySymbol(locale, currencyCode)}
+						/>
+					</Button>
+				))}
+				<Button>{t("exchange.otherButton")}</Button>
+			</ButtonGroup>
+		);
+	},
 );

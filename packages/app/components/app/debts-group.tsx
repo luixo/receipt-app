@@ -6,15 +6,13 @@ import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
 import { formatCurrency } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
-import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
+import { CURRENCY_CODES } from "~utils/currency-data";
 import { round } from "~utils/math";
-
-const DebtGroupElementSkeleton = () => (
-	<Skeleton className="h-6 w-20 rounded-sm" testID="debt-group-element" />
-);
+import { sample, useRandom } from "~utils/random";
 
 type DebtElement = { currencyCode: CurrencyCode; sum: number };
 
@@ -50,24 +48,29 @@ const SeparatedDebts: React.FC<{ children: React.ReactNode[] }> = ({
 	</>
 );
 
+export const useSkeletonCurrencyCodes = () => {
+	const random = useRandom();
+	return sample(CURRENCY_CODES, random(2, 5), random);
+};
+
+const groupClassName =
+	"shrink flex-row flex-wrap items-center justify-center gap-xs";
+
 export const DebtsGroupSkeleton: React.FC<{
-	amount: number;
 	className?: string;
-}> = ({ amount, className }) => {
-	const elements = React.useMemo(
-		() => Array.from({ length: amount }, (_, index) => index),
-		[amount],
-	);
+}> = ({ className }) => {
+	const locale = useLocale();
+	const currencyCodes = useSkeletonCurrencyCodes();
+	const random = useRandom();
 	return (
-		<View
-			className={cn(
-				"shrink flex-row flex-wrap items-center justify-center gap-xs",
-				className,
-			)}
-		>
+		<View className={cn(groupClassName, className)}>
 			<SeparatedDebts>
-				{elements.map((index) => (
-					<DebtGroupElementSkeleton key={index} />
+				{currencyCodes.map((currencyCode) => (
+					<SkeletonText
+						key={currencyCode}
+						sample={formatCurrency(locale, currencyCode, random(10, 500))}
+						testID="debt-group-element"
+					/>
 				))}
 			</SeparatedDebts>
 		</View>
@@ -86,10 +89,7 @@ export const DebtsGroup: React.FC<Props> = ({ debts, className, ...props }) => {
 		: debts.filter((element) => element.sum !== 0);
 	return (
 		<View
-			className={cn(
-				"shrink flex-row flex-wrap items-center justify-center gap-xs",
-				className,
-			)}
+			className={cn(groupClassName, className)}
 			testID="debts-group"
 			{...props}
 		>

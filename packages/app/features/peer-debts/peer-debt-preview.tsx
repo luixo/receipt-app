@@ -8,10 +8,12 @@ import { useFormat } from "~app/hooks/use-format";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency } from "~app/utils/currency";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { Checkbox } from "~components/checkbox";
 import { Link } from "~components/link";
 import { Skeleton } from "~components/skeleton";
+import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
@@ -38,7 +40,7 @@ const PeerDebtPreviewShape: React.FC<
 	...props
 }) => (
 	<View
-		className={cn("flex flex-1 flex-col items-stretch", className)}
+		className={cn("flex flex-1 flex-col items-stretch py-inset-xs", className)}
 		testID="peer-debt-preview"
 		{...props}
 	>
@@ -60,10 +62,10 @@ export const PeerDebtPreviewSkeleton = () => (
 				<Checkbox isDisabled variant="secondary" />
 			</View>
 		}
-		amount={<Skeleton className="h-6 w-16 rounded-sm" />}
-		timestamp={<Skeleton className="h-6 w-24 rounded-sm" />}
+		amount={<SkeletonText sample={skeletonSamples.amount} />}
+		timestamp={<SkeletonText sample="02/29/2024" />}
 		synced={<Skeleton className="size-icon rounded-sm" />}
-		note={<Skeleton className="h-6 w-32 rounded-sm" />}
+		note={<SkeletonText sample={skeletonSamples.note} />}
 	/>
 );
 
@@ -103,7 +105,7 @@ export const PeerDebtPreview = suspendedFallback<{
 				to="/debts/$id"
 				params={{ id: debt.id }}
 				className={cn(
-					"overflow-hidden py-inset-xs text-foreground first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
+					"overflow-hidden text-foreground first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl",
 					isSelected ? "bg-accent/20" : "",
 				)}
 			>
