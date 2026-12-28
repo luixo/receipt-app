@@ -23,6 +23,8 @@ import { Tooltip } from "~components/tooltip";
 import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { useRandom } from "~utils/random";
 
 import { ReceiptColumns } from "./receipt-columns";
 import {
@@ -75,26 +77,28 @@ const ReceiptPreviewShape: React.FC<{
 	);
 };
 
-export const ReceiptPreviewSkeleton = () => (
-	<ReceiptPreviewShape
-		title={
-			<>
-				<View className="min-h-icon-lg justify-center">
-					<SkeletonText sample={skeletonSamples.note} />
-				</View>
-				<SkeletonText variant="body-xs" sample="02/29/2024" />
-			</>
-		}
-		checkbox={<Checkbox isDisabled variant="secondary" />}
-		sum={
-			<SkeletonText
-				textClassName="font-medium"
-				sample={skeletonSamples.amount}
-			/>
-		}
-		icon={skeletonReceiptPreviewSyncIcon}
-	/>
-);
+export const ReceiptPreviewSkeleton = () => {
+	const locale = useLocale();
+	const random = useRandom();
+	// oxlint-disable-next-line typescript/no-non-null-assertion
+	const currencyCode = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
+	const amount = formatCurrency(locale, currencyCode, random(10, 500));
+	return (
+		<ReceiptPreviewShape
+			title={
+				<>
+					<View className="min-h-icon-lg justify-center">
+						<SkeletonText sample={skeletonSamples.note} />
+					</View>
+					<SkeletonText variant="body-xs" sample="02/29/2024" />
+				</>
+			}
+			checkbox={<Checkbox isDisabled variant="secondary" />}
+			sum={<SkeletonText textClassName="font-medium" sample={amount} />}
+			icon={skeletonReceiptPreviewSyncIcon}
+		/>
+	);
+};
 
 export const ReceiptPreview = suspendedFallback<{
 	entry: ReceiptPageEntry;

@@ -20,7 +20,8 @@ import {
 } from "~app/features/receipt-components/receipt-participants";
 import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
-import { skeletonSamples } from "~app/utils/skeleton-samples";
+import { useLocale } from "~app/hooks/use-locale";
+import { formatCurrency } from "~app/utils/currency";
 import { useTRPC } from "~app/utils/trpc";
 import { BackLink } from "~components/back-link";
 import { Icon } from "~components/icons";
@@ -29,6 +30,8 @@ import { SkeletonAvatar } from "~components/skeleton-avatar";
 import { SkeletonDateInput } from "~components/skeleton-date-input";
 import { SkeletonText } from "~components/skeleton-text";
 import { View } from "~components/view";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { useRandom } from "~utils/random";
 
 import { useActionHooks, useGetReceiptContext } from "./hooks";
 import { ReceiptAmountInput } from "./receipt-amount-input";
@@ -153,6 +156,13 @@ export const ReceiptScreen = suspendedFallback(
 	},
 	() => {
 		const { t } = useTranslation("receipts");
+		const locale = useLocale();
+		const random = useRandom();
+		// oxlint-disable-next-line typescript/no-non-null-assertion
+		const currencyCode = CURRENCY_CODES.at(
+			random(0, CURRENCY_CODES.length - 1),
+		)!;
+		const amount = formatCurrency(locale, currencyCode, random(10, 500));
 		return (
 			<>
 				<Header endContent={<Skeleton className="size-icon rounded-sm" />}>
@@ -164,10 +174,7 @@ export const ReceiptScreen = suspendedFallback(
 						<SkeletonAvatar />
 					</View>
 					<View className="flex flex-col items-start justify-center gap-xs sm:flex-row sm:items-center">
-						<SkeletonText
-							textClassName="text-2xl"
-							sample={skeletonSamples.amount}
-						/>
+						<SkeletonText textClassName="text-2xl" sample={amount} />
 						<ReceiptParticipantsPreviewSkeleton />
 					</View>
 				</View>

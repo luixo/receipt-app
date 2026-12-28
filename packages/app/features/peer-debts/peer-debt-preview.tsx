@@ -19,6 +19,8 @@ import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { useRandom } from "~utils/random";
 
 type DebtShape = {
 	amount: ViewReactNode;
@@ -55,19 +57,26 @@ const PeerDebtPreviewShape: React.FC<
 	</View>
 );
 
-export const PeerDebtPreviewSkeleton = () => (
-	<PeerDebtPreviewShape
-		startContent={
-			<View className="size-icon shrink-0">
-				<Checkbox isDisabled variant="secondary" />
-			</View>
-		}
-		amount={<SkeletonText sample={skeletonSamples.amount} />}
-		timestamp={<SkeletonText sample="02/29/2024" />}
-		synced={<Skeleton className="size-icon rounded-sm" />}
-		note={<SkeletonText sample={skeletonSamples.note} />}
-	/>
-);
+export const PeerDebtPreviewSkeleton = () => {
+	const locale = useLocale();
+	const random = useRandom();
+	// oxlint-disable-next-line typescript/no-non-null-assertion
+	const currencyCode = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
+	const amount = formatCurrency(locale, currencyCode, random(10, 500));
+	return (
+		<PeerDebtPreviewShape
+			startContent={
+				<View className="size-icon shrink-0">
+					<Checkbox isDisabled variant="secondary" />
+				</View>
+			}
+			amount={<SkeletonText sample={amount} />}
+			timestamp={<SkeletonText sample="02/29/2024" />}
+			synced={<Skeleton className="size-icon rounded-sm" />}
+			note={<SkeletonText sample={skeletonSamples.note} />}
+		/>
+	);
+};
 
 const OnlyWithConnectedUser = suspendedFallback<
 	React.PropsWithChildren<{ peerId: PeerId }>

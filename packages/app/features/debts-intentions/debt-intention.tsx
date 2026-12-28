@@ -12,28 +12,37 @@ import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { useRandom } from "~utils/random";
 
 export const SkeletonDebtIntention: React.FC<{ children?: ViewReactNode }> = ({
 	children,
-}) => (
-	<Card bodyClassName="gap-md">
-		<View className="flex-row gap-xs">
-			<SkeletonText sample={skeletonSamples.amount} />
-			<SkeletonText sample="02/29/2024" />
-		</View>
-		<View className="flex-row items-center gap-xs">
-			<SkeletonText sample={skeletonSamples.note} />
-		</View>
-		<View className="flex-row justify-between">
-			<View className="flex-1 flex-row gap-2xs">
-				<Icon name="sync" className="size-icon" />
-				<SkeletonText sample="02/29/2024, 12:30 PM" />
+}) => {
+	const locale = useLocale();
+	const random = useRandom();
+	// oxlint-disable-next-line typescript/no-non-null-assertion
+	const currencyCode = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
+	const amount = formatCurrency(locale, currencyCode, random(10, 500));
+	return (
+		<Card bodyClassName="gap-md">
+			<View className="flex-row gap-xs">
+				<SkeletonText sample={amount} />
+				<SkeletonText sample="02/29/2024" />
 			</View>
-			<View className="hidden md:flex">{children}</View>
-		</View>
-		<View className="self-end md:hidden">{children}</View>
-	</Card>
-);
+			<View className="flex-row items-center gap-xs">
+				<SkeletonText sample={skeletonSamples.note} />
+			</View>
+			<View className="flex-row justify-between">
+				<View className="flex-1 flex-row gap-2xs">
+					<Icon name="sync" className="size-icon" />
+					<SkeletonText sample="02/29/2024, 12:30 PM" />
+				</View>
+				<View className="hidden md:flex">{children}</View>
+			</View>
+			<View className="self-end md:hidden">{children}</View>
+		</Card>
+	);
+};
 
 type Props = {
 	intention: DebtIntentionType;

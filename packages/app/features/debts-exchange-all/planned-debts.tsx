@@ -15,7 +15,6 @@ import type { CurrencyCode } from "~app/utils/currency";
 import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import type { Locale } from "~app/utils/locale";
-import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
@@ -30,7 +29,9 @@ import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
+import { CURRENCY_CODES } from "~utils/currency-data";
 import { round } from "~utils/math";
+import { sample, useRandom } from "~utils/random";
 
 type SourceDebt = { currencyCode: CurrencyCode; sum: number };
 
@@ -282,30 +283,44 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 	},
 	() => {
 		const { t } = useTranslation("debts");
+		const random = useRandom();
+		const locale = useLocale();
+		// oxlint-disable-next-line typescript/no-non-null-assertion
+		const target = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
+		const sources = sample(
+			CURRENCY_CODES.filter((code) => code !== target),
+			3,
+			random,
+		);
 		return (
 			<View
 				className="flex flex-col gap-md"
 				testID="planned-debts-form-skeleton"
 			>
-				{Array.from({ length: 3 }).map((_, index) => (
-					// oxlint-disable-next-line react/no-array-index-key
-					<View className="gap-2xs" key={index}>
-						<View className="flex-row gap-md">
-							<View className="flex-1 self-center">
-								<SkeletonText sample={skeletonSamples.amount} />
+				{sources.map((source) => {
+					const sum = random(10, 500);
+					const rate = random(1, rateScale * 2) / rateScale;
+					const amount = formatCurrency(locale, source, sum);
+					const conversion = `${amount} → ${formatCurrency(locale, target, exchange(sum, rate))}`;
+					return (
+						<View className="gap-2xs" key={source}>
+							<View className="flex-row gap-md">
+								<View className="flex-1 self-center">
+									<SkeletonText sample={amount} />
+								</View>
+								<View className="flex-1">
+									<SkeletonNumberInput sample={String(rate)} />
+								</View>
+								<View className="hidden flex-1 justify-center md:flex">
+									<SkeletonText sample={conversion} />
+								</View>
 							</View>
-							<View className="flex-1">
-								<SkeletonNumberInput sample={skeletonSamples.rate} />
-							</View>
-							<View className="hidden flex-1 justify-center md:flex">
-								<SkeletonText sample={skeletonSamples.conversion} />
+							<View className="md:hidden">
+								<SkeletonText sample={conversion} />
 							</View>
 						</View>
-						<View className="md:hidden">
-							<SkeletonText sample={skeletonSamples.conversion} />
-						</View>
-					</View>
-				))}
+					);
+				})}
 				<Button isDisabled>{t("exchange.sendButton")}</Button>
 			</View>
 		);

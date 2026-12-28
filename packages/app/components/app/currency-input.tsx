@@ -9,7 +9,6 @@ import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { getCurrencyDescription } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
-import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import type { currencyCodeSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
@@ -17,12 +16,19 @@ import { Input } from "~components/input";
 import { SkeletonText } from "~components/skeleton-text";
 import { getMutationLoading } from "~components/utils";
 import type { MutationsProp } from "~components/utils";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { useRandom } from "~utils/random";
 
-export const SkeletonCurrencyInput = () => (
-	<Button variant="ghost" isDisabled isIconOnly>
-		<SkeletonText variant="body-sm" sample={skeletonSamples.currency} />
-	</Button>
-);
+export const SkeletonCurrencyInput = () => {
+	const random = useRandom();
+	// oxlint-disable-next-line typescript/no-non-null-assertion
+	const currencyCode = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
+	return (
+		<Button variant="ghost" isDisabled isIconOnly>
+			<SkeletonText variant="body-sm" sample={currencyCode} />
+		</Button>
+	);
+};
 
 const useAutoLoadCurrency = (
 	topQueryOptions: React.ComponentProps<
