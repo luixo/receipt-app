@@ -141,6 +141,7 @@ test("No results with filters", async ({
 		},
 	});
 	await expect(page.getByText("No receipts under given filters")).toBeVisible();
+	await expect(searchReceiptsInput).toBeFocused();
 	await expectScreenshotWithSchemes("no-results");
 });
 
@@ -211,6 +212,7 @@ test("Loading state", async ({
 	await searchReceiptsInput.fill("bread");
 	await expect(suspendedOverlay.locator(skeleton).first()).toBeVisible();
 	await expect(suspendedOverlay.locator(loader)).toBeVisible();
+	await expect(searchReceiptsInput).toBeFocused();
 	await expectScreenshotWithSchemes("loading", {
 		locator: [suspendedOverlay, paginationBlock],
 	});

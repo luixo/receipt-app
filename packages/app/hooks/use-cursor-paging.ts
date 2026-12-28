@@ -53,12 +53,15 @@ export const useCursorPaging = <
 	);
 	const { count } = data;
 	React.useEffect(() => {
-		// This affect helps with invalid navigations / limit changes
+		// A history navigation can restore a different filter and offset together.
+		if (deferredOffset !== offset) {
+			return;
+		}
 		const validatedOffset = validateOffset({ offset, limit, count });
 		if (validatedOffset !== offset) {
 			setOffset(validatedOffset);
 		}
-	}, [count, limit, offset, setOffset]);
+	}, [count, deferredOffset, limit, offset, setOffset]);
 
 	return {
 		data: data as P["~types"]["output"],

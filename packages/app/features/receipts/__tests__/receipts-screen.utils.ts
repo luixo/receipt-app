@@ -46,8 +46,8 @@ export const test = receiptsTest.extend<Fixtures>({
 			paginationBlock.getByRole("button", { name: "Remove selected receipts" }),
 		),
 
-	searchReceiptsInput: ({ paginationBlock }, use) =>
-		use(paginationBlock.getByTestId("search-bar").visible()),
+	searchReceiptsInput: ({ page }, use) =>
+		use(page.getByRole("textbox", { name: "Type to search" })),
 
 	emptyItemsBadge: ({ receiptPreview }, use) =>
 		use(receiptPreview.getByTestId("badge")),

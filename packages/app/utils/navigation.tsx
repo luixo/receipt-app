@@ -35,7 +35,7 @@ type PathParams<K extends RouteId> = RouteById<
 >["types"]["allParams"];
 export type OutputRouteSearchParams<K extends RouteId> =
 	FileRoutesById[K]["types"]["searchSchema"];
-type InputRouteSearchParams<K extends RouteId> =
+export type InputRouteSearchParams<K extends RouteId> =
 	FileRoutesById[K]["types"]["searchSchemaInput"];
 
 export type SearchParamStateByRoute<
@@ -84,6 +84,7 @@ export type RouterHooks = {
 		key: K,
 	) => <P extends keyof OutputRouteSearchParams<K>>(
 		param: P,
+		alsoSet?: InputRouteSearchParams<K>,
 	) => SearchParamStateByRoute<K, P>[1];
 };
 

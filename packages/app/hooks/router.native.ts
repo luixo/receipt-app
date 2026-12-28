@@ -103,7 +103,7 @@ export const routerHooks: RouterHooks = {
 		const router = useRouter();
 		const searchParams = useLocalSearchParams();
 		return React.useCallback(
-			(param) => (setStateAction) => {
+			(param, alsoSet) => (setStateAction) => {
 				const prevParams = deserializeSearchParams(key, searchParams);
 				const nextParam = updateSetStateAction(
 					setStateAction,
@@ -111,6 +111,7 @@ export const routerHooks: RouterHooks = {
 				);
 				const nextParams = {
 					...prevParams,
+					...alsoSet,
 					[param]: nextParam,
 				};
 				const serializedNextParams = serializeSearchParams(nextParams);

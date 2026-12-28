@@ -34,11 +34,12 @@ export const routerHooks: RouterHooks = {
 	useUpdateSearchParam: <K extends RouteId>() => {
 		const navigate = useNavigate();
 		return React.useCallback(
-			(param) =>
+			(param, alsoSet) =>
 				(setStateAction, options = {}) => {
 					void navigate({
 						search: (prev) => ({
 							...prev,
+							...alsoSet,
 							[param]: updateSetStateAction(
 								setStateAction,
 								(prev as OutputRouteSearchParams<K>)[param],

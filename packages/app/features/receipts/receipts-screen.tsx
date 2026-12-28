@@ -16,7 +16,7 @@ const { useQueryState, useDefaultedQueryState } = getPathHooks(
 
 export const ReceiptsScreen = () => {
 	const sortState = useQueryState("sort");
-	const filtersState = useQueryState("filters");
+	const filtersState = useQueryState("filters", { offset: 0 });
 	const limitState = useDefaultedQueryState("limit", useDefaultLimit());
 	const offsetState = useQueryState("offset");
 	const { t } = useTranslation("receipts");

@@ -5,7 +5,10 @@ import { DEFAULT_LIMIT, LIMITS } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebtsFromReceipt } from "~tests/frontend/generators/debts";
-import type { GenerateReceipt } from "~tests/frontend/generators/receipts";
+import type {
+	GenerateReceipt,
+	GenerateReceiptBase,
+} from "~tests/frontend/generators/receipts";
 import {
 	defaultGenerateReceipt,
 	defaultGenerateReceiptBase,
@@ -40,6 +43,16 @@ const foreignFirst: GenerateReceipt = (opts) => {
 		},
 	};
 };
+
+const lunchReceipts =
+	(count: number): GenerateReceiptBase =>
+	(opts) => {
+		const index = opts.index ?? 0;
+		return {
+			...defaultGenerateReceiptBase(opts),
+			name: `${index < count ? "Lunch" : "Dinner"} ${index}`,
+		};
+	};
 
 test.describe("On load", () => {
 	test("with receipts", async ({
@@ -418,6 +431,95 @@ test.describe("Sorting and filters", () => {
 });
 
 test.describe("Pagination", () => {
+	test("Search starts on the first page and history restores the previous page", async ({
+		page,
+		mockReceipts,
+		openReceiptsScreen,
+		paginationBlock,
+		searchReceiptsInput,
+		receiptPreview,
+	}) => {
+		await mockReceipts({ amount: 25, generateReceiptBase: lunchReceipts(14) });
+		await openReceiptsScreen({ awaitReceipts: DEFAULT_LIMIT });
+		await paginationBlock
+			.getByRole("button", { name: "2", exact: true })
+			.click();
+		await expect(receiptPreview.first()).toContainText("Lunch 10");
+
+		await searchReceiptsInput.fill("Lunch");
+		const search = { filters: { query: "Lunch" } };
+		await page.expectUrl({ to: "/receipts", search });
+		await expect(receiptPreview.first()).toContainText("Lunch 0");
+		await expect(receiptPreview).toHaveCount(DEFAULT_LIMIT);
+
+		await page.goBack();
+		await page.expectUrl({
+			to: "/receipts",
+			search: { offset: DEFAULT_LIMIT },
+		});
+		await expect(searchReceiptsInput).toHaveValue("");
+		await expect(receiptPreview.first()).toContainText("Lunch 10");
+		await page.goForward();
+		await page.expectUrl({ to: "/receipts", search });
+		await expect(searchReceiptsInput).toHaveValue("Lunch");
+		await expect(receiptPreview.first()).toContainText("Lunch 0");
+	});
+
+	test("Search keeps focus when pagination disappears and returns", async ({
+		mockReceipts,
+		openReceiptsScreen,
+		paginationBlock,
+		searchReceiptsInput,
+		receiptPreview,
+	}) => {
+		await mockReceipts({ amount: 25, generateReceiptBase: lunchReceipts(5) });
+		await openReceiptsScreen({ awaitReceipts: DEFAULT_LIMIT });
+		const secondPage = paginationBlock.getByRole("button", {
+			name: "2",
+			exact: true,
+		});
+		await expect(secondPage).toBeVisible();
+		await searchReceiptsInput.fill("Lun");
+		await expect(receiptPreview).toHaveCount(5);
+		await expect(secondPage).toBeHidden();
+		await expect(searchReceiptsInput).toBeFocused();
+
+		await searchReceiptsInput.clear();
+		await expect(secondPage).toBeVisible();
+		await expect(searchReceiptsInput).toBeFocused();
+	});
+
+	test("Changing ownership resets the page and preserves the search", async ({
+		page,
+		mockReceipts,
+		filterButton,
+		ownershipSelect,
+		modalCross,
+		receiptPreview,
+		awaitCacheKey,
+	}) => {
+		await mockReceipts({ amount: 25, generateReceiptBase: lunchReceipts(14) });
+		const search = { filters: { query: "Lunch" }, offset: DEFAULT_LIMIT };
+		await page.navigate({ to: "/receipts", search });
+		await expect(receiptPreview).toHaveCount(4);
+		await filterButton.click();
+		await ownershipSelect.click();
+		await page.getByText("Owned by anybody but me", { exact: true }).click();
+		await awaitCacheKey("receipts.getPaged", {
+			input: {
+				limit: DEFAULT_LIMIT,
+				orderBy: "date-desc",
+				filters: { ownedByMe: false, query: "Lunch" },
+				cursor: 0,
+			},
+		});
+		await modalCross.click();
+		await expect(receiptPreview).toHaveCount(0);
+		await page.goBack();
+		await expect(receiptPreview).toHaveCount(4);
+		await page.expectUrl({ to: "/receipts", search });
+	});
+
 	test("Pagination is visible when there are many receipts", async ({
 		mockPagedReceipts,
 		openReceiptsScreen,

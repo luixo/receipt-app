@@ -55,6 +55,17 @@ const ReceiptsWrapper: React.FC<{ children: ViewReactNode }> = ({
 	);
 };
 
+const ReceiptsSkeleton: React.FC<{ limit: number }> = ({ limit }) => (
+	<SuspendedOverlay isPending>
+		<ReceiptsWrapper>
+			{Array.from({ length: limit }).map((_, index) => (
+				// oxlint-disable-next-line react/no-array-index-key
+				<ReceiptPreviewSkeleton key={index} />
+			))}
+		</ReceiptsWrapper>
+	</SuspendedOverlay>
+);
+
 const RemoveReceiptsButton: React.FC<{
 	receiptIds: ReceiptId[];
 	selectedReceiptIds: ReceiptId[];
@@ -108,12 +119,17 @@ export const Receipts = suspendedFallback<Props>(
 	({ filtersState, sort, limitState: [limit, setLimit], offsetState }) => {
 		const { t } = useTranslation("receipts");
 		const trpc = useTRPC();
-		const [filters, setFilters] = filtersState;
+		const [currentFilters, setFilters] = filtersState;
 		const [search, setSearch] = useDebouncedSearch(
-			filters.query ?? "",
+			currentFilters.query ?? "",
 			(query) => setFilters((prev) => ({ ...prev, query })),
 			SEARCH_UPDATE_DEBOUNCE,
 		);
+		// Keep the search input mounted while the new results suspend.
+		const filters = React.useDeferredValue(currentFilters);
+		const isFiltering =
+			filters.query !== currentFilters.query ||
+			filters.ownedByMe !== currentFilters.ownedByMe;
 		const { data, onPageChange, isPending } = useCursorPaging(
 			trpc.receipts.getPaged,
 			{ limit, orderBy: sort, filters },
@@ -122,7 +138,7 @@ export const Receipts = suspendedFallback<Props>(
 		const [selectedReceiptIds, setSelectedReceiptIds] = React.useState<
 			ReceiptId[]
 		>([]);
-		const receiptIds = useOwnedReceiptIds(data.items);
+		const receiptIds = useOwnedReceiptIds(isFiltering ? [] : data.items);
 
 		if (!data.count && !filters.query && filters.ownedByMe === undefined) {
 			return (
@@ -160,6 +176,7 @@ export const Receipts = suspendedFallback<Props>(
 			<>
 				<PaginationBlock
 					totalCount={data.count}
+					isDisabled={isFiltering}
 					limit={limit}
 					setLimit={setLimit}
 					offset={offsetState[0]}
@@ -178,7 +195,9 @@ export const Receipts = suspendedFallback<Props>(
 						/>
 					}
 				/>
-				{data.count ? (
+				{isFiltering ? (
+					<ReceiptsSkeleton limit={limit} />
+				) : data.count ? (
 					<SuspendedOverlay isPending={isPending}>
 						<ReceiptsWrapper>
 							{data.items.map(({ id, highlights, matchedItems }) => (
@@ -213,14 +232,7 @@ export const Receipts = suspendedFallback<Props>(
 	({ limitState }) => (
 		<>
 			<PaginationBlockSkeleton limit={limitState[0]} />
-			<SuspendedOverlay isPending>
-				<ReceiptsWrapper>
-					{Array.from({ length: limitState[0] }).map((_, index) => (
-						// oxlint-disable-next-line react/no-array-index-key
-						<ReceiptPreviewSkeleton key={index} />
-					))}
-				</ReceiptsWrapper>
-			</SuspendedOverlay>
+			<ReceiptsSkeleton limit={limitState[0]} />
 		</>
 	),
 );

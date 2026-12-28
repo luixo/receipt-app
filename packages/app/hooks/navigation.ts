@@ -1,6 +1,7 @@
 import React from "react";
 
 import type {
+	InputRouteSearchParams,
 	OutputRouteSearchParams,
 	RouteId,
 	SearchParamStateByRoute,
@@ -15,10 +16,11 @@ const { useParams: useRouteParams, useUpdateSearchParam } = routerHooks;
 export const getPathHooks = <K extends RouteId>(key: K) => {
 	const useQueryState = <P extends keyof OutputRouteSearchParams<K>>(
 		param: P,
+		alsoSet?: InputRouteSearchParams<K>,
 	) => {
 		const searchParams = useSearchParams(key);
 		const getUpdateSearchParam = useUpdateSearchParam(key);
-		const setValue = getUpdateSearchParam(param);
+		const setValue = getUpdateSearchParam(param, alsoSet);
 		return React.useMemo(
 			() => [searchParams[param], setValue] as SearchParamStateByRoute<K, P>,
 			[param, searchParams, setValue],

@@ -27,6 +27,31 @@ type ShapeProps<T> = {
 
 // Generic component has to be a function
 // oxlint-disable-next-line func-style react/function-component-definition
+function SelectionCheckbox<T>({
+	items,
+	selectedItems,
+	setSelectedItems,
+}: NonNullable<ShapeProps<T>["selection"]>) {
+	const allSelected = selectedItems.length === items.length;
+	return (
+		<View className="flex items-center justify-center p-inset-xs">
+			<Checkbox
+				isSelected={selectedItems.length !== 0}
+				isIndeterminate={selectedItems.length !== 0 && !allSelected}
+				onValueChange={() =>
+					setSelectedItems((previous) => {
+						const otherPages = previous.filter((item) => !items.includes(item));
+						return allSelected ? otherPages : [...otherPages, ...items];
+					})
+				}
+				variant="secondary"
+			/>
+		</View>
+	);
+}
+
+// Generic component has to be a function
+// oxlint-disable-next-line func-style react/function-component-definition
 function PaginationBlockShape<T>({
 	limit,
 	totalCount,
@@ -38,87 +63,73 @@ function PaginationBlockShape<T>({
 	endContent,
 	search,
 }: ShapeProps<T>) {
-	const selectedStatus = selection
-		? selection.selectedItems.length === selection.items.length
-			? "selected-full"
-			: selection.selectedItems.length === 0
-				? "empty"
-				: "selected-partial"
-		: undefined;
-
-	const searchBar = search ? <SearchBar {...search} /> : null;
+	const hasPages = totalCount > limit;
+	const pagedSearch = search && hasPages;
+	const fullWidthPager = !search || hasPages;
+	const checkbox = selection?.items.length ? (
+		<SelectionCheckbox {...selection} />
+	) : null;
+	const actions = (
+		<View
+			className={cn(
+				"flex flex-row items-center justify-end gap-xs",
+				search ? (hasPages ? "sm:flex-1" : "w-full sm:w-auto") : "flex-1",
+				totalCount === 0 && "sm:hidden",
+			)}
+		>
+			{endContent}
+			{totalCount <= DEFAULT_LIMIT ? null : (
+				<LimitOption
+					limit={limit}
+					onChange={onLimitChange}
+					isDisabled={isDisabled}
+				/>
+			)}
+		</View>
+	);
 
 	return (
-		<>
-			<View
-				className={cn(
-					"flex flex-col-reverse items-end gap-md sm:flex-row sm:justify-end",
-					{
-						"sm:justify-between": totalCount > limit,
-					},
-				)}
-				testID="pagination-block"
-			>
+		<View
+			className={cn(
+				"flex items-end gap-md sm:flex-row sm:justify-end",
+				search
+					? "flex-row flex-wrap-reverse items-center gap-x-xs sm:flex-wrap sm:items-end"
+					: "flex-col-reverse",
+				pagedSearch && "flex-row-reverse",
+				hasPages && "sm:justify-between",
+			)}
+			testID="pagination-block"
+		>
+			{fullWidthPager ? (
 				<View className="flex w-full flex-row items-center justify-between gap-xs sm:w-auto">
-					{selection && selection.items.length !== 0 ? (
-						<View className="flex items-center justify-center p-inset-xs">
-							<Checkbox
-								isSelected={selectedStatus !== "empty"}
-								isIndeterminate={selectedStatus === "selected-partial"}
-								onValueChange={() =>
-									selection.setSelectedItems((previous) => {
-										const otherPages = previous.filter(
-											(item) => !selection.items.includes(item),
-										);
-										return selectedStatus === "selected-full"
-											? otherPages
-											: [...otherPages, ...selection.items];
-									})
-								}
-								variant="secondary"
-							/>
-						</View>
-					) : null}
-					{totalCount > limit ? (
+					{checkbox}
+					{hasPages ? (
 						<Pagination
 							className="self-center"
 							isDisabled={isDisabled}
 							total={Math.ceil(totalCount / limit)}
-							page={totalCount === 0 ? 0 : offset / limit + 1}
+							page={offset / limit + 1}
 							onChange={onPageChange}
 						/>
-					) : searchBar ? (
-						<View className="block sm:hidden">{searchBar}</View>
 					) : null}
 				</View>
-				<View className="flex flex-1 flex-row items-center justify-end gap-xs">
-					{searchBar ? (
-						<View
-							className={cn(
-								totalCount <= limit ? "hidden sm:flex" : "flex sm:hidden",
-							)}
-						>
-							{searchBar}
-						</View>
-					) : null}
-					{totalCount > 0 ? endContent : null}
-					{totalCount <= DEFAULT_LIMIT ? null : (
-						<LimitOption
-							limit={limit}
-							onChange={onLimitChange}
-							isDisabled={isDisabled}
-						/>
-					)}
-				</View>
-			</View>
-			{searchBar ? (
+			) : (
+				checkbox
+			)}
+			{/* Move the actions around the same input as the pager appears or disappears. */}
+			{pagedSearch ? actions : null}
+			{search ? (
 				<View
-					className={cn("hidden", totalCount > limit ? "sm:block" : undefined)}
+					className={cn(
+						"min-w-0 flex-1 self-center sm:flex-none",
+						hasPages ? "sm:w-full" : "items-start sm:ml-auto",
+					)}
 				>
-					{searchBar}
+					<SearchBar {...search} />
 				</View>
 			) : null}
-		</>
+			{pagedSearch ? null : actions}
+		</View>
 	);
 }
 
