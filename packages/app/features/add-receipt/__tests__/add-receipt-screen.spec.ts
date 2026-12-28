@@ -306,6 +306,40 @@ test.describe("Draft form", () => {
 		await expect(modal("Remove modal")).toBeHidden();
 	});
 
+	test("Replacing the first item keeps later items independently editable and removable", async ({
+		mockBase,
+		page,
+		addItemButton,
+		fillForm,
+		saveItemButton,
+		itemCards,
+		warningSection,
+	}) => {
+		await mockBase();
+		await page.navigate({ to: "/receipts/add" });
+		await addItemButton.click();
+		const addItem = async (name: string) => {
+			await fillForm({ name, price: 10 });
+			await saveItemButton.click();
+		};
+		const removeItem = async (index: number) => {
+			await itemCards.nth(index).getByTestId("receipt-item-menu").click();
+			await page.getByText("Remove item").click();
+		};
+		await addItem("Fries");
+		await addItem("Salad");
+		await removeItem(0);
+		await addItem("Pizza");
+		const name = getItemNameInput(itemCards.last());
+		await name.fill("Margherita");
+		await name.press("Tab");
+		await expect(warningSection).toContainText("Margherita");
+		await expect(warningSection).toContainText("Salad");
+		await removeItem(1);
+		await expect(itemCards).toHaveCount(1);
+		await expect(getItemNameInput(itemCards)).toHaveValue("Salad");
+	});
+
 	test("Adding self explicitly shows one editor row", async ({
 		mockBase,
 		page,

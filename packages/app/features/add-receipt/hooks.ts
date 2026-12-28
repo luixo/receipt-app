@@ -25,14 +25,17 @@ type SetPayers = (
 	options: EmptyMutateOptions | undefined,
 ) => void;
 
-const useAddItem = (setItems: SetItems) =>
-	React.useCallback<ActionsHooks["addItem"]>(
-		(name, price, quantity, options) =>
+const useAddItem = (setItems: SetItems) => {
+	const nextId = React.useRef(0);
+	return React.useCallback<ActionsHooks["addItem"]>(
+		(name, price, quantity, options) => {
+			const id = `new-item-${nextId.current}`;
+			nextId.current += 1;
 			setItems(
 				(prevItems) => [
 					...prevItems,
 					{
-						id: `new-item-${prevItems.length}`,
+						id,
 						name,
 						price,
 						quantity,
@@ -42,9 +45,11 @@ const useAddItem = (setItems: SetItems) =>
 					},
 				],
 				options,
-			),
+			);
+		},
 		[setItems],
 	);
+};
 
 const useRemoveItem = (setItems: SetItems) =>
 	React.useCallback<ActionsHooks["removeItem"]>(
