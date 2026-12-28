@@ -384,6 +384,38 @@ test.describe("Currency management", () => {
 });
 
 test.describe("Show resolved debts option", () => {
+	test("A hidden draft cannot enable a transfer by itself", async ({
+		api,
+		mockBase,
+		openDebtsTransferScreen,
+		showResolvedDebtsSwitch,
+		amountInput,
+		submitButton,
+	}) => {
+		const { fromPeer, toPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [
+				{ currencyCode: "USD", sum: 0 },
+				{ currencyCode: "EUR", sum: 25 },
+			],
+		});
+		await openDebtsTransferScreen({
+			fromPeerId: fromPeer.id,
+			toPeerId: toPeer.id,
+		});
+		await showResolvedDebtsSwitch.click();
+		const dollar = amountInput("USD");
+		await dollar.fill("12");
+		await dollar.press("Tab");
+		await expect(submitButton).toBeEnabled();
+		await showResolvedDebtsSwitch.click();
+		await expect(dollar).not.toBeAttached();
+		await expect(submitButton).toBeDisabled();
+		await showResolvedDebtsSwitch.click();
+		await expect(dollar).toHaveValue("+12");
+		await expect(submitButton).toBeEnabled();
+	});
+
 	test("Resolved USD is toggled alongside EUR; single Max and sign control update amount", async ({
 		mockDebtsTransfer,
 		openDebtsTransferScreen,

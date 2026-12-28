@@ -317,7 +317,14 @@ const DebtsListForm = suspendedFallback<{
 						</View>
 						{submit ? (
 							<form.Subscribe
-								selector={(state) => state.canSubmit && state.isValid}
+								selector={(state) =>
+									state.canSubmit &&
+									state.isValid &&
+									allCurrenciesWithSums.some(
+										({ currencyCode }) =>
+											(state.values[currencyCode] ?? 0) !== 0,
+									)
+								}
 							>
 								{(canSubmit) => (
 									<Button
