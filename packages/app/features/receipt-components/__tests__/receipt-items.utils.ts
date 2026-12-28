@@ -1,6 +1,7 @@
 import type { Locator } from "@playwright/test";
 
 import { test as receiptTest } from "~app/features/receipt/__tests__/utils";
+import { fixedTime } from "~tests/frontend/consts";
 import type {
 	GenerateReceiptItems,
 	GenerateReceiptItemsWithConsumers,
@@ -25,7 +26,7 @@ export const unconsumedItems: GenerateReceiptItemsWithConsumers = (options) =>
 export const timestampedItems = (items: ReturnType<GenerateReceiptItems>) =>
 	items.map((item, index) => ({
 		...item,
-		createdAt: Temporal.Now.zonedDateTimeISO().subtract({
+		createdAt: fixedTime.subtract({
 			days: items.length - index + 1,
 		}),
 	}));

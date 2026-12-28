@@ -1,5 +1,6 @@
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import {
 	defaultGenerateDebtsFromReceipt,
 	ourDesynced,
@@ -123,17 +124,17 @@ test(
 					{
 						peerId: owner.id,
 						role: "owner" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+						createdAt: fixedTime,
 					},
 					...rest.map((peer) => ({
 						peerId: peer.id,
 						role: "editor" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+						createdAt: fixedTime,
 					})),
 					{
 						peerId: guestId,
 						role: "editor" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+						createdAt: fixedTime,
 					},
 				];
 			},

@@ -3,6 +3,7 @@ import { isNonNullish } from "remeda";
 import type { Debt, DebtIntention } from "~app/trpc-types";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import type { PeerId } from "~db/ids";
+import { fixedTime } from "~tests/frontend/consts";
 
 import type {
 	GenerateReceiptBase,
@@ -23,16 +24,16 @@ export const defaultGenerateDebts = ({
 	generateAmount(faker, amount, () => ({
 		id: faker.string.uuid(),
 		currencyCode: generateCurrencyCode(faker),
-		createdAt: Temporal.Now.zonedDateTimeISO(),
+		createdAt: fixedTime,
 		timestamp: Temporal.Instant.from(
 			faker.date.recent({ days: 30 }).toISOString(),
 		)
-			.toZonedDateTimeISO(Temporal.Now.timeZoneId())
+			.toZonedDateTimeISO(fixedTime.timeZoneId)
 			.toPlainDate(),
 		note: faker.lorem.words(4),
 		receiptId: undefined,
 		amount: faker.number.float({ min: -10_000, max: 10_000, multipleOf: 0.01 }),
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 		their: undefined,
 		peerId,
 	}));
@@ -55,9 +56,9 @@ export const defaultGenerateDebtIntentions = ({
 		timestamp: Temporal.Instant.from(
 			faker.date.recent({ days: 30 }).toISOString(),
 		)
-			.toZonedDateTimeISO(Temporal.Now.timeZoneId())
+			.toZonedDateTimeISO(fixedTime.timeZoneId)
 			.toPlainDate(),
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 		note: faker.lorem.words(4),
 	}));
 
@@ -108,9 +109,9 @@ export const defaultGenerateDebtsFromReceipt: GenerateDebtsFromReceipt = ({
 				timestamp: receiptBase.issued,
 				note: `Fake receipt "${receiptBase.name}"`,
 				amount: participantSum.balance,
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				their: {
-					updatedAt: Temporal.Now.zonedDateTimeISO(),
+					updatedAt: fixedTime,
 					currencyCode: receiptBase.currencyCode,
 					timestamp: receiptBase.issued,
 					amount: participantSum.balance,

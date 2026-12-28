@@ -8,6 +8,7 @@ import {
 	MAX_DEBT_NOTE_LENGTH,
 	MAX_RECEIPT_NAME_LENGTH,
 } from "~app/utils/validation";
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateDebtsFromReceipt,
@@ -167,7 +168,7 @@ test.describe("Mutations", () => {
 			({ note } = input);
 			return {
 				id: "added-receipt-debt",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});
@@ -242,11 +243,11 @@ test.describe("Mutations", () => {
 		assert.ok(added && firstDebt && secondDebt && updatedDebt);
 		api.mockFirst("debts.add", {
 			id: "added-receipt-debt",
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseAccepted: false,
 		});
 		api.mockFirst("debts.update", {
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseUpdated: false,
 		});
 		api.mockFirst("debts.remove", { reverseRemoved: true });
@@ -331,11 +332,11 @@ test.describe("Mutations", () => {
 			});
 			api.mockFirst("debts.add", () => ({
 				id: "added-receipt-debt",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			}));
 			api.mockFirst("debts.update", () => ({
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseUpdated: false,
 			}));
 			const message = `Mock "${failed}" error`;
@@ -428,7 +429,7 @@ test.describe("Mutations", () => {
 			assert.ok(debt);
 			return {
 				id: debt.id,
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted:
 					addedDebt.peerId
 						.split("")
@@ -438,7 +439,7 @@ test.describe("Mutations", () => {
 			};
 		});
 		api.mockFirst("debts.update", ({ input: updatedDebt }) => ({
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseUpdated:
 				updatedDebt.id
 					.split("")

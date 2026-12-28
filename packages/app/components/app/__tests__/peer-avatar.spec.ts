@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import assert from "node:assert";
 
 import { test as receiptTest } from "~app/features/receipt/__tests__/utils";
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 
@@ -22,7 +23,7 @@ test("Renders a generated avatar for a peer without a connected  user", async ({
 		generateReceiptItems: () => [],
 		// The only payer, so their (non-dimmed) avatar is the "paid by" preview.
 		generateReceiptPayers: () => [
-			{ peerId: peer.id, part: 1, createdAt: Temporal.Now.zonedDateTimeISO() },
+			{ peerId: peer.id, part: 1, createdAt: fixedTime },
 		],
 	});
 	await openReceipt(receipt);
@@ -53,7 +54,7 @@ test("Renders the connected  user image when an avatar url is set", async ({
 		generatePeers: () => [peer],
 		generateReceiptItems: () => [],
 		generateReceiptPayers: () => [
-			{ peerId: peer.id, part: 1, createdAt: Temporal.Now.zonedDateTimeISO() },
+			{ peerId: peer.id, part: 1, createdAt: fixedTime },
 		],
 	});
 	await openReceipt(receipt);

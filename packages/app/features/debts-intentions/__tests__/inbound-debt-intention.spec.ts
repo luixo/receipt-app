@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
@@ -24,7 +25,7 @@ test("Accept button is visible and clickable", async ({
 	await expect(acceptButton).toBeVisible();
 
 	api.mockFirst("debtIntentions.accept", {
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 	});
 
 	await snapshotQueries(async () => {
@@ -81,7 +82,7 @@ test("'debtIntentions.accept' pending / error", async ({
 	);
 
 	api.mockFirst("debtIntentions.accept", {
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 	});
 	api.mockFirst("debts.getAllPeer", { items: [] });
 	api.mockFirst("debts.getPeersPaged", {
@@ -125,7 +126,7 @@ test("Accept and edit button navigates to debt page on success", async ({
 	await page.navigate({ to: "/debts/intentions" });
 
 	api.mockFirst("debtIntentions.accept", {
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 	});
 	api.mockFirst("debts.getAllPeer", { items: [] });
 	api.mockFirst("debts.getPeersPaged", {

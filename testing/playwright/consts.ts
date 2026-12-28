@@ -7,6 +7,8 @@ export const serverSettings = {
 	locale: "ru-RU.utf8",
 };
 
+export const fixedTime = Temporal.ZonedDateTime.from("2020-01-01T00:00[UTC]");
+
 // Timezone and locale on a client should differ from those on a server
 // to verify no render mismatch on hydration
 export const localSettings = {

@@ -308,7 +308,6 @@
         "playwright": "catalog:",
         "playwright-core": "catalog:",
         "testcontainers": "catalog:",
-        "timekeeper": "catalog:",
         "zod": "catalog:",
       },
     },

@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import {
@@ -105,7 +106,7 @@ test("Owner picker adds self as an editor, filters selected peers and releases f
 	const pause = api.createPause();
 	api.mockFirst("receiptParticipants.add", async () => {
 		await pause.promise;
-		return { createdAt: Temporal.Now.zonedDateTimeISO() };
+		return { createdAt: fixedTime };
 	});
 	await openReceipt(receipt);
 	await page.getByRole("button", { name: "Add participants" }).click();

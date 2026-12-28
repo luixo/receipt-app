@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
 import { test } from "~app/features/receipt-components/__tests__/utils";
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateDebtsFromReceipt,
@@ -171,7 +172,7 @@ test("Owner sends a missing debt to a peer with receipt metadata", async ({
 	assert.ok(peer);
 	api.mockFirst("debts.add", {
 		id: faker.string.uuid(),
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 		reverseAccepted: false,
 	});
 	await openReceipt(receipt);
@@ -253,7 +254,7 @@ test("Owner updates a mismatched outgoing debt; reverse mismatch alone does not 
 	const [peer] = peers;
 	assert.ok(peer);
 	api.mockFirst("debts.update", {
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 		reverseUpdated: false,
 	});
 	await openReceipt(receipt);

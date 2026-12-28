@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
@@ -60,7 +61,7 @@ test.describe("Accept all intentions button", () => {
 		);
 		api.mockFirst("debtIntentions.accept", async ({ input }) => {
 			if (!rejectedDebtsIds.has(input.id)) {
-				return { updatedAt: Temporal.Now.zonedDateTimeISO() };
+				return { updatedAt: fixedTime };
 			}
 			await acceptIntentionLaterPause.promise;
 			throw new TRPCError({
@@ -99,7 +100,7 @@ test.describe("Accept all intentions button", () => {
 		);
 
 		api.mockFirst("debtIntentions.accept", {
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 		});
 		api.mockFirst("debts.getAllPeer", { items: [] });
 		api.mockFirst("debts.getPeersPaged", {

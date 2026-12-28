@@ -8,6 +8,7 @@ import type {
 	ReceiptItem,
 	ReceiptParticipant,
 } from "~app/trpc-types";
+import { fixedTime } from "~tests/frontend/consts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import {
 	defaultGenerateReceipt,
@@ -107,7 +108,7 @@ export const test = base.extend<Fixtures>({
 								receipt.ownerPeerId === opts.selfPeerId
 									? ("owner" as const)
 									: role,
-							createdAt: Temporal.Now.zonedDateTimeISO(),
+							createdAt: fixedTime,
 						},
 						...opts.peers.map((peer) => ({
 							peerId: peer.id,
@@ -115,7 +116,7 @@ export const test = base.extend<Fixtures>({
 								peer.id === receipt.ownerPeerId
 									? ("owner" as const)
 									: ("editor" as const),
-							createdAt: Temporal.Now.zonedDateTimeISO(),
+							createdAt: fixedTime,
 						})),
 					];
 				},

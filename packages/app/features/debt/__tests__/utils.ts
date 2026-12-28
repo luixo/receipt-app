@@ -1,6 +1,7 @@
 import assert from "node:assert";
 
 import type { DebtId } from "~db/ids";
+import { fixedTime } from "~tests/frontend/consts";
 import { test as originalTest } from "~tests/frontend/fixtures";
 import type { GenerateDebts } from "~tests/frontend/generators/debts";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
@@ -79,7 +80,7 @@ export const test = originalTest.extend<Fixtures>({
 				items: [debt.id],
 			}));
 			api.mockFirst("debts.update", () => ({
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseUpdated: false,
 			}));
 			return { debt, debtPeer };

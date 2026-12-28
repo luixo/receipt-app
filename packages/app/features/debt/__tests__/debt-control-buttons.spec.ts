@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
 import { generateDebtWithUpdated, test } from "./debt-control-buttons.utils";
@@ -93,7 +94,7 @@ test("'debtIntentions.accept' mutation", async ({
 	await expect(acceptIntentionButton).toBeVisible();
 
 	api.mockFirst("debtIntentions.accept", {
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 	});
 	await acceptIntentionButton.click();
 	await snapshotQueries(

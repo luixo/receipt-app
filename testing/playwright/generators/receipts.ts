@@ -8,6 +8,7 @@ import type {
 } from "~app/trpc-types";
 import type { CurrencyCode } from "~app/utils/currency";
 import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
+import { fixedTime } from "~tests/frontend/consts";
 import type { GenerateDebts } from "~tests/frontend/generators/debts";
 
 import type { GeneratePeers } from "./peers";
@@ -25,7 +26,7 @@ export const defaultGenerateReceiptBase: GenerateReceiptBase = ({ faker }) => ({
 	id: faker.string.uuid(),
 	name: faker.lorem.words(),
 	currencyCode: generateCurrencyCode(faker),
-	issued: Temporal.Now.plainDateISO(),
+	issued: fixedTime.toPlainDate(),
 	role: "owner",
 });
 
@@ -48,14 +49,11 @@ export const defaultGenerateReceiptItems: GenerateReceiptItems = ({ faker }) =>
 		createdAt: Temporal.Instant.from(
 			faker.date
 				.between({
-					from: Temporal.Now.zonedDateTimeISO()
-						.subtract({ months: 1 })
-						.toInstant()
-						.toString(),
-					to: Temporal.Now.zonedDateTimeISO().toInstant().toString(),
+					from: fixedTime.subtract({ months: 1 }).epochMilliseconds,
+					to: fixedTime.epochMilliseconds,
 				})
 				.toISOString(),
-		).toZonedDateTimeISO(Temporal.Now.timeZoneId()),
+		).toZonedDateTimeISO(fixedTime.timeZoneId),
 	}));
 
 export type GenerateReceiptParticipants = GeneratorFnWithFaker<
@@ -75,7 +73,7 @@ export const defaultGenerateReceiptParticipants: GenerateReceiptParticipants =
 				role: "editor" as const,
 				createdAt: Temporal.Instant.from(
 					faker.date.recent({ days: 5 }).toISOString(),
-				).toZonedDateTimeISO(Temporal.Now.timeZoneId()),
+				).toZonedDateTimeISO(fixedTime.timeZoneId),
 			})),
 			addSelf
 				? {
@@ -83,7 +81,7 @@ export const defaultGenerateReceiptParticipants: GenerateReceiptParticipants =
 						role: "owner" as const,
 						createdAt: Temporal.Instant.from(
 							faker.date.recent({ days: 5 }).toISOString(),
-						).toZonedDateTimeISO(Temporal.Now.timeZoneId()),
+						).toZonedDateTimeISO(fixedTime.timeZoneId),
 					}
 				: undefined,
 		].filter(isNonNullish);
@@ -109,7 +107,7 @@ export const defaultGenerateReceiptPayers: GenerateReceiptPayers = ({
 			part: 1,
 			createdAt: Temporal.Instant.from(
 				faker.date.recent({ days: 5 }).toISOString(),
-			).toZonedDateTimeISO(Temporal.Now.timeZoneId()),
+			).toZonedDateTimeISO(fixedTime.timeZoneId),
 		})),
 		addSelf
 			? {
@@ -117,7 +115,7 @@ export const defaultGenerateReceiptPayers: GenerateReceiptPayers = ({
 					part: 1,
 					createdAt: Temporal.Instant.from(
 						faker.date.recent({ days: 5 }).toISOString(),
-					).toZonedDateTimeISO(Temporal.Now.timeZoneId()),
+					).toZonedDateTimeISO(fixedTime.timeZoneId),
 				}
 			: undefined,
 	].filter(isNonNullish);
@@ -142,11 +140,11 @@ export const defaultGenerateReceiptItemsWithConsumers: GenerateReceiptItemsWithC
 				createdAt: Temporal.Instant.from(
 					faker.date
 						.between({
-							from: item.createdAt.toInstant().toString(),
-							to: Temporal.Now.zonedDateTimeISO().toInstant().toString(),
+							from: item.createdAt.epochMilliseconds,
+							to: fixedTime.epochMilliseconds,
 						})
 						.toISOString(),
-				).toZonedDateTimeISO(Temporal.Now.timeZoneId()),
+				).toZonedDateTimeISO(fixedTime.timeZoneId),
 				peerId: participant.peerId,
 				part: faker.number.int({ min: 1, max: 3 }),
 			})),
@@ -175,7 +173,7 @@ export const defaultGenerateReceipt: GenerateReceipt = ({
 	receiptDebts,
 }) => ({
 	id: receiptBase.id,
-	createdAt: Temporal.Now.zonedDateTimeISO(),
+	createdAt: fixedTime,
 	name: receiptBase.name,
 	currencyCode: receiptBase.currencyCode,
 	issued: receiptBase.issued,

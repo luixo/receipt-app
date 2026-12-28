@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./receipt-item.utils";
@@ -16,7 +17,7 @@ test.describe(`"receiptItemConsumers.add" mutation`, () => {
 		page,
 	}) => {
 		api.mockFirst("receiptItemConsumers.add", () => ({
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 		}));
 		const { receipt, item, peers } = await mockItem({
 			consumers: 1,

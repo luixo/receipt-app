@@ -4,7 +4,7 @@ import { fromEntries } from "remeda";
 
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import { MAX_DEBT_NOTE_LENGTH } from "~app/utils/validation";
-import { localSettings } from "~tests/frontend/consts";
+import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import {
@@ -414,7 +414,7 @@ test.describe("Mutations", () => {
 		api.mockFirst("debts.getByPeerPaged", { items: [], count: 0, cursor: 0 });
 		api.mockFirst("debts.add", ({ input }) => ({
 			id: `exchange-debt-${input.currencyCode}`,
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseAccepted: false,
 		}));
 		await page.navigate({
@@ -634,7 +634,7 @@ test.describe("Mutations", () => {
 			await createPause.promise;
 			return {
 				id: "test-debt-id",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});
@@ -670,7 +670,7 @@ test.describe("Mutations", () => {
 		const { debtPeer, debts } = await mockDebts();
 		api.mockFirst("debts.add", () => ({
 			id: "test-debt-id",
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseAccepted: false,
 		}));
 		assert.ok(debts[0]);

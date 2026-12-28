@@ -8,6 +8,7 @@ import {
 	MAX_DEBT_NOTE_LENGTH,
 	MAX_USERNAME_LENGTH,
 } from "~app/utils/validation";
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
@@ -227,7 +228,7 @@ test.describe("Currency management", () => {
 			amounts.push(input.amount);
 			return {
 				id: `transfer-${amounts.length}`,
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});
@@ -625,7 +626,7 @@ test.describe("'debts.add' mutation", () => {
 			notes[input.peerId] = input.note;
 			return {
 				id: `transfer-${input.peerId}`,
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});
@@ -800,7 +801,7 @@ test.describe("'debts.add' mutation", () => {
 			amounts.push(input.amount);
 			return {
 				id: `corrected-${input.peerId}`,
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});
@@ -838,11 +839,11 @@ test.describe("'debts.add' mutation", () => {
 		await firstDebtAmountInput.press("Tab");
 
 		const createPause = api.createPause();
-		api.mockFirst("debts.add", async () => {
+		api.mockFirst("debts.add", async ({ input }) => {
 			await createPause.promise;
 			return {
-				id: "test-id",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				id: `transfer-${input.peerId}`,
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});

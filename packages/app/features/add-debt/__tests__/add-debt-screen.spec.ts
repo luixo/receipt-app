@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
@@ -243,7 +244,7 @@ test("'debts.add' mutation", async ({
 		await createPause.promise;
 		return {
 			id: debtId,
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseAccepted: false,
 		};
 	});
@@ -304,7 +305,7 @@ test("navigating to a newly added debt doesn't refetch it", async ({
 
 	api.mockFirst("debts.add", () => ({
 		id: debtId,
-		updatedAt: Temporal.Now.zonedDateTimeISO(),
+		updatedAt: fixedTime,
 		reverseAccepted: false,
 	}));
 	const [debt] = defaultGenerateDebts({ faker, peerId: peer.id, amount: 1 });

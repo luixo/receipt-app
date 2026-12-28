@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import { test as currencyInputTest } from "~app/components/app/__tests__/currency-input.utils";
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
 import { onlyOn } from "~tests/frontend/tags";
@@ -30,7 +31,7 @@ test("Form", async ({
 	const dateField = dateInput("Issued on");
 	await expectScreenshotWithSchemes("empty");
 	await nameInput.fill(faker.lorem.words());
-	await fillDate(dateField, Temporal.Now.plainDateISO().add({ months: 1 }));
+	await fillDate(dateField, fixedTime.toPlainDate().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	await expectScreenshotWithSchemes("filled");
 });
@@ -82,14 +83,14 @@ test("'receipts.add' mutation", async ({
 	const dateField = dateInput("Issued on");
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(faker.lorem.words());
-	await fillDate(dateField, Temporal.Now.plainDateISO().add({ months: 1 }));
+	await fillDate(dateField, fixedTime.toPlainDate().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	const createPause = api.createPause();
 	api.mockFirst("receipts.add", async () => {
 		await createPause.promise;
 		return {
 			id: "anything",
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 			items: [],
 			participants: [],
 			payers: [],

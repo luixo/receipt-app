@@ -1,5 +1,6 @@
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { onlyOn } from "~tests/frontend/tags";
 
@@ -79,7 +80,7 @@ test.describe("'debts.add' mutation", () => {
 			await createPause.promise;
 			return {
 				id: faker.string.uuid(),
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});

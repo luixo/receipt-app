@@ -1,6 +1,7 @@
 import { mergeTests } from "@playwright/test";
 
 import { test as receiptTest } from "~app/features/receipt/__tests__/utils";
+import { fixedTime } from "~tests/frontend/consts";
 import { onlyOn } from "~tests/frontend/tags";
 
 import { test as peerAvatarFixture } from "./peer-avatar.utils";
@@ -32,7 +33,7 @@ test(
 				{
 					peerId,
 					part: 1,
-					createdAt: Temporal.Now.zonedDateTimeISO(),
+					createdAt: fixedTime,
 				},
 			],
 		});
@@ -72,7 +73,7 @@ test(
 				{
 					peerId: peer.id,
 					part: 1,
-					createdAt: Temporal.Now.zonedDateTimeISO(),
+					createdAt: fixedTime,
 				},
 			],
 		});

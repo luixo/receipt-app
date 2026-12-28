@@ -4,7 +4,7 @@ import assert from "node:assert";
 
 import type { Debt, Peer, Receipt, ReceiptItem } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
-import { localSettings } from "~tests/frontend/consts";
+import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import type { GenerateDebtsFromReceipt } from "~tests/frontend/generators/debts";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
@@ -138,7 +138,7 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 			const money = (value: number) =>
 				formatCurrency(localSettings.locale, receipt.currencyCode, value);
 			api.mockFirst("debts.update", {
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseUpdated: false,
 			});
 			await openReceipt(receipt);

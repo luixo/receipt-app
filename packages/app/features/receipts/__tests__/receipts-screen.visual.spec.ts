@@ -3,6 +3,7 @@ import assert from "node:assert";
 
 import { DEFAULT_LIMIT } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateDebtsFromReceipt,
@@ -93,7 +94,7 @@ test("Full screen", async ({
 					{
 						peerId: opts.selfPeerId,
 						role: "editor" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+						createdAt: fixedTime,
 					},
 				];
 			}

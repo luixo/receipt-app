@@ -4,7 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import { test as debtSyncStatusTest } from "~app/components/app/__tests__/debt-sync-status.utils";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
-import { localSettings } from "~tests/frontend/consts";
+import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
@@ -148,7 +148,7 @@ test.describe("Amount", () => {
 		api.mockFirst("debts.update", async () => {
 			await pause.promise;
 			return {
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseUpdated: false,
 			};
 		});
@@ -223,7 +223,7 @@ test.describe("Note", () => {
 		await expect(saveNoteButton).toBeEnabled();
 
 		api.mockFirst("debts.update", {
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseUpdated: false,
 		});
 		await snapshotQueries(
@@ -267,7 +267,7 @@ test.describe("Date", () => {
 		});
 
 		api.mockFirst("debts.update", {
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseUpdated: false,
 		});
 		await snapshotQueries(
@@ -348,7 +348,7 @@ test.describe("Currency", () => {
 		const { debt } = await mockDebt();
 		api.mockFirst("currency.top", { items: [] });
 		api.mockFirst("debts.update", () => ({
-			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			updatedAt: fixedTime,
 			reverseUpdated: false,
 		}));
 

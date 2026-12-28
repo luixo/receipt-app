@@ -4,7 +4,7 @@ import assert from "node:assert";
 import type { Debt } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
 import { getParticipantSums } from "~app/utils/receipt-item";
-import { localSettings } from "~tests/frontend/consts";
+import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateDebtsFromReceipt,
@@ -55,7 +55,7 @@ test.describe("Participant balance", () => {
 			formatCurrency(localSettings.locale, receipt.currencyCode, value);
 		expect(debt.amount).toBe(consumed);
 		api.mockFirst("receiptItemConsumers.add", {
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 		});
 		const edit = api.createPause();
 		api.mockFirst("receiptItemConsumers.update", () => edit.promise);
@@ -211,7 +211,7 @@ test.describe("Owner", () => {
 		const [peer] = peers;
 		assert.ok(peer);
 		api.mockFirst("receiptItemConsumers.add", {
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 		});
 		await openReceipt(receipt);
 		await openParticipantsPicker();
@@ -469,7 +469,7 @@ test.describe("Guest", () => {
 		const [, other] = peers;
 		assert.ok(other);
 		api.mockFirst("receiptItemConsumers.add", {
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 		});
 		await openReceipt(receipt);
 		await openParticipantsPicker();
@@ -559,17 +559,17 @@ test.describe("Guest", () => {
 					{
 						peerId: owner.id,
 						role: "owner" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+						createdAt: fixedTime,
 					},
 					...rest.map((peer) => ({
 						peerId: peer.id,
 						role: "editor" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+						createdAt: fixedTime,
 					})),
 					{
 						peerId: self,
 						role: "editor" as const,
-						createdAt: Temporal.Now.zonedDateTimeISO(),
+						createdAt: fixedTime,
 					},
 				];
 			},
@@ -598,7 +598,7 @@ test.describe("Guest", () => {
 						timestamp: opts.receiptBase.issued,
 						note: `Receipt "${opts.receiptBase.name}"`,
 						amount: selfSum.balance,
-						updatedAt: Temporal.Now.zonedDateTimeISO(),
+						updatedAt: fixedTime,
 						their: undefined,
 					},
 				];

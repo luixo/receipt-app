@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
 import { emptyItems, test } from "./receipt-items.utils";
@@ -80,7 +81,7 @@ test.describe(`"receiptItems.add" mutation`, () => {
 		const { receipt } = await mockReceipt({ generateReceiptItems: emptyItems });
 		const pause = api.createPause();
 		const receiptItemId = faker.string.uuid();
-		const createdAt = Temporal.Now.zonedDateTimeISO().subtract({ days: 2 });
+		const createdAt = fixedTime.subtract({ days: 2 });
 		const name = faker.commerce.productName();
 		const price = faker.number.float({ min: 1, max: 100, multipleOf: 0.01 });
 		const quantity = faker.number.int({ min: 2, max: 10 });

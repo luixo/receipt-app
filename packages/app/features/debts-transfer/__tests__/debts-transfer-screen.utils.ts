@@ -2,6 +2,7 @@ import type { Locator } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 
 import type { PeerId } from "~db/ids";
+import { fixedTime } from "~tests/frontend/consts";
 
 import { test as originalTest } from "./utils";
 
@@ -30,7 +31,7 @@ export const test = originalTest.extend<{
 				added += 1;
 				return {
 					id: `transfer-debt-${added}`,
-					updatedAt: Temporal.Now.zonedDateTimeISO(),
+					updatedAt: fixedTime,
 					reverseAccepted: false,
 				};
 			});

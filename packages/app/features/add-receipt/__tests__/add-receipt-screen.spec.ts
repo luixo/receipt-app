@@ -9,6 +9,7 @@ import {
 	getItemPriceInput,
 	getItemQuantityInput,
 } from "~app/features/receipt-components/__tests__/receipt-item.utils";
+import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
@@ -39,10 +40,9 @@ test("On load", async ({
 	await expect(page).toHaveTitle("RA - Add receipt");
 	await expect(addButton).toBeDisabled();
 	const dateField = dateInput("Issued on");
-	// The browser is a day behind the mocked UTC date.
 	await expectDate(
 		dateField,
-		Temporal.Now.plainDateISO().subtract({ days: 1 }),
+		fixedTime.withTimeZone(localSettings.timezone).toPlainDate(),
 	);
 	await expectCurrency(currencyInput, topCurrency.currencyCode);
 });
@@ -113,7 +113,7 @@ test("'receipts.add' mutation", async ({
 
 	const receiptName = faker.lorem.words();
 	const receiptId = faker.string.uuid();
-	const receiptDate = Temporal.Now.plainDateISO().add({ months: 1 });
+	const receiptDate = fixedTime.toPlainDate().add({ months: 1 });
 	const receiptCurrencyCode = generateCurrencyCode(faker);
 
 	const dateField = dateInput("Issued on");
@@ -137,7 +137,7 @@ test("'receipts.add' mutation", async ({
 		await createPause.promise;
 		return {
 			id: receiptId,
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 			participants: [],
 			items: [],
 			payers: [],
@@ -165,7 +165,7 @@ test("'receipts.add' mutation", async ({
 		name: receiptName,
 		currencyCode: receiptCurrencyCode,
 		issued: receiptDate,
-		createdAt: Temporal.Now.zonedDateTimeISO(),
+		createdAt: fixedTime,
 		participants: [],
 		items: [],
 		payers: [],
@@ -428,10 +428,10 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	const pause = api.createPause();
 	api.mockFirst("receipts.add", async ({ input }) => {
 		await pause.promise;
-		const createdAt = Temporal.Now.zonedDateTimeISO();
+		const createdAt = fixedTime;
 		return {
 			id: receiptId,
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt,
 			items: (input.items ?? []).map((item) => ({
 				id: faker.string.uuid(),
 				createdAt,
@@ -453,8 +453,8 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 		debts: { direction: "outcoming", debts: [] },
 		name: "-",
 		currencyCode: "USD",
-		issued: Temporal.Now.plainDateISO(),
-		createdAt: Temporal.Now.zonedDateTimeISO(),
+		issued: fixedTime.toPlainDate(),
+		createdAt: fixedTime,
 		participants: [],
 		items: [],
 		payers: [],
@@ -466,7 +466,7 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(receiptName);
 	const dateField = dateInput("Issued on");
-	await fillDate(dateField, Temporal.Now.plainDateISO().add({ months: 1 }));
+	await fillDate(dateField, fixedTime.toPlainDate().add({ months: 1 }));
 	await fillCurrency(currencyInput, generateCurrencyCode(faker));
 	await addItemButton.click();
 	for (const item of items) {

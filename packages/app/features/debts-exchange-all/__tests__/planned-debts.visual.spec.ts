@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { onlyOn } from "~tests/frontend/tags";
 
@@ -126,7 +127,7 @@ test.describe("Mutation", onlyOn.biggest, () => {
 			await createPause.promise;
 			return {
 				id: "test-debt-id",
-				updatedAt: Temporal.Now.zonedDateTimeISO(),
+				updatedAt: fixedTime,
 				reverseAccepted: false,
 			};
 		});

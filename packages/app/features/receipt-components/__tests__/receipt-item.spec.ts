@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
 import { formatCurrency } from "~app/utils/currency";
-import { localSettings } from "~tests/frontend/consts";
+import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 
 import {
@@ -42,7 +42,7 @@ test.describe("Editable item", () => {
 		const pause = api.createPause();
 		api.mockFirst("receiptItemConsumers.add", async () => {
 			await pause.promise;
-			return { createdAt: Temporal.Now.zonedDateTimeISO() };
+			return { createdAt: fixedTime };
 		});
 		const { receipt, item, peers } = await mockItem({ consumers: 1 });
 		await openReceipt(receipt);
@@ -128,7 +128,7 @@ test.describe("Guest item", () => {
 		api.mockFirst("receiptItems.update", undefined);
 		api.mockFirst("receiptItems.add", {
 			id: faker.string.uuid(),
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 		});
 		await openReceipt(receipt);
 		await expect(dateInput()).toBeDisabled();

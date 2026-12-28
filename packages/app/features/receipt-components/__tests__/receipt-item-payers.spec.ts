@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import {
@@ -143,7 +144,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 	}) => {
 		api.mockFirst("receiptItemPayers.remove", undefined);
 		api.mockFirst("receiptItemPayers.add", {
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 		});
 		const { receipt, item, peers } = await mockItem({ payers: 1 });
 		const [removed, replacement] = peers;
@@ -226,7 +227,7 @@ test.describe(`"receiptItemPayers.add" mutation`, () => {
 		page,
 	}) => {
 		api.mockFirst("receiptItemPayers.add", () => ({
-			createdAt: Temporal.Now.zonedDateTimeISO(),
+			createdAt: fixedTime,
 		}));
 		const { receipt, item, peers } = await mockItem({ payers: 0 });
 		const [payer] = peers;

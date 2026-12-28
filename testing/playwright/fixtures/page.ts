@@ -2,6 +2,7 @@ import type { Page as OriginalPage, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 import type { NavigationOptions, RouteTo } from "~app/utils/navigation";
+import { fixedTime } from "~tests/frontend/consts";
 import type { ExtractFixture } from "~tests/frontend/types";
 import { apiCookieNames } from "~utils/mocks";
 import { buildUrl } from "~utils/server/url";
@@ -41,42 +42,6 @@ export const setProxyHeaders = async (
 	]);
 };
 
-const fakeBrowserDate = async (page: OriginalPage) => {
-	// One of the places this is allowed
-	// oxlint-disable-next-line eslint-js/no-restricted-syntax
-	const localMockedTimestamp = Date.now();
-	await page.addInitScript<[number]>(
-		([mockedTimestamp]) => {
-			Date.now = () => mockedTimestamp;
-			// That's basically a copy of `testing/utils/src/temporal-freeze.ts`
-			const instant = () =>
-				Temporal.Instant.fromEpochMilliseconds(mockedTimestamp);
-			const zonedDateTime = () =>
-				instant().toZonedDateTimeISO(Temporal.Now.timeZoneId());
-			Temporal.Now.instant = instant;
-			Temporal.Now.zonedDateTimeISO = zonedDateTime;
-			Temporal.Now.plainDateTimeISO = () => zonedDateTime().toPlainDateTime();
-			Temporal.Now.plainDateISO = () => zonedDateTime().toPlainDate();
-			Temporal.Now.plainTimeISO = () => zonedDateTime().toPlainTime();
-			// oxlint-disable-next-line no-implicit-globals no-global-assign
-			Date = class extends Date {
-				// Browser may crumble with an extra member accessibility parameter
-				// oxlint-disable-next-line typescript/explicit-member-accessibility
-				constructor(...args: Parameters<DateConstructor>) {
-					// see https://github.com/microsoft/TypeScript/issues/32164
-					// oxlint-disable-next-line typescript/no-unnecessary-condition
-					if (args.length === 0) {
-						super(mockedTimestamp);
-					} else {
-						super(...args);
-					}
-				}
-			} as DateConstructor;
-		},
-		[localMockedTimestamp],
-	);
-};
-
 declare global {
 	// external interface extension
 	// oxlint-disable-next-line typescript/consistent-type-definitions
@@ -111,7 +76,7 @@ export const pageFixtures = test.extend<{
 		await page.setExtraHTTPHeaders({ "x-test-id": testInfo.testId });
 		routedPage.navigate = async (target, options) => {
 			if (freezeBrowserTime) {
-				await fakeBrowserDate(page);
+				await page.clock.setFixedTime(fixedTime.epochMilliseconds);
 			}
 			await setProxyHeaders(page, api, baseURL);
 			// We wait for page stream to end while simultaneously hang requests in "loading" state

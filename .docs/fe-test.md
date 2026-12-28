@@ -110,7 +110,8 @@ If a theme probe times out, the error samples the last captured screenshot at `[
 ## Faker and time
 
 - The `faker` fixture is seeded deterministically from the test title — tests produce the same random data on every run.
-- Time is frozen server-side to `2020-01-01`. Browser `Date` / `Temporal.Now` are also overridden to the time of page navigation.
+- `page.navigate` freezes browser `Date` and `Temporal.Now` at `2020-01-01T00:00Z` with `page.clock.setFixedTime`. Use `test.use({ freezeBrowserTime: false })` when real browser time is needed.
+- The worker clock runs normally. Use `fixedTime` from `~tests/frontend/consts` for mock timestamps and date assertions. Faker uses the same reference time.
 
 ## Timezone and locale
 
