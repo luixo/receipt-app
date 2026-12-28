@@ -33,11 +33,21 @@ type Props = {
 	outcomingDebtId?: DebtId;
 };
 
+const useParticipantSyncState = (receipt: Receipt, debtId?: DebtId) => {
+	const { receiptDisabled } = useReceiptContext();
+	const sync = useReceiptDebtSyncState(receipt, debtId);
+	return {
+		...sync,
+		isDisabled: receiptDisabled,
+	};
+};
+
 const ReceiptParticipantNoDebtAction: React.FC<
 	Omit<Props, "outcomingDebtId">
 > = ({ receipt, participant }) => {
 	const { t } = useTranslation(["receipts", "debts"]);
 	const trpc = useTRPC();
+	const { isDisabled } = useParticipantSyncState(receipt);
 	const addMutation = useMutation(
 		trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
 	);
@@ -46,7 +56,7 @@ const ReceiptParticipantNoDebtAction: React.FC<
 		<Button
 			title={t("participants.actions.sendButton")}
 			isPending={addMutation.isPending}
-			isDisabled={addMutation.isPending}
+			isDisabled={isDisabled || addMutation.isPending}
 			isIconOnly
 			onPress={() =>
 				addMutation.mutate(getNewReceiptDebt(receipt, participant))
@@ -68,8 +78,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 		const { data: participantDebt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: outcomingDebtId }),
 		);
-		const { receiptDisabled } = useReceiptContext();
-		const { isPending, hasPendingEdits } = useReceiptDebtSyncState(
+		const { isPending, isDisabled, hasPendingEdits } = useParticipantSyncState(
 			receipt,
 			outcomingDebtId,
 		);
@@ -98,7 +107,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 					title={t("participants.actions.removeButton")}
 					isPending={isPending}
 					isDisabled={
-						receiptDisabled ||
+						isDisabled ||
 						isPending ||
 						hasPendingEdits ||
 						participantDebt.receiptId !== receipt.id ||
@@ -125,7 +134,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 					<Button
 						title={t("participants.actions.updateButton")}
 						isPending={isPending}
-						isDisabled={isPending}
+						isDisabled={isDisabled || isPending}
 						isIconOnly
 						onPress={() =>
 							updateMutation.mutate({
