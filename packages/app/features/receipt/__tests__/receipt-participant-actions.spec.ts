@@ -1,8 +1,11 @@
+import { mergeTests } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
-import { test } from "~app/features/receipt-components/__tests__/utils";
-import { fixedTime } from "~tests/frontend/consts";
+import { test as currencyTest } from "~app/components/app/__tests__/currencies-picker.utils";
+import { test as participantTest } from "~app/features/receipt-components/__tests__/utils";
+import { getCurrencySymbol } from "~app/utils/currency";
+import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import {
 	defaultGenerateDebtsFromReceipt,
@@ -14,47 +17,81 @@ import {
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import { defaultGenerateReceipt } from "~tests/frontend/generators/receipts";
 
-test("Bulk and individual sends wait for an item price edit to settle", async ({
-	api,
-	page,
-	mockReceipt,
-	openReceipt,
-	openParticipantsPicker,
-	participantRow,
-	awaitCacheKey,
-}) => {
-	const { receipt, peers } = await mockReceipt({
-		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
-		generateDebts: () => [],
+const test = mergeTests(participantTest, currencyTest);
+
+for (const field of ["currency", "date", "name", "item price"] as const) {
+	const mutation =
+		field === "item price" ? "receiptItems.update" : "receipts.update";
+
+	test(`Bulk and individual sends wait for a receipt ${field} edit to settle`, async ({
+		api,
+		page,
+		mockReceipt,
+		openReceipt,
+		openParticipantsPicker,
+		participantRow,
+		awaitCacheKey,
+		currencyButton,
+		dateInput,
+		fillDate,
+	}) => {
+		const { receipt, peers } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+			generateDebts: () => [],
+			generateReceipt: (opts) => ({
+				...defaultGenerateReceipt(opts),
+				currencyCode: "USD",
+			}),
+		});
+		const [peer] = peers;
+		assert.ok(peer);
+		const edit = api.createPause();
+		api.mockFirst(mutation, async () => {
+			await edit.promise;
+			throw new TRPCError({ code: "FORBIDDEN", message: "Edit rejected" });
+		});
+		await openReceipt(receipt);
+		const bulk = page.getByRole("button", { name: "Propagate debts" });
+		await expect(bulk).toBeEnabled();
+		const change = {
+			currency: async () => {
+				const symbol = getCurrencySymbol(localSettings.locale, "USD");
+				await page.getByText(symbol, { exact: true }).first().click();
+				await currencyButton("EUR").click();
+			},
+			date: () => fillDate(dateInput(), receipt.issued.subtract({ days: 5 })),
+			"item price": async () => {
+				const price = page
+					.getByRole("textbox", { name: "Receipt item price" })
+					.first();
+				await price.fill("2000");
+				await price.press("Tab");
+			},
+			name: async () => {
+				await page
+					.getByRole("button", { name: "Edit receipt name" })
+					.press("Enter");
+				await page
+					.getByRole("textbox", { name: "Receipt name" })
+					.fill("Dinner");
+				await page.getByRole("button", { name: "Save receipt name" }).click();
+			},
+		};
+		await change[field]();
+		await awaitCacheKey(mutation, { pending: 1 });
+		await expect(bulk).toBeDisabled();
+		await openParticipantsPicker();
+		const row = participantRow(peer.name);
+		await row.getByTestId("user-avatar").click();
+		const send = row.getByRole("button", { name: "Send debt to a peer" });
+		await expect(send).toBeDisabled();
+		edit.resolve();
+		await awaitCacheKey(mutation, { error: 1 });
+		await expect(send).toBeEnabled();
+		await page.keyboard.press("Escape");
+		await expect(bulk).toBeEnabled();
 	});
-	const [peer] = peers;
-	assert.ok(peer);
-	const edit = api.createPause();
-	api.mockFirst("receiptItems.update", async () => {
-		await edit.promise;
-		throw new TRPCError({ code: "FORBIDDEN", message: "Price not saved" });
-	});
-	await openReceipt(receipt);
-	const bulk = page.getByRole("button", { name: "Propagate debts" });
-	await expect(bulk).toBeEnabled();
-	const price = page
-		.getByRole("textbox", { name: "Receipt item price" })
-		.first();
-	await price.fill("2000");
-	await price.press("Tab");
-	await awaitCacheKey("receiptItems.update", { pending: 1 });
-	await expect(bulk).toBeDisabled();
-	await openParticipantsPicker();
-	const row = participantRow(peer.name);
-	await row.getByTestId("user-avatar").click();
-	const send = row.getByRole("button", { name: "Send debt to a peer" });
-	await expect(send).toBeDisabled();
-	edit.resolve();
-	await awaitCacheKey("receiptItems.update", { error: 1 });
-	await expect(send).toBeEnabled();
-	await page.keyboard.press("Escape");
-	await expect(bulk).toBeEnabled();
-});
+}
 
 test("Only bulk sync removes a zero-balance debt without a counterparty copy", async ({
 	api,

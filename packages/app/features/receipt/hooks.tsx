@@ -51,11 +51,18 @@ export const useReceiptDebtSyncState = (receipt: Receipt, debtId?: DebtId) => {
 				? debtIds.includes(input.id)
 				: !debtId && input.receiptId === receipt.id),
 	);
-	// Optimistic item edits can still roll back before the server accepts them.
+	// New debts also copy the receipt's name, date and currency.
+	const pendingReceipt = useTrpcMutationState<"receipts.update">(
+		trpc.receipts.update.mutationKey(),
+		({ id }, { state }) => id === receipt.id && state.status === "pending",
+	);
 	const edits = useIsMutating({
 		predicate: ({ meta }) => meta?.balanceEditReceiptId === receipt.id,
 	});
-	return { isPending: Boolean(pendingDebt), hasPendingEdits: edits !== 0 };
+	return {
+		isPending: Boolean(pendingDebt),
+		hasPendingEdits: Boolean(pendingReceipt) || edits !== 0,
+	};
 };
 
 const useBalanceEditOptions = <Path extends TRPCMutationKey>(
