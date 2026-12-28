@@ -47,7 +47,7 @@ const ReceiptParticipantNoDebtAction: React.FC<
 > = ({ receipt, participant }) => {
 	const { t } = useTranslation(["receipts", "debts"]);
 	const trpc = useTRPC();
-	const { isDisabled } = useParticipantSyncState(receipt);
+	const { isDisabled, isPending } = useParticipantSyncState(receipt);
 	const addMutation = useMutation(
 		trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
 	);
@@ -56,7 +56,7 @@ const ReceiptParticipantNoDebtAction: React.FC<
 		<Button
 			title={t("participants.actions.sendButton")}
 			isPending={addMutation.isPending}
-			isDisabled={isDisabled || addMutation.isPending}
+			isDisabled={isDisabled || isPending}
 			isIconOnly
 			onPress={() =>
 				addMutation.mutate(getNewReceiptDebt(receipt, participant))
