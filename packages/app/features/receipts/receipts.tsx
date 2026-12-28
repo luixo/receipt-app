@@ -179,6 +179,7 @@ export const Receipts = suspendedFallback(
 					offset={pagination.pageIndex * pagination.pageSize}
 					onPageChange={(page) => table.setPageIndex(page - 1)}
 					selection={{
+						isDisabled: isPending,
 						items: ownedIds,
 						selectedItems: selectedIds,
 						setSelectedItems: () => table.toggleAllPageRowsSelected(),
@@ -187,7 +188,7 @@ export const Receipts = suspendedFallback(
 					endContent={
 						<RemoveReceiptsButton
 							ownedIds={ownedIds}
-							selectedIds={selectedIds}
+							selectedIds={isPending ? [] : selectedIds}
 							onRemoved={(id) =>
 								table.setRowSelection((prev) => omit(prev, [id]))
 							}

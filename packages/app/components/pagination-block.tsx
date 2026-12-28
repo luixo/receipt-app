@@ -17,6 +17,7 @@ type ShapeProps<T> = {
 	onPageChange?: (selected: number) => void;
 	isDisabled?: boolean;
 	selection?: {
+		isDisabled?: boolean;
 		items: T[];
 		selectedItems: T[];
 		setSelectedItems: React.Dispatch<React.SetStateAction<T[]>>;
@@ -28,6 +29,7 @@ type ShapeProps<T> = {
 // Generic component has to be a function
 // oxlint-disable-next-line func-style react/function-component-definition
 function SelectionCheckbox<T>({
+	isDisabled,
 	items,
 	selectedItems,
 	setSelectedItems,
@@ -36,6 +38,7 @@ function SelectionCheckbox<T>({
 	return (
 		<View className="flex items-center justify-center p-inset-xs">
 			<Checkbox
+				isDisabled={isDisabled}
 				isSelected={selectedItems.length !== 0}
 				isIndeterminate={selectedItems.length !== 0 && !allSelected}
 				onValueChange={() =>

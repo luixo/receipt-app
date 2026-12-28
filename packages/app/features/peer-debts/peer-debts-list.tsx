@@ -357,13 +357,14 @@ export const PeerDebtsList = suspendedFallback<{
 					offset={offsetState[0]}
 					onPageChange={onPageChange}
 					selection={{
+						isDisabled: isPending,
 						items: data.items,
 						selectedItems: pageSelection,
 						setSelectedItems: setSelectedDebtIds,
 					}}
 					endContent={
 						<RemoveDebtsButton
-							selectedDebtIds={pageSelection}
+							selectedDebtIds={isPending ? [] : pageSelection}
 							setSelectedDebtIds={setSelectedDebtIds}
 							debtIds={data.items}
 						/>

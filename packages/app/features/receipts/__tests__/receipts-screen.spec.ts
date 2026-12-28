@@ -626,6 +626,8 @@ test.describe("Pagination", () => {
 		api,
 		mockPagedReceipts,
 		openReceiptsScreen,
+		receiptCheckbox,
+		removeReceiptsButton,
 		paginationBlock,
 		loader,
 		awaitCacheKey,
@@ -641,6 +643,8 @@ test.describe("Pagination", () => {
 
 		await openReceiptsScreen({ awaitReceipts: DEFAULT_LIMIT });
 		await expect(paginationBlock).toBeVisible();
+		await receiptCheckbox.first().check();
+		await expect(removeReceiptsButton).toBeEnabled();
 
 		const pause = api.createPause();
 		api.mockFirst("receipts.getPaged", async ({ next }) => {
@@ -658,12 +662,16 @@ test.describe("Pagination", () => {
 					pending: 1,
 				});
 				await expect(loader).toBeVisible();
+				await expect(removeReceiptsButton).toBeDisabled();
+				await expect(paginationBlock.getByRole("checkbox")).toBeDisabled();
 				pause.resolve();
 				await awaitCacheKey("receipts.getPaged", {
 					input: secondPageInput,
 					success: 1,
 				});
 				await expect(loader).toBeHidden();
+				await expect(paginationBlock.getByRole("checkbox")).toBeEnabled();
+				await expect(removeReceiptsButton).toBeDisabled();
 			},
 			{ name: "page-2", blacklistKeys: ["peers.get", "peers.getForeign"] },
 		);

@@ -314,6 +314,7 @@ test("Bulk removal restores only the failed debt and its balance", async ({
 test("Pagination loads the next page", async ({
 	page,
 	api,
+	loader,
 	faker,
 	mockBase,
 	paginationBlock,
@@ -346,11 +347,21 @@ test("Pagination loads the next page", async ({
 	const selectAll = paginationBlock.getByTestId("checkbox");
 	await selectAll.click();
 	await expect(debtCheckbox.first()).toBeChecked();
+	await expect(removeDebtsButton).toBeEnabled();
+	const pause = api.createPause();
+	api.mockFirst("debts.getByPeerPaged", async ({ next }) => {
+		await pause.promise;
+		return next();
+	});
 	await snapshotQueries(
 		async () => {
 			await paginationBlock
 				.getByRole("button", { name: "2", exact: true })
 				.click();
+			await expect(loader).toBeVisible();
+			await expect(removeDebtsButton).toBeDisabled();
+			await expect(paginationBlock.getByRole("checkbox")).toBeDisabled();
+			pause.resolve();
 			await awaitCacheKey("debts.getByPeerPaged", {
 				input: {
 					cursor: 10,
@@ -363,5 +374,6 @@ test("Pagination loads the next page", async ({
 		{ name: "pagination", skipCache: true, skipQueries: true },
 	);
 	await expect(selectAll).not.toBeChecked();
+	await expect(paginationBlock.getByRole("checkbox")).toBeEnabled();
 	await expect(removeDebtsButton).toBeDisabled();
 });
