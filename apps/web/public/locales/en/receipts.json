@@ -54,6 +54,7 @@
 		"syncButton": {
 			"update": "Update debts",
 			"propagate": "Propagate debts",
+			"invalidAmount": "Cannot sync: a debt amount is outside the allowed range",
 			"synced": "Synced",
 			"emptyItemsWarning": "There are {{count}} empty items, cannot lock"
 		},

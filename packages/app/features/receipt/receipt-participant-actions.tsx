@@ -15,6 +15,7 @@ import {
 	getReceiptDebt,
 } from "~app/utils/debts";
 import { useTRPC } from "~app/utils/trpc";
+import { debtAmountSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { View } from "~components/view";
@@ -24,6 +25,7 @@ import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
 
 import { useReceiptDebtSyncState } from "./hooks";
+import { InvalidDebtAmountButton } from "./receipt-sync-button";
 
 type Props = {
 	receipt: Receipt;
@@ -145,21 +147,25 @@ export const ReceiptParticipantActions: React.FC<Props> = ({
 	receipt,
 	participant,
 	outcomingDebtId,
-}) => (
-	<>
-		{outcomingDebtId ? (
-			<ReceiptParticipantDebtActions
-				receipt={receipt}
-				participant={participant}
-				outcomingDebtId={outcomingDebtId}
-			/>
-		) : participant.balance === 0 ? (
-			<Icon name="zero" className="size-icon-xl" />
-		) : (
-			<ReceiptParticipantNoDebtAction
-				receipt={receipt}
-				participant={participant}
-			/>
-		)}
-	</>
-);
+}) => {
+	if (
+		participant.balance !== 0 &&
+		!debtAmountSchema.safeParse(participant.balance).success
+	) {
+		return <InvalidDebtAmountButton />;
+	}
+	return outcomingDebtId ? (
+		<ReceiptParticipantDebtActions
+			receipt={receipt}
+			participant={participant}
+			outcomingDebtId={outcomingDebtId}
+		/>
+	) : participant.balance === 0 ? (
+		<Icon name="zero" className="size-icon-xl" />
+	) : (
+		<ReceiptParticipantNoDebtAction
+			receipt={receipt}
+			participant={participant}
+		/>
+	);
+};

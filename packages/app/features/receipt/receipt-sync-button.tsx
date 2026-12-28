@@ -12,6 +12,7 @@ import {
 	getReceiptDebtChanges,
 } from "~app/utils/debts";
 import { useTRPC } from "~app/utils/trpc";
+import { debtAmountSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { Tooltip } from "~components/tooltip";
@@ -20,6 +21,18 @@ import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
 
 import { useReceiptDebtSyncState } from "./hooks";
+
+export const InvalidDebtAmountButton = () => {
+	const { t } = useTranslation("receipts");
+	const message = t("receipt.syncButton.invalidAmount");
+	return (
+		<Tooltip content={message} placement="bottom end">
+			<Button title={message} variant="danger-soft" isDisabled isIconOnly>
+				<Icon name="unsync" className="size-icon" />
+			</Button>
+		</Tooltip>
+	);
+};
 
 type Props = {
 	receipt: Receipt;
@@ -71,6 +84,15 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 				}),
 			),
 		);
+
+		// Check the whole batch before even the first removal.
+		if (
+			[...toAdd, ...toUpdate].some(
+				({ balance }) => !debtAmountSchema.safeParse(balance).success,
+			)
+		) {
+			return <InvalidDebtAmountButton />;
+		}
 
 		const syncDebts = async () => {
 			const removals = await Promise.allSettled(

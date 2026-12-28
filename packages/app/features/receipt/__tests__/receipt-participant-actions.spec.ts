@@ -107,6 +107,59 @@ test("Owner sends a missing debt to a peer with receipt metadata", async ({
 	});
 });
 
+for (const operation of ["add", "update"]) {
+	test(`An oversized ${operation} blocks the entire sync and the affected participant`, async ({
+		api,
+		page,
+		mockReceipt,
+		openReceipt,
+		openParticipantsPicker,
+		participantRow,
+	}) => {
+		const { receipt, peers } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 2 }),
+			generateDebts:
+				operation === "add" ? () => [] : defaultGenerateDebtsFromReceipt,
+			generateReceipt: (opts) => ({
+				...defaultGenerateReceipt(opts),
+				items: opts.receiptItemsWithConsumers
+					.slice(0, 2)
+					.map((item, index) => ({
+						...item,
+						price: index === 0 ? 10 : 1_000_000,
+						quantity: index === 0 ? 1 : 1_000_000_000,
+						consumers: item.consumers.slice(index, index + 1),
+					})),
+			}),
+		});
+		const [small, large] = peers;
+		assert.ok(small && large);
+		await openReceipt(receipt);
+		const warning = "Cannot sync: a debt amount is outside the allowed range";
+		await expect(page.getByRole("button", { name: warning })).toBeDisabled();
+		await openParticipantsPicker();
+		const row = participantRow(large.name);
+		await row.getByTestId("user-avatar").click();
+		await expect(row.getByRole("button", { name: warning })).toBeDisabled();
+		const validRow = participantRow(small.name);
+		await validRow.getByTestId("user-avatar").click();
+		await expect(
+			validRow.getByRole("button", {
+				name:
+					operation === "add"
+						? "Send debt to a peer"
+						: "Update debt for a peer",
+			}),
+		).toBeEnabled();
+		const actions = await api.getActions();
+		expect(
+			actions.filter(([, key]) =>
+				["debts.add", "debts.update", "debts.remove"].includes(key),
+			),
+		).toEqual([]);
+	});
+}
+
 test("Owner updates a mismatched outgoing debt; reverse mismatch alone does not offer update", async ({
 	api,
 	mockReceipt,
