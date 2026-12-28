@@ -26,6 +26,7 @@ type Payment = {
 };
 
 type PaidItem = {
+	selfName: string;
 	receipt: Receipt;
 	item: ReceiptItem;
 	peer: Pick<Peer, "id" | "name">;
@@ -64,7 +65,7 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 				ownerPart,
 				generateDebts,
 			}) => {
-				const { receipt, peers, receiptDebts } = await mockReceipt({
+				const { receipt, peers, receiptDebts, selfName } = await mockReceipt({
 					generateDebts,
 					generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
 					generateReceiptBase: (opts) => ({
@@ -105,7 +106,7 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 				const [item] = receipt.items;
 				const [debt] = receiptDebts;
 				assert.ok(peer && item && debt);
-				return { receipt, item, peer, debt };
+				return { receipt, item, peer, debt, selfName };
 			},
 		),
 	checkBalanceChange: (
@@ -143,7 +144,7 @@ export const test = mergeTests(itemTest, participantTest).extend<Fixtures>({
 			await openReceipt(receipt);
 			await awaitCacheKey("debts.get", { input: { id: debt.id } });
 			await snapshotQueries(() => edit(data));
-			await expect(itemPayers).toContainText(paid ? peer.name : /@/);
+			await expect(itemPayers).toHaveText(paid ? peer.name : data.selfName);
 			await openParticipantsPicker();
 			const row = participantRow(peer.name);
 			const warning = row.getByTestId("participant-debt-warning");

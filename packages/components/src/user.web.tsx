@@ -25,9 +25,17 @@ export const User: React.FC<Props> = ({
 			data-testid={testID}
 			className={cn("relative flex items-center gap-xs", className)}
 		>
-			<Avatar {...avatarProps} aria-hidden={!avatarProps?.onPress} />
+			<Avatar
+				{...avatarProps}
+				size={avatarProps?.size ?? "lg"}
+				aria-hidden={!avatarProps?.onPress}
+			/>
 			<span className="flex min-w-0 flex-col wrap-anywhere">
-				<UserDetails name={name} description={description} />
+				<UserDetails
+					name={name}
+					description={description}
+					avatarProps={avatarProps}
+				/>
 			</span>
 		</Component>
 	);

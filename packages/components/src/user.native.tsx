@@ -22,7 +22,11 @@ export const User: React.FC<Props> = ({
 	>
 		<Avatar {...avatarProps} />
 		<View className="shrink">
-			<UserDetails name={name} description={description} />
+			<UserDetails
+				name={name}
+				description={description}
+				avatarProps={avatarProps}
+			/>
 		</View>
 	</View>
 );

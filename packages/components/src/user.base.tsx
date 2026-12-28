@@ -12,18 +12,20 @@ export type Props = {
 	onPress?: () => void;
 };
 
-export const UserDetails: React.FC<Pick<Props, "name" | "description">> = ({
-	name,
-	description,
-}) => (
-	<>
-		{typeof name === "string" ? <Text variant="body-sm">{name}</Text> : name}
-		{typeof description === "string" && description ? (
-			<Text variant="body-xs" className="text-muted">
-				{description}
-			</Text>
-		) : (
-			description
-		)}
-	</>
-);
+export const UserDetails: React.FC<
+	Pick<Props, "name" | "description" | "avatarProps">
+> = ({ name, description: rawDescription, avatarProps }) => {
+	const description = avatarProps?.size === "sm" ? undefined : rawDescription;
+	return (
+		<>
+			{typeof name === "string" ? <Text variant="body-sm">{name}</Text> : name}
+			{typeof description === "string" && description ? (
+				<Text variant="body-xs" className="text-muted">
+					{description}
+				</Text>
+			) : (
+				description
+			)}
+		</>
+	);
+};

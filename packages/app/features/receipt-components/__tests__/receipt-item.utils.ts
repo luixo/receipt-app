@@ -21,6 +21,7 @@ type SetupOptions = {
 };
 
 type MockResult = {
+	selfName: string;
 	receipt: Receipt;
 	item: ReceiptItem;
 	participants: ReceiptParticipant[];
@@ -160,6 +161,7 @@ export const test = base.extend<Fixtures>({
 				);
 			}
 			return {
+				selfName: result.selfName,
 				receipt: result.receipt,
 				item,
 				participants: result.participants,

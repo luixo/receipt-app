@@ -62,12 +62,10 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		awaitCacheKey,
 	}) => {
 		api.mockFirst("receiptItemPayers.remove", undefined);
-		const { receipt, item } = await mockItem({ payers: 2 });
+		const { receipt, item, selfName } = await mockItem({ payers: 2 });
 		await openReceipt(receipt);
 		await itemPayers.click();
 		const owner = page.getByRole("option", { name: /@/ });
-		const ownerName = await owner.textContent();
-		assert.ok(ownerName);
 		await owner.click();
 		for (const { peerId } of item.payers) {
 			await awaitCacheKey("receiptItemPayers.remove", {
@@ -75,7 +73,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 				success: 1,
 			});
 		}
-		await expect(itemPayers).toContainText(ownerName);
+		await expect(itemPayers).toHaveText(selfName);
 	});
 
 	test("Replacing the payer removes the previous payment", async ({
@@ -130,7 +128,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 			await pause.promise;
 			throw new TRPCError({ code: "FORBIDDEN", message: mockErrorMessage });
 		});
-		const { receipt, item, peers } = await mockItem({ payers: 1 });
+		const { receipt, item, peers, selfName } = await mockItem({ payers: 1 });
 		const [payer] = peers;
 		assert.ok(payer);
 		const input = { itemId: item.id, peerId: payer.id };
@@ -138,15 +136,13 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 		await expect(itemPayers).toContainText(payer.name);
 		await itemPayers.click();
 		const owner = page.getByRole("option", { name: /@/ });
-		const ownerName = await owner.textContent();
-		assert.ok(ownerName);
 		await snapshotQueries(
 			async () => {
 				await owner.click();
 				await awaitCacheKey("receiptItemPayers.remove", { input, pending: 1 });
 				await requestReceived.promise;
 				await expect(itemPayers).toBeDisabled();
-				await expect(itemPayers).toContainText(ownerName);
+				await expect(itemPayers).toHaveText(selfName);
 			},
 			{ name: "pending" },
 		);
