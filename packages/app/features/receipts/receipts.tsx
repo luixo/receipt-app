@@ -2,6 +2,7 @@ import React from "react";
 
 import { useMutation } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
+import { omit } from "remeda";
 
 import { EmptyCard } from "~app/components/empty-card";
 import {
@@ -107,14 +108,13 @@ export const Receipts = suspendedFallback(
 		const { t } = useTranslation("receipts");
 		const { table, isPending, isFiltering, ownedIds, filters } =
 			useReceiptsTable();
-		const { pagination } = table.state;
+		const { pagination, rowSelection } = table.state;
 		const count = table.getRowCount();
 		const [search, setSearch] = useDebouncedSearch(
 			filters.query ?? "",
 			table.setGlobalFilter,
 			SEARCH_UPDATE_DEBOUNCE,
 		);
-		const [selection, setSelection] = React.useState<ReceiptId[]>([]);
 
 		if (
 			!isFiltering &&
@@ -150,7 +150,7 @@ export const Receipts = suspendedFallback(
 			);
 		}
 
-		const selectedIds = ownedIds.filter((id) => selection.includes(id));
+		const selectedIds = ownedIds.filter((id) => rowSelection[id]);
 		const column = table.getColumn("receipt");
 		const header = (
 			<table.Subscribe
@@ -181,7 +181,7 @@ export const Receipts = suspendedFallback(
 					selection={{
 						items: ownedIds,
 						selectedItems: selectedIds,
-						setSelectedItems: setSelection,
+						setSelectedItems: () => table.toggleAllPageRowsSelected(),
 					}}
 					search={{ value: search, onValueChange: setSearch }}
 					endContent={
@@ -189,7 +189,7 @@ export const Receipts = suspendedFallback(
 							ownedIds={ownedIds}
 							selectedIds={selectedIds}
 							onRemoved={(id) =>
-								setSelection((ids) => ids.filter((item) => item !== id))
+								table.setRowSelection((prev) => omit(prev, [id]))
 							}
 						/>
 					}
@@ -199,18 +199,12 @@ export const Receipts = suspendedFallback(
 				) : (
 					<SuspendedOverlay isPending={isPending}>
 						<ReceiptsWrapper header={header}>
-							{table.getRowModel().rows.map(({ original: entry }) => (
+							{table.getRowModel().rows.map((row) => (
 								<ReceiptPreview
-									key={entry.id}
-									entry={entry}
-									isSelected={selection.includes(entry.id)}
-									onValueChange={(selected) =>
-										setSelection((ids) =>
-											selected
-												? [...ids, entry.id]
-												: ids.filter((id) => id !== entry.id),
-										)
-									}
+									key={row.id}
+									entry={row.original}
+									isSelected={rowSelection[row.id] ?? false}
+									onValueChange={(selected) => row.toggleSelected(selected)}
 								/>
 							))}
 						</ReceiptsWrapper>

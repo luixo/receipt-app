@@ -7,6 +7,7 @@ import {
 	functionalUpdate,
 	globalFilteringFeature,
 	rowPaginationFeature,
+	rowSelectionFeature,
 	rowSortingFeature,
 	tableFeatures,
 	useTable,
@@ -28,6 +29,7 @@ const features = tableFeatures({
 	globalFilteringFeature,
 	rowSortingFeature,
 	rowPaginationFeature,
+	rowSelectionFeature,
 });
 
 // Only Name / Issued on has table interactions. Sum and sync are display-only.
@@ -76,6 +78,7 @@ export const useReceiptsTable = () => {
 			columns,
 			data: data.items,
 			getRowId: (receipt) => receipt.id,
+			enableRowSelection: (row) => ownedIds.includes(row.original.id),
 			state: {
 				pagination,
 				sorting,
@@ -113,6 +116,7 @@ export const useReceiptsTable = () => {
 		},
 		(state) => ({
 			pagination: state.pagination,
+			rowSelection: state.rowSelection,
 		}),
 	);
 	return { table, isPending, isFiltering, ownedIds, filters };
