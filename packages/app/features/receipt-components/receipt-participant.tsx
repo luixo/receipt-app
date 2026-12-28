@@ -30,6 +30,7 @@ import { getMutationLoading } from "~components/utils";
 import { View } from "~components/view";
 import type { DebtId } from "~db/ids";
 import { round } from "~utils/math";
+import { updateSetStateAction } from "~utils/react";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useCanEdit, useIsOwner } from "./hooks";
@@ -234,22 +235,27 @@ export const ReceiptParticipant: React.FC<Props> = ({
 		form.setFieldValue("value", 1);
 		onSubmitImmediate();
 	}, [form, onSubmitImmediate]);
+	const roundParts = useRoundParts();
 	const onPartUpdate = React.useCallback(
 		(setStateAction: React.SetStateAction<number>) => {
-			form.setFieldValue("value", setStateAction);
-			const value = form.getFieldValue("value");
+			const value = Math.max(
+				0,
+				roundParts(
+					updateSetStateAction(setStateAction, form.getFieldValue("value")),
+				),
+			);
+			form.setFieldValue("value", value);
 			if (value === 0) {
 				onSubmitImmediate();
 			} else {
 				onSubmit();
 			}
 		},
-		[form, onSubmit, onSubmitImmediate],
+		[form, onSubmit, onSubmitImmediate, roundParts],
 	);
 
 	const locale = useLocale();
 	const disabled = participant.debt.items.length === 0;
-	const roundParts = useRoundParts();
 	const totalPayParts = roundParts(
 		payers.reduce((acc, { part }) => acc + part, 0),
 	);

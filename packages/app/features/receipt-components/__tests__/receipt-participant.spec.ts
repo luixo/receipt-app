@@ -374,6 +374,44 @@ test.describe("Owner", () => {
 		});
 	}
 
+	test("Decrementing a fractional payer share stops at zero and removes the payer", async ({
+		api,
+		mockReceipt,
+		openReceipt,
+		openParticipantsPicker,
+		participantRow,
+		participantPayerPart,
+		awaitCacheKey,
+	}) => {
+		const { receipt, selfName, selfPeerId } = await mockReceipt({
+			generateReceiptPayers: (opts) =>
+				defaultGenerateReceiptPayers({ ...opts, addSelf: true }).map(
+					(payer) => ({ ...payer, part: 1.1 }),
+				),
+		});
+		api.mockFirst("receiptItemConsumers.update", undefined);
+		api.mockFirst("receiptItemConsumers.remove", undefined);
+		await openReceipt(receipt);
+		await openParticipantsPicker();
+		const owner = participantRow(selfName);
+		await owner.getByTestId("user-avatar").click();
+		const down = owner.getByTestId("part-buttons-down");
+		await down.click();
+		await expect(participantPayerPart(selfName)).toHaveValue("0.1");
+		await awaitCacheKey("receiptItemConsumers.update", {
+			input: {
+				itemId: receipt.id,
+				peerId: selfPeerId,
+				update: { type: "part", part: 0.1 },
+			},
+		});
+		await down.click();
+		await awaitCacheKey("receiptItemConsumers.remove", {
+			input: { itemId: receipt.id, peerId: selfPeerId },
+		});
+		await expect(owner.getByRole("button", { name: "+ payer" })).toBeVisible();
+	});
+
 	test("Payer part autosaves on blur and zero immediately removes the receipt-level payer", async ({
 		api,
 		mockReceipt,
