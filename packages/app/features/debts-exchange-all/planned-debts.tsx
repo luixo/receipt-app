@@ -31,7 +31,7 @@ import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { round } from "~utils/math";
-import { sample, useRandom } from "~utils/random";
+import { sample, useRng } from "~utils/random";
 
 type SourceDebt = { currencyCode: CurrencyCode; sum: number };
 
@@ -283,14 +283,14 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 	},
 	() => {
 		const { t } = useTranslation("debts");
-		const random = useRandom();
+		const rng = useRng();
 		const locale = useLocale();
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		const target = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
+		const target = CURRENCY_CODES.at(rng(0, CURRENCY_CODES.length - 1))!;
 		const sources = sample(
 			CURRENCY_CODES.filter((code) => code !== target),
 			3,
-			random,
+			rng,
 		);
 		return (
 			<View
@@ -298,8 +298,8 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 				testID="planned-debts-form-skeleton"
 			>
 				{sources.map((source) => {
-					const sum = random(10, 500);
-					const rate = random(1, rateScale * 2) / rateScale;
+					const sum = rng(10, 500);
+					const rate = rng(1, rateScale * 2) / rateScale;
 					const amount = formatCurrency(locale, source, sum);
 					const conversion = `${amount} → ${formatCurrency(locale, target, exchange(sum, rate))}`;
 					return (

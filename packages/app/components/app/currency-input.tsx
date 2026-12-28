@@ -17,12 +17,12 @@ import { SkeletonText } from "~components/skeleton-text";
 import { getMutationLoading } from "~components/utils";
 import type { MutationsProp } from "~components/utils";
 import { CURRENCY_CODES } from "~utils/currency-data";
-import { useRandom } from "~utils/random";
+import { useRng } from "~utils/random";
 
 export const SkeletonCurrencyInput = () => {
-	const random = useRandom();
+	const rng = useRng();
 	// oxlint-disable-next-line typescript/no-non-null-assertion
-	const currencyCode = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
+	const currencyCode = CURRENCY_CODES.at(rng(0, CURRENCY_CODES.length - 1))!;
 	return (
 		<Button variant="ghost" isDisabled isIconOnly>
 			<SkeletonText variant="body-sm" sample={currencyCode} />

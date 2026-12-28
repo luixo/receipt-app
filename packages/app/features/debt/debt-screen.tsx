@@ -46,7 +46,7 @@ import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
-import { useRandom } from "~utils/random";
+import { useRng } from "~utils/random";
 
 import { DebtControlButtons } from "./debt-control-buttons";
 
@@ -204,11 +204,11 @@ const DebtAmountInput = suspendedFallback<{
 	},
 	() => {
 		const { t } = useTranslation("debts");
-		const random = useRandom();
+		const rng = useRng();
 		return (
 			<SkeletonNumberInput
 				aria-label={t("debt.form.amount.label")}
-				sample={String(random(100, 50_000) / 100)}
+				sample={String(rng(100, 50_000) / 100)}
 				endContent={<SkeletonCurrencyInput />}
 				variant="secondary"
 			/>

@@ -6,7 +6,6 @@ import { entries, pullObject, uniqueBy } from "remeda";
 import { z } from "zod";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
-import { useSkeletonCurrencyCodes } from "~app/components/app/debts-group";
 import { PeersSuggest } from "~app/components/app/peers-suggest";
 import { PageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
@@ -37,6 +36,8 @@ import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { sample, useRng } from "~utils/random";
 
 const formSchema = z
 	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0)))
@@ -363,7 +364,8 @@ const DebtsListForm = suspendedFallback<{
 	},
 	() => {
 		const { t } = useTranslation("debts");
-		const currencyCodes = useSkeletonCurrencyCodes();
+		const rng = useRng();
+		const currencyCodes = sample(CURRENCY_CODES, rng(2, 5), rng);
 		const locale = useLocale();
 		return (
 			<View className="flex flex-col gap-md">

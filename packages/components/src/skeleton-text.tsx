@@ -4,7 +4,7 @@ import { SkeletonTextBar } from "~components/skeleton";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
-import { sample, useRandom } from "~utils/random";
+import { sample, useRng } from "~utils/random";
 
 type Props = {
 	className?: string;
@@ -22,9 +22,9 @@ export const SkeletonText: React.FC<Props> = ({
 	variant,
 	sample: examples,
 }) => {
-	const random = useRandom();
+	const rng = useRng();
 	const text =
-		typeof examples === "string" ? examples : sample(examples, 1, random)[0];
+		typeof examples === "string" ? examples : sample(examples, 1, rng)[0];
 	return (
 		<View aria-hidden className={cn("min-w-0 shrink items-start", className)}>
 			<View className="relative max-w-full">

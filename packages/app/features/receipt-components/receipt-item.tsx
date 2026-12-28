@@ -20,7 +20,7 @@ import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { ViewHandle } from "~components/view.base";
-import { useRandom } from "~utils/random";
+import { useRng } from "~utils/random";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useCanEdit, useIsOwner } from "./hooks";
@@ -190,9 +190,9 @@ const consumersSkeletonItems = Array.from({ length: 2 }, (_, index) => index);
 
 export const ReceiptItemSkeleton: React.FC = () => {
 	const { t } = useTranslation("receipts");
-	const random = useRandom();
-	const price = random(12, 500);
-	const part = random(1, 30) / 10;
+	const rng = useRng();
+	const price = rng(12, 500);
+	const part = rng(1, 30) / 10;
 	return (
 		<Card
 			headerClassName="flex flex-col items-start justify-between gap-xs"

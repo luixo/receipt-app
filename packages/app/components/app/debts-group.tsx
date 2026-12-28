@@ -12,7 +12,7 @@ import { cn } from "~components/utils";
 import { View } from "~components/view";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { round } from "~utils/math";
-import { sample, useRandom } from "~utils/random";
+import { sample, useRng } from "~utils/random";
 
 type DebtElement = { currencyCode: CurrencyCode; sum: number };
 
@@ -48,11 +48,6 @@ const SeparatedDebts: React.FC<{ children: React.ReactNode[] }> = ({
 	</>
 );
 
-export const useSkeletonCurrencyCodes = () => {
-	const random = useRandom();
-	return sample(CURRENCY_CODES, random(2, 5), random);
-};
-
 const groupClassName =
 	"shrink flex-row flex-wrap items-center justify-center gap-xs";
 
@@ -60,15 +55,15 @@ export const DebtsGroupSkeleton: React.FC<{
 	className?: string;
 }> = ({ className }) => {
 	const locale = useLocale();
-	const currencyCodes = useSkeletonCurrencyCodes();
-	const random = useRandom();
+	const rng = useRng();
+	const currencyCodes = sample(CURRENCY_CODES, rng(2, 5), rng);
 	return (
 		<View className={cn(groupClassName, className)}>
 			<SeparatedDebts>
 				{currencyCodes.map((currencyCode) => (
 					<SkeletonText
 						key={currencyCode}
-						sample={formatCurrency(locale, currencyCode, random(10, 500))}
+						sample={formatCurrency(locale, currencyCode, rng(10, 500))}
 						testID="debt-group-element"
 					/>
 				))}

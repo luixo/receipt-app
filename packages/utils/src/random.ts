@@ -12,12 +12,12 @@ const stringToSeed = (value: string) =>
 	) >>> 0;
 /* oxlint-enable no-bitwise */
 
-export const useRandom = () => {
+export const useRng = () => {
 	const rng = congruential32(stringToSeed(React.useId()));
 	return (from: number, to: number) => uniformInt(rng, from, to);
 };
 
-type RandomInteger = ReturnType<typeof useRandom>;
+type RandomInteger = ReturnType<typeof useRng>;
 
 const shuffle = <T>(items: readonly T[], random: RandomInteger) =>
 	items.reduce<T[]>((shuffled, item) => {

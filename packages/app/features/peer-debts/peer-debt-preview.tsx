@@ -20,7 +20,7 @@ import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
 import { CURRENCY_CODES } from "~utils/currency-data";
-import { useRandom } from "~utils/random";
+import { useRng } from "~utils/random";
 
 type DebtShape = {
 	amount: ViewReactNode;
@@ -59,10 +59,10 @@ const PeerDebtPreviewShape: React.FC<
 
 export const PeerDebtPreviewSkeleton = () => {
 	const locale = useLocale();
-	const random = useRandom();
+	const rng = useRng();
 	// oxlint-disable-next-line typescript/no-non-null-assertion
-	const currencyCode = CURRENCY_CODES.at(random(0, CURRENCY_CODES.length - 1))!;
-	const amount = formatCurrency(locale, currencyCode, random(10, 500));
+	const currencyCode = CURRENCY_CODES.at(rng(0, CURRENCY_CODES.length - 1))!;
+	const amount = formatCurrency(locale, currencyCode, rng(10, 500));
 	return (
 		<PeerDebtPreviewShape
 			startContent={

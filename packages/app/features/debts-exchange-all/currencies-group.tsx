@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { useSkeletonCurrencyCodes } from "~app/components/app/debts-group";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { useLocale } from "~app/hooks/use-locale";
 import { getCurrencySymbol } from "~app/utils/currency";
@@ -10,6 +9,8 @@ import { useTRPC } from "~app/utils/trpc";
 import { Button, ButtonGroup } from "~components/button";
 import { SkeletonText } from "~components/skeleton-text";
 import type { PeerId } from "~db/ids";
+import { CURRENCY_CODES } from "~utils/currency-data";
+import { sample, useRng } from "~utils/random";
 
 type Props = {
 	selectedCurrencyCode?: CurrencyCode;
@@ -73,7 +74,8 @@ export const CurrenciesGroup = suspendedFallback<Props>(
 	({ selectedCurrencyCode }) => {
 		const { t } = useTranslation("debts");
 		const locale = useLocale();
-		const currencyCodes = useSkeletonCurrencyCodes();
+		const rng = useRng();
+		const currencyCodes = sample(CURRENCY_CODES, rng(2, 5), rng);
 		return (
 			<ButtonGroup
 				variant="outline"

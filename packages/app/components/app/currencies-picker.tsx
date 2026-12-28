@@ -16,7 +16,7 @@ import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 import { CURRENCY_CODES } from "~utils/currency-data";
-import { sample, useRandom } from "~utils/random";
+import { sample, useRng } from "~utils/random";
 
 const SkeletonCurrencyButton: React.FC<{
 	sampleText: string;
@@ -108,9 +108,9 @@ const CurrenciesPickerLoader = suspendedFallback<LoaderProps>(
 	},
 	() => {
 		const locale = useLocale();
-		const random = useRandom();
+		const rng = useRng();
 		const topCount = 3;
-		const currencyCodes = sample(CURRENCY_CODES, topCount + 10, random);
+		const currencyCodes = sample(CURRENCY_CODES, topCount + 10, rng);
 		return (
 			<View className="flex-row flex-wrap gap-xs">
 				{currencyCodes.slice(0, topCount).map((currencyCode, index) => (
