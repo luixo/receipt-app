@@ -3,13 +3,67 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~components/button";
+import { Dropdown } from "~components/dropdown";
 import { Icon } from "~components/icons";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 
 import { ReceiptColumns } from "./receipt-columns";
 
-type Props = {
+type FilterProps = {
+	ownedByMe?: boolean;
+	onOwnershipChange?: (value: boolean | undefined) => void;
+};
+
+const FilterButton: React.FC<FilterProps> = ({
+	ownedByMe,
+	onOwnershipChange,
+}) => {
+	const { t } = useTranslation("receipts");
+
+	return (
+		<Dropdown
+			items={[
+				{
+					key: "ownership",
+					label: t("list.filters.ownership.label"),
+					selectedKey:
+						ownedByMe === undefined ? "all" : ownedByMe ? "mine" : "others",
+					options: [
+						{
+							key: "all",
+							label: t("list.filters.ownership.ownedByAnybody"),
+							onPress: () => onOwnershipChange?.(undefined),
+						},
+						{
+							key: "mine",
+							label: t("list.filters.ownership.ownedByMe"),
+							onPress: () => onOwnershipChange?.(true),
+						},
+						{
+							key: "others",
+							label: t("list.filters.ownership.ownedNotByMe"),
+							onPress: () => onOwnershipChange?.(false),
+						},
+					],
+				},
+			]}
+		>
+			<Button
+				isIconOnly
+				size="sm"
+				className="size-icon-lg"
+				variant={ownedByMe === undefined ? "ghost" : "primary"}
+				isDisabled={!onOwnershipChange}
+				aria-label={t("list.filterButton")}
+			>
+				<Icon name="filter" className="size-icon-md" />
+			</Button>
+		</Dropdown>
+	);
+};
+
+type Props = FilterProps & {
 	newestFirst?: boolean;
 	onSort?: () => void;
 };
@@ -17,6 +71,7 @@ type Props = {
 export const ReceiptHeader: React.FC<Props> = ({
 	newestFirst = true,
 	onSort,
+	...filters
 }) => {
 	const { t } = useTranslation("receipts");
 	const name = t("list.table.receipt");
@@ -27,7 +82,7 @@ export const ReceiptHeader: React.FC<Props> = ({
 	return (
 		<ReceiptColumns sum={<Text>{t("list.table.sum")}</Text>}>
 			<View className="flex-row items-start gap-xs">
-				<View className="size-icon-lg" />
+				<FilterButton {...filters} />
 				<Button
 					size="sm"
 					variant="ghost"

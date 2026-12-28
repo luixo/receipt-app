@@ -14,12 +14,9 @@ import { suspendedFallback } from "~app/components/suspense-wrapper";
 import { getPathHooks } from "~app/hooks/navigation";
 import { useCursorPaging } from "~app/hooks/use-cursor-paging";
 import { useDebouncedSearch } from "~app/hooks/use-debounced-search";
+import { useDefaultLimit } from "~app/hooks/use-default-limit";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
-import type {
-	SearchParamState,
-	SearchParamStateDefaulted,
-} from "~app/utils/navigation";
 import { useTRPC } from "~app/utils/trpc";
 import { Divider } from "~components/divider";
 import { Icon } from "~components/icons";
@@ -36,7 +33,11 @@ import { ReceiptPreview, ReceiptPreviewSkeleton } from "./receipt-preview";
 import { useOwnedReceiptIds } from "./use-owned-receipt-ids";
 
 const SEARCH_UPDATE_DEBOUNCE = 1000;
-const { useQueryState } = getPathHooks("/_protected/receipts/");
+const { useQueryState, useDefaultedQueryState } = getPathHooks(
+	"/_protected/receipts/",
+);
+const useReceiptLimit = () =>
+	useDefaultedQueryState("limit", useDefaultLimit());
 
 const ReceiptsWrapper: React.FC<{
 	header?: ViewReactNode;
@@ -105,18 +106,16 @@ const RemoveReceiptsButton: React.FC<{
 	);
 };
 
-type Props = {
-	filtersState: SearchParamState<"/_protected/receipts/", "filters">;
-	limitState: SearchParamStateDefaulted<"/_protected/receipts/", "limit">;
-	offsetState: SearchParamState<"/_protected/receipts/", "offset">;
-};
-
-export const Receipts = suspendedFallback<Props>(
-	({ filtersState, limitState: [limit, setLimit], offsetState }) => {
+export const Receipts = suspendedFallback(
+	() => {
 		const { t } = useTranslation("receipts");
 		const trpc = useTRPC();
 		const [sort, setSort] = useQueryState("sort");
-		const [currentFilters, setFilters] = filtersState;
+		const [currentFilters, setFilters] = useQueryState("filters", {
+			offset: 0,
+		});
+		const [limit, setLimit] = useReceiptLimit();
+		const offsetState = useQueryState("offset");
 		const [search, setSearch] = useDebouncedSearch(
 			currentFilters.query ?? "",
 			(query) => setFilters((prev) => ({ ...prev, query })),
@@ -169,6 +168,10 @@ export const Receipts = suspendedFallback<Props>(
 			<ReceiptHeader
 				newestFirst={sort === "date-desc"}
 				onSort={() => setSort(sort === "date-desc" ? "date-asc" : "date-desc")}
+				ownedByMe={filters.ownedByMe}
+				onOwnershipChange={(ownedByMe) =>
+					setFilters((prev) => ({ ...prev, ownedByMe }))
+				}
 			/>
 		);
 		return (
@@ -226,10 +229,13 @@ export const Receipts = suspendedFallback<Props>(
 			</>
 		);
 	},
-	({ limitState }) => (
-		<>
-			<PaginationBlockSkeleton limit={limitState[0]} />
-			<ReceiptsSkeleton limit={limitState[0]} />
-		</>
-	),
+	() => {
+		const [limit] = useReceiptLimit();
+		return (
+			<>
+				<PaginationBlockSkeleton limit={limit} />
+				<ReceiptsSkeleton limit={limit} />
+			</>
+		);
+	},
 );

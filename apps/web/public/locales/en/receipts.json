@@ -18,9 +18,8 @@
 			"oldestFirst": "Oldest first"
 		},
 		"filters": {
-			"title": "Filters",
 			"ownership": {
-				"label": "Owned by me filter",
+				"label": "Ownership",
 				"ownedByAnybody": "Owned by anybody",
 				"ownedByMe": "Owned by me",
 				"ownedNotByMe": "Owned by anybody but me"

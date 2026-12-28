@@ -146,21 +146,31 @@ test("No results with filters", async ({
 });
 
 test(
-	"Filter modal",
-	onlyOn.middle,
+	"Ownership filter menu",
+	onlyOn.mobile,
 	async ({
+		page,
 		mockReceipts,
 		openReceiptsScreen,
 		filterButton,
-		modal,
+		filterOption,
 		expectScreenshotWithSchemes,
 	}) => {
-		await mockReceipts();
-		await openReceiptsScreen();
+		const { receipts } = await mockReceipts();
+		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
 		await filterButton.click();
-		await expect(modal()).toBeVisible();
-		await expectScreenshotWithSchemes("filter-modal", { overlay: modal() });
+		const others = filterOption("Owned by anybody but me");
+		await expect(others).toBeInViewport({ ratio: 1 });
+		await expectScreenshotWithSchemes("filter-menu", {
+			overlay: page.getByRole("dialog", { name: "Filter receipts" }),
+			shift: [140, 18],
+		});
+		await others.click();
+		await page.expectUrl({
+			to: "/receipts",
+			search: { filters: { ownedByMe: false } },
+		});
 	},
 );
 

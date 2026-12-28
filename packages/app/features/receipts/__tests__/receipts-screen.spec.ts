@@ -115,32 +115,33 @@ test.describe("Header aside", () => {
 		await addReceiptButton.click();
 		await page.expectUrl({ to: "/receipts/add" });
 	});
+});
 
-	test("Filter button opens filters modal", async ({
+test.describe("Sorting and filters", () => {
+	test("Filter menu opens directly on the ownership options", async ({
 		mockReceipts,
 		openReceiptsScreen,
 		filterButton,
-		modal,
-		ownershipSelect,
+		filterOption,
 	}) => {
 		await mockReceipts();
 		await openReceiptsScreen();
 
-		await filterButton.click();
-		await expect(modal()).toBeVisible();
-		await expect(
-			modal().getByRole("heading", { name: "Filters" }),
-		).toBeVisible();
-		await expect(ownershipSelect).toHaveText("Owned by anybody");
+		await filterButton.press("ArrowDown");
+		await expect(filterOption("Owned by anybody")).toBeChecked();
+		await expect(filterOption("Owned by me")).toBeVisible();
+		await expect(filterOption("Owned by anybody but me")).toBeVisible();
+		await expect(filterOption("Newest first")).toHaveCount(0);
+		await expect(filterOption("Oldest first")).toHaveCount(0);
 	});
-});
 
-test.describe("Sorting and filters", () => {
 	test("Name header sorts by issue date without changing the page or filters", async ({
 		page,
 		icon,
 		mockReceipts,
 		sortToggleButton,
+		filterButton,
+		filterOption,
 		awaitCacheKey,
 	}) => {
 		await mockReceipts({ amount: 25, generateReceiptBase: lunchReceipts(14) });
@@ -161,6 +162,8 @@ test.describe("Sorting and filters", () => {
 			},
 		});
 		await expect(sortToggleButton.locator(icon("sort-up"))).toBeVisible();
+		await filterButton.click();
+		await expect(filterOption("Owned by me")).toBeChecked();
 	});
 
 	test("Sort toggle refetches with reversed order", async ({
@@ -215,12 +218,10 @@ test.describe("Sorting and filters", () => {
 	});
 
 	test("Ownership filter shows only own or foreign receipts", async ({
-		page,
 		mockReceipts,
 		openReceiptsScreen,
 		filterButton,
-		modal,
-		ownershipSelect,
+		filterOption,
 		awaitCacheKey,
 		snapshotQueries,
 		faker,
@@ -245,10 +246,9 @@ test.describe("Sorting and filters", () => {
 		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
 		await filterButton.click();
-		await ownershipSelect.click();
 		await snapshotQueries(
 			async () => {
-				await page.getByText("Owned by me", { exact: true }).click();
+				await filterOption("Owned by me").click();
 				await awaitCacheKey("receipts.getPaged", {
 					input: {
 						limit: DEFAULT_LIMIT,
@@ -260,8 +260,7 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "owned-by-me" },
 		);
-		await modal().getByRole("button", { name: "Close" }).click();
-		await expect(modal()).toBeHidden();
+		await expect(filterOption("Owned by me")).toBeHidden();
 		assert.ok(ownReceipts.length !== 0);
 		for (const receipt of ownReceipts) {
 			await expect(receiptPreviewNamed(receipt.name)).toBeVisible();
@@ -269,12 +268,10 @@ test.describe("Sorting and filters", () => {
 		await expect(receiptPreviewNamed(foreignReceipt.name)).toBeHidden();
 
 		await filterButton.click();
-		await ownershipSelect.click();
+		await expect(filterOption("Owned by me")).toBeChecked();
 		await snapshotQueries(
 			async () => {
-				await page
-					.getByText("Owned by anybody but me", { exact: true })
-					.click();
+				await filterOption("Owned by anybody but me").click();
 				await awaitCacheKey("receipts.getPaged", {
 					input: {
 						limit: 10,
@@ -286,8 +283,7 @@ test.describe("Sorting and filters", () => {
 			},
 			{ name: "owned-not-by-me" },
 		);
-		await modal().getByRole("button", { name: "Close" }).click();
-		await expect(modal()).toBeHidden();
+		await expect(filterOption("Owned by anybody but me")).toBeHidden();
 		await expect(receiptPreviewNamed(foreignReceipt.name)).toBeVisible();
 		for (const receipt of ownReceipts) {
 			await expect(receiptPreviewNamed(receipt.name)).toBeHidden();
@@ -360,8 +356,7 @@ test.describe("Sorting and filters", () => {
 		page,
 		mockReceipts,
 		filterButton,
-		ownershipSelect,
-		modalCross,
+		filterOption,
 		receiptPreview,
 	}) => {
 		const { receipts } = await mockReceipts();
@@ -373,9 +368,9 @@ test.describe("Sorting and filters", () => {
 			page.getByText("No receipts under given filters"),
 		).toBeVisible();
 		await filterButton.click();
-		await ownershipSelect.click();
-		await page.getByText("Owned by anybody", { exact: true }).click();
-		await modalCross.click();
+		await expect(filterOption("Owned by anybody but me")).toBeChecked();
+		await filterOption("Owned by anybody").click();
+		await page.expectUrl({ to: "/receipts" });
 		await expect(receiptPreview).toHaveCount(receipts.length);
 	});
 
@@ -522,8 +517,7 @@ test.describe("Pagination", () => {
 		page,
 		mockReceipts,
 		filterButton,
-		ownershipSelect,
-		modalCross,
+		filterOption,
 		receiptPreview,
 		awaitCacheKey,
 	}) => {
@@ -532,8 +526,7 @@ test.describe("Pagination", () => {
 		await page.navigate({ to: "/receipts", search });
 		await expect(receiptPreview).toHaveCount(4);
 		await filterButton.click();
-		await ownershipSelect.click();
-		await page.getByText("Owned by anybody but me", { exact: true }).click();
+		await filterOption("Owned by anybody but me").click();
 		await awaitCacheKey("receipts.getPaged", {
 			input: {
 				limit: DEFAULT_LIMIT,
@@ -542,7 +535,6 @@ test.describe("Pagination", () => {
 				cursor: 0,
 			},
 		});
-		await modalCross.click();
 		await expect(receiptPreview).toHaveCount(0);
 		await page.goBack();
 		await expect(receiptPreview).toHaveCount(4);

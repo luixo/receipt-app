@@ -18,7 +18,7 @@ type Fixtures = {
 	searchReceiptsInput: Locator;
 	emptyItemsBadge: Locator;
 	sortToggleButton: Locator;
-	ownershipSelect: Locator;
+	filterOption: (name: string) => Locator;
 };
 
 export const test = receiptsTest.extend<Fixtures>({
@@ -27,8 +27,12 @@ export const test = receiptsTest.extend<Fixtures>({
 
 	headerAside: ({ page }, use) => use(page.getByTestId("header-aside")),
 
-	filterButton: ({ headerAside }, use) =>
-		use(headerAside.getByRole("button", { name: "Filter receipts" })),
+	filterButton: ({ page }, use) =>
+		use(
+			page
+				.getByTestId("receipt-table")
+				.getByRole("button", { name: "Filter receipts" }),
+		),
 
 	addReceiptButton: ({ headerAside }, use) =>
 		use(headerAside.getByRole("link", { name: "Add receipt" })),
@@ -55,6 +59,6 @@ export const test = receiptsTest.extend<Fixtures>({
 	sortToggleButton: ({ page }, use) =>
 		use(page.getByRole("button", { name: "Name Issued on" })),
 
-	ownershipSelect: ({ page }, use) =>
-		use(page.getByRole("button", { name: "Owned by me filter" })),
+	filterOption: ({ page }, use) =>
+		use((name) => page.getByRole("menuitemradio", { name, exact: true })),
 });
