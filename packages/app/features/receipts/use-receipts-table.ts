@@ -1,8 +1,13 @@
 import React from "react";
 
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import {
+	columnFilteringFeature,
+	filterFn_equals,
 	functionalUpdate,
+	globalFilteringFeature,
 	rowPaginationFeature,
+	rowSortingFeature,
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
@@ -18,8 +23,22 @@ const { useQueryState, useDefaultedQueryState } = getPathHooks(
 	"/_protected/receipts/",
 );
 
-const features = tableFeatures({ rowPaginationFeature });
-const columns = [{ id: "receipt" }];
+const features = tableFeatures({
+	columnFilteringFeature,
+	globalFilteringFeature,
+	rowSortingFeature,
+	rowPaginationFeature,
+});
+
+// Only Name / Issued on has table interactions. Sum and sync are display-only.
+const columns = [
+	{ id: "receipt", sortDescFirst: true, filterFn: filterFn_equals },
+];
+
+export const getOwnership = (filters: ColumnFiltersState) => {
+	const value = filters[0]?.value;
+	return typeof value === "boolean" ? value : undefined;
+};
 
 export const useReceiptLimit = () =>
 	useDefaultedQueryState("limit", useDefaultLimit());
@@ -45,6 +64,11 @@ export const useReceiptsTable = () => {
 		pageIndex: Math.floor(offsetState[0] / limit),
 		pageSize: limit,
 	};
+	const sorting = [{ id: "receipt", desc: sort === "date-desc" }];
+	const columnFilters: ColumnFiltersState =
+		filters.ownedByMe === undefined
+			? []
+			: [{ id: "receipt", value: filters.ownedByMe }];
 
 	const table = useTable(
 		{
@@ -52,7 +76,12 @@ export const useReceiptsTable = () => {
 			columns,
 			data: data.items,
 			getRowId: (receipt) => receipt.id,
-			state: { pagination },
+			state: {
+				pagination,
+				sorting,
+				columnFilters,
+				globalFilter: filters.query ?? "",
+			},
 			manualPagination: true,
 			rowCount: data.count,
 			onPaginationChange: (updater) => {
@@ -63,19 +92,28 @@ export const useReceiptsTable = () => {
 					setLimit(next.pageSize);
 				}
 			},
+			manualSorting: true,
+			enableSortingRemoval: false,
+			enableMultiSort: false,
+			onSortingChange: (updater) => {
+				const [next] = functionalUpdate(updater, sorting);
+				setSort(next?.desc === false ? "date-asc" : "date-desc");
+			},
+			manualFiltering: true,
+			onGlobalFilterChange: (updater: React.SetStateAction<string>) =>
+				setFilters((prev) => ({
+					...prev,
+					query: functionalUpdate(updater, prev.query ?? ""),
+				})),
+			onColumnFiltersChange: (updater) =>
+				setFilters((prev) => ({
+					...prev,
+					ownedByMe: getOwnership(functionalUpdate(updater, columnFilters)),
+				})),
 		},
 		(state) => ({
 			pagination: state.pagination,
 		}),
 	);
-	return {
-		table,
-		isPending,
-		isFiltering,
-		ownedIds,
-		filters,
-		setFilters,
-		sort,
-		setSort,
-	};
+	return { table, isPending, isFiltering, ownedIds, filters };
 };

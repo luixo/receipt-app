@@ -27,7 +27,11 @@ import { options as receiptsRemoveOptions } from "~mutations/receipts/remove";
 
 import { ReceiptHeader } from "./receipt-header";
 import { ReceiptPreview, ReceiptPreviewSkeleton } from "./receipt-preview";
-import { useReceiptLimit, useReceiptsTable } from "./use-receipts-table";
+import {
+	getOwnership,
+	useReceiptLimit,
+	useReceiptsTable,
+} from "./use-receipts-table";
 
 const SEARCH_UPDATE_DEBOUNCE = 1000;
 
@@ -101,21 +105,13 @@ const RemoveReceiptsButton: React.FC<{
 export const Receipts = suspendedFallback(
 	() => {
 		const { t } = useTranslation("receipts");
-		const {
-			table,
-			isPending,
-			isFiltering,
-			ownedIds,
-			filters,
-			setFilters,
-			sort,
-			setSort,
-		} = useReceiptsTable();
+		const { table, isPending, isFiltering, ownedIds, filters } =
+			useReceiptsTable();
 		const { pagination } = table.state;
 		const count = table.getRowCount();
 		const [search, setSearch] = useDebouncedSearch(
 			filters.query ?? "",
-			(query) => setFilters((prev) => ({ ...prev, query })),
+			table.setGlobalFilter,
 			SEARCH_UPDATE_DEBOUNCE,
 		);
 		const [selection, setSelection] = React.useState<ReceiptId[]>([]);
@@ -155,15 +151,23 @@ export const Receipts = suspendedFallback(
 		}
 
 		const selectedIds = ownedIds.filter((id) => selection.includes(id));
+		const column = table.getColumn("receipt");
 		const header = (
-			<ReceiptHeader
-				newestFirst={sort === "date-desc"}
-				onSort={() => setSort(sort === "date-desc" ? "date-asc" : "date-desc")}
-				ownedByMe={filters.ownedByMe}
-				onOwnershipChange={(ownedByMe) =>
-					setFilters((prev) => ({ ...prev, ownedByMe }))
-				}
-			/>
+			<table.Subscribe
+				selector={({ sorting, columnFilters }) => ({
+					newestFirst: sorting[0]?.desc,
+					ownedByMe: getOwnership(columnFilters),
+				})}
+			>
+				{({ newestFirst, ownedByMe }) => (
+					<ReceiptHeader
+						newestFirst={newestFirst}
+						onSort={() => column?.toggleSorting()}
+						ownedByMe={ownedByMe}
+						onOwnershipChange={(value) => column?.setFilterValue(value)}
+					/>
+				)}
+			</table.Subscribe>
 		);
 		return (
 			<>
