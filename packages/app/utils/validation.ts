@@ -45,7 +45,7 @@ export const passwordConfirmationSchema = z
 export const MIN_RECEIPT_NAME_LENGTH = 2;
 export const MAX_RECEIPT_NAME_LENGTH = 255;
 
-export const receiptNameSchema = constrainLength(z.string(), {
+export const receiptNameSchema = constrainLength(z.string().trim(), {
 	min: MIN_RECEIPT_NAME_LENGTH,
 	max: MAX_RECEIPT_NAME_LENGTH,
 	target: "validation.fields.receiptName",
@@ -54,7 +54,7 @@ export const receiptNameSchema = constrainLength(z.string(), {
 export const MIN_RECEIPT_ITEM_NAME_LENGTH = 2;
 export const MAX_RECEIPT_ITEM_NAME_LENGTH = 255;
 
-export const receiptItemNameSchema = constrainLength(z.string(), {
+export const receiptItemNameSchema = constrainLength(z.string().trim(), {
 	min: MIN_RECEIPT_ITEM_NAME_LENGTH,
 	max: MAX_RECEIPT_ITEM_NAME_LENGTH,
 	target: "validation.fields.receiptItemName",
@@ -63,7 +63,7 @@ export const receiptItemNameSchema = constrainLength(z.string(), {
 export const MIN_USERNAME_LENGTH = 1;
 export const MAX_USERNAME_LENGTH = 255;
 
-export const peerNameSchema = constrainLength(z.string(), {
+export const peerNameSchema = constrainLength(z.string().trim(), {
 	min: MIN_USERNAME_LENGTH,
 	max: MAX_USERNAME_LENGTH,
 	target: "validation.fields.peerName",
