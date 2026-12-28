@@ -56,26 +56,22 @@ test("Number input clamps edits to its bounds", async ({ page }) => {
 	await expect(discount).toHaveValue("0");
 });
 
-for (const locale of ["en-US", "ru-RU"]) {
+for (const locale of ["en-US", "de-DE", "ru-RU"]) {
 	test.describe(`Number input in ${locale}`, () => {
 		test.use({ locale });
 
-		test("Accepts both decimal separators and formats on blur", async ({
+		test("Accepts the locale's decimal separator and formats on blur", async ({
 			page,
 		}) => {
 			const discount = page.getByRole("textbox", { name: "Discount (0–100)" });
-			for (const value of ["12,34", "56.78"]) {
-				await discount.selectText();
-				await discount.pressSequentially(value);
-				await discount.blur();
-				const amount = Number(value.replace(",", "."));
-				await expect(
-					page.getByText(`Value: ${amount}`, { exact: true }),
-				).toBeVisible();
-				await expect(discount).toHaveValue(
-					new Intl.NumberFormat(locale).format(amount),
-				);
-			}
+			const value = new Intl.NumberFormat(locale).format(12.34);
+			await discount.selectText();
+			await discount.pressSequentially(value);
+			await discount.blur();
+			await expect(
+				page.getByText("Value: 12.34", { exact: true }),
+			).toBeVisible();
+			await expect(discount).toHaveValue(value);
 		});
 	});
 }
@@ -87,8 +83,8 @@ test("Number input accepts pasted decimals and grouped amounts", async ({
 	for (const [text, expected] of [
 		["1,000", "1,000"],
 		["1,234", "1,234"],
-		["0,123", "0.123"],
-		["12,3456", "12.346"],
+		["0.123", "0.123"],
+		["12.3456", "12.346"],
 		["1,234.5", "1,234.5"],
 	] as const) {
 		await quantity.selectText();

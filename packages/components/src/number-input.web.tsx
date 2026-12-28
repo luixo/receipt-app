@@ -8,48 +8,6 @@ import { useMutationErrors } from "~components/input.base";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 
-// React Aria validates beforeinput and commits full-field pastes directly.
-const normalizeDecimal = (event: InputEvent | ClipboardEvent) => {
-	const input = event.currentTarget;
-	if (
-		!(input instanceof HTMLInputElement) ||
-		input.disabled ||
-		input.readOnly
-	) {
-		return;
-	}
-	const text =
-		event instanceof InputEvent
-			? event.data
-			: event.clipboardData?.getData("text/plain").trim();
-	if (!text || !/^[+-]?\d*[.,]\d*$/.test(text)) {
-		return;
-	}
-	const formatter = new Intl.NumberFormat(navigator.language);
-	const decimal = formatter
-		.formatToParts(1.1)
-		.find((part) => part.type === "decimal")?.value;
-	if (!decimal || text.includes(decimal)) {
-		return;
-	}
-	// Prefer an exact locale grouping match on paste, e.g. "1,234" in en-US.
-	if (text.length > 1) {
-		const unsigned = text.replace(/^[+-]/, "");
-		if (formatter.format(Number(unsigned.replace(/[.,]/, ""))) === unsigned) {
-			return;
-		}
-	}
-	event.preventDefault();
-	event.stopPropagation();
-	input.setRangeText(
-		text.replace(/[.,]/, decimal),
-		input.selectionStart ?? 0,
-		input.selectionEnd ?? 0,
-		"end",
-	);
-	input.dispatchEvent(new Event("input", { bubbles: true }));
-};
-
 export type Props = {
 	ref?: React.RefObject<InputHandler>;
 	fractionDigits: number;
@@ -94,15 +52,6 @@ export const NumberInput: React.FC<Props> = ({
 	...props
 }) => {
 	const innerRef = React.useRef<HTMLInputElement>(null);
-	React.useEffect(() => {
-		const input = innerRef.current;
-		input?.addEventListener("beforeinput", normalizeDecimal, true);
-		input?.addEventListener("paste", normalizeDecimal, true);
-		return () => {
-			input?.removeEventListener("beforeinput", normalizeDecimal, true);
-			input?.removeEventListener("paste", normalizeDecimal, true);
-		};
-	}, []);
 	React.useImperativeHandle(
 		ref,
 		() => ({

@@ -6,6 +6,43 @@ import { expect } from "~tests/frontend/fixtures";
 
 import { test } from "./receipt-item.utils";
 
+for (const locale of ["en-US", "de-DE"]) {
+	test.describe(`Price input in ${locale}`, () => {
+		test.use({ locale });
+
+		test("Typing a grouped price preserves the saved amount", async ({
+			api,
+			mockItem,
+			openReceipt,
+			itemPrice,
+			awaitCacheKey,
+		}) => {
+			const { receipt, item } = await mockItem();
+			api.mockFirst("receiptItems.update", undefined);
+			await openReceipt(receipt);
+			for (const price of [1234.56, 1234]) {
+				const text = new Intl.NumberFormat(locale).format(price);
+				await itemPrice.selectText();
+				await itemPrice.pressSequentially(text);
+				await itemPrice.press("Tab");
+				await awaitCacheKey("receiptItems.update", {
+					success: 1,
+					input: { id: item.id, update: { type: "price", price } },
+				});
+				await expect(itemPrice).toHaveValue(text);
+			}
+			await itemPrice.selectText();
+			await itemPrice.press("ArrowRight");
+			await itemPrice.press("Backspace");
+			await itemPrice.press("Tab");
+			await awaitCacheKey("receiptItems.update", {
+				success: 1,
+				input: { id: item.id, update: { type: "price", price: 123 } },
+			});
+		});
+	});
+}
+
 test("A pasted thousands separator preserves the saved price", async ({
 	api,
 	mockItem,
