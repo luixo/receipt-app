@@ -2,7 +2,7 @@ import React from "react";
 
 import { skipToken, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { entries, pullObject, uniqueBy } from "remeda";
+import { entries, fromKeys, pick, uniqueBy } from "remeda";
 import { z } from "zod";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
@@ -79,8 +79,9 @@ const DebtsListForm = suspendedFallback<{
 			trpc.peers.get.queryOptions(toPeerId ? { id: toPeerId } : skipToken),
 		);
 		const [showResolvedDebts] = useShowResolvedDebts();
-		const nonResolvedDebts = fromPeerData.items.filter(
-			(element) => element.sum !== 0,
+		const nonResolvedDebts = React.useMemo(
+			() => fromPeerData.items.filter((element) => element.sum !== 0),
+			[fromPeerData.items],
 		);
 		const hasResolvedDebts =
 			fromPeerData.items.length !== nonResolvedDebts.length;
@@ -102,17 +103,21 @@ const DebtsListForm = suspendedFallback<{
 				),
 			[aggregatedDebts, extraCurrencyCodes],
 		);
+		const visibleCurrencyCodes = React.useMemo(
+			() => allCurrenciesWithSums.map(({ currencyCode }) => currencyCode),
+			[allCurrenciesWithSums],
+		);
+		const visibleFormSchema = z.preprocess(
+			(values: Form) => pick(values, visibleCurrencyCodes),
+			formSchema,
+		);
 		const locale = useLocale();
 		const form = useAppForm({
-			defaultValues: pullObject(
-				aggregatedDebts,
-				(item) => item.currencyCode,
-				() => 0,
-			) satisfies Form,
+			defaultValues: fromKeys(visibleCurrencyCodes, () => 0) satisfies Form,
 			validators: {
-				onMount: formSchema,
-				onChange: formSchema,
-				onSubmit: formSchema,
+				onMount: visibleFormSchema,
+				onChange: visibleFormSchema,
+				onSubmit: visibleFormSchema,
 			},
 			onSubmit: ({ value, formApi }) => {
 				const timestamp = Temporal.Now.plainDateISO();
@@ -120,7 +125,7 @@ const DebtsListForm = suspendedFallback<{
 					throw new Error(`Expected to have target peer`);
 				}
 				return submit?.(
-					allCurrenciesWithSums.flatMap(({ currencyCode }) => {
+					visibleCurrencyCodes.flatMap((currencyCode) => {
 						const amount = value[currencyCode] ?? 0;
 						if (amount === 0) {
 							return [];
@@ -156,6 +161,9 @@ const DebtsListForm = suspendedFallback<{
 				);
 			},
 		});
+		React.useEffect(() => {
+			void form.validate("change");
+		}, [form, visibleCurrencyCodes]);
 		const setAllMax = React.useCallback(() => {
 			for (const { currencyCode, sum } of allCurrenciesWithSums) {
 				if (sum !== null) {
@@ -179,14 +187,9 @@ const DebtsListForm = suspendedFallback<{
 			},
 			[closeCurrencyModal, form],
 		);
-		const hiddenCurrencies = React.useMemo(
-			() => allCurrenciesWithSums.map(({ currencyCode }) => currencyCode),
-			[allCurrenciesWithSums],
-		);
 		const removeExtraCurrencyCode = React.useCallback(
 			(currencyCode: CurrencyCode) => {
 				form.deleteField(transformCurrencyCode(currencyCode));
-				void form.validate("change");
 				setExtraCurrencyCodes((codes) =>
 					codes.filter((code) => code !== currencyCode),
 				);
@@ -326,14 +329,7 @@ const DebtsListForm = suspendedFallback<{
 						</View>
 						{submit ? (
 							<form.Subscribe
-								selector={(state) =>
-									state.canSubmit &&
-									state.isValid &&
-									allCurrenciesWithSums.some(
-										({ currencyCode }) =>
-											(state.values[currencyCode] ?? 0) !== 0,
-									)
-								}
+								selector={(state) => state.canSubmit && state.isValid}
 							>
 								{(canSubmit) => (
 									<Button
@@ -357,7 +353,7 @@ const DebtsListForm = suspendedFallback<{
 					modalOpen={currencyModalOpen}
 					switchModalOpen={switchCurrencyModal}
 					topQueryOptions={{ type: "debts" }}
-					hiddenCurrencies={hiddenCurrencies}
+					hiddenCurrencies={visibleCurrencyCodes}
 				/>
 			</>
 		);

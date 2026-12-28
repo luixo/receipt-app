@@ -384,6 +384,63 @@ test.describe("Currency management", () => {
 });
 
 test.describe("Show resolved debts option", () => {
+	for (const invalid of ["", "1000000000000000"]) {
+		test(`EUR transfer ignores a hidden USD draft: ${invalid || "blank"}`, async ({
+			api,
+			mockBase,
+			openDebtsTransferScreen,
+			showResolvedDebtsSwitch,
+			amountInput,
+			submitButton,
+			verifyToastTexts,
+		}) => {
+			const { fromPeer, toPeer } = await mockBase();
+			api.mockFirst("debts.getAllPeer", {
+				items: [
+					{ currencyCode: "EUR", sum: 25 },
+					{ currencyCode: "USD", sum: 0 },
+				],
+			});
+			const writes: [string, number][] = [];
+			api.mockFirst("debts.add", ({ input }) => {
+				writes.push([input.currencyCode, input.amount]);
+				return {
+					id: `transfer-${input.peerId}`,
+					updatedAt: Temporal.Now.zonedDateTimeISO(),
+					reverseAccepted: false,
+				};
+			});
+			await openDebtsTransferScreen({
+				fromPeerId: fromPeer.id,
+				toPeerId: toPeer.id,
+			});
+			const euro = amountInput("EUR");
+			const dollar = amountInput("USD");
+			await euro.fill("5");
+			await euro.press("Tab");
+			await showResolvedDebtsSwitch.click();
+			await dollar.fill("4");
+			await dollar.press("Tab");
+			await expect(submitButton).toBeEnabled();
+			await dollar.fill(invalid);
+			await dollar.press("Tab");
+			await expect(submitButton).toBeDisabled();
+			await showResolvedDebtsSwitch.click();
+			await expect(dollar).not.toBeAttached();
+			await expect(submitButton).toBeEnabled();
+			await euro.fill("8");
+			await euro.press("Tab");
+			await submitButton.click();
+			await verifyToastTexts("2 debts added");
+			expect(writes).toEqual([
+				["EUR", -8],
+				["EUR", 8],
+			]);
+			await expect(euro).toHaveValue("0");
+			await expect(submitButton).toBeDisabled();
+		});
+	}
+
 	test("A hidden draft cannot enable a transfer by itself", async ({
 		api,
 		mockBase,
