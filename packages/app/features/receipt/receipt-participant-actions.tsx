@@ -34,7 +34,9 @@ type Props = {
 };
 
 const useParticipantSyncState = (receipt: Receipt, debtId?: DebtId) => {
-	const { receiptDisabled } = useReceiptContext();
+	const { receiptDisabled: isDeleting } = useReceiptContext();
+	const receiptDisabled =
+		isDeleting || receipt.items.some((item) => item.consumers.length === 0);
 	const sync = useReceiptDebtSyncState(receipt, debtId);
 	return {
 		isPending: sync.isPending,
@@ -110,8 +112,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 						isDisabled ||
 						isPending ||
 						participantDebt.receiptId !== receipt.id ||
-						participantDebt.peerId !== participant.peerId ||
-						receipt.items.some((item) => item.consumers.length === 0)
+						participantDebt.peerId !== participant.peerId
 					}
 					isIconOnly
 					onPress={() => removeMutation.mutate({ id: outcomingDebtId })}

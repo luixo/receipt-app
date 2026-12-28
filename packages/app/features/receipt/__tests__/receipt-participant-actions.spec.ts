@@ -121,6 +121,41 @@ test("Unassigned items block both individual and bulk debt removal", async ({
 	).toBeDisabled();
 });
 
+for (const action of ["Send", "Update"]) {
+	test(`Unassigned items block individual ${action} for a nonzero balance`, async ({
+		mockReceipt,
+		openReceipt,
+		openParticipantsPicker,
+		participantRow,
+	}) => {
+		const { receipt, peers } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+			generateDebts: (opts) =>
+				action === "Send"
+					? []
+					: remapDebts(ourDesynced)(defaultGenerateDebtsFromReceipt(opts)),
+			generateReceipt: (opts) => ({
+				...defaultGenerateReceipt(opts),
+				items: opts.receiptItemsWithConsumers.map((item, index) =>
+					index === 0 ? { ...item, consumers: [] } : item,
+				),
+			}),
+		});
+		const [peer] = peers;
+		assert.ok(peer);
+		await openReceipt(receipt);
+		await openParticipantsPicker();
+		const row = participantRow(peer.name);
+		await row.getByTestId("user-avatar").click();
+		await expect(
+			row.getByRole("button", {
+				name:
+					action === "Send" ? "Send debt to a peer" : "Update debt for a peer",
+			}),
+		).toBeDisabled();
+	});
+}
+
 test("Owner sends a missing debt to a peer with receipt metadata", async ({
 	api,
 	faker,
