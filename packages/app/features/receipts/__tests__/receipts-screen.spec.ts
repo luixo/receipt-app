@@ -627,6 +627,7 @@ test.describe("Pagination", () => {
 		mockPagedReceipts,
 		openReceiptsScreen,
 		receiptCheckbox,
+		receiptPreview,
 		removeReceiptsButton,
 		paginationBlock,
 		loader,
@@ -664,6 +665,9 @@ test.describe("Pagination", () => {
 				await expect(loader).toBeVisible();
 				await expect(removeReceiptsButton).toBeDisabled();
 				await expect(paginationBlock.getByRole("checkbox")).toBeDisabled();
+				await expect(
+					receiptPreview.first().getByRole("checkbox"),
+				).toBeDisabled();
 				pause.resolve();
 				await awaitCacheKey("receipts.getPaged", {
 					input: secondPageInput,

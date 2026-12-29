@@ -187,6 +187,7 @@ export const Receipts = suspendedFallback(
 					search={{ value: search, onValueChange: setSearch }}
 					endContent={
 						<RemoveReceiptsButton
+							key={`${pagination.pageIndex}:${pagination.pageSize}`}
 							ownedIds={ownedIds}
 							selectedIds={isPending ? [] : selectedIds}
 							onRemoved={(id) =>
@@ -204,6 +205,7 @@ export const Receipts = suspendedFallback(
 								<ReceiptPreview
 									key={row.id}
 									entry={row.original}
+									isPagePending={isPending}
 									isSelected={rowSelection[row.id] ?? false}
 									onValueChange={(selected) => row.toggleSelected(selected)}
 								/>

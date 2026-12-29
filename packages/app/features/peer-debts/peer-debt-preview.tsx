@@ -99,10 +99,11 @@ const OnlyWithConnectedUser = suspendedFallback<
 export const PeerDebtPreview = suspendedFallback<{
 	debtId: DebtId;
 	resolved: boolean;
+	isPagePending: boolean;
 	isSelected: boolean;
 	onValueChange: (nextValue: boolean) => void;
 }>(
-	({ debtId, resolved, isSelected, onValueChange }) => {
+	({ debtId, resolved, isPagePending, isSelected, onValueChange }) => {
 		const trpc = useTRPC();
 		const { data: debt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: debtId }),
@@ -113,7 +114,7 @@ export const PeerDebtPreview = suspendedFallback<{
 			trpc.debts.remove.mutationKey(),
 			(vars) => vars.id === debtId,
 		);
-		const isRemoving = lastMutationState?.status === "pending";
+		const isDisabled = isPagePending || lastMutationState?.status === "pending";
 		return (
 			<Link
 				to="/debts/$id"
@@ -128,8 +129,8 @@ export const PeerDebtPreview = suspendedFallback<{
 						<View className="size-icon shrink-0">
 							<Checkbox
 								isSelected={isSelected}
-								onValueChange={isRemoving ? undefined : onValueChange}
-								isDisabled={isRemoving}
+								onValueChange={isDisabled ? undefined : onValueChange}
+								isDisabled={isDisabled}
 								variant="secondary"
 							/>
 						</View>

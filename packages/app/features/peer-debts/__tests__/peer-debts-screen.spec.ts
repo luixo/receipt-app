@@ -321,6 +321,7 @@ test("Pagination loads the next page", async ({
 	paginationBlock,
 	removeDebtsButton,
 	debtCheckbox,
+	debtPreview,
 	awaitCacheKey,
 	snapshotQueries,
 }) => {
@@ -362,6 +363,7 @@ test("Pagination loads the next page", async ({
 			await expect(loader).toBeVisible();
 			await expect(removeDebtsButton).toBeDisabled();
 			await expect(paginationBlock.getByRole("checkbox")).toBeDisabled();
+			await expect(debtPreview.first().getByRole("checkbox")).toBeDisabled();
 			pause.resolve();
 			await awaitCacheKey("debts.getByPeerPaged", {
 				input: {

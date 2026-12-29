@@ -106,10 +106,11 @@ export const ReceiptPreviewSkeleton = () => {
 
 export const ReceiptPreview = suspendedFallback<{
 	entry: ReceiptPageEntry;
+	isPagePending: boolean;
 	isSelected: boolean;
 	onValueChange: (nextValue: boolean) => void;
 }>(
-	({ entry, isSelected: selected, onValueChange }) => {
+	({ entry, isPagePending, isSelected: selected, onValueChange }) => {
 		const { id, highlights, matchedItems } = entry;
 		const { t } = useTranslation("receipts");
 		const trpc = useTRPC();
@@ -123,7 +124,8 @@ export const ReceiptPreview = suspendedFallback<{
 		);
 		const locale = useLocale();
 		const isOwner = receipt.selfPeerId === receipt.ownerPeerId;
-		const isDisabled = !isOwner || lastMutationState?.status === "pending";
+		const isDisabled =
+			isPagePending || !isOwner || lastMutationState?.status === "pending";
 		const isSelected = isOwner && selected;
 		const emptyItems = receipt.items.filter(
 			(item) => item.consumers.length === 0,

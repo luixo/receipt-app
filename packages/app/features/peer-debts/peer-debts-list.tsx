@@ -217,12 +217,14 @@ const PeerDebtsPreviews: React.FC<{
 	peerId: PeerId;
 	debtIds: DebtsByPeerPage["items"];
 	consecutiveDebtIds: DebtId[];
+	isPagePending: boolean;
 	selectedDebtIds: DebtId[];
 	setSelectedDebtIds: React.Dispatch<React.SetStateAction<DebtId[]>>;
 }> = ({
 	peerId,
 	debtIds,
 	consecutiveDebtIds,
+	isPagePending,
 	selectedDebtIds,
 	setSelectedDebtIds,
 }) => {
@@ -244,6 +246,7 @@ const PeerDebtsPreviews: React.FC<{
 					{index === 0 ? null : <Divider />}
 					<PeerDebtPreview
 						debtId={debtId}
+						isPagePending={isPagePending}
 						resolved={resolvedDebtIds.includes(debtId)}
 						isSelected={selectedDebtIds.includes(debtId)}
 						onValueChange={(nextSelected) =>
@@ -362,6 +365,7 @@ export const PeerDebtsList = suspendedFallback<{
 					}}
 					endContent={
 						<RemoveDebtsButton
+							key={offsetState[0]}
 							selectedDebtIds={isPending ? [] : pageSelection}
 							setSelectedDebtIds={setSelectedDebtIds}
 							debtIds={data.items}
@@ -371,6 +375,7 @@ export const PeerDebtsList = suspendedFallback<{
 				<SuspendedOverlay isPending={isPending}>
 					<PeerDebtsPreviews
 						peerId={peerId}
+						isPagePending={isPending}
 						debtIds={data.items}
 						consecutiveDebtIds={consecutiveDebtIds}
 						selectedDebtIds={selectedDebtIds}
