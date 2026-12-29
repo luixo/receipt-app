@@ -6,26 +6,35 @@ export type CurrencyCode = string & {
 	__flavor?: "currencyCode";
 };
 
+export const MONEY_DECIMALS = 2;
+
+const currencyFormatter = (
+	locale: Locale,
+	currencyCode: CurrencyCode,
+	showCode = true,
+) =>
+	new Intl.NumberFormat(locale, {
+		style: showCode ? "currency" : "decimal",
+		currency: currencyCode,
+		minimumFractionDigits: MONEY_DECIMALS,
+		maximumFractionDigits: MONEY_DECIMALS,
+	});
+
 export const formatCurrency = (
 	locale: Locale,
 	currencyCode: CurrencyCode,
-	value: number,
-) =>
-	new Intl.NumberFormat(locale, {
-		style: "currency",
-		currency: currencyCode,
-		minimumFractionDigits: 2,
-		maximumFractionDigits: 2,
-	}).format(value);
+	value: bigint,
+	{ showCode = true } = {},
+) => {
+	const formatter = currencyFormatter(locale, currencyCode, showCode);
+	return formatter.format(`${value}e-${MONEY_DECIMALS}` as `${number}`);
+};
 
 export const getCurrencySymbol = (
 	locale: Locale,
 	currencyCode: CurrencyCode,
 ) => {
-	const formatter = new Intl.NumberFormat(locale, {
-		style: "currency",
-		currency: currencyCode,
-	});
+	const formatter = currencyFormatter(locale, currencyCode);
 	const parts = formatter.formatToParts(0);
 	const symbolPart = parts.find((part) => part.type === "currency");
 	return symbolPart?.value ?? currencyCode;

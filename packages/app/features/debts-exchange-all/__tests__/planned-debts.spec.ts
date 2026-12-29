@@ -2,8 +2,12 @@ import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 import { fromEntries } from "remeda";
 
+import { exchangeAmount } from "~app/features/debts-exchange-all/utils";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
-import { MAX_DEBT_NOTE_LENGTH } from "~app/utils/validation";
+import {
+	CURRENCY_RATE_DECIMALS,
+	MAX_DEBT_NOTE_LENGTH,
+} from "~app/utils/validation";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
@@ -11,7 +15,6 @@ import {
 	generateCurrencyCode,
 	generateCurrencyCodes,
 } from "~tests/frontend/generators/utils";
-import { round } from "~utils/math";
 
 import { exchangeError, test } from "./planned-debts.utils";
 import { getPlannedDebtsAmount } from "./utils";
@@ -30,7 +33,7 @@ test.describe("Form", () => {
 		api.mockFirst("debts.getAllPeer", {
 			items: sources.map((currencyCode) => ({
 				currencyCode,
-				sum: 1_000_000_000,
+				sum: 100_000_000_000n,
 			})),
 		});
 		api.mockFirst(
@@ -62,7 +65,7 @@ test.describe("Form", () => {
 		assert.ok(from && currencyCode);
 		const { debtPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
-			items: [{ currencyCode, sum: 0.01 }],
+			items: [{ currencyCode, sum: 1n }],
 		});
 		api.mockFirst("currency.rates", { [currencyCode]: 3 });
 		await page.navigate({
@@ -83,8 +86,8 @@ test.describe("Form", () => {
 		const { debtPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
 			items: [
-				{ currencyCode: "EUR", sum: 500_000_000 },
-				{ currencyCode: "GBP", sum: 500_000_000 },
+				{ currencyCode: "EUR", sum: 5_000_000_000_000n },
+				{ currencyCode: "GBP", sum: 5_000_000_000_000n },
 			],
 		});
 		api.mockFirst("currency.rates", { EUR: 0.000001, GBP: 0.000001 });
@@ -107,7 +110,7 @@ test.describe("Form", () => {
 	}) => {
 		const { debtPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
-			items: [{ currencyCode: "EUR", sum: -(10 ** 15) }],
+			items: [{ currencyCode: "EUR", sum: -(2n ** 63n) }],
 		});
 		api.mockFirst("currency.rates", { EUR: 2 });
 		await page.navigate({
@@ -128,10 +131,10 @@ test.describe("Form", () => {
 		const { debtPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
 			items: [
-				{ currencyCode: "EUR", sum: 10.25 },
-				{ currencyCode: "GBP", sum: -10.25 },
-				{ currencyCode: "CAD", sum: -2.01 },
-				{ currencyCode: "CHF", sum: 2.01 },
+				{ currencyCode: "EUR", sum: 1025n },
+				{ currencyCode: "GBP", sum: -1025n },
+				{ currencyCode: "CAD", sum: -201n },
+				{ currencyCode: "CHF", sum: 201n },
 			],
 		});
 		api.mockFirst("currency.rates", { EUR: 2, GBP: 2, CAD: 2, CHF: 2 });
@@ -176,7 +179,7 @@ test.describe("Form", () => {
 		);
 
 		const rowDebts = debts.filter(
-			(debt) => debt.sum !== 0 && debt.currencyCode !== fromCurrencyCode,
+			(debt) => debt.sum !== 0n && debt.currencyCode !== fromCurrencyCode,
 		);
 		// oxlint-disable-next-line typescript/await-thenable
 		for await (const { currencyCode, sum } of rowDebts) {
@@ -185,40 +188,38 @@ test.describe("Form", () => {
 			await expect(rateInput(currencyCode)).toHaveValue(rate.toString());
 			await expect(
 				plannedDebtsForm.getByText(
-					formatCurrency(localSettings.locale, currencyCode, round(-sum)),
+					formatCurrency(localSettings.locale, currencyCode, -sum),
 					{ exact: true },
 				),
 			).toBeVisible();
-			const convertedAmount = -round(sum / rate);
+			const convertedAmount = -exchangeAmount(
+				sum,
+				CURRENCY_RATE_DECIMALS,
+				rate,
+			);
 			await expect(
 				plannedDebtsForm
 					.getByText(
 						`Converted to ${
-							convertedAmount
-								? formatCurrency(
+							convertedAmount === 0n
+								? getCurrencySymbol(localSettings.locale, fromCurrencyCode)
+								: formatCurrency(
 										localSettings.locale,
 										fromCurrencyCode,
 										convertedAmount,
 									)
-								: getCurrencySymbol(localSettings.locale, fromCurrencyCode)
 						}`,
 					)
 					.first(),
 			).toBeVisible();
 		}
-		const totalAmount = -round(
-			rowDebts.reduce((acc, { currencyCode, sum }) => {
-				const rate = rates[currencyCode] ?? 0;
-				return acc + (rate ? -round(sum / rate) : 0);
-			}, 0),
-		);
+		const totalAmount = rowDebts.reduce((acc, { currencyCode, sum }) => {
+			const rate = rates[currencyCode] ?? 0;
+			return acc + exchangeAmount(sum, CURRENCY_RATE_DECIMALS, rate);
+		}, 0n);
 		await expect(
 			plannedDebtsForm.getByText(
-				formatCurrency(
-					localSettings.locale,
-					fromCurrencyCode,
-					round(totalAmount),
-				),
+				formatCurrency(localSettings.locale, fromCurrencyCode, totalAmount),
 				{ exact: true },
 			),
 		).toBeVisible();
@@ -251,7 +252,7 @@ test.describe("Form", () => {
 		});
 
 		const rowDebt = debts.find(
-			(debt) => debt.sum !== 0 && debt.currencyCode !== fromCurrencyCode,
+			(debt) => debt.sum !== 0n && debt.currencyCode !== fromCurrencyCode,
 		);
 		assert.ok(rowDebt);
 		await rateInput(rowDebt.currencyCode).fill("0");
@@ -274,8 +275,8 @@ test.describe("Form", () => {
 		const { debtPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
 			items: [
-				{ currencyCode: "EUR", sum: 40 },
-				{ currencyCode: "USD", sum: 100 },
+				{ currencyCode: "EUR", sum: 4000n },
+				{ currencyCode: "USD", sum: 10_000n },
 			],
 		});
 		api.mockFirst("currency.rates", ({ input }) =>
@@ -298,7 +299,7 @@ test.describe("Form", () => {
 		await expect(rateInput("EUR")).toHaveValue("0.8");
 		await expect(sendButton).toBeEnabled();
 
-		const amounts: Record<string, number> = {};
+		const amounts: Record<string, bigint> = {};
 		api.mockFirst("debts.getByPeerPaged", { items: [], count: 0, cursor: 0 });
 		api.mockFirst("debts.add", ({ input }) => {
 			amounts[input.currencyCode] = input.amount;
@@ -313,7 +314,7 @@ test.describe("Form", () => {
 			to: "/debts/peer/$id",
 			params: { id: debtPeer.id },
 		});
-		expect(amounts).toEqual({ EUR: -40, USD: 50 });
+		expect(amounts).toEqual({ EUR: -4000n, USD: 5000n });
 	});
 
 	test("Renders rows in the sorted order of currencies", async ({
@@ -335,11 +336,9 @@ test.describe("Form", () => {
 						return {
 							...debt,
 							currencyCode,
-							amount: faker.number.float({
-								min: -10_000,
-								max: 10_000,
-								multipleOf: 0.01,
-							}),
+							amount: BigInt(
+								faker.number.int({ min: -1_000_000, max: 1_000_000 }),
+							),
 						};
 					},
 				),
@@ -364,24 +363,18 @@ test.describe("Form", () => {
 			(code) => code !== fromCurrencyCode,
 		);
 		expect(inputLabels).toEqual(otherCodes);
-		const totalAmount = -round(
-			otherCodes.reduce((acc, currencyCode) => {
-				const rate = rates[currencyCode];
-				assert.ok(rate);
-				const debt = debts.find(
-					(lookupDebt) => lookupDebt.currencyCode === currencyCode,
-				);
-				assert.ok(debt);
-				return acc + -round(debt.sum / rate);
-			}, 0),
-		);
+		const totalAmount = otherCodes.reduce((acc, currencyCode) => {
+			const rate = rates[currencyCode];
+			assert.ok(rate);
+			const debt = debts.find(
+				(lookupDebt) => lookupDebt.currencyCode === currencyCode,
+			);
+			assert.ok(debt);
+			return acc + exchangeAmount(debt.sum, CURRENCY_RATE_DECIMALS, rate);
+		}, 0n);
 		await expect(
 			plannedDebtsForm.getByText(
-				formatCurrency(
-					localSettings.locale,
-					fromCurrencyCode,
-					round(totalAmount),
-				),
+				formatCurrency(localSettings.locale, fromCurrencyCode, totalAmount),
 				{ exact: true },
 			),
 		).toBeVisible();
@@ -400,7 +393,7 @@ test.describe("Form", () => {
 						? {
 								...debt,
 								currencyCode: "CHF",
-								amount: index === 0 ? 100 : -100,
+								amount: index === 0 ? 10_000n : -10_000n,
 							}
 						: debt,
 				),
@@ -413,12 +406,12 @@ test.describe("Form", () => {
 			search: { from: fromCurrencyCode },
 		});
 
-		const resolvedDebt = debts.find((debt) => debt.sum === 0);
+		const resolvedDebt = debts.find((debt) => debt.sum === 0n);
 		assert.ok(resolvedDebt, "Expected a resolved debt");
 		await expect(rateInput(resolvedDebt.currencyCode)).not.toBeAttached();
 		await expect(plannedDebtsForm.getByRole("textbox")).toHaveCount(
 			debts.filter(
-				(debt) => debt.sum !== 0 && debt.currencyCode !== fromCurrencyCode,
+				(debt) => debt.sum !== 0n && debt.currencyCode !== fromCurrencyCode,
 			).length,
 		);
 	});
@@ -459,8 +452,8 @@ test.describe("Mutations", () => {
 		const { debtPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
 			items: [
-				{ currencyCode: "EUR", sum: 20 },
-				{ currencyCode: "GBP", sum: -30 },
+				{ currencyCode: "EUR", sum: 2000n },
+				{ currencyCode: "GBP", sum: -3000n },
 			],
 		});
 		api.mockFirst("currency.rates", { EUR: 2, GBP: 3 });
@@ -557,7 +550,7 @@ test.describe("Mutations", () => {
 			expect.objectContaining({
 				peerId: id,
 				currencyCode: "GBP",
-				amount: -12,
+				amount: -1200n,
 			}),
 		]);
 	});
@@ -666,7 +659,7 @@ test.describe("Mutations", () => {
 		const destination = expect.objectContaining({
 			peerId: id,
 			currencyCode: "USD",
-			amount: 20 / 2 + 12 / 3,
+			amount: 1400n,
 		});
 		expect(writes).toEqual([destination, destination]);
 	});
@@ -830,7 +823,7 @@ test.describe("Other", () => {
 			params: { id: debtPeer.id },
 		});
 
-		const fromDebt = debts.find((debt) => debt.sum !== 0);
+		const fromDebt = debts.find((debt) => debt.sum !== 0n);
 		assert.ok(fromDebt);
 		await currencyGroupButtonByCode(fromDebt.currencyCode).click();
 		await expect(errorMessage(mockErrorMessage)).toBeVisible();

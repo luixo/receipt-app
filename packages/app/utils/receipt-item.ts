@@ -1,16 +1,15 @@
 import { keys } from "remeda";
 
-import { getReceiptItemSubunits } from "~app/utils/receipt";
-import { partSchemaDecimal } from "~app/utils/validation";
+import { PART_DECIMALS, QUANTITY_DECIMALS } from "~app/utils/validation";
 import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
 import { rotate } from "~utils/array";
-import { numberToBigInt } from "~utils/bigint";
+import { numberToBigInt, roundedRatio } from "~utils/bigint";
 import { getIndexByString } from "~utils/hash";
 
 type ReceiptItem = {
 	id: ReceiptItemId;
 	quantity: number;
-	price: number;
+	price: bigint;
 	consumers: {
 		peerId: PeerId;
 		part: number;
@@ -24,6 +23,16 @@ type ReceiptParticipant = {
 	createdAt: Temporal.ZonedDateTime;
 	peerId: PeerId;
 };
+
+const quantityScale = 10n ** BigInt(QUANTITY_DECIMALS);
+export const getItemTotal = ({
+	price,
+	quantity,
+}: Pick<ReceiptItem, "price" | "quantity">) =>
+	roundedRatio(
+		price * numberToBigInt(quantity, QUANTITY_DECIMALS),
+		quantityScale,
+	);
 
 const getSortPeersByReceipt = (
 	receiptId: ReceiptId,
@@ -128,7 +137,7 @@ const getDistribution = (
 	const calculations = splits.map(({ sum, shares }) => {
 		const parts = shares.map(({ peerId, part }) => ({
 			peerId,
-			weight: numberToBigInt(part, partSchemaDecimal),
+			weight: numberToBigInt(part, PART_DECIMALS),
 		}));
 		const denominator = parts.reduce((acc, { weight }) => acc + weight, 0n);
 		const flooredByPeers: Record<PeerId, bigint> = {};
@@ -261,8 +270,6 @@ export const getParticipantSums = (
 	items: ReceiptItem[],
 	participants: ReceiptParticipant[],
 	payers: ReceiptItem["consumers"],
-	fromUnitToSubunit: (input: number) => number,
-	fromSubunitToUnit: (input: number) => number,
 ) => {
 	const sortPeersByReceipt = getSortPeersByReceipt(receiptId, participants);
 	const consumption: (Split & { itemId: ReceiptItemId })[] = [];
@@ -271,9 +278,8 @@ export const getParticipantSums = (
 		sum: 0n,
 		shares: payers.length === 0 ? [{ peerId: ownerPeerId, part: 1 }] : payers,
 	};
-	const subunits = fromUnitToSubunit(1);
 	for (const item of items) {
-		const sum = getReceiptItemSubunits(item, subunits);
+		const sum = getItemTotal(item);
 		if (item.consumers.length !== 0) {
 			consumption.push({ itemId: item.id, sum, shares: item.consumers });
 		}
@@ -292,7 +298,6 @@ export const getParticipantSums = (
 	// Different payer and consumer groups can break equal-share ties differently.
 	const paid = getDistribution([...payments, common], sortPeersByReceipt);
 	const commonPayment = paid.calculations.at(-1);
-	const toUnit = (amount = 0n) => fromSubunitToUnit(Number(amount));
 
 	return participants.map(({ peerId }) => {
 		const flooredDebts = consumption
@@ -308,23 +313,20 @@ export const getParticipantSums = (
 		return {
 			peerId,
 			payment: {
-				total: toUnit(totalPayment),
-				common: toUnit(commonPayment?.flooredByPeers[peerId]),
-				leftover: toUnit(paid.leftovers[peerId]),
+				total: totalPayment,
+				common: commonPayment?.flooredByPeers[peerId] ?? 0n,
+				leftover: paid.leftovers[peerId] ?? 0n,
 				items: payments.flatMap(({ itemId }, index) => {
 					const sum = paid.calculations[index]?.flooredByPeers[peerId];
-					return sum === undefined ? [] : [{ itemId, sum: toUnit(sum) }];
+					return sum === undefined ? [] : [{ itemId, sum }];
 				}),
 			},
 			debt: {
-				total: toUnit(totalDebt),
-				items: flooredDebts.map((item) => ({
-					...item,
-					sum: toUnit(item.sum),
-				})),
-				leftover: toUnit(debts.leftovers[peerId]),
+				total: totalDebt,
+				items: flooredDebts,
+				leftover: debts.leftovers[peerId] ?? 0n,
 			},
-			balance: toUnit(totalDebt - totalPayment),
+			balance: totalDebt - totalPayment,
 		};
 	});
 };

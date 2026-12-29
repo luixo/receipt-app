@@ -14,7 +14,7 @@ export const generateDebtWithUpdated =
 				updatedAt: update(generatedDebt.updatedAt),
 				currencyCode: generatedDebt.currencyCode,
 				timestamp: generatedDebt.timestamp,
-				amount: generatedDebt.amount + 100,
+				amount: generatedDebt.amount + 10_000n,
 			},
 		}));
 

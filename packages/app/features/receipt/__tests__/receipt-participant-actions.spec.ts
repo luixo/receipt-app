@@ -241,7 +241,7 @@ for (const operation of ["add", "update"]) {
 					.slice(0, 2)
 					.map((item, index) => ({
 						...item,
-						price: index === 0 ? 10 : 1_000_000,
+						price: index === 0 ? 1000n : 10_000_000_000n,
 						quantity: index === 0 ? 1 : 1_000_000_000,
 						consumers: item.consumers.slice(index, index + 1),
 					})),

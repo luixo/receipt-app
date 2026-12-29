@@ -4,7 +4,7 @@
 			"state": {
 				"data": {
 					"id": "test-debt-id",
-					"amount": -88.43,
+					"amount": "-8843n",
 					"currencyCode": "MAD",
 					"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
 					"timestamp": "2019-12-31",
@@ -38,7 +38,7 @@
 						"note": "Converted to MAD 84.00",
 						"currencyCode": "XBA",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 9840.95,
+						"amount": "984095n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -57,7 +57,7 @@
 						"note": "Converted to MAD 2.96",
 						"currencyCode": "STN",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 1791.05,
+						"amount": "179105n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -76,7 +76,7 @@
 						"note": "Converted to MAD 1.47",
 						"currencyCode": "BAN",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": 1033.1,
+						"amount": "103310n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -95,7 +95,7 @@
 						"note": "Converted from -XBA 9,840.95, -STN 1,791.05, -BAN 1,033.10",
 						"currencyCode": "MAD",
 						"peerId": "ea940992-6757-4760-a4bf-90f927a5dbab",
-						"amount": -88.43,
+						"amount": "-8843n",
 						"timestamp": "2019-12-31"
 					}
 				}

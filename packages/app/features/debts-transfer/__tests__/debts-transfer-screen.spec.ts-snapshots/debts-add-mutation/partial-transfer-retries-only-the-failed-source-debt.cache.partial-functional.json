@@ -4,7 +4,7 @@
 			"state": {
 				"data": {
 					"id": "transfer-debt-1",
-					"amount": 10,
+					"amount": "1000n",
 					"currencyCode": "EUR",
 					"peerId": "92a81a94-c631-4287-b106-852a47036434",
 					"timestamp": "2019-12-31",
@@ -37,7 +37,7 @@
 						"note": "Transferred to Mrs. Moriah Auer",
 						"currencyCode": "EUR",
 						"peerId": "3606ccf0-948d-4964-ad37-ed280130877a",
-						"amount": -10,
+						"amount": "-1000n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -56,7 +56,7 @@
 						"note": "Transferred from Bryant Waelchi",
 						"currencyCode": "EUR",
 						"peerId": "92a81a94-c631-4287-b106-852a47036434",
-						"amount": 10,
+						"amount": "1000n",
 						"timestamp": "2019-12-31"
 					}
 				}

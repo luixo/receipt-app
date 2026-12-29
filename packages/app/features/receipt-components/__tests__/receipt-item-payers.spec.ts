@@ -81,7 +81,7 @@ test.describe(`"receiptItemPayers.remove" mutation`, () => {
 					.slice(0, 1)
 					.map((item) => ({
 						...item,
-						price: 12,
+						price: 1200n,
 						quantity: 1,
 						payers: opts.participants.map(({ peerId, role, createdAt }) => ({
 							peerId,

@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { getItemTotal } from "~app/utils/receipt-item";
 import { DEFAULT_LIMIT, LIMITS } from "~app/utils/validation";
 import type { PeerId } from "~db/ids";
 import { expect } from "~tests/frontend/fixtures";
@@ -17,7 +18,6 @@ import {
 } from "~tests/frontend/generators/receipts";
 import { generateAmount } from "~tests/frontend/generators/utils";
 import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
-import { round } from "~utils/math";
 
 import { test } from "./receipts-screen.utils";
 
@@ -1072,7 +1072,7 @@ test.describe("Receipt preview", () => {
 					.slice(0, 2)
 					.map((item) => ({
 						...item,
-						price: 2.01,
+						price: 201n,
 						quantity: 0.5,
 					})),
 		});
@@ -1101,11 +1101,9 @@ test.describe("Receipt preview", () => {
 		await openReceiptsScreen({ awaitReceipts: receipts.length });
 
 		for (const receipt of receipts) {
-			const sum = round(
-				receipt.items.reduce(
-					(acc, item) => acc + item.price * item.quantity,
-					0,
-				),
+			const sum = receipt.items.reduce(
+				(total, item) => total + getItemTotal(item),
+				0n,
 			);
 			await expect(receiptPreviewNamed(receipt.name)).toBeVisible();
 			await expect(

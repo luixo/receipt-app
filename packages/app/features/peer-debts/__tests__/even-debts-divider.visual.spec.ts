@@ -25,7 +25,7 @@ test(
 					(debt, index) => ({
 						...debt,
 						currencyCode: staticCurrencyCode,
-						amount: index === 1 ? 10 : -10,
+						amount: index === 1 ? 1000n : -1000n,
 					}),
 				);
 			},

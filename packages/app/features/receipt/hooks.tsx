@@ -182,7 +182,7 @@ const useAddItem = (receiptId: ReceiptId) => {
 	return React.useCallback(
 		(
 			name: string,
-			price: number,
+			price: bigint,
 			quantity: number,
 			options: EmptyMutateOptions = {},
 		) => addItemMutation.mutate({ name, price, quantity, receiptId }, options),
@@ -229,7 +229,7 @@ const useUpdateItemPrice = (receiptId: ReceiptId) => {
 		),
 	);
 	return React.useCallback(
-		(itemId: ReceiptItemId, price: number, options: EmptyMutateOptions = {}) =>
+		(itemId: ReceiptItemId, price: bigint, options: EmptyMutateOptions = {}) =>
 			updateMutation.mutate(
 				{ id: itemId, update: { type: "price", price } },
 				options,

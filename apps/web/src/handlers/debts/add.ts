@@ -8,7 +8,6 @@ import { temporalSchemas } from "~utils/temporal";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
-import { transformNumberToBigint } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import {
 	currencyCodeSchema,
@@ -122,7 +121,6 @@ const prepareDebts = async (
 			id: ctx.getUuid(),
 			ownerUserId: ctx.auth.userId,
 			timestamp: debt.timestamp ?? Temporal.Now.plainDateISO(),
-			amount: transformNumberToBigint(debt.amount),
 		};
 		const mirror =
 			peer.foreignUserId && peer.theirPeerId && !peer.manualAcceptDebts

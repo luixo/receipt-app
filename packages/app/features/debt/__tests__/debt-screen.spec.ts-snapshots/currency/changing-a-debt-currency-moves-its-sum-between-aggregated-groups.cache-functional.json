@@ -13,11 +13,11 @@
 				"data": {
 					"items": {
 						"0": {
-							"sum": 0
+							"sum": "0n"
 						},
 						"1": {
 							"currencyCode": "EUR",
-							"sum": 7483.95
+							"sum": "748395n"
 						}
 					}
 				},
@@ -29,11 +29,11 @@
 				"data": {
 					"items": {
 						"0": {
-							"sum": 0
+							"sum": "0n"
 						},
 						"1": {
 							"currencyCode": "EUR",
-							"sum": 7483.95
+							"sum": "748395n"
 						}
 					}
 				},

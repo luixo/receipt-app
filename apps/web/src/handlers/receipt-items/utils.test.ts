@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe } from "vitest";
 
 import {
+	MAX_BIGINT,
 	MAX_RECEIPT_ITEM_NAME_LENGTH,
 	MIN_RECEIPT_ITEM_NAME_LENGTH,
 } from "~app/utils/validation";
@@ -14,12 +15,11 @@ import {
 import { expectTRPCError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import type { UnauthorizedContext } from "~web/handlers/context";
-import { transformBigintToNumber } from "~web/handlers/money";
 
 export const getValidReceiptItem = (receiptId = faker.string.uuid()) => ({
 	receiptId,
 	name: faker.lorem.words(),
-	price: transformBigintToNumber(getRandomMoney()),
+	price: getRandomMoney(),
 	quantity: faker.number.int({ min: 1, max: 100 }),
 });
 
@@ -53,7 +53,7 @@ export const verifyName = <T>(
 };
 
 export const verifyPrice = <T>(
-	runProcedure: (context: UnauthorizedContext, price: number) => Promise<T>,
+	runProcedure: (context: UnauthorizedContext, price: bigint) => Promise<T>,
 	prefix: string,
 ) => {
 	describe("price", () => {
@@ -61,7 +61,7 @@ export const verifyPrice = <T>(
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
 			await expectTRPCError(
-				() => runProcedure(context, -1),
+				() => runProcedure(context, -1n),
 				"BAD_REQUEST",
 				`Zod error\n\nAt "${prefix}price": Price should be greater than 0`,
 			);
@@ -71,19 +71,19 @@ export const verifyPrice = <T>(
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
 			await expectTRPCError(
-				() => runProcedure(context, 0),
+				() => runProcedure(context, 0n),
 				"BAD_REQUEST",
 				`Zod error\n\nAt "${prefix}price": Price should be non-zero`,
 			);
 		});
 
-		test("fraction precision", async ({ ctx }) => {
+		test("rejects legacy decimal input", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
 			await expectTRPCError(
-				() => runProcedure(context, 1.001),
+				() => runProcedure(context, 1.001 as unknown as bigint),
 				"BAD_REQUEST",
-				`Zod error\n\nAt "${prefix}price": Price should have at maximum 2 decimals`,
+				`Zod error\n\nAt "${prefix}price": Invalid input: expected bigint, received number`,
 			);
 		});
 
@@ -91,9 +91,9 @@ export const verifyPrice = <T>(
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
 			await expectTRPCError(
-				() => runProcedure(context, 10 ** 15),
+				() => runProcedure(context, MAX_BIGINT + 1n),
 				"BAD_REQUEST",
-				`Zod error\n\nAt "${prefix}price": Price should be less than 10^15`,
+				`Zod error\n\nAt "${prefix}price": Price should be less than 2^63`,
 			);
 		});
 	});

@@ -21,8 +21,8 @@ export const options: UseContextedMutationOptions<
 						intention.current &&
 							controller.update(
 								intention.current.currencyCode,
-								(sum) => sum - (intention.current?.amount ?? 0),
-								() => (sum) => sum + (intention.current?.amount ?? 0),
+								(sum) => sum - (intention.current?.amount ?? 0n),
+								() => (sum) => sum + (intention.current?.amount ?? 0n),
 							),
 						controller.update(
 							intention.currencyCode,
@@ -36,8 +36,8 @@ export const options: UseContextedMutationOptions<
 							controller.update(
 								intention.peerId,
 								intention.current.currencyCode,
-								(sum) => sum - (intention.current?.amount ?? 0),
-								() => (sum) => sum + (intention.current?.amount ?? 0),
+								(sum) => sum - (intention.current?.amount ?? 0n),
+								() => (sum) => sum + (intention.current?.amount ?? 0n),
 							),
 						controller.update(
 							intention.peerId,

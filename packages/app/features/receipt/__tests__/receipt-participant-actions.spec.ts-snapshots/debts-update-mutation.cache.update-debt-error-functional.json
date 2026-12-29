@@ -3,7 +3,7 @@
 		"debts.get:[{\"id\":\"ae243312-fc80-44e9-929c-a4d5f0254a71\"}]": {
 			"state": {
 				"data": {
-					"amount": 13412.09,
+					"amount": "1341209n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]"
 				},
 				"dataUpdateCount": 1

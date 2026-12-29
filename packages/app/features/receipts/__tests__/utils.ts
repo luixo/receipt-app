@@ -61,10 +61,7 @@ export const test = originalTest.extend<Fixtures>({
 			return auth;
 		}),
 
-	mockReceipts: (
-		{ api, faker, mockBase, fromUnitToSubunit, fromSubunitToUnit },
-		use,
-	) =>
+	mockReceipts: ({ api, faker, mockBase }, use) =>
 		use(
 			async ({
 				amount = 3,
@@ -114,8 +111,6 @@ export const test = originalTest.extend<Fixtures>({
 								receiptItemsWithConsumers,
 								participants,
 								receiptPayers,
-								fromUnitToSubunit,
-								fromSubunitToUnit,
 								index,
 							})
 						: [];

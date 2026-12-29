@@ -3,7 +3,7 @@
 		"debts.get:[{\"id\":\"d48b8847-ac6e-45bb-9456-a1810520eb38\"}]": {
 			"state": {
 				"data": {
-					"amount": -6
+					"amount": "-600n"
 				},
 				"dataUpdateCount": 2
 			}
@@ -28,7 +28,7 @@
 					"variables": {
 						"id": "d48b8847-ac6e-45bb-9456-a1810520eb38",
 						"update": {
-							"amount": -6,
+							"amount": "-600n",
 							"currencyCode": "USD",
 							"timestamp": "2020-01-01",
 							"receiptId": "e7b85020-eff1-4ee8-880a-327d2867a298"

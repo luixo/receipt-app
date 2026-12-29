@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { fromEntries, mapValues } from "remeda";
+import { fromEntries } from "remeda";
 import { describe, expect } from "vitest";
 
 import type { CurrencyCode } from "~app/utils/currency";
@@ -13,7 +13,6 @@ import {
 } from "~tests/backend/utils/data";
 import { expectUnauthorizedError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./get-all";
@@ -86,17 +85,14 @@ describe("debts.getAll", () => {
 				result.items.map(({ currencyCode, sum }) => [currencyCode, sum]),
 			);
 
-			const expectedDebts = mapValues(
-				[...firstPeerDebts, ...secondPeerDebts].reduce<
-					Record<CurrencyCode, bigint>
-				>(
-					(acc, { currencyCode, amount }) => ({
-						...acc,
-						[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
-					}),
-					{},
-				),
-				transformBigintToNumber,
+			const expectedDebts = [...firstPeerDebts, ...secondPeerDebts].reduce<
+				Record<CurrencyCode, bigint>
+			>(
+				(acc, { currencyCode, amount }) => ({
+					...acc,
+					[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
+				}),
+				{},
 			);
 
 			expect(resultEntries).toStrictEqual<typeof resultEntries>(expectedDebts);
@@ -122,7 +118,7 @@ describe("debts.getAll", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0,
+						sum: 0n,
 					},
 				],
 			});
@@ -148,7 +144,7 @@ describe("debts.getAll", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: transformBigintToNumber(-amount),
+						sum: -amount,
 					},
 				],
 			});
@@ -173,7 +169,7 @@ describe("debts.getAll", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0.3,
+						sum: 30n,
 					},
 				],
 			});

@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { TRPCError } from "@trpc/server";
-import { fromEntries, mapValues } from "remeda";
+import { fromEntries } from "remeda";
 import { describe, expect } from "vitest";
 
 import type { CurrencyCode } from "~app/utils/currency";
@@ -17,22 +17,18 @@ import {
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 import { runInBand } from "~web/handlers/utils.test";
 
 import { procedure } from "./get-all-peer";
 
 const getSums = (debts: { currencyCode: CurrencyCode; amount: bigint }[]) =>
-	mapValues(
-		debts.reduce<Record<CurrencyCode, bigint>>(
-			(acc, { currencyCode, amount }) => ({
-				...acc,
-				[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
-			}),
-			{},
-		),
-		transformBigintToNumber,
+	debts.reduce<Record<CurrencyCode, bigint>>(
+		(acc, { currencyCode, amount }) => ({
+			...acc,
+			[currencyCode]: (acc[currencyCode] ?? 0n) + amount,
+		}),
+		{},
 	);
 
 const getAmount = () =>
@@ -166,7 +162,7 @@ describe("debts.getAllPeer", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0,
+						sum: 0n,
 					},
 				],
 			});
@@ -192,7 +188,7 @@ describe("debts.getAllPeer", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: transformBigintToNumber(-amount),
+						sum: -amount,
 					},
 				],
 			});
@@ -217,7 +213,7 @@ describe("debts.getAllPeer", () => {
 				items: [
 					{
 						currencyCode: "USD",
-						sum: 0.3,
+						sum: 30n,
 					},
 				],
 			});

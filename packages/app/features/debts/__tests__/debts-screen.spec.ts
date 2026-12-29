@@ -75,7 +75,7 @@ test.describe("On load", () => {
 				defaultGenerateDebts({ ...opts, amount: 2 }).map((debt, index) => ({
 					...debt,
 					currencyCode: "USD",
-					amount: index === 0 ? 10 : -10,
+					amount: index === 0 ? 1000n : -1000n,
 				})),
 		});
 		api.mockFirst("debts.getPeersPaged", ({ input, next }) =>
@@ -103,7 +103,7 @@ test("Show resolved debts toggle filters debts", async ({
 		generateDebts: (opts) =>
 			defaultGenerateDebts({ ...opts, amount: 3 }).map((debt, index) => ({
 				...debt,
-				amount: index === 0 ? 0 : debt.amount,
+				amount: index === 0 ? 0n : debt.amount,
 			})),
 	});
 	await page.navigate({ to: "/debts" });

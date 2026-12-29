@@ -7,7 +7,7 @@
 					"isPaused": false,
 					"status": "pending",
 					"variables": {
-						"amount": 33397.15,
+						"amount": "3339715n",
 						"currencyCode": "OMR",
 						"timestamp": "2020-01-01",
 						"receiptId": "28887560-d253-49cd-b4a0-5a916c6e166d",

@@ -3,6 +3,7 @@ import { describe } from "vitest";
 
 import type { CurrencyCode } from "~app/utils/currency";
 import {
+	MAX_BIGINT,
 	MAX_DEBT_NOTE_LENGTH,
 	MIN_DEBT_NOTE_LENGTH,
 } from "~app/utils/validation";
@@ -15,7 +16,6 @@ import {
 import { expectTRPCError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import type { UnauthorizedContext } from "~web/handlers/context";
-import { transformBigintToNumber } from "~web/handlers/money";
 import { getRandomCurrencyCode } from "~web/handlers/utils.test";
 
 export const getRandomAmount = () =>
@@ -25,9 +25,7 @@ export const getValidDebt = (peerId: PeerId = faker.string.uuid()) => ({
 	note: faker.lorem.words(),
 	currencyCode: getRandomCurrencyCode(),
 	peerId,
-	amount: transformBigintToNumber(
-		getRandomMoney() * (faker.datatype.boolean() ? 1n : -1n),
-	),
+	amount: getRandomMoney() * (faker.datatype.boolean() ? 1n : -1n),
 });
 
 export const syncedProps = [
@@ -39,7 +37,7 @@ export const syncedProps = [
 ] as const;
 
 export const verifyAmount = <T>(
-	runProcedure: (context: UnauthorizedContext, amount: number) => Promise<T>,
+	runProcedure: (context: UnauthorizedContext, amount: bigint) => Promise<T>,
 	prefix: string,
 ) => {
 	describe("amount", () => {
@@ -47,30 +45,30 @@ export const verifyAmount = <T>(
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
 			await expectTRPCError(
-				() => runProcedure(context, 0),
+				() => runProcedure(context, 0n),
 				"BAD_REQUEST",
 				`Zod error\n\nAt "${prefix}amount": Debt amount should be non-zero`,
 			);
 		});
 
-		test("fraction precision", async ({ ctx }) => {
+		test("rejects legacy decimal input", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
 			await expectTRPCError(
-				() => runProcedure(context, 1.001),
+				() => runProcedure(context, 1.001 as unknown as bigint),
 				"BAD_REQUEST",
-				`Zod error\n\nAt "${prefix}amount": Debt amount should have at maximum 2 decimals`,
+				`Zod error\n\nAt "${prefix}amount": Invalid input: expected bigint, received number`,
 			);
 		});
 
 		test("too big", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
 			const context = createAuthContext(ctx, sessionId);
-			for (const amount of [10 ** 15, -(10 ** 15)]) {
+			for (const amount of [MAX_BIGINT + 1n, -MAX_BIGINT - 1n]) {
 				await expectTRPCError(
 					() => runProcedure(context, amount),
 					"BAD_REQUEST",
-					`Zod error\n\nAt "${prefix}amount": Debt amount should be less than 10^15`,
+					`Zod error\n\nAt "${prefix}amount": Debt amount should be less than 2^63`,
 				);
 			}
 		});

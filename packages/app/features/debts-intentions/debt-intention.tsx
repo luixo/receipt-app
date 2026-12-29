@@ -12,6 +12,7 @@ import { SkeletonText } from "~components/skeleton-text";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
+import { absBigInt } from "~utils/bigint";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { useRng } from "~utils/random";
 
@@ -22,7 +23,11 @@ export const SkeletonDebtIntention: React.FC<{ children?: ViewReactNode }> = ({
 	const rng = useRng();
 	// oxlint-disable-next-line typescript/no-non-null-assertion
 	const currencyCode = CURRENCY_CODES.at(rng(0, CURRENCY_CODES.length - 1))!;
-	const amount = formatCurrency(locale, currencyCode, rng(10, 500));
+	const amount = formatCurrency(
+		locale,
+		currencyCode,
+		skeletonSamples.amount(rng),
+	);
 	return (
 		<Card bodyClassName="gap-md">
 			<View className="flex-row gap-xs">
@@ -63,7 +68,7 @@ export const DebtIntention: React.FC<Props> = ({
 				{formatCurrency(
 					locale,
 					intention.currencyCode,
-					Math.abs(intention.amount),
+					absBigInt(intention.amount),
 				)}
 			</Text>
 			<Text>{formatPlainDate(intention.timestamp)}</Text>
@@ -82,7 +87,7 @@ export const DebtIntention: React.FC<Props> = ({
 							{formatCurrency(
 								locale,
 								intention.current.currencyCode,
-								Math.abs(intention.current.amount),
+								absBigInt(intention.current.amount),
 							)}
 						</Text>
 						<Text>{formatPlainDate(intention.current.timestamp)}</Text>

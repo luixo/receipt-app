@@ -5,14 +5,19 @@ import { z } from "zod";
 
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
-import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
+import {
+	MONEY_DECIMALS,
+	formatCurrency,
+	getCurrencySymbol,
+} from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { priceSchema, priceSchemaDecimal } from "~app/utils/validation";
+import { priceInputSchema } from "~app/utils/validation";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
+import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useCanEdit } from "./hooks";
@@ -34,14 +39,15 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	const canEdit = useCanEdit();
 	const { updateItemPrice } = useActionsHooksContext();
 
+	const price = bigIntToNumber(item.price, MONEY_DECIMALS);
 	const form = useAppForm({
-		defaultValues: { value: item.price },
-		validators: { onChange: z.object({ value: priceSchema }) },
+		defaultValues: { value: price },
+		validators: { onChange: z.object({ value: priceInputSchema }) },
 		onSubmit: ({ value }) => {
-			if (value.value === item.price) {
+			if (value.value === price) {
 				return;
 			}
-			updateItemPrice(item.id, value.value);
+			updateItemPrice(item.id, numberToBigInt(value.value, MONEY_DECIMALS));
 		},
 	});
 
@@ -78,7 +84,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 					fieldError={
 						field.state.meta.isDirty ? field.state.meta.errors : undefined
 					}
-					fractionDigits={priceSchemaDecimal}
+					fractionDigits={MONEY_DECIMALS}
 					aria-label={t("item.form.price.label")}
 					className={cn("shrink-0 basis-40", className)}
 					mutation={updateMutationState}

@@ -21,16 +21,16 @@ const generateDebtsWithEmpty: GenerateDebts = (opts) => {
 	assert.ok(secondDebt);
 	assert.ok(thirdDebt);
 	return [
-		{ ...firstDebt, amount: 10 },
+		{ ...firstDebt, amount: 1000n },
 		{
 			...secondDebt,
 			currencyCode: firstDebt.currencyCode,
-			amount: -10,
+			amount: -1000n,
 		},
 		{
 			...thirdDebt,
 			currencyCode: firstDebt.currencyCode === "USD" ? "EUR" : "USD",
-			amount: 10,
+			amount: 1000n,
 		},
 	];
 };

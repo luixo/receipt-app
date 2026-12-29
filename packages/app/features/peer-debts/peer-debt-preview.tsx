@@ -19,6 +19,7 @@ import { cn } from "~components/utils";
 import type { ViewReactNode } from "~components/view";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
+import { absBigInt } from "~utils/bigint";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { useRng } from "~utils/random";
 
@@ -62,7 +63,11 @@ export const PeerDebtPreviewSkeleton = () => {
 	const rng = useRng();
 	// oxlint-disable-next-line typescript/no-non-null-assertion
 	const currencyCode = CURRENCY_CODES.at(rng(0, CURRENCY_CODES.length - 1))!;
-	const amount = formatCurrency(locale, currencyCode, rng(10, 500));
+	const amount = formatCurrency(
+		locale,
+		currencyCode,
+		skeletonSamples.amount(rng),
+	);
 	return (
 		<PeerDebtPreviewShape
 			startContent={
@@ -135,7 +140,11 @@ export const PeerDebtPreview = suspendedFallback<{
 							className={debt.amount >= 0 ? "text-success" : "text-danger"}
 							testID="preview-debt-amount"
 						>
-							{formatCurrency(locale, debt.currencyCode, Math.abs(debt.amount))}
+							{formatCurrency(
+								locale,
+								debt.currencyCode,
+								absBigInt(debt.amount),
+							)}
 						</Text>
 					}
 					timestamp={<Text>{formatPlainDate(debt.timestamp)}</Text>}

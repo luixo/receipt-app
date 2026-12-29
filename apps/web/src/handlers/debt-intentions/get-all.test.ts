@@ -12,7 +12,6 @@ import {
 } from "~tests/backend/utils/data";
 import { expectUnauthorizedError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 import { getRandomCurrencyCode } from "~web/handlers/utils.test";
 
@@ -114,14 +113,14 @@ describe("debt-intenions.getAll", () => {
 					{
 						id: debtToUpdate.id,
 						peerId,
-						amount: transformBigintToNumber(-foreignDebtToUpdate.amount),
+						amount: -foreignDebtToUpdate.amount,
 						currencyCode: foreignDebtToUpdate.currencyCode,
 						updatedAt: foreignDebtToUpdate.updatedAt,
 						timestamp: foreignDebtToUpdate.timestamp,
 						note: debtToUpdate.note,
 						receiptId: foreignDebtToUpdate.receiptId || undefined,
 						current: {
-							amount: transformBigintToNumber(debtToUpdate.amount),
+							amount: debtToUpdate.amount,
 							timestamp: debtToUpdate.timestamp,
 							currencyCode: debtToUpdate.currencyCode,
 						},
@@ -129,7 +128,7 @@ describe("debt-intenions.getAll", () => {
 					{
 						id: debtToCreate.id,
 						peerId,
-						amount: transformBigintToNumber(-debtToCreate.amount),
+						amount: -debtToCreate.amount,
 						currencyCode: debtToCreate.currencyCode,
 						updatedAt: debtToCreate.updatedAt,
 						timestamp: debtToCreate.timestamp,

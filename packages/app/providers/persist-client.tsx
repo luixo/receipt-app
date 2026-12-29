@@ -40,7 +40,7 @@ export const PersisterProvider: React.FC<Props> = ({ storage, children }) => {
 		React.ComponentProps<typeof PersistQueryClientProvider>["persistOptions"]
 	>(
 		() => ({
-			buster: "transformed",
+			buster: "bigint-hundredths",
 			persister: createAsyncStoragePersister({
 				storage,
 				serialize: (client) => JSON.stringify(transformer.serialize(client)),

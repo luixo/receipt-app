@@ -21,7 +21,6 @@ import {
 	expectUnauthorizedError,
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
-import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./get";
@@ -35,7 +34,7 @@ const getItems = (
 		.map((item) => ({
 			id: item.id,
 			name: item.name,
-			price: transformBigintToNumber(item.price),
+			price: item.price,
 			quantity: Number(item.quantity),
 			createdAt: item.createdAt,
 			consumers: consumers
@@ -417,7 +416,7 @@ describe("receipts.get", () => {
 				]);
 			const receiptItems = await Promise.all([
 				// item with multiple participants, with varied consumer parts
-				insertReceiptItem(ctx, receipt.id),
+				insertReceiptItem(ctx, receipt.id, { price: 9_007_199_254_740_993n }),
 				// item with 1 participant & multiple payers
 				insertReceiptItem(ctx, receipt.id),
 				// item with no participants & single payer

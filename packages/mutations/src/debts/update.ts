@@ -17,7 +17,7 @@ export const options: UseContextedMutationOptions<
 	{
 		currDebt: {
 			peerId: PeerId;
-			amount: number;
+			amount: bigint;
 			currencyCode: CurrencyCode;
 			receiptId?: ReceiptId;
 		};

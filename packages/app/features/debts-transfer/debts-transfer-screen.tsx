@@ -15,15 +15,14 @@ import { useAddDebts } from "~app/hooks/use-add-debts";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
-import { getCurrencySymbol } from "~app/utils/currency";
+import { MONEY_DECIMALS, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
-	debtAmountSchema,
-	debtAmountSchemaDecimal,
+	debtAmountInputSchema,
 } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
@@ -36,11 +35,12 @@ import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
+import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { sample, useRng } from "~utils/random";
 
 const formSchema = z
-	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0)))
+	.record(currencyCodeSchema, debtAmountInputSchema.or(z.literal(0)))
 	.refine(
 		(record) =>
 			entries(record).some(
@@ -80,7 +80,7 @@ const DebtsListForm = suspendedFallback<{
 		);
 		const [showResolvedDebts] = useShowResolvedDebts();
 		const nonResolvedDebts = React.useMemo(
-			() => fromPeerData.items.filter((element) => element.sum !== 0),
+			() => fromPeerData.items.filter((element) => element.sum !== 0n),
 			[fromPeerData.items],
 		);
 		const hasResolvedDebts =
@@ -93,7 +93,10 @@ const DebtsListForm = suspendedFallback<{
 			() =>
 				uniqueBy(
 					[
-						...aggregatedDebts,
+						...aggregatedDebts.map(({ currencyCode, sum }) => ({
+							currencyCode,
+							sum: bigIntToNumber(sum, MONEY_DECIMALS),
+						})),
 						...extraCurrencyCodes.map((currencyCode) => ({
 							currencyCode,
 							sum: null,
@@ -126,10 +129,11 @@ const DebtsListForm = suspendedFallback<{
 				}
 				return submit?.(
 					visibleCurrencyCodes.flatMap((currencyCode) => {
-						const amount = value[currencyCode] ?? 0;
-						if (amount === 0) {
+						const input = value[currencyCode] ?? 0;
+						if (input === 0) {
 							return [];
 						}
+						const amount = numberToBigInt(input, MONEY_DECIMALS);
 						const fromMutationVars = {
 							note: truncateGeneratedDebtNote(
 								t("transfer.defaultNoteTo", {
@@ -246,7 +250,7 @@ const DebtsListForm = suspendedFallback<{
 														<field.NumberField
 															value={field.state.value}
 															isDisabled={isDisabled}
-															fractionDigits={debtAmountSchemaDecimal}
+															fractionDigits={MONEY_DECIMALS}
 															formatOptions={{ signDisplay: "exceptZero" }}
 															onValueChange={field.setValue}
 															name={field.name}

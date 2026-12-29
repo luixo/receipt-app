@@ -14,7 +14,7 @@
 						"note": "Converted to ₩23.31",
 						"currencyCode": "BWP",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": 7778.91,
+						"amount": "777891n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -32,7 +32,7 @@
 						"note": "Converted to -₩46.78",
 						"currencyCode": "BEL",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": -4495.79,
+						"amount": "-449579n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -50,7 +50,7 @@
 						"note": "Converted to -₩1.61",
 						"currencyCode": "FRF",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": -1054.83,
+						"amount": "-105483n",
 						"timestamp": "2019-12-31"
 					}
 				}
@@ -68,7 +68,7 @@
 						"note": "Converted from -BWP 7,778.91, BEL 4,495.79, FRF 1,054.83",
 						"currencyCode": "KRW",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": 25.08,
+						"amount": "2508n",
 						"timestamp": "2019-12-31"
 					}
 				}

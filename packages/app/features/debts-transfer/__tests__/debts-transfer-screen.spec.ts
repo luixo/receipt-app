@@ -220,10 +220,10 @@ test.describe("Currency management", () => {
 	}) => {
 		const { fromPeer, toPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
-			items: [{ currencyCode: "EUR", sum: 0 }],
+			items: [{ currencyCode: "EUR", sum: 0n }],
 		});
 		api.mockFirst("currency.top", { items: [] });
-		const amounts: number[] = [];
+		const amounts: bigint[] = [];
 		api.mockFirst("debts.add", ({ input }) => {
 			amounts.push(input.amount);
 			return {
@@ -252,7 +252,7 @@ test.describe("Currency management", () => {
 			await expect(euro).toHaveValue("0");
 			await expect(submitButton).toBeDisabled();
 		}
-		expect(amounts).toEqual([-12, 12, -7, 7]);
+		expect(amounts).toEqual([-1200n, 1200n, -700n, 700n]);
 	});
 
 	test("Removing the only nonzero currency revalidates a dirty remaining field", async ({
@@ -385,8 +385,8 @@ test.describe("Currency management", () => {
 });
 
 test.describe("Show resolved debts option", () => {
-	for (const invalid of ["", "1000000000000000"]) {
-		test(`EUR transfer ignores a hidden USD draft: ${invalid || "blank"}`, async ({
+	for (const draft of ["", "1000000000000000"]) {
+		test(`EUR transfer ignores a hidden USD draft: ${draft || "blank"}`, async ({
 			api,
 			mockBase,
 			openDebtsTransferScreen,
@@ -398,11 +398,11 @@ test.describe("Show resolved debts option", () => {
 			const { fromPeer, toPeer } = await mockBase();
 			api.mockFirst("debts.getAllPeer", {
 				items: [
-					{ currencyCode: "EUR", sum: 25 },
-					{ currencyCode: "USD", sum: 0 },
+					{ currencyCode: "EUR", sum: 2500n },
+					{ currencyCode: "USD", sum: 0n },
 				],
 			});
-			const writes: [string, number][] = [];
+			const writes: [string, bigint][] = [];
 			api.mockFirst("debts.add", ({ input }) => {
 				writes.push([input.currencyCode, input.amount]);
 				return {
@@ -423,9 +423,9 @@ test.describe("Show resolved debts option", () => {
 			await dollar.fill("4");
 			await dollar.press("Tab");
 			await expect(submitButton).toBeEnabled();
-			await dollar.fill(invalid);
+			await dollar.fill(draft);
 			await dollar.press("Tab");
-			await expect(submitButton).toBeDisabled();
+			await expect(submitButton).toBeEnabled({ enabled: draft !== "" });
 			await showResolvedDebtsSwitch.click();
 			await expect(dollar).not.toBeAttached();
 			await expect(submitButton).toBeEnabled();
@@ -434,8 +434,8 @@ test.describe("Show resolved debts option", () => {
 			await submitButton.click();
 			await verifyToastTexts("2 debts added");
 			expect(writes).toEqual([
-				["EUR", -8],
-				["EUR", 8],
+				["EUR", -800n],
+				["EUR", 800n],
 			]);
 			await expect(euro).toHaveValue("0");
 			await expect(submitButton).toBeDisabled();
@@ -453,8 +453,8 @@ test.describe("Show resolved debts option", () => {
 		const { fromPeer, toPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
 			items: [
-				{ currencyCode: "USD", sum: 0 },
-				{ currencyCode: "EUR", sum: 25 },
+				{ currencyCode: "USD", sum: 0n },
+				{ currencyCode: "EUR", sum: 2500n },
 			],
 		});
 		await openDebtsTransferScreen({
@@ -492,9 +492,9 @@ test.describe("Show resolved debts option", () => {
 				assert.ok(second);
 				assert.ok(third);
 				return [
-					{ ...first, currencyCode: "USD", amount: 10 },
-					{ ...second, currencyCode: "USD", amount: -10 },
-					{ ...third, currencyCode: "EUR", amount: 25 },
+					{ ...first, currencyCode: "USD", amount: 1000n },
+					{ ...second, currencyCode: "USD", amount: -1000n },
+					{ ...third, currencyCode: "EUR", amount: 2500n },
 				];
 			},
 		});
@@ -532,7 +532,7 @@ test.describe("Show resolved debts option", () => {
 	}) => {
 		const { fromPeer, toPeer } = await mockBase();
 		api.mockFirst("debts.getAllPeer", {
-			items: [{ currencyCode: "USD", sum: 0 }],
+			items: [{ currencyCode: "USD", sum: 0n }],
 		});
 		await openDebtsTransferScreen({
 			fromPeerId: fromPeer.id,
@@ -563,16 +563,16 @@ test.describe("Show resolved debts option", () => {
 				assert.ok(secondDebt);
 				assert.ok(thirdDebt);
 				return [
-					{ ...firstDebt, amount: 10 },
+					{ ...firstDebt, amount: 1000n },
 					{
 						...secondDebt,
 						currencyCode: firstDebt.currencyCode,
-						amount: -10,
+						amount: -1000n,
 					},
 					{
 						...thirdDebt,
 						currencyCode: firstDebt.currencyCode === "USD" ? "EUR" : "USD",
-						amount: 10,
+						amount: 1000n,
 					},
 				];
 			},
@@ -619,7 +619,7 @@ test.describe("'debts.add' mutation", () => {
 			{ ...toPeer, publicName: "🍐".repeat(MAX_USERNAME_LENGTH) },
 		);
 		api.mockFirst("debts.getAllPeer", {
-			items: [{ currencyCode: "EUR", sum: 25 }],
+			items: [{ currencyCode: "EUR", sum: 2500n }],
 		});
 		const notes: Record<string, string> = {};
 		api.mockFirst("debts.add", ({ input }) => {
@@ -715,7 +715,7 @@ test.describe("'debts.add' mutation", () => {
 			expect.objectContaining({
 				peerId: search.from,
 				currencyCode: "EUR",
-				amount: -10,
+				amount: -1000n,
 			}),
 		]);
 	});
@@ -731,7 +731,7 @@ test.describe("'debts.add' mutation", () => {
 	}) => {
 		await page.clock.install();
 		await openTransferForRetry();
-		const amounts: number[] = [];
+		const amounts: bigint[] = [];
 		api.mockFirst("debts.add", ({ input, next }) => {
 			amounts.push(input.amount);
 			return next();
@@ -745,7 +745,7 @@ test.describe("'debts.add' mutation", () => {
 		await retryButton.click();
 		await expect(amountInput("EUR")).toHaveValue("0");
 		await expect(submitButton).toBeDisabled();
-		expect(amounts).toEqual([-10, 10, -10]);
+		expect(amounts).toEqual([-1000n, 1000n, -1000n]);
 	});
 
 	test("error", async ({
@@ -796,7 +796,7 @@ test.describe("'debts.add' mutation", () => {
 			},
 		);
 
-		const amounts: number[] = [];
+		const amounts: bigint[] = [];
 		api.mockFirst("debts.add", ({ input }) => {
 			amounts.push(input.amount);
 			return {
@@ -812,7 +812,7 @@ test.describe("'debts.add' mutation", () => {
 		await expect(errorMessage()).not.toBeAttached();
 		await expect(firstDebtAmountInput).toHaveValue("0");
 		await expect(submitButton).toBeDisabled();
-		expect(amounts).toEqual([-15, 15]);
+		expect(amounts).toEqual([-1500n, 1500n]);
 	});
 
 	test("pending", async ({

@@ -48,7 +48,7 @@ test.describe("Form", () => {
 			params: { id: debtPeer.id },
 		});
 
-		const fromDebt = debts.find((debt) => debt.sum !== 0);
+		const fromDebt = debts.find((debt) => debt.sum !== 0n);
 		assert.ok(fromDebt);
 		await currencyGroupButtonByCode(fromDebt.currencyCode).click();
 		await expect(skeleton.first()).toBeVisible();
@@ -77,7 +77,7 @@ test.describe("Form", () => {
 			});
 
 			const rowDebt = debts.find(
-				(debt) => debt.sum !== 0 && debt.currencyCode !== fromCurrencyCode,
+				(debt) => debt.sum !== 0n && debt.currencyCode !== fromCurrencyCode,
 			);
 			assert.ok(rowDebt);
 			await rateInput(rowDebt.currencyCode).fill("0");

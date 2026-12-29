@@ -6,7 +6,7 @@
 					"items": {
 						"0": {
 							"id": "cb4c39d3-2b8b-4988-9400-0170bd1b0da0",
-							"price": 10.25,
+							"price": "1025n",
 							"quantity": 3,
 							"name": "Refined Wooden Keyboard",
 							"createdAt": "2019-12-06T23:15:14.315+00:00[UTC]",

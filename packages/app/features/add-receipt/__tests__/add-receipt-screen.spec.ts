@@ -9,10 +9,12 @@ import {
 	getItemPriceInput,
 	getItemQuantityInput,
 } from "~app/features/receipt-components/__tests__/receipt-item.utils";
+import { MONEY_DECIMALS } from "~app/utils/currency";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
+import { bigIntToNumber } from "~utils/bigint";
 
 import { test as localTest } from "./utils";
 
@@ -480,6 +482,8 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	const firstQuantity = faker.number.int({ min: 2, max: 5 });
 	const nextQuantity = firstQuantity + 1;
 	const items = defaultGenerateReceiptItems({ faker });
+	const receiptName = faker.lorem.words();
+	const currencyCode = generateCurrencyCode(faker);
 	const pause = api.createPause();
 	api.mockFirst("receipts.add", async ({ input }) => {
 		await pause.promise;
@@ -507,7 +511,7 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 		id: receiptId,
 		debts: { direction: "outcoming", debts: [] },
 		name: "-",
-		currencyCode: "USD",
+		currencyCode,
 		issued: fixedTime.toPlainDate(),
 		createdAt: fixedTime,
 		participants: [],
@@ -517,17 +521,16 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 		selfPeerId: self.id,
 	}));
 
-	const receiptName = faker.lorem.words();
 	await page.navigate({ to: "/receipts/add" });
 	await nameInput.fill(receiptName);
 	const dateField = dateInput("Issued on");
 	await fillDate(dateField, fixedTime.toPlainDate().add({ months: 1 }));
-	await fillCurrency(currencyInput, generateCurrencyCode(faker));
+	await fillCurrency(currencyInput, currencyCode);
 	await addItemButton.click();
 	for (const item of items) {
 		await fillForm({
 			name: item.name,
-			price: item.price,
+			price: bigIntToNumber(item.price, MONEY_DECIMALS),
 			quantity: item.quantity,
 		});
 		await saveItemButton.click();

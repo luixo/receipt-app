@@ -9,7 +9,7 @@
 					"timestamp": "2019-12-26",
 					"note": "subseco cohors qui arceo",
 					"receiptId": "<undefined>",
-					"amount": 8742.92,
+					"amount": "874292n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -31,7 +31,7 @@
 					"timestamp": "2019-12-23",
 					"note": "spargo demum vicinus adinventitias",
 					"receiptId": "<undefined>",
-					"amount": -8704.12,
+					"amount": "-870412n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -53,7 +53,7 @@
 					"timestamp": "2019-12-13",
 					"note": "decerno ascisco asper error",
 					"receiptId": "<undefined>",
-					"amount": 8027.02,
+					"amount": "802702n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -75,7 +75,7 @@
 					"timestamp": "2019-12-26",
 					"note": "bene apud coadunatio depulso",
 					"receiptId": "<undefined>",
-					"amount": 7048.3,
+					"amount": "704830n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -97,7 +97,7 @@
 					"timestamp": "2019-12-19",
 					"note": "canonicus appello curto aqua",
 					"receiptId": "<undefined>",
-					"amount": -8434.12,
+					"amount": "-843412n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -119,7 +119,7 @@
 					"timestamp": "2019-12-28",
 					"note": "officiis vitium tabella voveo",
 					"receiptId": "<undefined>",
-					"amount": 9062.57,
+					"amount": "906257n",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": "<undefined>",
 					"peerId": "9f5be93e-4c88-4701-93df-64d3d0abc97f"
@@ -138,27 +138,27 @@
 					"items": [
 						{
 							"currencyCode": "DOP",
-							"sum": 8027.02
+							"sum": "802702n"
 						},
 						{
 							"currencyCode": "HNL",
-							"sum": 9062.57
+							"sum": "906257n"
 						},
 						{
 							"currencyCode": "BEL",
-							"sum": -8704.12
+							"sum": "-870412n"
 						},
 						{
 							"currencyCode": "KES",
-							"sum": 7048.3
+							"sum": "704830n"
 						},
 						{
 							"currencyCode": "XUA",
-							"sum": 8742.92
+							"sum": "874292n"
 						},
 						{
 							"currencyCode": "BUK",
-							"sum": -8434.12
+							"sum": "-843412n"
 						}
 					]
 				},

@@ -6,14 +6,14 @@
 					"id": "33d24ca1-6b39-42f7-8eeb-f4f3f1911e03",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
 					"currencyCode": "UYI",
-					"amount": 5730.5,
+					"amount": "573050n",
 					"timestamp": "2019-12-20",
 					"note": "deprecator decens conatus cognatus",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": {
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-20",
-						"amount": 5730.5,
+						"amount": "573050n",
 						"currencyCode": "UYI"
 					},
 					"receiptId": "<undefined>"
@@ -32,14 +32,14 @@
 					"id": "529cc769-7e27-440a-80eb-41389c3be516",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
 					"currencyCode": "TZS",
-					"amount": 5559.82,
+					"amount": "555982n",
 					"timestamp": "2019-12-09",
 					"note": "subito voluntarius conduco socius",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": {
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-09",
-						"amount": 5559.82,
+						"amount": "555982n",
 						"currencyCode": "TZS"
 					},
 					"receiptId": "<undefined>"
@@ -58,14 +58,14 @@
 					"id": "6cb4e654-6a42-4013-82ca-0fb28cadf665",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
 					"currencyCode": "MDL",
-					"amount": 4506.8,
+					"amount": "450680n",
 					"timestamp": "2019-12-18",
 					"note": "defaeco veniam celebrer curiositas",
 					"updatedAt": "2019-12-31T16:00:00-08:00[America/Los_Angeles]",
 					"their": {
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-18",
-						"amount": 4506.8,
+						"amount": "450680n",
 						"currencyCode": "MDL"
 					},
 					"receiptId": "<undefined>"
@@ -84,14 +84,14 @@
 					"id": "b88d1c6f-e5c8-4517-b7be-c81fe78bbf20",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
 					"currencyCode": "NGN",
-					"amount": 723.07,
+					"amount": "72307n",
 					"timestamp": "2019-12-06",
 					"note": "carpo tergo admoneo quo",
 					"updatedAt": "2019-12-31T16:00:00-08:00[America/Los_Angeles]",
 					"their": {
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-06",
-						"amount": 723.07,
+						"amount": "72307n",
 						"currencyCode": "NGN"
 					},
 					"receiptId": "<undefined>"
@@ -110,14 +110,14 @@
 					"id": "cecc00d3-bca1-4b77-8ed4-7d5e1c1e2c0d",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
 					"currencyCode": "CAD",
-					"amount": 6513.87,
+					"amount": "651387n",
 					"timestamp": "2019-12-22",
 					"note": "utpote ratione combibo sto",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": {
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-22",
-						"amount": 6513.87,
+						"amount": "651387n",
 						"currencyCode": "CAD"
 					},
 					"receiptId": "<undefined>"
@@ -136,14 +136,14 @@
 					"id": "fb6bc500-ea15-498f-81ee-104a76f7ac78",
 					"peerId": "ee4c2e3b-db9f-455f-8720-da3377010067",
 					"currencyCode": "MTL",
-					"amount": 5824.74,
+					"amount": "582474n",
 					"timestamp": "2019-12-27",
 					"note": "paulatim testimonium temeritas comitatus",
 					"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 					"their": {
 						"updatedAt": "2020-01-01T00:00:00+00:00[UTC]",
 						"timestamp": "2019-12-27",
-						"amount": 5824.74,
+						"amount": "582474n",
 						"currencyCode": "MTL"
 					},
 					"receiptId": "<undefined>"

@@ -99,7 +99,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 			),
 		);
 
-		if (participant.balance === 0) {
+		if (participant.balance === 0n) {
 			if (!participantDebt.their) {
 				return null;
 			}
@@ -158,7 +158,7 @@ export const ReceiptParticipantActions: React.FC<Props> = ({
 	outcomingDebtId,
 }) => {
 	if (
-		participant.balance !== 0 &&
+		participant.balance !== 0n &&
 		!debtAmountSchema.safeParse(participant.balance).success
 	) {
 		return <InvalidDebtAmountButton />;
@@ -169,7 +169,7 @@ export const ReceiptParticipantActions: React.FC<Props> = ({
 			participant={participant}
 			outcomingDebtId={outcomingDebtId}
 		/>
-	) : participant.balance === 0 ? (
+	) : participant.balance === 0n ? (
 		<Icon name="zero" className="size-icon-xl" />
 	) : (
 		<ReceiptParticipantNoDebtAction

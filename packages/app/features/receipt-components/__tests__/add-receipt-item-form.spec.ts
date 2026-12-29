@@ -32,7 +32,6 @@ test("Invalid values", async ({
 	await itemName.fill(validName);
 	for (const [field, value] of [
 		[itemPrice, "0"],
-		[itemPrice, "9999999999999999"],
 		[itemQuantity, "0"],
 		[itemQuantity, "1000000001"],
 	] as const) {

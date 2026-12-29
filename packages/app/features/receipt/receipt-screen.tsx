@@ -22,6 +22,7 @@ import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { formatCurrency } from "~app/utils/currency";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { BackLink } from "~components/back-link";
 import { Icon } from "~components/icons";
@@ -160,7 +161,11 @@ export const ReceiptScreen = suspendedFallback(
 		const rng = useRng();
 		// oxlint-disable-next-line typescript/no-non-null-assertion
 		const currencyCode = CURRENCY_CODES.at(rng(0, CURRENCY_CODES.length - 1))!;
-		const amount = formatCurrency(locale, currencyCode, rng(10, 500));
+		const amount = formatCurrency(
+			locale,
+			currencyCode,
+			skeletonSamples.amount(rng),
+		);
 		return (
 			<>
 				<Header endContent={<Skeleton className="size-icon rounded-sm" />}>

@@ -6,59 +6,59 @@
 					"items": [
 						{
 							"currencyCode": "XBB",
-							"sum": 7565.56
+							"sum": "756556n"
 						},
 						{
 							"currencyCode": "AMD",
-							"sum": 841.26
+							"sum": "84126n"
 						},
 						{
 							"currencyCode": "GYD",
-							"sum": 4896.73
+							"sum": "489673n"
 						},
 						{
 							"currencyCode": "LSL",
-							"sum": 7786.74
+							"sum": "778674n"
 						},
 						{
 							"currencyCode": "BEL",
-							"sum": -6599.17
+							"sum": "-659917n"
 						},
 						{
 							"currencyCode": "SAR",
-							"sum": 5336.22
+							"sum": "533622n"
 						},
 						{
 							"currencyCode": "CSK",
-							"sum": -8467.31
+							"sum": "-846731n"
 						},
 						{
 							"currencyCode": "BUK",
-							"sum": 8455.63
+							"sum": "845563n"
 						},
 						{
 							"currencyCode": "COP",
-							"sum": -2589.63
+							"sum": "-258963n"
 						},
 						{
 							"currencyCode": "GHC",
-							"sum": -9811.46
+							"sum": "-981146n"
 						},
 						{
 							"currencyCode": "RUR",
-							"sum": -7199.26
+							"sum": "-719926n"
 						},
 						{
 							"currencyCode": "ZMW",
-							"sum": -2457.5
+							"sum": "-245750n"
 						},
 						{
 							"currencyCode": "BAM",
-							"sum": -6735.79
+							"sum": "-673579n"
 						},
 						{
 							"currencyCode": "NIC",
-							"sum": 5701.53
+							"sum": "570153n"
 						}
 					]
 				},
@@ -76,23 +76,23 @@
 					"items": [
 						{
 							"currencyCode": "CSK",
-							"sum": -8467.31
+							"sum": "-846731n"
 						},
 						{
 							"currencyCode": "BUK",
-							"sum": 8455.63
+							"sum": "845563n"
 						},
 						{
 							"currencyCode": "COP",
-							"sum": -2589.63
+							"sum": "-258963n"
 						},
 						{
 							"currencyCode": "GHC",
-							"sum": -9811.46
+							"sum": "-981146n"
 						},
 						{
 							"currencyCode": "RUR",
-							"sum": -7199.26
+							"sum": "-719926n"
 						}
 					]
 				},
@@ -110,27 +110,27 @@
 					"items": [
 						{
 							"currencyCode": "XBB",
-							"sum": 7565.56
+							"sum": "756556n"
 						},
 						{
 							"currencyCode": "AMD",
-							"sum": 841.26
+							"sum": "84126n"
 						},
 						{
 							"currencyCode": "GYD",
-							"sum": 4896.73
+							"sum": "489673n"
 						},
 						{
 							"currencyCode": "LSL",
-							"sum": 7786.74
+							"sum": "778674n"
 						},
 						{
 							"currencyCode": "BEL",
-							"sum": -6599.17
+							"sum": "-659917n"
 						},
 						{
 							"currencyCode": "SAR",
-							"sum": 5336.22
+							"sum": "533622n"
 						}
 					]
 				},
@@ -148,15 +148,15 @@
 					"items": [
 						{
 							"currencyCode": "ZMW",
-							"sum": -2457.5
+							"sum": "-245750n"
 						},
 						{
 							"currencyCode": "BAM",
-							"sum": -6735.79
+							"sum": "-673579n"
 						},
 						{
 							"currencyCode": "NIC",
-							"sum": 5701.53
+							"sum": "570153n"
 						}
 					]
 				},

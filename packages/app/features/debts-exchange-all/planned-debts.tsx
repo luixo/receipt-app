@@ -15,13 +15,13 @@ import type { CurrencyCode } from "~app/utils/currency";
 import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import type { Locale } from "~app/utils/locale";
+import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import {
+	CURRENCY_RATE_DECIMALS,
 	currencyCodeSchema,
 	currencyRateSchema,
-	currencyRateSchemaDecimal,
 	debtAmountSchema,
-	debtAmountSchemaDecimal,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
@@ -30,47 +30,33 @@ import { Text } from "~components/text";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
 import { CURRENCY_CODES } from "~utils/currency-data";
-import { round } from "~utils/math";
 import { sample, useRng } from "~utils/random";
 
-type SourceDebt = { currencyCode: CurrencyCode; sum: number };
+import { exchangeAmount } from "./utils";
 
-const rateScale = 10 ** currencyRateSchemaDecimal;
-const subunits = 10 ** debtAmountSchemaDecimal;
-
-const exchange = (sum: number, rate: number) => {
-	const scaledRate = Math.round(rate * rateScale);
-	if (!Number.isFinite(scaledRate) || scaledRate <= 0) {
-		return 0;
-	}
-	// Divide in subunits so exact half cents round away from zero on both sides.
-	const amount = BigInt(Math.round(Math.abs(sum) * subunits));
-	const divisor = BigInt(scaledRate);
-	const converted = (amount * BigInt(rateScale) + divisor / 2n) / divisor;
-	return (Math.sign(sum) * Number(converted)) / subunits;
-};
+type SourceDebt = { currencyCode: CurrencyCode; sum: bigint };
 
 const ratesSchema = z.record(currencyCodeSchema, currencyRateSchema);
 type Form = z.infer<typeof ratesSchema>;
 
 const convertDebts = (sourceDebts: SourceDebt[], rates: Form) =>
 	sourceDebts.map(({ sum, currencyCode }) =>
-		exchange(sum, rates[currencyCode] ?? 0),
+		exchangeAmount(sum, CURRENCY_RATE_DECIMALS, rates[currencyCode] ?? 0),
 	);
 
-const getTargetAmount = (converted: number[]) =>
-	round(converted.reduce((sum, amount) => sum + amount, 0));
+const getTargetAmount = (converted: bigint[]) =>
+	converted.reduce((sum, amount) => sum + amount, 0n);
 
 const createFormSchema = (sourceDebts: SourceDebt[]) =>
 	ratesSchema.refine((rates) => {
 		const converted = convertDebts(sourceDebts, rates);
 		const total = getTargetAmount(converted);
 		return (
-			converted.every((amount) => amount !== 0) &&
+			converted.every((amount) => amount !== 0n) &&
 			sourceDebts.every(
 				({ sum }) => debtAmountSchema.safeParse(-sum).success,
 			) &&
-			(total === 0 || debtAmountSchema.safeParse(total).success)
+			(total === 0n || debtAmountSchema.safeParse(total).success)
 		);
 	});
 
@@ -106,14 +92,18 @@ const getDebt = (
 		);
 	}
 	const selectedRate = selectedRates[currencyCode] ?? 0;
-	const amount = -exchange(matchedDebt.sum, selectedRate);
+	const amount = -exchangeAmount(
+		matchedDebt.sum,
+		CURRENCY_RATE_DECIMALS,
+		selectedRate,
+	);
 	return {
 		amount: -matchedDebt.sum,
 		currencyCode,
 		note: truncateGeneratedDebtNote(
 			t("exchange.defaultNoteTo", {
 				debt:
-					amount === 0
+					amount === 0n
 						? getCurrencySymbol(locale, selectedCurrencyCode)
 						: formatCurrency(locale, selectedCurrencyCode, amount),
 			}),
@@ -137,7 +127,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 		);
 		const sourceDebts = debts.items.filter(
 			({ sum, currencyCode }) =>
-				sum !== 0 && currencyCode !== selectedCurrencyCode,
+				sum !== 0n && currencyCode !== selectedCurrencyCode,
 		);
 		const to = unique(sourceDebts.map((debt) => debt.currencyCode));
 		const allCurrencyCodes = [...to, selectedCurrencyCode];
@@ -172,7 +162,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							value,
 							locale,
 						);
-						if (debt.amount === 0) {
+						if (debt.amount === 0n) {
 							return [];
 						}
 						return {
@@ -208,7 +198,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 											debt.amount >= 0 ? "text-success" : "text-danger"
 										}`}
 									>
-										{formatCurrency(locale, currencyCode, round(debt.amount))}
+										{formatCurrency(locale, currencyCode, debt.amount)}
 									</Text>
 									<View className="flex-1" testID="planned-debt-row">
 										{selected ? null : (
@@ -230,7 +220,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 																: undefined
 														}
 														minValue={0}
-														fractionDigits={currencyRateSchemaDecimal}
+														fractionDigits={CURRENCY_RATE_DECIMALS}
 														aria-label={currencyCode}
 														isRequired
 													/>
@@ -286,10 +276,11 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 				testID="planned-debts-form-skeleton"
 			>
 				{sources.map((source) => {
-					const sum = rng(10, 500);
+					const sum = skeletonSamples.amount(rng);
+					const rateScale = 10 ** CURRENCY_RATE_DECIMALS;
 					const rate = rng(1, rateScale * 2) / rateScale;
 					const amount = formatCurrency(locale, source, sum);
-					const conversion = `${amount} → ${formatCurrency(locale, target, exchange(sum, rate))}`;
+					const conversion = `${amount} → ${formatCurrency(locale, target, exchangeAmount(sum, CURRENCY_RATE_DECIMALS, rate))}`;
 					return (
 						<View className="gap-2xs" key={source}>
 							<View className="flex-row gap-md">

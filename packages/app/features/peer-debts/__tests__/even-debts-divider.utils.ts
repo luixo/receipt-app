@@ -12,7 +12,7 @@ type Fixtures = {
 	getGenerateDebts: (
 		debts: {
 			currencyCode: CurrencyCode;
-			amount: number;
+			amount: bigint;
 		}[],
 	) => GenerateDebts;
 };

@@ -21,7 +21,6 @@ import {
 } from "~tests/backend/utils/expect";
 import type { TestContext } from "~tests/backend/utils/test";
 import { test } from "~tests/backend/utils/test";
-import { transformBigintToNumber } from "~web/handlers/money";
 import { t } from "~web/handlers/trpc";
 
 import { procedure } from "./update";
@@ -226,7 +225,7 @@ describe("receiptItems.update", () => {
 		describe("update price", () => {
 			runTests(() => ({
 				type: "price",
-				price: transformBigintToNumber(getRandomMoney()),
+				price: getRandomMoney(),
 			}));
 		});
 

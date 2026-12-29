@@ -32,7 +32,7 @@ export const defaultGenerateDebts = ({
 			.toPlainDate(),
 		note: faker.lorem.words(4),
 		receiptId: undefined,
-		amount: faker.number.float({ min: -10_000, max: 10_000, multipleOf: 0.01 }),
+		amount: BigInt(faker.number.int({ min: -1_000_000, max: 1_000_000 })),
 		updatedAt: fixedTime,
 		their: undefined,
 		peerId,
@@ -51,7 +51,7 @@ export const defaultGenerateDebtIntentions = ({
 	generateAmount(faker, amount, () => ({
 		id: faker.string.uuid(),
 		peerId,
-		amount: faker.number.float({ min: -10_000, max: 10_000, multipleOf: 0.01 }),
+		amount: BigInt(faker.number.int({ min: -1_000_000, max: 1_000_000 })),
 		currencyCode: generateCurrencyCode(faker),
 		timestamp: Temporal.Instant.from(
 			faker.date.recent({ days: 30 }).toISOString(),
@@ -70,8 +70,6 @@ export type GenerateDebtsFromReceipt = GeneratorFnWithFaker<
 		participants: ReturnType<GenerateReceiptParticipants>;
 		receiptPayers: ReturnType<GenerateReceiptPayers>;
 		receiptBase: ReturnType<GenerateReceiptBase>;
-		fromUnitToSubunit: (input: number) => number;
-		fromSubunitToUnit: (input: number) => number;
 	}
 >;
 
@@ -82,8 +80,6 @@ export const defaultGenerateDebtsFromReceipt: GenerateDebtsFromReceipt = ({
 	participants,
 	receiptPayers,
 	receiptBase,
-	fromUnitToSubunit,
-	fromSubunitToUnit,
 }) =>
 	getParticipantSums(
 		receiptBase.id,
@@ -91,14 +87,12 @@ export const defaultGenerateDebtsFromReceipt: GenerateDebtsFromReceipt = ({
 		receiptItemsWithConsumers,
 		participants,
 		receiptPayers,
-		fromUnitToSubunit,
-		fromSubunitToUnit,
 	)
 		.map((participantSum) => {
 			if (participantSum.peerId === selfPeerId) {
 				return null;
 			}
-			if (participantSum.balance === 0) {
+			if (participantSum.balance === 0n) {
 				return null;
 			}
 			return {
@@ -145,7 +139,7 @@ export const ourSynced: MapDebt = (debt) => debt;
 
 export const ourDesynced: MapDebt = (debt) => ({
 	...debt,
-	amount: debt.amount + 1,
+	amount: debt.amount + 100n,
 });
 
 export const theirNonExistent: MapDebt = (debt) => ({
@@ -169,6 +163,6 @@ export const theirDesynced: MapDebt = (debt) => ({
 		updatedAt: debt.updatedAt.add({ seconds: 1 }),
 		currencyCode: debt.currencyCode,
 		timestamp: debt.timestamp,
-		amount: debt.amount + 1,
+		amount: debt.amount + 100n,
 	},
 });

@@ -398,8 +398,6 @@ test.describe("Mutations", () => {
 		awaitCacheKey,
 		openReceiptWithDebts,
 		snapshotQueries,
-		fromSubunitToUnit,
-		fromUnitToSubunit,
 	}) => {
 		let originalDebts: Debt[] = [];
 		const {
@@ -480,8 +478,6 @@ test.describe("Mutations", () => {
 			receiptItemsWithConsumers,
 			participants,
 			receiptPayers,
-			fromUnitToSubunit,
-			fromSubunitToUnit,
 		);
 		const participantTuples = participantSums.map(
 			(participant) => [participant.peerId, participant.balance] as const,

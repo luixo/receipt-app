@@ -5,6 +5,7 @@ import { test as currenciesPickerFixture } from "~app/components/app/__tests__/c
 import { test as debtsGroupFixture } from "~app/components/app/__tests__/debts-group.utils";
 import { test as peerFixture } from "~app/components/app/__tests__/peer.utils";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { generateCurrencyCodes } from "~tests/frontend/generators/utils";
 import { onlyOn } from "~tests/frontend/tags";
 
 import {
@@ -66,6 +67,7 @@ test(
 
 test("Mixed amounts, resolved debt and added currency", async ({
 	api,
+	faker,
 	openDebtsTransferScreen,
 	expectScreenshotWithSchemes,
 	mockDebtsTransfer,
@@ -77,6 +79,8 @@ test("Mixed amounts, resolved debt and added currency", async ({
 	currencyButton,
 	amountInput,
 }) => {
+	const [resolved, positive, negative, added] = generateCurrencyCodes(faker, 4);
+	assert.ok(resolved && positive && negative && added);
 	const { fromPeer, toPeer } = await mockDebtsTransfer({
 		generateDebts: (opts) => {
 			const [first, second, third, fourth] = defaultGenerateDebts({
@@ -88,10 +92,10 @@ test("Mixed amounts, resolved debt and added currency", async ({
 			assert.ok(third);
 			assert.ok(fourth);
 			return [
-				{ ...first, currencyCode: "USD", amount: 10 },
-				{ ...second, currencyCode: "USD", amount: -10 },
-				{ ...third, currencyCode: "EUR", amount: 25 },
-				{ ...fourth, currencyCode: "GBP", amount: -15 },
+				{ ...first, currencyCode: resolved, amount: 1000n },
+				{ ...second, currencyCode: resolved, amount: -1000n },
+				{ ...third, currencyCode: positive, amount: 2500n },
+				{ ...fourth, currencyCode: negative, amount: -1500n },
 			];
 		},
 	});
@@ -103,10 +107,10 @@ test("Mixed amounts, resolved debt and added currency", async ({
 	await allMaxButton.click();
 	api.mockFirst("currency.top", { items: [] });
 	await addCurrencyButton.click();
-	await currencyButton("JPY").click();
-	await amountInput("JPY").fill("12");
-	await amountInput("JPY").press("Tab");
-	await amountInput("JPY").focus();
+	await currencyButton(added).click();
+	await amountInput(added).fill("12");
+	await amountInput(added).press("Tab");
+	await amountInput(added).focus();
 	await expectScreenshotWithSchemes("mixed-amounts", {
 		mask: [debtsGroup, peerSelector, showResolvedDebtsSwitch],
 	});

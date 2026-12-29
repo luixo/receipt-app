@@ -50,7 +50,7 @@ const TextLayoutExample = () => {
 			<View className="flex-row items-center justify-between gap-xs">
 				<Text className="min-w-0 truncate">{receiptName}</Text>
 				<Text className="shrink-0 font-semibold tabular-nums">
-					{formatCurrency(locale, "USD", 123_456_789.99)}
+					{formatCurrency(locale, "USD", 12_345_678_999n)}
 				</Text>
 			</View>
 		</View>

@@ -60,12 +60,12 @@ test("Rounded total stays fixed through currency selection, rollback and retry",
 				.slice(0, 2)
 				.map((item, index) => ({
 					...item,
-					price: index === 0 ? 0.1 : 0.2,
+					price: index === 0 ? 10n : 20n,
 					quantity: index === 0 ? 3 : 2,
 				})),
 	});
 	await openReceipt(receipt);
-	const total = page.getByText("0.7", { exact: true });
+	const total = page.getByText("0.70", { exact: true });
 	// The receipt total precedes the individual item prices.
 	const symbol = (code: string) =>
 		page
@@ -96,6 +96,7 @@ test("Rounded total stays fixed through currency selection, rollback and retry",
 			await currencyButton("EUR").click();
 			await awaitCacheKey("receipts.update", { pending: 1 });
 			await expect(currenciesPicker).toBeHidden();
+			await expect(total).toBeVisible();
 			await symbol("EUR").click();
 			await expect(currenciesPicker).toBeHidden();
 		},
@@ -107,6 +108,7 @@ test("Rounded total stays fixed through currency selection, rollback and retry",
 			await awaitCacheKey("receipts.update", { error: 1 });
 			await verifyToastTexts(`Error updating receipt: ${message}`);
 			await expect(symbol("USD")).toBeVisible();
+			await expect(total).toBeVisible();
 		},
 		{ name: "rollback" },
 	);

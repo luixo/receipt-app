@@ -2,7 +2,6 @@ import type { AggregatedDebt, AggregatedDebts } from "~app/trpc-types";
 import type { CurrencyCode } from "~app/utils/currency";
 import type { PeerId } from "~db/ids";
 import { upsertInArray } from "~utils/array";
-import { round } from "~utils/math";
 
 import type {
 	ControllerContext,
@@ -31,8 +30,8 @@ const updateAllSums =
 
 const updateSum =
 	(controller: Controller, peerId: PeerId, currencyCode: CurrencyCode) =>
-	(updater: UpdateFn<number>) =>
-		withRef<number | undefined>((ref) => {
+	(updater: UpdateFn<bigint>) =>
+		withRef<bigint | undefined>((ref) => {
 			updateAllSums(
 				controller,
 				peerId,
@@ -42,9 +41,9 @@ const updateSum =
 					(entry) => entry.currencyCode === currencyCode,
 					(entry) => {
 						ref.current = entry.sum;
-						return { ...entry, sum: round(updater(entry.sum)) };
+						return { ...entry, sum: updater(entry.sum) };
 					},
-					{ currencyCode, sum: 0 },
+					{ currencyCode, sum: 0n },
 				),
 			);
 		}).current;
@@ -60,7 +59,7 @@ export const getController = ({ queryClient, trpc }: ControllerContext) => {
 		update: (
 			peerId: PeerId,
 			currencyCode: CurrencyCode,
-			updater: UpdateFn<number>,
+			updater: UpdateFn<bigint>,
 		) => updateSum(controller, peerId, currencyCode)(updater),
 		invalidate: invalidate(controller),
 	};
@@ -75,8 +74,8 @@ export const getRevertController = ({
 		update: (
 			peerId: PeerId,
 			currencyCode: CurrencyCode,
-			updater: UpdateFn<number>,
-			revertUpdater: SnapshotFn<number>,
+			updater: UpdateFn<bigint>,
+			revertUpdater: SnapshotFn<bigint>,
 		) =>
 			applyUpdateFnWithRevert(
 				updateSum(controller, peerId, currencyCode),

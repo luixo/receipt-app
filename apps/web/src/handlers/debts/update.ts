@@ -9,7 +9,6 @@ import { temporalSchemas } from "~utils/temporal";
 import type { BatchLoadContextFn } from "~web/handlers/batch";
 import { queueCallFactory } from "~web/handlers/batch";
 import type { AuthorizedContext } from "~web/handlers/context";
-import { transformNumberToBigint } from "~web/handlers/money";
 import { authProcedure } from "~web/handlers/trpc";
 import {
 	currencyCodeSchema,
@@ -47,10 +46,7 @@ const updateDebtSchema = z.strictObject({
 type DebtUpdateObject = Updateable<DB["debts"]>;
 
 const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
-	const amount =
-		input.update.amount === undefined
-			? undefined
-			: transformNumberToBigint(input.update.amount);
+	const { amount } = input.update;
 	const setObject: DebtUpdateObject = omitBy(
 		{
 			amount,

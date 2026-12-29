@@ -6,7 +6,7 @@ import { z } from "zod";
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { quantitySchema, quantitySchemaDecimal } from "~app/utils/validation";
+import { QUANTITY_DECIMALS, quantitySchema } from "~app/utils/validation";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
@@ -75,7 +75,7 @@ export const ReceiptItemQuantityInput: React.FC<Props> = ({
 					fieldError={
 						field.state.meta.isDirty ? field.state.meta.errors : undefined
 					}
-					fractionDigits={quantitySchemaDecimal}
+					fractionDigits={QUANTITY_DECIMALS}
 					aria-label={t("item.form.quantity.label")}
 					mutation={updateMutationState}
 					isDisabled={isDisabled}
