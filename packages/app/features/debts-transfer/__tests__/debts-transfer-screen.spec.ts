@@ -19,6 +19,31 @@ import {
 
 const test = mergeTests(originalTest, currenciesPickerTest);
 
+test("Max and All max remain available for large balances", async ({
+	mockDebtsTransfer,
+	openDebtsTransferScreen,
+	allMaxButton,
+	amountRow,
+	submitButton,
+}) => {
+	const { fromPeer, toPeer, debts } = await mockDebtsTransfer({
+		generateDebts: (opts) =>
+			defaultGenerateDebts({ ...opts, amount: 1 }).map((debt) => ({
+				...debt,
+				amount: 9_007_199_254_740_993n,
+			})),
+	});
+	const [debt] = debts;
+	assert.ok(debt);
+	await openDebtsTransferScreen({
+		fromPeerId: fromPeer.id,
+		toPeerId: toPeer.id,
+	});
+	await expect(amountRow(debt.currencyCode).getByText("Max")).toBeVisible();
+	await allMaxButton.click();
+	await expect(submitButton).toBeEnabled();
+});
+
 test.describe("Header", () => {
 	test("Title", async ({
 		mockDebtsTransfer,

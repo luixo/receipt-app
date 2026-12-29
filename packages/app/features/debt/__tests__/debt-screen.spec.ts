@@ -99,6 +99,26 @@ test("Header shows sync status and receipt link when applicable", async ({
 });
 
 test.describe("Amount", () => {
+	test("large amounts remain editable", async ({
+		mockDebt,
+		openDebtScreen,
+		amountInput,
+		saveAmountButton,
+	}) => {
+		const { debt } = await mockDebt({
+			generateDebts: (opts) =>
+				defaultGenerateDebts(opts).map((generated) => ({
+					...generated,
+					amount: -9_007_199_254_740_993n,
+				})),
+		});
+		await openDebtScreen(debt.id);
+		await expect(saveAmountButton).not.toBeAttached();
+		await amountInput.fill("12.34");
+		await amountInput.press("Tab");
+		await expect(saveAmountButton).toBeEnabled();
+	});
+
 	test("invalid amount disables the save button", async ({
 		mockDebt,
 		openDebtScreen,

@@ -7,6 +7,33 @@ import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
 import { test } from "./utils";
 
+test("Submits decimal amounts as bigint hundredths", async ({
+	api,
+	page,
+	mockBase,
+	fillValidForm,
+	amountInput,
+	addButton,
+	verifyToastTexts,
+}) => {
+	const {
+		peers: [peer],
+	} = await mockBase(1);
+	assert.ok(peer);
+	let submitted: bigint | undefined = undefined;
+	api.mockFirst("debts.add", ({ input }) => {
+		submitted = input.amount;
+		throw new TRPCError({ code: "FORBIDDEN", message: "Test submission" });
+	});
+	await page.navigate({ to: "/debts/add" });
+	await fillValidForm(peer);
+	await amountInput.fill("12.34");
+	await amountInput.press("Tab");
+	await addButton.click();
+	await verifyToastTexts("Test submission");
+	expect(submitted).toBe(1234n);
+});
+
 test("On load", async ({
 	page,
 	addButton,

@@ -3,6 +3,7 @@ import { fromEntries } from "remeda";
 import { describe, expect } from "vitest";
 
 import type { CurrencyCode } from "~app/utils/currency";
+import { MAX_BIGINT } from "~app/utils/validation";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
 	getRandomMoney,
@@ -14,6 +15,7 @@ import {
 import { expectUnauthorizedError } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import { t } from "~web/handlers/trpc";
+import { getRandomCurrencyCode } from "~web/handlers/utils.test";
 
 import { procedure } from "./get-all";
 
@@ -28,6 +30,21 @@ describe("debts.getAll", () => {
 	});
 
 	describe("functionality", () => {
+		test("aggregate amounts can exceed the range of one debt", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			const { id } = await insertPeer(ctx, userId);
+			const currencyCode = getRandomCurrencyCode();
+			for (const amount of [MAX_BIGINT, 2n]) {
+				await insertDebt(ctx, userId, id, { currencyCode, amount });
+			}
+			const caller = createCaller(createAuthContext(ctx, sessionId));
+			await expect(caller.procedure()).resolves.toStrictEqual({
+				items: [{ currencyCode, sum: MAX_BIGINT + 2n }],
+			});
+		});
+
 		test("empty list", async ({ ctx }) => {
 			const { sessionId } = await insertUserWithSession(ctx);
 

@@ -13,7 +13,11 @@ import { MONEY_DECIMALS } from "~app/utils/currency";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
-import { generateCurrencyCode } from "~tests/frontend/generators/utils";
+import {
+	generateCurrencyCode,
+	generateCurrencyCodes,
+} from "~tests/frontend/generators/utils";
+import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
 import { bigIntToNumber } from "~utils/bigint";
 
 import { test as localTest } from "./utils";
@@ -246,6 +250,34 @@ test("Failed populated submission retains the editable draft", async ({
 });
 
 test.describe("Draft form", () => {
+	test("Currency changes keep the draft price in hundredths", async ({
+		mockBase,
+		page,
+		faker,
+		fillCurrency,
+		currencyInput,
+		addItemButton,
+		fillForm,
+		saveItemButton,
+		warningSection,
+	}) => {
+		const [initial, next] = generateCurrencyCodes(faker, 2);
+		assert.ok(initial && next);
+		await mockBase();
+		await page.navigate({ to: "/receipts/add" });
+		await fillCurrency(currencyInput, initial);
+		await addItemButton.click();
+		await fillForm({ name: faker.commerce.productName(), price: 1.25 });
+		await saveItemButton.click();
+		await expect(warningSection).toContainText(
+			await formatBrowserCurrency(page, initial, 125n),
+		);
+		await fillCurrency(currencyInput, next);
+		await expect(warningSection).toContainText(
+			await formatBrowserCurrency(page, next, 125n),
+		);
+	});
+
 	test("Saving an unassigned item shows the warning and resets the builder", async ({
 		mockBase,
 		page,

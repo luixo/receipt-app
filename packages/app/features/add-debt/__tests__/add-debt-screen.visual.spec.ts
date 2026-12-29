@@ -44,6 +44,10 @@ test.describe("Errors in form", onlyOn.biggest, () => {
 
 		await amountInput.fill("0");
 		await amountInput.press("Tab");
+		await expect(amountInput).toHaveAttribute("aria-invalid", "true");
+		await expect(
+			amountInputWrapper.getByText("Debt amount should be non-zero"),
+		).toBeVisible();
 		await expectScreenshotWithSchemes("amount-error", {
 			locator: amountInputWrapper,
 		});
