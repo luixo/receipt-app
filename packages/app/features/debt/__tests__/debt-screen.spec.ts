@@ -9,7 +9,10 @@ import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 
-import { test as debtControlButtonsTest } from "./debt-control-buttons.utils";
+import {
+	test as debtControlButtonsTest,
+	generateDebtWithUpdated,
+} from "./debt-control-buttons.utils";
 import { test as localTest } from "./debt-screen.utils";
 
 const test = mergeTests(
@@ -248,6 +251,33 @@ test.describe("Note", () => {
 });
 
 test.describe("Date", () => {
+	test("mirroring the date leaves a different counterparty amount out of sync", async ({
+		api,
+		mockDebt,
+		mockConnectedAccount,
+		openDebtScreen,
+		dateInput,
+		fillDate,
+		awaitCacheKey,
+		debtSyncStatus,
+		icon,
+	}) => {
+		const { debt, debtPeer } = await mockDebt({
+			generateDebts: generateDebtWithUpdated((updatedAt) =>
+				updatedAt.add({ seconds: 1 }),
+			),
+		});
+		mockConnectedAccount(debtPeer.id);
+		api.mockFirst("debts.update", {
+			updatedAt: debt.updatedAt.add({ seconds: 2 }),
+			reverseUpdated: true,
+		});
+		await openDebtScreen(debt.id);
+		await fillDate(dateInput(), debt.timestamp.subtract({ days: 3 }));
+		await awaitCacheKey("debts.update");
+		await expect(debtSyncStatus.locator(icon("unsync"))).toBeVisible();
+	});
+
 	test("'debts.update' mutation", async ({
 		api,
 		mockDebt,

@@ -87,7 +87,7 @@ export const updateReceiptWithOutcomingDebtId = (
 
 export const updateUpdatedAt = (
 	controllerContext: ControllerContext,
-	debtId: DebtId,
+	{ id, update }: TRPCMutationInput<"debts.update">,
 	updatedAt: Temporal.ZonedDateTime | undefined,
 	reverseUpdated: boolean | undefined,
 ) => {
@@ -97,14 +97,18 @@ export const updateUpdatedAt = (
 		getPeersPaged: undefined,
 		getByPeerPaged: undefined,
 		get: (controller) => {
-			controller.update(debtId, (debt) => ({
+			controller.update(id, (debt) => ({
 				...debt,
 				updatedAt: updatedAt || debt.updatedAt,
 				their: reverseUpdated
 					? {
-							amount: debt.amount,
-							currencyCode: debt.currencyCode,
-							timestamp: debt.timestamp,
+							amount: update.amount ?? debt.their?.amount ?? debt.amount,
+							currencyCode:
+								update.currencyCode ??
+								debt.their?.currencyCode ??
+								debt.currencyCode,
+							timestamp:
+								update.timestamp ?? debt.their?.timestamp ?? debt.timestamp,
 							updatedAt: updatedAt || debt.updatedAt,
 						}
 					: debt.their,

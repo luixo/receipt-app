@@ -95,7 +95,7 @@ export const options: UseContextedMutationOptions<
 			}
 			updateUpdatedAt(
 				controllerContext,
-				updateObject.id,
+				updateObject,
 				result.updatedAt,
 				result.reverseUpdated,
 			);

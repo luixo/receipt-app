@@ -127,34 +127,31 @@ const updateDebt = (
 		const { setObject, reverseSetObject } = buildSetObjects(input);
 		let reverseUpdated = debt.foreignUserId === null ? undefined : false;
 		if (!debt.manualAcceptDebts && debt.foreignUserId && debt.theirPeerId) {
-			const synced = {
-				currencyCode: debt.currencyCode,
-				amount: -debt.amount,
-				timestamp: debt.timestamp,
-				receiptId: debt.receiptId,
-				...reverseSetObject,
-			};
+			const { theirPeerId } = debt;
 			const mirror = await tx
-				.updateTable("debts")
-				.set(synced)
-				.where("id", "=", debt.id)
-				.where("ownerUserId", "=", debt.foreignUserId)
-				.where("peerId", "=", debt.theirPeerId)
+				.insertInto("debts")
+				.values({
+					id: debt.id,
+					ownerUserId: debt.foreignUserId,
+					peerId: theirPeerId,
+					currencyCode: debt.currencyCode,
+					amount: -debt.amount,
+					timestamp: debt.timestamp,
+					receiptId: debt.receiptId,
+					...reverseSetObject,
+					note: setObject.note ?? debt.note,
+				})
+				.onConflict((oc) => {
+					const key = oc.columns(["id", "ownerUserId"]);
+					return keys(reverseSetObject).length === 0
+						? key.doNothing()
+						: key
+								.doUpdateSet(reverseSetObject)
+								.where("debts.peerId", "=", theirPeerId);
+				})
 				.returning("id")
 				.executeTakeFirst();
-			if (!mirror) {
-				await tx
-					.insertInto("debts")
-					.values({
-						...synced,
-						id: debt.id,
-						ownerUserId: debt.foreignUserId,
-						peerId: debt.theirPeerId,
-						note: setObject.note || debt.note,
-					})
-					.execute();
-			}
-			reverseUpdated = keys(reverseSetObject).length !== 0 || !mirror;
+			reverseUpdated = Boolean(mirror);
 		}
 		const { updatedAt } = await tx
 			.updateTable("debts")

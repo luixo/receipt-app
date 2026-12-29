@@ -402,9 +402,6 @@ exports[`debts.update > functionality > update multiple debts > with non-locking
         "note": "blanditiis tollo enim",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
-      "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "updatedAt": "2020-01-01 00:01:00+00",
-      },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
         "note": "ager adinventitias turbo",
         "updatedAt": "2020-01-01 00:01:00+00",
@@ -597,12 +594,27 @@ exports[`debts.update > functionality > update note > counterparty auto-accepts 
 {
   "updated": {
     "debts": {
-      "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "updatedAt": "2020-01-01 00:01:00+00",
-      },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
         "note": "deduco agnosco adaugeo",
         "updatedAt": "2020-01-01 00:01:00+00",
+      },
+    },
+  },
+}
+`;
+
+exports[`debts.update > functionality > update note > private and partial edits preserve the other side's newer amount 1`] = `
+{
+  "updated": {
+    "debts": {
+      "id:77c6b032-2a58-4c86-8131-732872136e9a|ownerUserId:7c033471-3a22-43e4-9ae9-44a982b3e314": {
+        "currencyCode": "EUR",
+        "note": "Private note",
+        "updatedAt": "2020-01-01 00:02:00+00",
+      },
+      "id:77c6b032-2a58-4c86-8131-732872136e9a|ownerUserId:bd6601d3-1703-4582-9f1f-49fded5c6110": {
+        "currencyCode": "EUR",
+        "updatedAt": "2020-01-01 00:02:00+00",
       },
     },
   },

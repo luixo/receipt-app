@@ -386,6 +386,36 @@ describe("debts.update", () => {
 		});
 
 		describe("update note", () => {
+			test("private and partial edits preserve the other side's newer amount", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const { id: otherId } = await insertUser(ctx);
+				const [peer, other] = await insertConnectedPeers(ctx, [
+					userId,
+					otherId,
+				]);
+				const [{ id }] = await insertSyncedDebts(
+					ctx,
+					[userId, peer.id, { amount: 1000n, currencyCode: "USD" }],
+					[otherId, other.id],
+					{ fn: (debt) => ({ ...debt, amount: 3000n }), ahead: "their" },
+				);
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await expectDatabaseDiffSnapshot(ctx, async () => {
+					await caller.procedure({ id, update: { note: "Private note" } });
+					await caller.procedure({ id, update: { currencyCode: "EUR" } });
+				});
+				await expect(
+					assertDatabase(ctx)
+						.selectFrom("debts")
+						.select(["amount", "currencyCode"])
+						.where("ownerUserId", "=", otherId)
+						.where("id", "=", id)
+						.executeTakeFirstOrThrow(),
+				).resolves.toStrictEqual({ amount: -3000n, currencyCode: "EUR" });
+			});
+
 			updateDescribes(async (opts) => {
 				const debt = await insertDefaultDebt(opts);
 				return {
