@@ -101,20 +101,23 @@ describe("receiptItemPayers.add", () => {
 				);
 			});
 
-			test("fraction precision", async ({ ctx }) => {
-				const { sessionId } = await insertUserWithSession(ctx);
-				const caller = createCaller(createAuthContext(ctx, sessionId));
-				await expectTRPCError(
-					() =>
-						caller.procedure({
-							itemId: faker.string.uuid(),
-							peerId: faker.string.uuid(),
-							part: 1.000001,
-						}),
-					"BAD_REQUEST",
-					`Zod error\n\nAt "part": Part should have at maximum 5 decimals`,
-				);
-			});
+			test.for([1.000001, 1e-21])(
+				"fraction precision: %s",
+				async (part, { ctx }) => {
+					const { sessionId } = await insertUserWithSession(ctx);
+					const caller = createCaller(createAuthContext(ctx, sessionId));
+					await expectTRPCError(
+						() =>
+							caller.procedure({
+								itemId: faker.string.uuid(),
+								peerId: faker.string.uuid(),
+								part,
+							}),
+						"BAD_REQUEST",
+						`Zod error\n\nAt "part": Part should have at maximum 5 decimals`,
+					);
+				},
+			);
 
 			test("too big", async ({ ctx }) => {
 				const { sessionId } = await insertUserWithSession(ctx);

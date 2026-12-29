@@ -92,6 +92,7 @@ export const RECEIPT_ITEM_CONSUMERS = {
 	},
 	CONSTRAINTS: {
 		ITEM_ID_USER_ID_PAIR: "receiptItemConsumers:itemId-peerId:primaryKey",
+		POSITIVE_PART: "receiptItemConsumers:part:positive",
 	},
 	TRIGGERS: {
 		UPDATE_TIMESTAMP: "receiptItemConsumers:updateTimestamp",
@@ -105,6 +106,7 @@ export const RECEIPT_ITEM_PAYERS = {
 	},
 	CONSTRAINTS: {
 		ITEM_ID_USER_ID_PAIR: "receiptItemPayers:itemId-peerId:primaryKey",
+		POSITIVE_PART: "receiptItemPayers:part:positive",
 	},
 	TRIGGERS: {
 		UPDATE_TIMESTAMP: "receiptItemPayers:updateTimestamp",

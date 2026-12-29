@@ -94,11 +94,10 @@ type NumberSchemaOptions = {
 };
 
 const createNumberSchema = ({ name, decimals, max }: NumberSchemaOptions) => {
-	const divisor = Number((0.1 ** decimals).toFixed(decimals));
-	const decimalSchema = z.float32().multipleOf(divisor);
+	// multipleOf can treat very small numbers in exponential notation as zero.
 	let schema = z
 		.float32()
-		.refine((value) => decimalSchema.safeParse(value).success, {
+		.refine((value) => Number(value.toFixed(decimals)) === value, {
 			params: { i18nKey: "validation.maxDecimals", target: name, decimals },
 		});
 	schema = schema.refine((value) => value >= 0, {
