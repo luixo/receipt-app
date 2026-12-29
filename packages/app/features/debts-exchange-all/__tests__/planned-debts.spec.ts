@@ -263,6 +263,59 @@ test.describe("Form", () => {
 		await expect(sendButton).toBeDisabled();
 	});
 
+	test("Switching targets resets edited rates and validation", async ({
+		api,
+		mockBase,
+		page,
+		rateInput,
+		currencyGroupButtonByCode,
+		sendButton,
+	}) => {
+		const { debtPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [
+				{ currencyCode: "EUR", sum: 40 },
+				{ currencyCode: "USD", sum: 100 },
+			],
+		});
+		api.mockFirst("currency.rates", ({ input }) =>
+			fromEntries(
+				input.to.map((code) => [code, code === "USD" ? 1.25 : 0.8] as const),
+			),
+		);
+		await page.navigate({
+			to: "/debts/peer/$id/exchange/all",
+			params: { id: debtPeer.id },
+			search: { from: "USD" },
+		});
+		await rateInput("EUR").fill("0");
+		await rateInput("EUR").press("Tab");
+		await expect(sendButton).toBeDisabled();
+		await currencyGroupButtonByCode("EUR").click();
+		await expect(rateInput("USD")).toHaveValue("1.25");
+		await expect(sendButton).toBeEnabled();
+		await currencyGroupButtonByCode("USD").click();
+		await expect(rateInput("EUR")).toHaveValue("0.8");
+		await expect(sendButton).toBeEnabled();
+
+		const amounts: Record<string, number> = {};
+		api.mockFirst("debts.getByPeerPaged", { items: [], count: 0, cursor: 0 });
+		api.mockFirst("debts.add", ({ input }) => {
+			amounts[input.currencyCode] = input.amount;
+			return {
+				id: `exchange-debt-${input.currencyCode}`,
+				updatedAt: fixedTime,
+				reverseAccepted: false,
+			};
+		});
+		await sendButton.click();
+		await page.expectUrl({
+			to: "/debts/peer/$id",
+			params: { id: debtPeer.id },
+		});
+		expect(amounts).toEqual({ EUR: -40, USD: 50 });
+	});
+
 	test("Renders rows in the sorted order of currencies", async ({
 		page,
 		faker,

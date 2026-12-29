@@ -50,26 +50,20 @@ const exchange = (sum: number, rate: number) => {
 	return (Math.sign(sum) * Number(converted)) / subunits;
 };
 
-const ratesSchema = z.record(
-	currencyCodeSchema,
-	z.record(currencyCodeSchema, currencyRateSchema),
-);
+const ratesSchema = z.record(currencyCodeSchema, currencyRateSchema);
 type Form = z.infer<typeof ratesSchema>;
 
-const convertDebts = (
-	sourceDebts: SourceDebt[],
-	rates: Form[CurrencyCode] | undefined,
-) =>
+const convertDebts = (sourceDebts: SourceDebt[], rates: Form) =>
 	sourceDebts.map(({ sum, currencyCode }) =>
-		exchange(sum, rates?.[currencyCode] ?? 0),
+		exchange(sum, rates[currencyCode] ?? 0),
 	);
 
 const getTargetAmount = (converted: number[]) =>
 	round(converted.reduce((sum, amount) => sum + amount, 0));
 
-const createFormSchema = (sourceDebts: SourceDebt[], target: CurrencyCode) =>
+const createFormSchema = (sourceDebts: SourceDebt[]) =>
 	ratesSchema.refine((rates) => {
-		const converted = convertDebts(sourceDebts, rates[target]);
+		const converted = convertDebts(sourceDebts, rates);
 		const total = getTargetAmount(converted);
 		return (
 			converted.every((amount) => amount !== 0) &&
@@ -85,7 +79,7 @@ const getDebt = (
 	currencyCode: CurrencyCode,
 	selectedCurrencyCode: CurrencyCode,
 	sourceDebts: SourceDebt[],
-	selectedRates: Record<CurrencyCode, number> | undefined,
+	selectedRates: Form,
 	locale: Locale,
 ) => {
 	if (currencyCode === selectedCurrencyCode) {
@@ -111,7 +105,7 @@ const getDebt = (
 			`Expected to match every currency debt, ${currencyCode} is missing`,
 		);
 	}
-	const selectedRate = selectedRates?.[currencyCode] ?? 0;
+	const selectedRate = selectedRates[currencyCode] ?? 0;
 	const amount = -exchange(matchedDebt.sum, selectedRate);
 	return {
 		amount: -matchedDebt.sum,
@@ -158,11 +152,9 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 						}),
 					];
 		const [rates] = useSuspenseQueries({ queries: rateQueries });
-		const formSchema = createFormSchema(sourceDebts, selectedCurrencyCode);
+		const formSchema = createFormSchema(sourceDebts);
 		const form = useAppForm({
-			defaultValues: {
-				[selectedCurrencyCode]: rates?.data ?? {},
-			} satisfies Form,
+			defaultValues: rates?.data ?? {},
 			validators: {
 				onMount: formSchema,
 				onChange: formSchema,
@@ -177,7 +169,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 							currencyCode,
 							selectedCurrencyCode,
 							sourceDebts,
-							value[selectedCurrencyCode] ?? {},
+							value,
 							locale,
 						);
 						if (debt.amount === 0) {
@@ -194,10 +186,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 				);
 			},
 		});
-		const selectedRates = useStore(
-			form.store,
-			(store) => store.values[selectedCurrencyCode],
-		);
+		const selectedRates = useStore(form.store, (store) => store.values);
 		return (
 			<form.AppForm>
 				<form.Form className="flex flex-col gap-md" testID="planned-debts-form">
@@ -224,10 +213,9 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 									<View className="flex-1" testID="planned-debt-row">
 										{selected ? null : (
 											<form.AppField
-												// Reload input on selected currency code change, otherwise
-												// the hook will run `register` method which will propagate current value
-												key={selectedCurrencyCode}
-												name={`${selectedCurrencyCode}.${currencyCode}`}
+												// TanStack Form expects a template literal for flavored keys.
+												// oxlint-disable-next-line typescript/no-unnecessary-template-expression
+												name={`${currencyCode}`}
 											>
 												{(field) => (
 													<field.NumberField

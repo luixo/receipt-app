@@ -30,9 +30,10 @@ export const DebtsExchangeAllScreen = () => {
 	const { id: peerId } = useParams();
 	const fromState = useQueryState("from");
 	const [selectedCurrencyCode, setSelectedCurrencyCode] = fromState;
-	const { submit, retry, status } = useAddDebts(
-		selectedCurrencyCode ? `${peerId}:${selectedCurrencyCode}` : undefined,
-	);
+	const exchangeKey = selectedCurrencyCode
+		? `${peerId}:${selectedCurrencyCode}`
+		: undefined;
+	const { submit, retry, status } = useAddDebts(exchangeKey);
 	const isDisabled = status === "pending" || status === "partial";
 	const [
 		modalOpen,
@@ -95,7 +96,7 @@ export const DebtsExchangeAllScreen = () => {
 					<>
 						<Divider />
 						<PlannedDebts
-							key={peerId}
+							key={exchangeKey}
 							peerId={peerId}
 							selectedCurrencyCode={selectedCurrencyCode}
 							submit={status === "partial" ? undefined : submit}
