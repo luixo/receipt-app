@@ -5,7 +5,7 @@ exports[`debts.update > functionality > update amount > counterparty accepts man
   "updated": {
     "debts": {
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "amount": 89150n,
+        "amount": -37717n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -18,11 +18,11 @@ exports[`debts.update > functionality > update amount > counterparty auto-accept
   "added": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": 26834n,
+        "amount": 23469n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "Vinitor sonitus surgo speculum.",
+        "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -34,7 +34,7 @@ exports[`debts.update > functionality > update amount > counterparty auto-accept
   "updated": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "amount": -26834n,
+        "amount": -23469n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -47,11 +47,11 @@ exports[`debts.update > functionality > update amount > counterparty auto-accept
   "updated": {
     "debts": {
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": -36288n,
+        "amount": -7292n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "amount": 36288n,
+        "amount": 7292n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -64,7 +64,7 @@ exports[`debts.update > functionality > update currency code > counterparty acce
   "updated": {
     "debts": {
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "currencyCode": "BZD",
+        "currencyCode": "MAF",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -77,11 +77,11 @@ exports[`debts.update > functionality > update currency code > counterparty auto
   "added": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": 49120n,
+        "amount": -31141n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "RHD",
+        "currencyCode": "NGN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "Vinitor sonitus surgo speculum.",
+        "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -93,7 +93,7 @@ exports[`debts.update > functionality > update currency code > counterparty auto
   "updated": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "currencyCode": "RHD",
+        "currencyCode": "NGN",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -106,11 +106,11 @@ exports[`debts.update > functionality > update currency code > counterparty auto
   "updated": {
     "debts": {
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "currencyCode": "GMD",
+        "currencyCode": "KPW",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "currencyCode": "GMD",
+        "currencyCode": "KPW",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -123,11 +123,11 @@ exports[`debts.update > functionality > update multiple debts > with distinctly 
   "updated": {
     "debts": {
       "id:cd1b3823-cff5-4bd5-a08d-a2cb5d1b1f42|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "note": "volo quibusdam tantillus",
+        "note": "aeger uredo caput",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "amount": -4871n,
+        "amount": 37815n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -140,11 +140,11 @@ exports[`debts.update > functionality > update multiple debts > with distinctly 
   "added": {
     "debts": {
       "id:1806301f-ce66-492a-95fb-d4d72a3a721a|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": -3017n,
+        "amount": -34681n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "PHP",
+        "currencyCode": "MZN",
         "id": "1806301f-ce66-492a-95fb-d4d72a3a721a",
-        "note": "demitto adeptio contabesco",
+        "note": "vilicus bene ante",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -152,11 +152,11 @@ exports[`debts.update > functionality > update multiple debts > with distinctly 
         "updatedAt": "2020-01-01 00:00:00+00",
       },
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": -12565n,
+        "amount": -90546n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "Vinitor sonitus surgo speculum.",
+        "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -168,11 +168,11 @@ exports[`debts.update > functionality > update multiple debts > with distinctly 
   "updated": {
     "debts": {
       "id:1806301f-ce66-492a-95fb-d4d72a3a721a|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "note": "demitto adeptio contabesco",
+        "note": "vilicus bene ante",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "amount": 12565n,
+        "amount": 90546n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -185,11 +185,11 @@ exports[`debts.update > functionality > update multiple debts > with distinctly 
   "added": {
     "debts": {
       "id:40cf0e25-38a5-4065-8e1f-0ce1369efbae|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": -47325n,
+        "amount": -72916n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "HKD",
+        "currencyCode": "KMF",
         "id": "40cf0e25-38a5-4065-8e1f-0ce1369efbae",
-        "note": "cetera acerbitas admitto",
+        "note": "benevolentia curso aestas",
         "ownerUserId": "936dc415-3840-4d57-bd8b-051cc031ac1c",
         "peerId": "5ed836c2-3f35-4159-9efd-fa79edcf2760",
         "receiptId": null,
@@ -201,15 +201,15 @@ exports[`debts.update > functionality > update multiple debts > with distinctly 
   "updated": {
     "debts": {
       "id:40cf0e25-38a5-4065-8e1f-0ce1369efbae|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "note": "cetera acerbitas admitto",
+        "note": "benevolentia curso aestas",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": 36523n,
+        "amount": -82851n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "amount": -36523n,
+        "amount": 82851n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -222,11 +222,11 @@ exports[`debts.update > functionality > update multiple debts > with locking val
   "updated": {
     "debts": {
       "id:cd1b3823-cff5-4bd5-a08d-a2cb5d1b1f42|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "amount": -62535n,
+        "amount": 23349n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "amount": -4871n,
+        "amount": 37815n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -239,11 +239,11 @@ exports[`debts.update > functionality > update multiple debts > with locking val
   "added": {
     "debts": {
       "id:1806301f-ce66-492a-95fb-d4d72a3a721a|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": -3525n,
+        "amount": 13103n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "PHP",
+        "currencyCode": "MZN",
         "id": "1806301f-ce66-492a-95fb-d4d72a3a721a",
-        "note": "Derelinquo ultio aduro benigne atrox commemoro.",
+        "note": "Cornu acceptus caput acervus corrupti.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -251,11 +251,11 @@ exports[`debts.update > functionality > update multiple debts > with locking val
         "updatedAt": "2020-01-01 00:00:00+00",
       },
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": -12565n,
+        "amount": -90546n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "Vinitor sonitus surgo speculum.",
+        "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -267,11 +267,11 @@ exports[`debts.update > functionality > update multiple debts > with locking val
   "updated": {
     "debts": {
       "id:1806301f-ce66-492a-95fb-d4d72a3a721a|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "amount": 3525n,
+        "amount": -13103n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "amount": 12565n,
+        "amount": 90546n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -284,11 +284,11 @@ exports[`debts.update > functionality > update multiple debts > with locking val
   "added": {
     "debts": {
       "id:40cf0e25-38a5-4065-8e1f-0ce1369efbae|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": -2285n,
+        "amount": -7402n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "HKD",
+        "currencyCode": "KMF",
         "id": "40cf0e25-38a5-4065-8e1f-0ce1369efbae",
-        "note": "Cauda est aestivus.",
+        "note": "Curis sono amet abduco cruciamentum consequatur.",
         "ownerUserId": "936dc415-3840-4d57-bd8b-051cc031ac1c",
         "peerId": "5ed836c2-3f35-4159-9efd-fa79edcf2760",
         "receiptId": null,
@@ -300,15 +300,15 @@ exports[`debts.update > functionality > update multiple debts > with locking val
   "updated": {
     "debts": {
       "id:40cf0e25-38a5-4065-8e1f-0ce1369efbae|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "amount": 2285n,
+        "amount": 7402n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": 36523n,
+        "amount": -82851n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "amount": -36523n,
+        "amount": 82851n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -321,11 +321,11 @@ exports[`debts.update > functionality > update multiple debts > with non-locking
   "updated": {
     "debts": {
       "id:cd1b3823-cff5-4bd5-a08d-a2cb5d1b1f42|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "note": "quibusdam tantillus cunae",
+        "note": "tempora ustulo asperiores",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "note": "ducimus administratio volo",
+        "note": "adsidue civis concido",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -338,11 +338,11 @@ exports[`debts.update > functionality > update multiple debts > with non-locking
   "added": {
     "debts": {
       "id:1806301f-ce66-492a-95fb-d4d72a3a721a|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": -3017n,
+        "amount": -34681n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "PHP",
+        "currencyCode": "MZN",
         "id": "1806301f-ce66-492a-95fb-d4d72a3a721a",
-        "note": "adeptio contabesco voluntarius",
+        "note": "allatus expedita demonstro",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -350,11 +350,11 @@ exports[`debts.update > functionality > update multiple debts > with non-locking
         "updatedAt": "2020-01-01 00:00:00+00",
       },
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": 49120n,
+        "amount": -31141n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "arbor antea demitto",
+        "note": "correptius tardus vulgivagus",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -366,11 +366,11 @@ exports[`debts.update > functionality > update multiple debts > with non-locking
   "updated": {
     "debts": {
       "id:1806301f-ce66-492a-95fb-d4d72a3a721a|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "note": "adeptio contabesco voluntarius",
+        "note": "allatus expedita demonstro",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "note": "arbor antea demitto",
+        "note": "correptius tardus vulgivagus",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -383,11 +383,11 @@ exports[`debts.update > functionality > update multiple debts > with non-locking
   "added": {
     "debts": {
       "id:40cf0e25-38a5-4065-8e1f-0ce1369efbae|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": -47325n,
+        "amount": -72916n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "HKD",
+        "currencyCode": "KMF",
         "id": "40cf0e25-38a5-4065-8e1f-0ce1369efbae",
-        "note": "acerbitas admitto dapifer",
+        "note": "blanditiis tollo enim",
         "ownerUserId": "936dc415-3840-4d57-bd8b-051cc031ac1c",
         "peerId": "5ed836c2-3f35-4159-9efd-fa79edcf2760",
         "receiptId": null,
@@ -399,14 +399,14 @@ exports[`debts.update > functionality > update multiple debts > with non-locking
   "updated": {
     "debts": {
       "id:40cf0e25-38a5-4065-8e1f-0ce1369efbae|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "note": "acerbitas admitto dapifer",
+        "note": "blanditiis tollo enim",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "note": "veritas copia cetera",
+        "note": "ager adinventitias turbo",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -419,9 +419,9 @@ exports[`debts.update > functionality > update multiple properties > counterpart
   "updated": {
     "debts": {
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "amount": 24376n,
-        "currencyCode": "SUR",
-        "note": "velit perferendis aestus",
+        "amount": -16211n,
+        "currencyCode": "ATS",
+        "note": "cruentus sum venustas",
         "receiptId": "cd1b3823-cff5-4bd5-a08d-a2cb5d1b1f42",
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
@@ -436,11 +436,11 @@ exports[`debts.update > functionality > update multiple properties > counterpart
   "added": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": -49574n,
+        "amount": -68034n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "BYN",
+        "currencyCode": "HNL",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "ultio aduro benigne",
+        "note": "acceptus caput acervus",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": "1806301f-ce66-492a-95fb-d4d72a3a721a",
@@ -452,9 +452,9 @@ exports[`debts.update > functionality > update multiple properties > counterpart
   "updated": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "amount": 49574n,
-        "currencyCode": "BYN",
-        "note": "ultio aduro benigne",
+        "amount": 68034n,
+        "currencyCode": "HNL",
+        "note": "acceptus caput acervus",
         "receiptId": "1806301f-ce66-492a-95fb-d4d72a3a721a",
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
@@ -469,16 +469,16 @@ exports[`debts.update > functionality > update multiple properties > counterpart
   "updated": {
     "debts": {
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": -25724n,
-        "currencyCode": "GWP",
+        "amount": 91535n,
+        "currencyCode": "IDR",
         "receiptId": "40cf0e25-38a5-4065-8e1f-0ce1369efbae",
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "amount": 25724n,
-        "currencyCode": "GWP",
-        "note": "est aestivus veritas",
+        "amount": -91535n,
+        "currencyCode": "IDR",
+        "note": "sono amet abduco",
         "receiptId": "40cf0e25-38a5-4065-8e1f-0ce1369efbae",
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
@@ -493,7 +493,7 @@ exports[`debts.update > functionality > update multiple properties with multiple
   "updated": {
     "debts": {
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "amount": 89150n,
+        "amount": -37717n,
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
@@ -507,11 +507,11 @@ exports[`debts.update > functionality > update multiple properties with multiple
   "added": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": 26834n,
+        "amount": 23469n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "Vinitor sonitus surgo speculum.",
+        "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -523,7 +523,7 @@ exports[`debts.update > functionality > update multiple properties with multiple
   "updated": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "amount": -26834n,
+        "amount": -23469n,
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
@@ -537,12 +537,12 @@ exports[`debts.update > functionality > update multiple properties with multiple
   "updated": {
     "debts": {
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "amount": -36288n,
+        "amount": -7292n,
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "amount": 36288n,
+        "amount": 7292n,
         "timestamp": "2020-06-01",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
@@ -556,7 +556,7 @@ exports[`debts.update > functionality > update note > counterparty accepts manua
   "updated": {
     "debts": {
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "note": "audacia vallum quibusdam",
+        "note": "earum urbanus contego",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -569,11 +569,11 @@ exports[`debts.update > functionality > update note > counterparty auto-accepts 
   "added": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": 49120n,
+        "amount": -31141n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "spero censura adaugeo",
+        "note": "pecus approbo charisma",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -585,7 +585,7 @@ exports[`debts.update > functionality > update note > counterparty auto-accepts 
   "updated": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "note": "spero censura adaugeo",
+        "note": "pecus approbo charisma",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -601,7 +601,7 @@ exports[`debts.update > functionality > update note > counterparty auto-accepts 
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "note": "congregatio conventus demergo",
+        "note": "deduco agnosco adaugeo",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -627,11 +627,11 @@ exports[`debts.update > functionality > update receipt id > counterparty auto-ac
   "added": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": 49120n,
+        "amount": -31141n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "Vinitor sonitus surgo speculum.",
+        "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": "1806301f-ce66-492a-95fb-d4d72a3a721a",
@@ -686,11 +686,11 @@ exports[`debts.update > functionality > update timestamp > counterparty auto-acc
   "added": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
-        "amount": 49120n,
+        "amount": -31141n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "AZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
-        "note": "Vinitor sonitus surgo speculum.",
+        "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
         "peerId": "d398122b-2188-4065-a0d2-576702119707",
         "receiptId": null,
@@ -732,7 +732,7 @@ exports[`debts.update > input verification > mixed success and fail 1`] = `
   "updated": {
     "debts": {
       "id:8360fffd-df63-44fc-843f-a9c4554dcee6|ownerUserId:1d263b1a-801e-44e4-a018-32c2cbc9f60e": {
-        "amount": 63519n,
+        "amount": 94796n,
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },

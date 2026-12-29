@@ -5,11 +5,11 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
   "added": {
     "debts": {
       "id:7d12f3b3-df37-437f-b3c7-ea2b605dc97f|ownerUserId:abe3f702-b036-4293-972b-f7c1a164d9cd": {
-        "amount": 8257n,
+        "amount": 15930n,
         "createdAt": "2020-01-01 00:00:00+00",
         "currencyCode": "XCD",
         "id": "7d12f3b3-df37-437f-b3c7-ea2b605dc97f",
-        "note": "Mollitia vinum capillus voluptate.",
+        "note": "Adamo vorax cibus callide.",
         "ownerUserId": "abe3f702-b036-4293-972b-f7c1a164d9cd",
         "peerId": "9de5bd27-b8d8-46a6-a55c-a05f98926c07",
         "receiptId": null,
@@ -17,11 +17,11 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
         "updatedAt": "2020-01-01 00:00:00+00",
       },
       "id:ff41c2ae-f6cd-42ef-a4b6-84eb43292461|ownerUserId:6cd26971-98bb-4120-808c-36555ab43ede": {
-        "amount": -98430n,
+        "amount": -13367n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "DJF",
+        "currencyCode": "BND",
         "id": "ff41c2ae-f6cd-42ef-a4b6-84eb43292461",
-        "note": "Callide amplexus celer conventus annus.",
+        "note": "Tepesco vomica soleo adflicto colligo ara sit articulus.",
         "ownerUserId": "6cd26971-98bb-4120-808c-36555ab43ede",
         "peerId": "5bfaa329-134b-441e-a055-d9918cb8660f",
         "receiptId": null,
@@ -46,11 +46,11 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
   "added": {
     "debts": {
       "id:13990d75-a4bc-4362-b25e-584a75f1647d|ownerUserId:f0f4b79f-f569-41d9-95e6-8539b0e7f7da": {
-        "amount": -34350n,
+        "amount": -28136n,
         "createdAt": "2020-01-01 00:00:00+00",
         "currencyCode": "AMD",
         "id": "13990d75-a4bc-4362-b25e-584a75f1647d",
-        "note": "Varietas articulus considero et.",
+        "note": "Denuncio vereor omnis comes clementia basium suppellex sperno cupressus.",
         "ownerUserId": "f0f4b79f-f569-41d9-95e6-8539b0e7f7da",
         "peerId": "e484109b-1e5b-42ae-aad1-0e0eddffa2be",
         "receiptId": null,
@@ -88,11 +88,11 @@ exports[`userConnectionIntentions.accept > functionality > auto-accepted debts >
   "added": {
     "debts": {
       "id:5b9ec2be-0752-4699-926d-c16f8c873b2d|ownerUserId:7dbca6dd-b645-4440-a3b9-d316c23f99b7": {
-        "amount": 2416n,
+        "amount": -25408n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "XAF",
+        "currencyCode": "AUD",
         "id": "5b9ec2be-0752-4699-926d-c16f8c873b2d",
-        "note": "Acidus sapiente causa sonitus administratio.",
+        "note": "Ulterius convoco cupiditate.",
         "ownerUserId": "7dbca6dd-b645-4440-a3b9-d316c23f99b7",
         "peerId": "d33cfc01-739e-451a-b03f-e0af473b7499",
         "receiptId": null,
