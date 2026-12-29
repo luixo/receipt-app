@@ -1,5 +1,6 @@
 // Sentry 11 enables collection by default, including request bodies.
 export const dataCollection = {
+	urlQueryParams: false,
 	userInfo: false,
 	cookies: false,
 	httpHeaders: false,

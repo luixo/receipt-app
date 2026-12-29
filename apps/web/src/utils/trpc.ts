@@ -21,14 +21,10 @@ const getServerLinksParams = ({
 	source: GetLinksOptions["source"];
 	headers?: Record<string, string>;
 }) => {
-	const urlObject = new URL(url);
-	const serverUrl = new URL(getServerHostUrl(new Request(url, { headers })));
-	urlObject.protocol = serverUrl.protocol;
-	urlObject.host = serverUrl.host;
-	urlObject.pathname = DEFAULT_TRPC_ENDPOINT;
+	const origin = getServerHostUrl(new Request(url, { headers }));
 	return {
-		url: urlObject.toString(),
-		debug: Boolean(urlObject.searchParams.get("debug")),
+		url: new URL(DEFAULT_TRPC_ENDPOINT, origin).toString(),
+		debug: Boolean(new URL(url).searchParams.get("debug")),
 		headers,
 		source,
 		captureError: captureSentryError,

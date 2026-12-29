@@ -43,7 +43,7 @@ describe("Server tRPC client", () => {
 });
 
 describe("Loader tRPC client", () => {
-	test("uses HTTPS directly behind a TLS-terminating proxy", async () => {
+	test("uses the forwarded origin without inheriting page parameters", async () => {
 		const fetch = vi
 			.spyOn(globalThis, "fetch")
 			.mockResolvedValue(
@@ -53,19 +53,25 @@ describe("Loader tRPC client", () => {
 			const queryClient = new QueryClient();
 			const client = getLoaderTrpcClient({
 				queryClient,
-				request: new Request("http://receipt.luixo.me/receipts", {
-					headers: {
-						"x-forwarded-proto": "https",
-						cookie: "authToken=test-session",
+				request: new Request(
+					"http://receipt.luixo.me/reset-password?token=secret&debug=1#private",
+					{
+						headers: {
+							"x-forwarded-proto": "https",
+							cookie: "authToken=test-session",
+						},
 					},
-				}),
+				),
 			});
 			await queryClient.query(client.utils.ping.queryOptions({ timeout: 0 }));
 			expect(fetch).toHaveBeenCalledWith(
-				expect.stringMatching(/^https:\/\/receipt\.luixo\.me\//),
+				expect.stringMatching(
+					/^https:\/\/receipt\.luixo\.me\/utils\.ping\?input=[^&#]+$/u,
+				),
 				expect.objectContaining({
 					headers: {
 						cookie: "authToken=test-session",
+						"x-debug": "true",
 						"x-forwarded-proto": "https",
 						"x-source": "ssr-loader",
 					},
