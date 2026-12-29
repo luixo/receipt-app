@@ -22,7 +22,7 @@ import type { EmptyMutateOptions } from "~app/utils/queries";
 import { useTRPC } from "~app/utils/trpc";
 import { Text } from "~components/text";
 import type { ViewReactNode } from "~components/view.web";
-import type { DebtId, PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
+import type { PeerId, ReceiptId, ReceiptItemId } from "~db/ids";
 import type { UseContextedMutationOptions } from "~mutations/context";
 import { options as receiptItemConsumersAddOptions } from "~mutations/receipt-item-consumers/add";
 import { options as receiptItemConsumersRemoveOptions } from "~mutations/receipt-item-consumers/remove";
@@ -38,18 +38,20 @@ import { options as receiptParticipantsRemoveOptions } from "~mutations/receipt-
 import { options as receiptParticipantsUpdateOptions } from "~mutations/receipt-participants/update";
 import type { AssignableRole, Role } from "~web/handlers/receipts/utils";
 
-export const useReceiptDebtSyncState = (receipt: Receipt, debtId?: DebtId) => {
+export const useReceiptDebtSyncState = (receipt: Receipt) => {
 	const trpc = useTRPC();
-	const debtIds = debtId ? [debtId] : getReceiptDebtIds(receipt);
+	const debtIds = getReceiptDebtIds(receipt);
 	const pendingDebt = useTrpcMutationState<
 		"debts.add" | "debts.update" | "debts.remove"
 	>(
 		trpc.debts.pathKey(),
-		(input, { state }) =>
+		(input, { state, meta }) =>
 			state.status === "pending" &&
-			("id" in input
-				? debtIds.includes(input.id)
-				: !debtId && input.receiptId === receipt.id),
+			// Optimistic removal can already have dropped the id from the receipt.
+			(meta?.syncReceiptId === receipt.id ||
+				("id" in input
+					? debtIds.includes(input.id)
+					: input.receiptId === receipt.id)),
 	);
 	// New debts also copy the receipt's name, date and currency.
 	const pendingReceipt = useTrpcMutationState<"receipts.update">(
@@ -59,9 +61,16 @@ export const useReceiptDebtSyncState = (receipt: Receipt, debtId?: DebtId) => {
 	const edits = useIsMutating({
 		predicate: ({ meta }) => meta?.balanceEditReceiptId === receipt.id,
 	});
+	const [queuedEdits, setQueuedEdits] = React.useState(0);
+	const registerPendingEdit = React.useCallback(() => {
+		setQueuedEdits((count) => count + 1);
+		return () => setQueuedEdits((count) => count - 1);
+	}, []);
 	return {
-		isPending: Boolean(pendingDebt),
-		hasPendingEdits: Boolean(pendingReceipt) || edits !== 0,
+		isSyncing: Boolean(pendingDebt),
+		hasPendingEdits:
+			Boolean(pendingReceipt) || edits !== 0 || queuedEdits !== 0,
+		registerPendingEdit,
 	};
 };
 
@@ -78,7 +87,9 @@ const useAddParticipant = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const addParticipantMutation = useMutation(
 		trpc.receiptParticipants.add.mutationOptions(
-			useTrpcMutationOptions(receiptParticipantsAddOptions),
+			useTrpcMutationOptions(receiptParticipantsAddOptions, {
+				meta: { balanceEditReceiptId: receiptId },
+			}),
 		),
 	);
 	return React.useCallback(
@@ -108,7 +119,9 @@ const useUpdateParticipantRole = (receiptId: ReceiptId) => {
 	const trpc = useTRPC();
 	const updateParticipantMutation = useMutation(
 		trpc.receiptParticipants.update.mutationOptions(
-			useTrpcMutationOptions(receiptParticipantsUpdateOptions),
+			useTrpcMutationOptions(receiptParticipantsUpdateOptions, {
+				meta: { balanceEditReceiptId: receiptId },
+			}),
 		),
 	);
 	return React.useCallback(
@@ -394,6 +407,7 @@ export type ReceiptContext = {
 	ownerPeerId: PeerId;
 
 	receiptDisabled: boolean;
+	registerPendingEdit?: () => () => void;
 	confirmItemRemoval: boolean;
 
 	items: Item[];
@@ -411,6 +425,7 @@ export const useGetReceiptContext = (
 	receipt: Receipt,
 	receiptDisabled: boolean,
 	renderParticipantActions: ReceiptContext["renderParticipantActions"],
+	registerPendingEdit: ReceiptContext["registerPendingEdit"],
 ): ReceiptContext => {
 	const { t } = useTranslation("receipts");
 	const participants = useParticipants(receipt);
@@ -421,6 +436,7 @@ export const useGetReceiptContext = (
 		ownerPeerId: receipt.ownerPeerId,
 		currencyCode: receipt.currencyCode,
 		receiptDisabled,
+		registerPendingEdit,
 		confirmItemRemoval: true,
 		items: receipt.items,
 		participants,

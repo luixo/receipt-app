@@ -12,7 +12,7 @@ import { Text } from "~components/text";
 import { View } from "~components/view";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
-import { useCanEdit } from "./hooks";
+import { useCanEdit, useItemFieldBlur } from "./hooks";
 import type { Item } from "./state";
 
 type Props = {
@@ -46,6 +46,9 @@ export const ReceiptItemNameInput: React.FC<Props> = ({
 		(vars) => vars.update.type === "name" && vars.id === item.id,
 	);
 	const isDisabled = receiptDisabled || isExternalDisabled;
+	const onBlur = useItemFieldBlur(
+		isDisabled || updateMutationState?.status === "pending",
+	);
 
 	if (!canEdit) {
 		return (
@@ -63,12 +66,7 @@ export const ReceiptItemNameInput: React.FC<Props> = ({
 					onValueChange={field.setValue}
 					variant="secondary"
 					name={field.name}
-					onBlur={() => {
-						field.handleBlur();
-						if (!isDisabled && updateMutationState?.status !== "pending") {
-							void field.form.handleSubmit();
-						}
-					}}
+					onBlur={() => onBlur(field)}
 					fieldError={
 						field.state.meta.isDirty ? field.state.meta.errors : undefined
 					}

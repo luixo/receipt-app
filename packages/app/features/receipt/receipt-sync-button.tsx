@@ -20,8 +20,6 @@ import { options as debtsAddOptions } from "~mutations/debts/add";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
 
-import { useReceiptDebtSyncState } from "./hooks";
-
 export const InvalidDebtAmountButton = () => {
 	const { t } = useTranslation("receipts");
 	const message = t("receipt.syncButton.invalidAmount");
@@ -37,10 +35,11 @@ export const InvalidDebtAmountButton = () => {
 type Props = {
 	receipt: Receipt;
 	isPending: boolean;
+	isDisabled: boolean;
 };
 
 export const ReceiptSyncButton = suspendedFallback<Props>(
-	({ receipt, isPending }) => {
+	({ receipt, isPending, isDisabled }) => {
 		const { t } = useTranslation(["receipts", "debts"]);
 		const trpc = useTRPC();
 		const participants = useParticipantsWithDebts(receipt);
@@ -48,8 +47,6 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 			receipt,
 			participants,
 		);
-		const { isPending: isPropagating, hasPendingEdits } =
-			useReceiptDebtSyncState(receipt);
 
 		const { mutate: addDebt } = useMutation(
 			trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
@@ -77,6 +74,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		const { mutateAsync: removeDebt } = useMutation(
 			trpc.debts.remove.mutationOptions(
 				useTrpcMutationOptions(debtsRemoveOptions, {
+					meta: { syncReceiptId: receipt.id },
 					context: ({ id }) => {
 						const debt = toRemove.find((current) => current.id === id);
 						return debt ? { debt } : skipToken;
@@ -95,11 +93,13 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 		}
 
 		const syncDebts = async () => {
-			const removals = await Promise.allSettled(
-				toRemove.map(({ id }) => removeDebt({ id })),
-			);
-			if (removals.some(({ status }) => status === "rejected")) {
-				return;
+			if (toRemove.length !== 0) {
+				const removals = await Promise.allSettled(
+					toRemove.map(({ id }) => removeDebt({ id })),
+				);
+				if (removals.some(({ status }) => status === "rejected")) {
+					return;
+				}
 			}
 			for (const participant of toAdd) {
 				addDebt(getNewReceiptDebt(receipt, participant));
@@ -122,13 +122,8 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 							? t("receipt.syncButton.update")
 							: t("receipt.syncButton.propagate")
 					}
-					isPending={isPropagating}
-					isDisabled={
-						isPropagating ||
-						emptyItemsAmount !== 0 ||
-						isPending ||
-						hasPendingEdits
-					}
+					isPending={isPending}
+					isDisabled={isDisabled || emptyItemsAmount !== 0}
 					onPress={() => {
 						void syncDebts();
 					}}

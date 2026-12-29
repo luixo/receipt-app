@@ -12,11 +12,13 @@ import { options as receiptsRemoveOptions } from "~mutations/receipts/remove";
 
 type Props = {
 	receipt: Receipt;
+	isDisabled: boolean;
 	setLoading: (nextLoading: boolean) => void;
 };
 
 export const ReceiptRemoveButton: React.FC<Props> = ({
 	receipt,
+	isDisabled,
 	setLoading,
 }) => {
 	const { t } = useTranslation("receipts");
@@ -43,6 +45,7 @@ export const ReceiptRemoveButton: React.FC<Props> = ({
 			label={t("receipt.removeButton.text")}
 			noConfirm={receipt.items.length === 0}
 			onRemove={removeReceipt}
+			isDisabled={isDisabled}
 			mutation={removeReceiptMutation}
 			subtitle={t("receipt.removeButton.confirmSubtitle")}
 		/>

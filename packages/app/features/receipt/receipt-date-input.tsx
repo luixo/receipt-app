@@ -2,6 +2,7 @@ import React from "react";
 
 import { useMutation } from "@tanstack/react-query";
 
+import { useReceiptContext } from "~app/features/receipt-components/context";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
 import { useTRPC } from "~app/utils/trpc";
@@ -18,6 +19,7 @@ export const ReceiptDateInput: React.FC<Props> = ({
 	isLoading: isDisabled,
 }) => {
 	const trpc = useTRPC();
+	const { registerPendingEdit } = useReceiptContext();
 	const updateReceiptMutation = useMutation(
 		trpc.receipts.update.mutationOptions(
 			useTrpcMutationOptions(receiptsUpdateOptions),
@@ -29,12 +31,16 @@ export const ReceiptDateInput: React.FC<Props> = ({
 			if (Temporal.PlainDate.compare(nextDate, receipt.issued) === 0) {
 				return;
 			}
-			updateReceiptMutation.mutate({
-				id: receipt.id,
-				update: { type: "issued", issued: nextDate },
-			});
+			// Blur and Sync can fire before React Query notifies subscribers.
+			updateReceiptMutation.mutate(
+				{
+					id: receipt.id,
+					update: { type: "issued", issued: nextDate },
+				},
+				{ onSettled: registerPendingEdit?.() },
+			);
 		},
-		[updateReceiptMutation, receipt.id, receipt.issued],
+		[updateReceiptMutation, receipt.id, receipt.issued, registerPendingEdit],
 	);
 
 	return (

@@ -53,7 +53,7 @@ export const AddReceiptItemForm: React.FC = () => {
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
-			if (value.price === null) {
+			if (receiptDisabled || value.price === null) {
 				return;
 			}
 			addItem(value.name, value.price, value.quantity, {

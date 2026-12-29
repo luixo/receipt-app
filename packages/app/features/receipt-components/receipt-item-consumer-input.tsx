@@ -35,7 +35,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 	const { t } = useTranslation("receipts");
 	const { updateItemConsumerPart, removeItemConsumer } =
 		useActionsHooksContext();
-	const { receiptDisabled } = useReceiptContext();
+	const { receiptDisabled, registerPendingEdit } = useReceiptContext();
 	const canEdit = useCanEdit();
 	const [isEditing, { setTrue: setEditing, setFalse: unsetEditing }] =
 		useBooleanState();
@@ -53,17 +53,12 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 			(vars) => vars.peerId === consumer.peerId && vars.itemId === item.id,
 		);
 	const isDisabled = isExternalDisabled || receiptDisabled;
-	const {
-		onSuccess,
-		onSubmit,
-		onSubmitImmediate,
-		updateElement,
-		eagerToSubmitState,
-	} = useAutosave({
-		isUpdatePending:
-			updateMutationState?.status === "pending" ||
-			removeMutationState?.status === "pending",
-	});
+	const { onSuccess, onSubmit, onSubmitImmediate, updateElement, submission } =
+		useAutosave({
+			isUpdatePending:
+				updateMutationState?.status === "pending" ||
+				removeMutationState?.status === "pending",
+		});
 	const form = useAppForm({
 		defaultValues: { value: consumer.part },
 		validators: { onChange: z.object({ value: partSchema.or(z.literal(0)) }) },
@@ -86,7 +81,7 @@ export const ReceiptItemConsumerInput: React.FC<Props> = ({
 			},
 		},
 	});
-	useAutosaveEffect(form, { state: eagerToSubmitState });
+	useAutosaveEffect(form, submission, registerPendingEdit);
 	const { ref: inputRef, onKeyDownBlur } = useAutofocus({
 		shouldFocus: isEditing,
 	});

@@ -2,7 +2,7 @@ import React from "react";
 
 import type { AnyFormApi } from "@tanstack/react-form";
 import { useStore } from "@tanstack/react-form";
-import { useDebouncedCallback } from "@tanstack/react-pacer";
+import { useDebouncer } from "@tanstack/react-pacer";
 
 import { Icon } from "~components/icons";
 import { Spinner } from "~components/spinner";
@@ -21,10 +21,19 @@ export const useAutosave = ({
 		setJustSaved(true);
 		setTimeout(() => setJustSaved(false), 2000);
 	}, []);
-	const onSubmitImmediate = React.useCallback(() => setEagerToSubmit(true), []);
-	const onSubmit = useDebouncedCallback(onSubmitImmediate, {
-		wait: submitDebounceMs,
-	});
+	const {
+		maybeExecute,
+		cancel,
+		state: isDebouncing,
+	} = useDebouncer(
+		() => setEagerToSubmit(true),
+		{ wait: submitDebounceMs },
+		(state) => state.isPending,
+	);
+	const onSubmitImmediate = React.useCallback(() => {
+		cancel();
+		setEagerToSubmit(true);
+	}, [cancel]);
 	const updateElement = React.useMemo(
 		() =>
 			isUpdatePending ? (
@@ -42,24 +51,29 @@ export const useAutosave = ({
 	);
 	return {
 		onSuccess,
-		onSubmit,
+		onSubmit: maybeExecute,
 		onSubmitImmediate,
 		updateElement,
-		eagerToSubmitState: [eagerToSubmit, setEagerToSubmit] satisfies [
-			boolean,
-			React.Dispatch<React.SetStateAction<boolean>>,
-		],
+		submission: { eagerToSubmit, setEagerToSubmit, isDebouncing },
 	};
 };
 
 export const useAutosaveEffect = (
 	form: AnyFormApi,
 	{
-		state: eagerState,
-	}: { state: [boolean, React.Dispatch<React.SetStateAction<boolean>>] },
+		eagerToSubmit,
+		setEagerToSubmit,
+		isDebouncing,
+	}: ReturnType<typeof useAutosave>["submission"],
+	registerPendingEdit?: () => () => void,
 ) => {
 	const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
-	const [eagerToSubmit, setEagerToSubmit] = eagerState;
+	const isPending = isDebouncing || eagerToSubmit || isSubmitting;
+	React.useEffect(() => {
+		if (isPending) {
+			return registerPendingEdit?.();
+		}
+	}, [isPending, registerPendingEdit]);
 	React.useEffect(() => {
 		if (!eagerToSubmit || isSubmitting) {
 			return;

@@ -34,7 +34,11 @@ import { View } from "~components/view";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { useRng } from "~utils/random";
 
-import { useActionHooks, useGetReceiptContext } from "./hooks";
+import {
+	useActionHooks,
+	useGetReceiptContext,
+	useReceiptDebtSyncState,
+} from "./hooks";
 import { ReceiptAmountInput } from "./receipt-amount-input";
 import { ReceiptDateInput } from "./receipt-date-input";
 import { ReceiptGuestControlButton } from "./receipt-guest-control-button";
@@ -70,16 +74,24 @@ export const ReceiptScreen = suspendedFallback(
 		);
 
 		const [deleteLoading, setDeleteLoading] = React.useState(false);
+		const { isSyncing, hasPendingEdits, registerPendingEdit } =
+			useReceiptDebtSyncState(receipt);
+		const receiptDisabled = deleteLoading || isSyncing;
+		const syncDisabled = receiptDisabled || hasPendingEdits;
+		const hasUnassignedItems = receipt.items.some(
+			(item) => item.consumers.length === 0,
+		);
 		const [isEditing, { setFalse: unsetEditing, setTrue: setEditing }] =
 			useBooleanState();
 		const isOwner = receipt.selfPeerId === receipt.ownerPeerId;
 		const actionsHooks = useActionHooks(receipt);
 		const getReceiptContext = useGetReceiptContext(
 			receipt,
-			deleteLoading,
+			receiptDisabled,
 			(participant) =>
 				isOwner && receipt.selfPeerId !== participant.peerId ? (
 					<ReceiptParticipantActions
+						isDisabled={syncDisabled || hasUnassignedItems}
 						participant={participant}
 						receipt={receipt}
 						outcomingDebtId={
@@ -91,6 +103,7 @@ export const ReceiptScreen = suspendedFallback(
 						}
 					/>
 				) : null,
+			registerPendingEdit,
 		);
 
 		return (
@@ -100,6 +113,7 @@ export const ReceiptScreen = suspendedFallback(
 						isOwner ? (
 							<ReceiptRemoveButton
 								receipt={receipt}
+								isDisabled={isSyncing}
 								setLoading={setDeleteLoading}
 							/>
 						) : null
@@ -108,7 +122,7 @@ export const ReceiptScreen = suspendedFallback(
 						!isOwner || deleteLoading ? null : isEditing ? (
 							<ReceiptNameInput
 								receipt={receipt}
-								isLoading={deleteLoading}
+								isLoading={receiptDisabled}
 								unsetEditing={unsetEditing}
 							/>
 						) : (
@@ -116,7 +130,7 @@ export const ReceiptScreen = suspendedFallback(
 								name="pencil"
 								aria-label={t("receipt.form.name.editButton")}
 								className="size-icon"
-								onClick={setEditing}
+								onClick={isSyncing ? undefined : setEditing}
 							/>
 						)
 					}
@@ -128,13 +142,17 @@ export const ReceiptScreen = suspendedFallback(
 					<ActionsHooksContext value={actionsHooks}>
 						<View className="items-start gap-xs">
 							<View className="flex w-full flex-row items-start justify-between gap-xs">
-								<ReceiptDateInput receipt={receipt} isLoading={deleteLoading} />
+								<ReceiptDateInput
+									receipt={receipt}
+									isLoading={receiptDisabled}
+								/>
 								<View className="flex flex-row gap-xs">
 									<LoadablePeerAvatar id={receipt.ownerPeerId} />
 									{isOwner ? (
 										<ReceiptSyncButton
 											receipt={receipt}
-											isPending={deleteLoading}
+											isPending={isSyncing}
+											isDisabled={syncDisabled}
 										/>
 									) : (
 										<ReceiptGuestControlButton receipt={receipt} />
@@ -144,7 +162,7 @@ export const ReceiptScreen = suspendedFallback(
 							<View className="flex flex-col items-start justify-center gap-xs sm:flex-row sm:items-center">
 								<ReceiptAmountInput
 									receipt={receipt}
-									isLoading={deleteLoading}
+									isLoading={receiptDisabled}
 								/>
 								<ReceiptParticipants debts={receipt.debts} />
 							</View>

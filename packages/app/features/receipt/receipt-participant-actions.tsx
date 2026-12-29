@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 
 import { DebtSyncStatus } from "~app/components/app/debt-sync-status";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { useReceiptContext } from "~app/features/receipt-components/context";
 import type { Participant } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
@@ -24,32 +23,20 @@ import { options as debtsAddOptions } from "~mutations/debts/add";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
 
-import { useReceiptDebtSyncState } from "./hooks";
 import { InvalidDebtAmountButton } from "./receipt-sync-button";
 
 type Props = {
 	receipt: Receipt;
 	participant: Participant;
+	isDisabled: boolean;
 	outcomingDebtId?: DebtId;
-};
-
-const useParticipantSyncState = (receipt: Receipt, debtId?: DebtId) => {
-	const { receiptDisabled: isDeleting } = useReceiptContext();
-	const receiptDisabled =
-		isDeleting || receipt.items.some((item) => item.consumers.length === 0);
-	const sync = useReceiptDebtSyncState(receipt, debtId);
-	return {
-		isPending: sync.isPending,
-		isDisabled: receiptDisabled || sync.hasPendingEdits,
-	};
 };
 
 const ReceiptParticipantNoDebtAction: React.FC<
 	Omit<Props, "outcomingDebtId">
-> = ({ receipt, participant }) => {
+> = ({ receipt, participant, isDisabled }) => {
 	const { t } = useTranslation(["receipts", "debts"]);
 	const trpc = useTRPC();
-	const { isDisabled, isPending } = useParticipantSyncState(receipt);
 	const addMutation = useMutation(
 		trpc.debts.add.mutationOptions(useTrpcMutationOptions(debtsAddOptions)),
 	);
@@ -58,7 +45,7 @@ const ReceiptParticipantNoDebtAction: React.FC<
 		<Button
 			title={t("participants.actions.sendButton")}
 			isPending={addMutation.isPending}
-			isDisabled={isDisabled || isPending}
+			isDisabled={isDisabled}
 			isIconOnly
 			onPress={() =>
 				addMutation.mutate(getNewReceiptDebt(receipt, participant))
@@ -74,15 +61,11 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 		outcomingDebtId: DebtId;
 	}
 >(
-	({ receipt, participant, outcomingDebtId }) => {
+	({ receipt, participant, outcomingDebtId, isDisabled }) => {
 		const { t } = useTranslation(["receipts", "debts"]);
 		const trpc = useTRPC();
 		const { data: participantDebt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: outcomingDebtId }),
-		);
-		const { isPending, isDisabled } = useParticipantSyncState(
-			receipt,
-			outcomingDebtId,
 		);
 		const updateMutation = useMutation(
 			trpc.debts.update.mutationOptions(
@@ -94,6 +77,7 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 		const removeMutation = useMutation(
 			trpc.debts.remove.mutationOptions(
 				useTrpcMutationOptions(debtsRemoveOptions, {
+					meta: { syncReceiptId: receipt.id },
 					context: { debt: participantDebt },
 				}),
 			),
@@ -107,10 +91,9 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 				<Button
 					variant="danger"
 					title={t("participants.actions.removeButton")}
-					isPending={isPending}
+					isPending={removeMutation.isPending}
 					isDisabled={
 						isDisabled ||
-						isPending ||
 						participantDebt.receiptId !== receipt.id ||
 						participantDebt.peerId !== participant.peerId
 					}
@@ -133,8 +116,8 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 				) : (
 					<Button
 						title={t("participants.actions.updateButton")}
-						isPending={isPending}
-						isDisabled={isDisabled || isPending}
+						isPending={updateMutation.isPending}
+						isDisabled={isDisabled}
 						isIconOnly
 						onPress={() =>
 							updateMutation.mutate({
@@ -153,28 +136,21 @@ const ReceiptParticipantDebtActions = suspendedFallback<
 );
 
 export const ReceiptParticipantActions: React.FC<Props> = ({
-	receipt,
-	participant,
 	outcomingDebtId,
+	...props
 }) => {
-	if (
-		participant.balance !== 0n &&
-		!debtAmountSchema.safeParse(participant.balance).success
-	) {
+	const { balance } = props.participant;
+	if (balance !== 0n && !debtAmountSchema.safeParse(balance).success) {
 		return <InvalidDebtAmountButton />;
 	}
 	return outcomingDebtId ? (
 		<ReceiptParticipantDebtActions
-			receipt={receipt}
-			participant={participant}
+			{...props}
 			outcomingDebtId={outcomingDebtId}
 		/>
-	) : participant.balance === 0n ? (
+	) : balance === 0n ? (
 		<Icon name="zero" className="size-icon-xl" />
 	) : (
-		<ReceiptParticipantNoDebtAction
-			receipt={receipt}
-			participant={participant}
-		/>
+		<ReceiptParticipantNoDebtAction {...props} />
 	);
 };

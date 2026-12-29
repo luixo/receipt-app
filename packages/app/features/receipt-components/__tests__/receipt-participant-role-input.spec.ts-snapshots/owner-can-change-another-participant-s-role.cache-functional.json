@@ -28,6 +28,9 @@
 							"role": "viewer"
 						}
 					}
+				},
+				"meta": {
+					"balanceEditReceiptId": "d75bcfc2-d860-40f7-bd00-6863c19c39e8"
 				}
 			}
 		]

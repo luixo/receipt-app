@@ -16,7 +16,7 @@ import { View } from "~components/view";
 import { currencyDigits } from "~utils/currency-data";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
-import { useCanEdit } from "./hooks";
+import { useCanEdit, useItemFieldBlur } from "./hooks";
 import type { Item } from "./state";
 
 type Props = {
@@ -54,6 +54,9 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	);
 	const locale = useLocale();
 	const isDisabled = isExternalDisabled || receiptDisabled;
+	const onBlur = useItemFieldBlur(
+		isDisabled || updateMutationState?.status === "pending",
+	);
 
 	if (!canEdit) {
 		return (
@@ -72,12 +75,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 					onValueChange={field.setValue}
 					variant="secondary"
 					name={field.name}
-					onBlur={() => {
-						field.handleBlur();
-						if (!isDisabled && updateMutationState?.status !== "pending") {
-							void field.form.handleSubmit();
-						}
-					}}
+					onBlur={() => onBlur(field)}
 					fieldError={
 						field.state.meta.isDirty ? field.state.meta.errors : undefined
 					}

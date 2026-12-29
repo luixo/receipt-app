@@ -156,6 +156,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 	const {
 		receiptId,
 		receiptDisabled,
+		registerPendingEdit,
 		currencyCode,
 		renderParticipantActions,
 		items,
@@ -188,13 +189,8 @@ export const ReceiptParticipant: React.FC<Props> = ({
 		removePayerMutationState,
 		updatePayerMutationState,
 	]);
-	const {
-		onSuccess,
-		onSubmit,
-		onSubmitImmediate,
-		updateElement,
-		eagerToSubmitState,
-	} = useAutosave({ isUpdatePending: isPayerPending });
+	const { onSuccess, onSubmit, onSubmitImmediate, updateElement, submission } =
+		useAutosave({ isUpdatePending: isPayerPending });
 	const form = useAppForm({
 		defaultValues: { value: currentPart },
 		validators: { onChange: z.object({ value: partSchema.or(z.literal(0)) }) },
@@ -214,7 +210,7 @@ export const ReceiptParticipant: React.FC<Props> = ({
 			onBlur: onSubmitImmediate,
 		},
 	});
-	useAutosaveEffect(form, { state: eagerToSubmitState });
+	useAutosaveEffect(form, submission, registerPendingEdit);
 	const { ref: inputRef, onKeyDownBlur } = useAutofocus({
 		shouldFocus: true,
 	});

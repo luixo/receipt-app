@@ -330,6 +330,7 @@ test("Individual send waits for bulk sync and allows retry after failure", async
 	page,
 	mockReceipt,
 	openReceipt,
+	populatedParticipantsPreview,
 	openParticipantsPicker,
 	participantRow,
 	awaitCacheKey,
@@ -348,13 +349,13 @@ test("Individual send waits for bulk sync and allows retry after failure", async
 	await openReceipt(receipt);
 	await page.getByRole("button", { name: "Propagate debts" }).click();
 	await awaitCacheKey("debts.add", { pending: 1 });
+	await expect(populatedParticipantsPreview).toBeDisabled();
+	pause.resolve();
+	await awaitCacheKey("debts.add", { error: 1 });
 	await openParticipantsPicker();
 	const row = participantRow(peer.name);
 	await row.getByTestId("user-avatar").click();
 	const send = row.getByRole("button", { name: "Send debt to a peer" });
-	await expect(send).toBeDisabled();
-	pause.resolve();
-	await awaitCacheKey("debts.add", { error: 1 });
 	await expect(send).toBeEnabled();
 });
 

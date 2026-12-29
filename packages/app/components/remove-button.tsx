@@ -57,9 +57,10 @@ export const RemoveDropdown: React.FC<
 	Omit<ComponentProps, "children"> & {
 		label: string;
 		noConfirm: boolean;
+		isDisabled?: boolean;
 		testID?: string;
 	}
-> = ({ label, noConfirm, testID, ...props }) => (
+> = ({ label, noConfirm, isDisabled, testID, ...props }) => (
 	<RemoveComponent {...props}>
 		{({ openModal }) => (
 			<Dropdown
@@ -81,7 +82,7 @@ export const RemoveDropdown: React.FC<
 					variant="outline"
 					isIconOnly
 					aria-label={label}
-					isDisabled={props.mutation.isPending}
+					isDisabled={isDisabled || props.mutation.isPending}
 					testID={testID}
 				>
 					<Icon name="ellipsis" className="size-icon-sm" />
