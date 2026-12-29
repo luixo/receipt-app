@@ -1,3 +1,14 @@
+// Sentry 11 enables collection by default, including request bodies.
+export const dataCollection = {
+	userInfo: false,
+	cookies: false,
+	httpHeaders: false,
+	httpBodies: [],
+	stackFrameVariables: false,
+	databaseQueryData: false,
+	genAI: { inputs: false, outputs: false },
+};
+
 const IGNORED: ((url: URL) => boolean)[] = [
 	// Exchange Rate API has the key in the report
 	(url) => url.hostname === "v6.exchangerate-api.com",
