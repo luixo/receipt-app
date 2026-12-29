@@ -21,7 +21,7 @@ import {
 } from "~tests/backend/utils/expect";
 import { test } from "~tests/backend/utils/test";
 import { t } from "~web/handlers/trpc";
-import { getRandomCurrencyCode, runInBand } from "~web/handlers/utils.test";
+import { getRandomCurrencyCode } from "~web/handlers/utils.test";
 
 import { procedure } from "./accept";
 
@@ -81,13 +81,14 @@ describe("debtIntentions.accept", () => {
 				},
 			);
 
-			const fakeDebtId = faker.string.uuid();
-
+			// A connected user's debt with someone else is not our intention.
+			const { id: otherPeerId } = await insertPeer(ctx, foreignUserId);
+			const otherDebt = await insertDebt(ctx, foreignUserId, otherPeerId);
 			const caller = createCaller(createAuthContext(ctx, sessionId));
 			const results = await expectDatabaseDiffSnapshot(ctx, () =>
-				runInBand([
-					() => caller.procedure({ id: foreignDebtId }),
-					() => caller.procedure({ id: fakeDebtId }).catch((error) => error),
+				Promise.all([
+					caller.procedure({ id: foreignDebtId }),
+					caller.procedure({ id: otherDebt.id }).catch((error) => error),
 				]),
 			);
 
@@ -95,6 +96,7 @@ describe("debtIntentions.accept", () => {
 				updatedAt: Temporal.Now.zonedDateTimeISO(),
 			});
 			expect(results[1]).toBeInstanceOf(TRPCError);
+			expect(results[1]).toMatchObject({ code: "NOT_FOUND" });
 		});
 	});
 
@@ -287,10 +289,12 @@ describe("debtIntentions.accept", () => {
 
 			const caller = createCaller(createAuthContext(ctx, sessionId));
 			const result = await expectDatabaseDiffSnapshot(ctx, () =>
-				runInBand([
-					() => caller.procedure({ id: newDebt.id }),
-					() => caller.procedure({ id: updatedDebtAhead.id }),
-					() => caller.procedure({ id: updatedDebtBehind.id }),
+				Promise.all([
+					caller.procedure({ id: newDebt.id }),
+					caller.procedure({ id: updatedDebtAhead.id }),
+					caller.procedure({ id: updatedDebtBehind.id }),
+					caller.procedure({ id: newDebt.id }),
+					caller.procedure({ id: updatedDebtAhead.id }),
 				]),
 			);
 			expect(result).toStrictEqual<typeof result>([
@@ -305,6 +309,42 @@ describe("debtIntentions.accept", () => {
 						minutes: 1,
 					}),
 				},
+				{ updatedAt: newDebt.updatedAt },
+				{ updatedAt: updatedDebtAhead.updatedAt.add({ minutes: 1 }) },
+			]);
+		});
+
+		test("an insert conflict rolls back updates in the same batch", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			const { id: foreignUserId } = await insertUser(ctx);
+			const [{ id: peerId }, { id: theirPeerId }] = await insertConnectedPeers(
+				ctx,
+				[userId, foreignUserId],
+			);
+			const [existing] = await insertSyncedDebts(
+				ctx,
+				[userId, peerId, { amount: 1000n }],
+				[foreignUserId, theirPeerId],
+				{ fn: (debt) => ({ ...debt, amount: 3000n }) },
+			);
+			const { id: receiptId } = await insertReceipt(ctx, foreignUserId);
+			await insertDebt(ctx, userId, peerId, { receiptId });
+			const conflict = await insertDebt(ctx, foreignUserId, theirPeerId, {
+				receiptId,
+			});
+
+			const caller = createCaller(createAuthContext(ctx, sessionId));
+			const results = await expectDatabaseDiffSnapshot(ctx, () =>
+				Promise.allSettled([
+					caller.procedure({ id: existing.id }),
+					caller.procedure({ id: conflict.id }),
+				]),
+			);
+			expect(results.map(({ status }) => status)).toStrictEqual([
+				"rejected",
+				"rejected",
 			]);
 		});
 	});

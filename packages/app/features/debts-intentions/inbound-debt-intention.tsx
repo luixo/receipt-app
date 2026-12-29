@@ -13,6 +13,7 @@ import { Button, ButtonGroup } from "~components/button";
 import { options as acceptDebtIntentionOptions } from "~mutations/debt-intentions/accept";
 
 import { DebtIntention, SkeletonDebtIntention } from "./debt-intention";
+import { useAcceptanceGuard } from "./use-acceptance-guard";
 
 export const SkeletonInboundDebtIntention = () => {
 	const { t } = useTranslation("debts");
@@ -40,6 +41,7 @@ export const InboundDebtIntention: React.FC<Props> = ({ intention }) => {
 	const locale = useLocale();
 	const trpc = useTRPC();
 	const navigate = useNavigate();
+	const { isPending, isPendingNow } = useAcceptanceGuard(intention.id);
 
 	const acceptMutation = useMutation(
 		trpc.debtIntentions.accept.mutationOptions(
@@ -50,6 +52,9 @@ export const InboundDebtIntention: React.FC<Props> = ({ intention }) => {
 	);
 	const acceptSyncIntention = React.useCallback(
 		(redirectToDebt = false) => {
+			if (isPendingNow()) {
+				return;
+			}
 			acceptMutation.mutate(
 				{ id: intention.id },
 				{
@@ -62,10 +67,9 @@ export const InboundDebtIntention: React.FC<Props> = ({ intention }) => {
 				},
 			);
 		},
-		[acceptMutation, intention.id, navigate],
+		[acceptMutation, intention.id, navigate, isPendingNow],
 	);
 
-	const { isPending } = acceptMutation;
 	return (
 		<DebtIntention intention={intention} testID="inbound-debt-intention">
 			<ButtonGroup className="self-end">

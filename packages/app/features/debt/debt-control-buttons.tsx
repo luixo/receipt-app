@@ -4,6 +4,7 @@ import { skipToken, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { DebtIntention } from "~app/features/debts-intentions/debt-intention";
+import { useAcceptanceGuard } from "~app/features/debts-intentions/use-acceptance-guard";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Debt } from "~app/trpc-types";
 import { useTRPC } from "~app/utils/trpc";
@@ -19,6 +20,7 @@ type Props = {
 export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
+	const { isPending, isPendingNow } = useAcceptanceGuard(debt.id);
 	const intention = React.useMemo(
 		() =>
 			debt.their
@@ -57,11 +59,11 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 		),
 	);
 	const acceptSyncIntention = React.useCallback(() => {
-		if (!intention) {
+		if (!intention || isPendingNow()) {
 			return;
 		}
 		acceptMutation.mutate({ id: intention.id });
-	}, [acceptMutation, intention]);
+	}, [acceptMutation, intention, isPendingNow]);
 
 	return (
 		<>
@@ -77,6 +79,7 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 					{({ openModal }) => (
 						<Button
 							onPress={openModal}
+							isDisabled={isPending}
 							variant="danger-soft"
 							isIconOnly
 							testID="sync-button"

@@ -37,8 +37,35 @@ test.describe("Accept all intentions button", () => {
 		await expect(acceptAllIntentionButton).not.toBeAttached();
 	});
 
+	test("an individual acceptance blocks accept all until it settles", async ({
+		api,
+		page,
+		mockDebts,
+		acceptButton,
+		acceptAllIntentionButton,
+		awaitCacheKey,
+	}) => {
+		await mockDebts({});
+		await page.navigate({ to: "/debts/intentions" });
+		const pause = api.createPause();
+		api.mockFirst("debtIntentions.accept", async () => {
+			await pause.promise;
+			return { updatedAt: fixedTime };
+		});
+		try {
+			await acceptButton.first().click();
+			await awaitCacheKey("debtIntentions.accept", { pending: 1 });
+			await expect(acceptAllIntentionButton).toBeDisabled();
+		} finally {
+			pause.resolve();
+		}
+		await awaitCacheKey("debtIntentions.accept", { success: 1 });
+		await expect(acceptAllIntentionButton).toBeEnabled();
+	});
+
 	test("'debtIntentions.accept' pending / error", async ({
 		mockDebts,
+		acceptAndEditButton,
 		acceptAllIntentionButton,
 		awaitCacheKey,
 		api,
@@ -77,6 +104,11 @@ test.describe("Accept all intentions button", () => {
 					success: debtsAmount - rejectedDebtsAmount,
 					pending: rejectedDebtsAmount,
 				});
+				await expect(acceptAllIntentionButton).toBeDisabled();
+				await expect(
+					page.getByRole("button", { name: /Accept$/ }).first(),
+				).toBeDisabled();
+				await expect(acceptAndEditButton.first()).toBeDisabled();
 				await verifyToastTexts([
 					`Accepting ${debtsAmount} debts..`,
 					`${debtsAmount - rejectedDebtsAmount} debts accepted successfully`,

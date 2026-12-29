@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { skipToken, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,8 @@ import type { DebtIntention } from "~app/trpc-types";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { options as acceptDebtIntentionOptions } from "~mutations/debt-intentions/accept";
+
+import { useAcceptanceGuard } from "./use-acceptance-guard";
 
 type Props = {
 	intentions: DebtIntention[];
@@ -21,6 +23,7 @@ export const AcceptAllIntentionsButton: React.FC<Props> = ({
 	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
 	const navigate = useNavigate();
+	const { isPending, isPendingNow } = useAcceptanceGuard();
 
 	const byId = new Map(
 		intentions.map((intention) => [intention.id, intention]),
@@ -35,21 +38,25 @@ export const AcceptAllIntentionsButton: React.FC<Props> = ({
 			}),
 		),
 	);
-	const acceptAllIntentions = React.useCallback(async () => {
+	const acceptAllIntentions = async () => {
+		if (isPendingNow()) {
+			return;
+		}
 		try {
-			await Promise.all(intentions.map(({ id }) => mutateAsync({ id })));
+			await Promise.all([...byId.keys()].map((id) => mutateAsync({ id })));
 			navigate({ to: "/debts" });
 		} catch {
 			/* empty */
 		}
-	}, [mutateAsync, intentions, navigate]);
+	};
 
 	return (
 		<Button
+			{...props}
+			isDisabled={props.isDisabled || isPending}
 			onPress={() => {
 				void acceptAllIntentions();
 			}}
-			{...props}
 		>
 			{t("intentions.acceptAllButton")}
 		</Button>

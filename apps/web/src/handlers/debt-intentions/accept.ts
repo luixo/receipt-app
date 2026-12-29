@@ -17,6 +17,7 @@ type Input = z.infer<typeof acceptIntentionSchema>;
 const fetchIntentions = (ctx: AuthorizedContext, inputs: readonly Input[]) =>
 	ctx.database
 		.selectFrom("debts as theirDebts")
+		.distinctOn("theirDebts.id")
 		.where((eb) =>
 			eb(
 				"theirDebts.id",
@@ -29,6 +30,11 @@ const fetchIntentions = (ctx: AuthorizedContext, inputs: readonly Input[]) =>
 				.onRef("peers.connectedUserId", "=", "theirDebts.ownerUserId")
 				.on("peers.ownerUserId", "=", ctx.auth.userId),
 		)
+		.innerJoin("peers as theirPeers", (qb) =>
+			qb
+				.onRef("theirPeers.id", "=", "theirDebts.peerId")
+				.on("theirPeers.connectedUserId", "=", ctx.auth.userId),
+		)
 		.leftJoin("debts as selfDebts", (qb) =>
 			qb
 				.onRef("selfDebts.id", "=", "theirDebts.id")
@@ -36,8 +42,6 @@ const fetchIntentions = (ctx: AuthorizedContext, inputs: readonly Input[]) =>
 		)
 		.select([
 			"theirDebts.id",
-			"theirDebts.ownerUserId",
-			"theirDebts.updatedAt",
 			"theirDebts.amount",
 			"theirDebts.note",
 			"theirDebts.timestamp",
@@ -50,59 +54,10 @@ const fetchIntentions = (ctx: AuthorizedContext, inputs: readonly Input[]) =>
 
 type FetchedIntention = Awaited<ReturnType<typeof fetchIntentions>>[number];
 
-const acceptUpdatedIntentions = async (
-	ctx: AuthorizedContext,
-	ownerUserId: UserId,
-	intentions: Pick<
-		FetchedIntention,
-		"id" | "amount" | "currencyCode" | "selfId" | "timestamp"
-	>[],
-) => {
-	const updatedIntentions = intentions.filter((intention) => intention.selfId);
-	if (updatedIntentions.length === 0) {
-		return [];
-	}
-	return ctx.database.transaction().execute((tx) =>
-		Promise.all(
-			updatedIntentions.map(async (intentionToUpdate) => {
-				const { id, updatedAt } = await tx
-					.updateTable("debts")
-					.set({
-						amount: -intentionToUpdate.amount,
-						currencyCode: intentionToUpdate.currencyCode,
-						timestamp: intentionToUpdate.timestamp,
-					})
-					.where((eb) =>
-						eb.and({
-							id: intentionToUpdate.id,
-							ownerUserId,
-						}),
-					)
-					.returning(["debts.id", "debts.updatedAt"])
-					.executeTakeFirstOrThrow();
-				return {
-					id,
-					updatedAt,
-				};
-			}),
-		),
-	);
-};
-
 export const acceptNewIntentions = async (
 	ctx: AuthorizedContext,
 	ownerUserId: UserId,
-	intentions: Pick<
-		FetchedIntention,
-		| "id"
-		| "selfId"
-		| "foreignPeerId"
-		| "currencyCode"
-		| "amount"
-		| "timestamp"
-		| "note"
-		| "receiptId"
-	>[],
+	intentions: FetchedIntention[],
 ) => {
 	const createdIntentions = intentions.filter((intention) => !intention.selfId);
 	if (createdIntentions.length === 0) {
@@ -131,52 +86,44 @@ const batchFn: BatchLoadContextFn<
 	Input,
 	{ updatedAt: Temporal.ZonedDateTime },
 	TRPCError
-> = (ctx) => async (inputs) => {
-	const intentions = await fetchIntentions(ctx, inputs);
-	const intentionsOrErrors = inputs.map((input) => {
-		const matchedIntention = intentions.find(
-			(intention) => intention.id === input.id,
+> = (ctx) => (inputs) =>
+	ctx.database.transaction().execute(async (tx) => {
+		const context = { ...ctx, database: tx };
+		const intentions = await fetchIntentions(context, inputs);
+		const updated = await Promise.all(
+			intentions
+				.filter(({ selfId }) => selfId)
+				.map(({ id, amount, currencyCode, timestamp }) =>
+					tx
+						.updateTable("debts")
+						.set({
+							amount: -amount,
+							currencyCode,
+							timestamp,
+						})
+						.where("id", "=", id)
+						.where("ownerUserId", "=", ctx.auth.userId)
+						.returning(["id", "updatedAt"])
+						.executeTakeFirstOrThrow(),
+				),
 		);
-		if (!matchedIntention) {
-			return new TRPCError({
-				code: "NOT_FOUND",
-				message: `Intention for debt "${input.id}" is not found.`,
-			});
-		}
-		return matchedIntention;
+		const added = await acceptNewIntentions(
+			context,
+			ctx.auth.userId,
+			intentions,
+		);
+		const results = new Map(
+			[...updated, ...added].map(({ id, updatedAt }) => [id, { updatedAt }]),
+		);
+		return inputs.map(
+			({ id }) =>
+				results.get(id.toLowerCase()) ??
+				new TRPCError({
+					code: "NOT_FOUND",
+					message: `Intention for debt "${id}" is not found.`,
+				}),
+		);
 	});
-	const intentionsToAccept = intentionsOrErrors.filter(
-		(
-			intentionOrError,
-		): intentionOrError is Exclude<typeof intentionOrError, TRPCError> =>
-			!(intentionOrError instanceof TRPCError),
-	);
-	const [updatedIntentions, newIntentions] = await Promise.all([
-		acceptUpdatedIntentions(ctx, ctx.auth.userId, intentionsToAccept),
-		acceptNewIntentions(ctx, ctx.auth.userId, intentionsToAccept),
-	]);
-	return intentionsOrErrors.map((intentionOrError) => {
-		if (intentionOrError instanceof TRPCError) {
-			return intentionOrError;
-		}
-		const matchedNewIntention = newIntentions.find(
-			(intention) => intention.id === intentionOrError.id,
-		);
-		const matchedUpdatedIntention = updatedIntentions.find(
-			(intention) => intention.id === intentionOrError.id,
-		);
-		const anyIntention = matchedNewIntention || matchedUpdatedIntention;
-		/* c8 ignore start */
-		if (!anyIntention) {
-			return new TRPCError({
-				code: "INTERNAL_SERVER_ERROR",
-				message: `Expected to have an accepted intention id "${intentionOrError.id}".`,
-			});
-		}
-		/* c8 ignore stop */
-		return { updatedAt: anyIntention.updatedAt };
-	});
-};
 
 export const procedure = authProcedure
 	.meta({

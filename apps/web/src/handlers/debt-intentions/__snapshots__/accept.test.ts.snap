@@ -1,5 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`debtIntentions.accept > functionality > an insert conflict rolls back updates in the same batch 1`] = `{}`;
+
 exports[`debtIntentions.accept > functionality > debt did not exist on our  user beforehand 1`] = `
 {
   "added": {
