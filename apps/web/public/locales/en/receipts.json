@@ -46,6 +46,10 @@
 		"controlButton": {
 			"incomingDebt": "Incoming debt"
 		},
+		"unmatchedDebts": {
+			"title": "Review linked debts",
+			"description": "These people are no longer on the receipt. Sync won’t change their debts. Select a person to review their debt."
+		},
 		"syncStatus": {
 			"synced": "Synced",
 			"unsynced": "Not synced",

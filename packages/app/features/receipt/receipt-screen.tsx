@@ -3,6 +3,7 @@ import React from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { LoadablePeer } from "~app/components/app/loadable-peer";
 import { LoadablePeerAvatar } from "~app/components/app/loadable-peer-avatar";
 import { PageHeader } from "~app/components/page-header";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
@@ -22,10 +23,13 @@ import { getPathHooks } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { formatCurrency } from "~app/utils/currency";
+import { getUnmatchedReceiptDebts } from "~app/utils/debts";
 import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
+import { Alert } from "~components/alert";
 import { BackLink } from "~components/back-link";
 import { Icon } from "~components/icons";
+import { Link } from "~components/link";
 import { Skeleton } from "~components/skeleton";
 import { SkeletonAvatar } from "~components/skeleton-avatar";
 import { SkeletonDateInput } from "~components/skeleton-date-input";
@@ -73,6 +77,7 @@ export const ReceiptScreen = suspendedFallback(
 		const [isEditing, { setFalse: unsetEditing, setTrue: setEditing }] =
 			useBooleanState();
 		const isOwner = receipt.selfPeerId === receipt.ownerPeerId;
+		const unmatchedDebts = getUnmatchedReceiptDebts(receipt);
 		const actionsHooks = useActionHooks(receipt);
 		const getReceiptContext = useGetReceiptContext(
 			receipt,
@@ -149,6 +154,21 @@ export const ReceiptScreen = suspendedFallback(
 								<ReceiptParticipants debts={receipt.debts} />
 							</View>
 						</View>
+						{unmatchedDebts.length === 0 ? null : (
+							<Alert
+								status="warning"
+								title={t("receipt.unmatchedDebts.title")}
+								description={t("receipt.unmatchedDebts.description")}
+							>
+								<View className="gap-xs">
+									{unmatchedDebts.map(({ id: debtId, peerId }) => (
+										<Link key={debtId} to="/debts/$id" params={{ id: debtId }}>
+											<LoadablePeer id={peerId} />
+										</Link>
+									))}
+								</View>
+							</Alert>
+						)}
 						<ReceiptItems />
 					</ActionsHooksContext>
 				</ReceiptContext>

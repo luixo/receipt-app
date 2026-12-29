@@ -1196,6 +1196,57 @@ test.describe("Receipt preview", () => {
 		).toBeVisible();
 	});
 
+	test("Debts of removed participants stay visible for review, not automatic removal", async ({
+		api,
+		page,
+		mockReceipts,
+		openReceiptsScreen,
+		receiptPreview,
+	}) => {
+		const { debts, peers } = await mockReceipts({
+			amount: 1,
+			generateDebts: defaultGenerateDebtsFromReceipt,
+			generateReceipt: (opts) =>
+				defaultGenerateReceipt({
+					...opts,
+					receiptParticipants: opts.receiptParticipants.filter(
+						({ peerId }) => peerId === opts.selfPeerId,
+					),
+					receiptItemsWithConsumers: opts.receiptItemsWithConsumers.map(
+						(item) => ({
+							...item,
+							consumers: item.consumers.filter(
+								({ peerId }) => peerId === opts.selfPeerId,
+							),
+						}),
+					),
+				}),
+		});
+		await openReceiptsScreen({ awaitReceipts: 1 });
+		await expect(
+			receiptPreview.getByRole("img", { name: "Out of sync" }),
+		).toBeVisible();
+		await receiptPreview.click();
+		const warning = page.getByRole("alert", { name: "Review linked debts" });
+		await expect(warning).toBeVisible();
+		await expect(
+			page.getByRole("button", { name: "Synced" }),
+		).not.toBeAttached();
+		await expect(
+			page.getByRole("button", { name: "Update debts" }),
+		).not.toBeAttached();
+		expect(debts.length).toBeGreaterThan(0);
+		for (const debt of debts) {
+			const peer = peers.find(({ id }) => id === debt.peerId);
+			assert.ok(peer);
+			await expect(
+				warning.getByRole("link", { name: peer.name }),
+			).toHaveAttribute("href", `/debts/${debt.id}`);
+		}
+		const actions = await api.getActions();
+		expect(actions.filter(([, key]) => key === "debts.remove")).toEqual([]);
+	});
+
 	test("Receipt with undistributed items shows empty items tooltip", async ({
 		page,
 		mockReceipts,

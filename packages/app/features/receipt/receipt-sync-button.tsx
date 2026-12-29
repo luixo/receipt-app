@@ -10,6 +10,7 @@ import {
 	getNewReceiptDebt,
 	getReceiptDebt,
 	getReceiptDebtChanges,
+	getUnmatchedReceiptDebts,
 } from "~app/utils/debts";
 import { useTRPC } from "~app/utils/trpc";
 import { debtAmountSchema } from "~app/utils/validation";
@@ -113,6 +114,13 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 			(item) => item.consumers.length === 0,
 		).length;
 		const hasChanges = toUpdate.length !== 0 || toRemove.length !== 0;
+		if (
+			!hasChanges &&
+			toAdd.length === 0 &&
+			getUnmatchedReceiptDebts(receipt).length !== 0
+		) {
+			return null;
+		}
 		const button =
 			hasChanges || toAdd.length !== 0 ? (
 				<Button

@@ -27,6 +27,17 @@ export const getReceiptDebt = (receipt: Receipt, balance: bigint) => ({
 
 type ParticipantBalance = { peerId: PeerId; balance: bigint };
 
+// A departed participant's debt needs review, not an automatic zero-balance removal.
+export const getUnmatchedReceiptDebts = (receipt: Receipt) => {
+	if (receipt.debts.direction !== "outcoming") {
+		return [];
+	}
+	const participants = new Set(
+		receipt.participants.map(({ peerId }) => peerId),
+	);
+	return receipt.debts.debts.filter(({ peerId }) => !participants.has(peerId));
+};
+
 export const getNewReceiptDebt = (
 	receipt: Receipt,
 	{ peerId, balance }: ParticipantBalance,

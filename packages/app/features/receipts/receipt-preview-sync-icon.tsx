@@ -9,6 +9,7 @@ import {
 	areDebtsSynced,
 	getReceiptDebt,
 	getReceiptDebtChanges,
+	getUnmatchedReceiptDebts,
 } from "~app/utils/debts";
 import { Icon } from "~components/icons";
 import { Skeleton } from "~components/skeleton";
@@ -51,6 +52,9 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 			receipt,
 			participants,
 		);
+		if (getUnmatchedReceiptDebts(receipt).length !== 0) {
+			return <SyncStatus type="desynced" />;
+		}
 		if (
 			participants.length === 0 ||
 			(receipt.items.length === 0 && toRemove.length === 0)
