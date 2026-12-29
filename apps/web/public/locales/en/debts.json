@@ -45,6 +45,8 @@
 		}
 	},
 	"partialAdd": {
+		"unknown": "Some debts may already have been saved",
+		"check": "Check your debts before trying again to avoid duplicates.",
 		"retry": "Retry failed debts"
 	},
 	"transfer": {

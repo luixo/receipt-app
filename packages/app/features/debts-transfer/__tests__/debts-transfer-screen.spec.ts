@@ -671,6 +671,29 @@ test.describe("Show resolved debts option", () => {
 });
 
 test.describe("'debts.add' mutation", () => {
+	test("A timeout blocks resubmitting an unconfirmed transfer", async ({
+		api,
+		page,
+		openTransferForRetry,
+		submitButton,
+		retryButton,
+		amountInput,
+	}) => {
+		await openTransferForRetry();
+		api.mockFirst("debts.add", () => {
+			throw new TRPCError({ code: "TIMEOUT" });
+		});
+		await submitButton.click();
+		await expect(
+			page.getByRole("alert", {
+				name: "Some debts may already have been saved",
+			}),
+		).toBeVisible();
+		await expect(submitButton).not.toBeAttached();
+		await expect(retryButton).not.toBeAttached();
+		await expect(amountInput("EUR")).toBeDisabled();
+	});
+
 	test("Limits both transfer notes for maximum-length peer names", async ({
 		api,
 		mockBase,

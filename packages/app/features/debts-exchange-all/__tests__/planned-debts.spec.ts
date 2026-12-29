@@ -592,6 +592,30 @@ test.describe("Mutations", () => {
 		expect(currencies).toEqual(["GBP"]);
 	});
 
+	test("An exchange with one unconfirmed write cannot be retried", async ({
+		api,
+		page,
+		openExchangeForRetry,
+		sendButton,
+		retryButton,
+	}) => {
+		await openExchangeForRetry();
+		api.mockFirst("debts.add", ({ input, next }) => {
+			if (input.currencyCode === "GBP") {
+				throw new TRPCError({ code: "TIMEOUT" });
+			}
+			return next();
+		});
+		await sendButton.click();
+		await expect(
+			page.getByRole("alert", {
+				name: "Some debts may already have been saved",
+			}),
+		).toBeVisible();
+		await expect(sendButton).not.toBeAttached();
+		await expect(retryButton).not.toBeAttached();
+	});
+
 	test("An exchange still retries only the failed currency after mutation cache expiry", async ({
 		api,
 		page,

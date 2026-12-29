@@ -11,6 +11,7 @@ import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useAddDebts } from "~app/hooks/use-add-debts";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import type { CurrencyCode } from "~app/utils/currency";
+import { Alert } from "~components/alert";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Divider } from "~components/divider";
@@ -34,7 +35,8 @@ export const DebtsExchangeAllScreen = () => {
 		? `${peerId}:${selectedCurrencyCode}`
 		: undefined;
 	const { submit, retry, status } = useAddDebts(exchangeKey);
-	const isDisabled = status === "pending" || status === "partial";
+	const isDisabled =
+		status === "pending" || status === "partial" || status === "unknown";
 	const [
 		modalOpen,
 		{ switchValue: switchModalOpen, setFalse: closeModal, setTrue: openModal },
@@ -64,6 +66,13 @@ export const DebtsExchangeAllScreen = () => {
 				}
 				endContent={<LoadablePeer id={peerId} />}
 			/>
+			{status === "unknown" ? (
+				<Alert
+					status="warning"
+					title={t("partialAdd.unknown")}
+					description={t("partialAdd.check")}
+				/>
+			) : null}
 			<Overlay
 				className="gap-md"
 				testID={isDisabled ? "suspended-overlay" : undefined}
@@ -99,7 +108,11 @@ export const DebtsExchangeAllScreen = () => {
 							key={exchangeKey}
 							peerId={peerId}
 							selectedCurrencyCode={selectedCurrencyCode}
-							submit={status === "partial" ? undefined : submit}
+							submit={
+								status === "partial" || status === "unknown"
+									? undefined
+									: submit
+							}
 							isDisabled={isDisabled}
 						/>
 					</>

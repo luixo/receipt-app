@@ -21,6 +21,7 @@ import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import { currencyCodeSchema, debtAmountSchema } from "~app/utils/validation";
+import { Alert } from "~components/alert";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
@@ -400,7 +401,8 @@ export const DebtsTransferScreen = () => {
 	const { submit, retry, status } = useAddDebts(
 		fromId && toId ? `${fromId}:${toId}` : undefined,
 	);
-	const isDisabled = status === "pending" || status === "partial";
+	const isDisabled =
+		status === "pending" || status === "partial" || status === "unknown";
 	const { t } = useTranslation("debts");
 	const onFromClick = React.useCallback(
 		(peerId: PeerId) => setFromId(fromId === peerId ? undefined : peerId),
@@ -424,6 +426,13 @@ export const DebtsTransferScreen = () => {
 			>
 				{t("transfer.title")}
 			</PageHeader>
+			{status === "unknown" ? (
+				<Alert
+					status="warning"
+					title={t("partialAdd.unknown")}
+					description={t("partialAdd.check")}
+				/>
+			) : null}
 			<Overlay
 				className="gap-md"
 				testID={isDisabled ? "suspended-overlay" : undefined}
@@ -465,7 +474,9 @@ export const DebtsTransferScreen = () => {
 						key={fromId}
 						fromPeerId={fromId}
 						toPeerId={toId}
-						submit={status === "partial" ? undefined : submit}
+						submit={
+							status === "partial" || status === "unknown" ? undefined : submit
+						}
 						isDisabled={isDisabled}
 					/>
 				) : null}
