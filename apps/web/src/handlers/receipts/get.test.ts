@@ -527,7 +527,6 @@ describe("receipts.get", () => {
 				foreignUserId,
 				connectedUserId,
 			]);
-			const foreignPayerPeer = await insertPeer(ctx, foreignUserId);
 			const receipt = await insertReceipt(ctx, foreignUserId);
 			const [
 				selfParticipant,
@@ -551,7 +550,7 @@ describe("receipts.get", () => {
 				insertReceiptParticipant(ctx, receipt.id, foreignConnectedPeer.id),
 			]);
 			const [foreignPayer, connectedPayer, ownerPayer] = await Promise.all([
-				insertReceiptPayer(ctx, receipt.id, foreignPayerPeer.id),
+				insertReceiptPayer(ctx, receipt.id, notConnectedPeer.id),
 				insertReceiptPayer(ctx, receipt.id, foreignConnectedPeer.id, {
 					createdAt: Temporal.Now.zonedDateTimeISO().subtract({
 						milliseconds: 20,

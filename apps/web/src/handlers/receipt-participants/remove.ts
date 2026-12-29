@@ -1,7 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { getReceiptParticipant } from "~web/handlers/receipt-participants/utils";
 import { authProcedure } from "~web/handlers/trpc";
 import { peerIdSchema, receiptIdSchema } from "~web/handlers/validation";
 
@@ -55,41 +54,16 @@ export const procedure = authProcedure
 				message: `Peer "${input.peerId}" is not owned by "${ctx.auth.email}".`,
 			});
 		}
-		const receiptParticipant = await getReceiptParticipant(
-			database,
-			input.peerId,
-			input.receiptId,
-			["peerId"],
-		);
-		if (!receiptParticipant) {
+		// PostgreSQL removes the participant's shares in the same statement.
+		const removed = await database
+			.deleteFrom("receiptParticipants")
+			.where((eb) => eb.and(input))
+			.returning("peerId")
+			.executeTakeFirst();
+		if (!removed) {
 			throw new TRPCError({
 				code: "CONFLICT",
 				message: `Peer "${input.peerId}" does not participate in receipt "${input.receiptId}".`,
 			});
 		}
-		await database.transaction().execute(async (tx) => {
-			const items = tx
-				.selectFrom("receiptItems")
-				.where("receiptId", "=", input.receiptId)
-				.select("id");
-			await tx
-				.deleteFrom("receiptItemConsumers")
-				.where("peerId", "=", input.peerId)
-				.where("itemId", "in", items)
-				.executeTakeFirst();
-			await tx
-				.deleteFrom("receiptItemPayers")
-				.where("peerId", "=", input.peerId)
-				.where("itemId", "in", items)
-				.executeTakeFirst();
-			await tx
-				.deleteFrom("receiptParticipants")
-				.where((eb) =>
-					eb.and({
-						receiptId: input.receiptId,
-						peerId: input.peerId,
-					}),
-				)
-				.executeTakeFirst();
-		});
 	});

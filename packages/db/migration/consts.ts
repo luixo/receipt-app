@@ -95,6 +95,7 @@ export const RECEIPT_ITEM_CONSUMERS = {
 	},
 	TRIGGERS: {
 		UPDATE_TIMESTAMP: "receiptItemConsumers:updateTimestamp",
+		CHECK_PARTICIPANT: "receiptItemConsumers:checkParticipant",
 	},
 } as const;
 
@@ -108,6 +109,7 @@ export const RECEIPT_ITEM_PAYERS = {
 	},
 	TRIGGERS: {
 		UPDATE_TIMESTAMP: "receiptItemPayers:updateTimestamp",
+		CHECK_PARTICIPANT: "receiptItemPayers:checkParticipant",
 	},
 } as const;
 
@@ -118,6 +120,7 @@ export const RECEIPT_PARTICIPANTS = {
 	},
 	TRIGGERS: {
 		UPDATE_TIMESTAMP: "receiptParticipants:updateTimestamp",
+		DELETE_SHARES: "receiptParticipants:deleteShares",
 	},
 } as const;
 
@@ -188,6 +191,8 @@ export const DEBTS_SYNC_INTENTIONS = {
 } as const;
 
 export const FUNCTIONS = {
+	CHECK_SHARE_PARTICIPANT: "checkShareParticipant",
+	DELETE_PARTICIPANT_SHARES: "deleteParticipantShares",
 	UPDATE_TIMESTAMP_COLUMN: "updateTimestampColumn",
 } as const;
 

@@ -127,6 +127,7 @@ describe("receiptItemPayers.remove", () => {
 			const { id: peerId } = await insertPeer(ctx, userId);
 			const { id: receiptId } = await insertReceipt(ctx, userId);
 			await insertReceiptParticipant(ctx, receiptId, peerId);
+			await insertReceiptParticipant(ctx, receiptId, selfPeerId);
 			const { id: receiptItemId } = await insertReceiptItem(ctx, receiptId);
 			await insertReceiptItemPayer(ctx, receiptItemId, selfPeerId);
 
