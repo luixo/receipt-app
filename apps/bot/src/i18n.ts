@@ -14,8 +14,9 @@ const dictionaryEn = {
 			"Something went wrong while processing your request. Please check the result before trying again.",
 	},
 	chat: {
-		stepLimits:
-			"I reached the step limit before finishing. Please check any changes before trying again.",
+		stepLimits: "I reached the step limit before finishing.",
+		checkChanges:
+			"Changes may already have been saved. Check the app before trying again.",
 		unsupportedAttachment:
 			"Unsupported or oversized attachment. Send an image, PDF, CSV, text file or voice note up to 10 MB.",
 		allowanceOut: "You're out of monthly inference allowance.",
@@ -39,8 +40,9 @@ const dictionaryRu: typeof dictionaryEn = {
 			"Что-то сломалось в процессе выполнения вашего запроса. Пожалуйста, попробуйте еще раз.",
 	},
 	chat: {
-		stepLimits:
-			"Слишком много шагов за один запрос. Попробуйте задать вопрос по-другому.",
+		stepLimits: "Слишком много шагов за один запрос.",
+		checkChanges:
+			"Изменения могли уже сохраниться. Проверьте их в приложении, прежде чем повторять запрос.",
 		unsupportedAttachment:
 			"Неподдерживаемый или слишком большой файл. Приложените картинку, PDF, CSV, текстовый файл или голосовое размером до 10 Мб.",
 		allowanceOut: "У вас закончился доступ к роботам.",

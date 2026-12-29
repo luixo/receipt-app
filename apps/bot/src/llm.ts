@@ -48,7 +48,7 @@ async function* textDeltas(
 		const message = usage.exhausted
 			? i18n.chat.allowanceOut
 			: i18n.chat.stepLimits;
-		yield `${currentMessageId ? "\n\n" : ""}${message}`;
+		yield `${currentMessageId ? "\n\n" : ""}${message} ${i18n.chat.checkChanges}`;
 	} else if (!currentMessageId) {
 		throw new Error("Inference finished without a text response");
 	}
