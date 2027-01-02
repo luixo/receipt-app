@@ -1,6 +1,6 @@
 import React from "react";
 
-import { skipToken, useMutation } from "@tanstack/react-query";
+import { skipToken, useIsMutating, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { DebtIntention } from "~app/features/debts-intentions/debt-intention";
@@ -49,10 +49,14 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 			debt.peerId,
 		],
 	);
+	const amountEdits = useIsMutating({
+		predicate: ({ meta }) => meta?.amountEditDebtId === debt.id,
+	});
 	const acceptMutation = useMutation(
 		trpc.debtIntentions.accept.mutationOptions(
 			useTrpcMutationOptions(acceptDebtIntentionOptions, {
 				context: intention ? { intention } : skipToken,
+				meta: { amountEditDebtId: debt.id },
 			}),
 		),
 	);
@@ -69,6 +73,7 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 			Temporal.ZonedDateTime.compare(debt.updatedAt, intention.updatedAt) <
 				0 ? (
 				<ConfirmDialog
+					isPending={amountEdits !== 0}
 					onConfirm={acceptSyncIntention}
 					title={t("debt.acceptIntention.title")}
 					subtitle={<DebtIntention intention={intention} />}
@@ -77,6 +82,7 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 					{({ openModal }) => (
 						<Button
 							onPress={openModal}
+							isDisabled={amountEdits !== 0}
 							variant="danger-soft"
 							isIconOnly
 							testID="sync-button"

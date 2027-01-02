@@ -95,6 +95,66 @@ test("Header shows sync status and receipt link when applicable", async ({
 	await expect(receiptLinkButton(receiptId)).toBeVisible();
 });
 
+test("Accepting a debt and changing its sign cannot overlap", async ({
+	api,
+	mockDebt,
+	openDebtScreen,
+	acceptIntentionButton,
+	acceptIntentionDialogYesButton,
+	amountInput,
+	currencyTriggerButton,
+	signButtonNegative,
+	awaitCacheKey,
+}) => {
+	const { debt } = await mockDebt({
+		generateDebts: (opts) =>
+			defaultGenerateDebts(opts).map((item) => ({
+				...item,
+				currencyCode: "USD",
+				amount: 1250n,
+				their: {
+					currencyCode: "USD",
+					amount: 1800n,
+					timestamp: item.timestamp,
+					updatedAt: item.updatedAt.add({ seconds: 1 }),
+				},
+			})),
+	});
+	const accept = api.createPause();
+	api.mockFirst("debtIntentions.accept", async () => {
+		await accept.promise;
+		throw new TRPCError({ code: "FORBIDDEN", message: "Accept failed" });
+	});
+	await openDebtScreen(debt.id);
+	try {
+		await acceptIntentionButton.click();
+		await acceptIntentionDialogYesButton.click();
+		await awaitCacheKey("debtIntentions.accept", { pending: 1 });
+		await expect(amountInput).toHaveValue("18");
+		await expect(amountInput).toBeDisabled();
+		await expect(currencyTriggerButton).toBeDisabled();
+		await expect(signButtonNegative).toBeDisabled();
+	} finally {
+		accept.resolve();
+	}
+	await awaitCacheKey("debtIntentions.accept", { error: 1 });
+	await expect(amountInput).toHaveValue("12.5");
+	await expect(signButtonNegative).toBeEnabled();
+	const edit = api.createPause();
+	api.mockFirst("debts.update", async ({ next }) => {
+		await edit.promise;
+		return next();
+	});
+	try {
+		await signButtonNegative.click();
+		await awaitCacheKey("debts.update", { pending: 1 });
+		await expect(acceptIntentionButton).toBeDisabled();
+	} finally {
+		edit.resolve();
+	}
+	await awaitCacheKey("debts.update");
+});
+
 test.describe("Amount", () => {
 	test("large amounts remain editable", async ({
 		mockDebt,
