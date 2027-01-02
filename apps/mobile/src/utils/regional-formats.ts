@@ -32,6 +32,10 @@ export const getNativeRegionalFormats = (
 		({ timeZone }) => timezoneSchema.safeParse(timeZone).success,
 	);
 	const defaults = getRegionalFormats(preferred?.locale ?? runtime.locale);
+	if (preferred?.device.measurementSystem) {
+		defaults.measurementSystem = preferred.device.measurementSystem;
+	}
+	defaults.currencyCode = preferred?.device.currencyCode ?? null;
 	return {
 		...defaults,
 		timezone: calendar?.timeZone ?? runtime.timeZone,
