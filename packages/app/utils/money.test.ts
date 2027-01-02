@@ -65,16 +65,41 @@ describe("NumberInput", () => {
 });
 
 describe("integer minor units", () => {
-	test("same-precision currency changes preserve amounts and item prices", () => {
+	test("same-precision currency changes preserve amounts", () => {
 		const [from, to] = faker.helpers.arrayElements(
 			CURRENCY_CODES.filter((code) => currencyDigits(code) === 2),
 			2,
 		);
 		assert(from && to);
-		expect(rescaleMinor(MAX_BIGINT, from, to)).toStrictEqual({
-			value: MAX_BIGINT,
-			loss: false,
-		});
+		expect(rescaleMinor(MAX_BIGINT, from, to)).toBe(MAX_BIGINT);
+	});
+
+	test("ISO precision does not depend on locale formatting defaults", () => {
+		expect(["JPY", "HUF", "BHD", "CLF"].map(currencyDigits)).toStrictEqual([
+			0, 2, 3, 4,
+		]);
+	});
+
+	test("formats and converts directly into destination minor units", () => {
+		expect(exchangeAmount(12_345n, "JPY", "USD", 150)).toBe(8230n);
+		expect(exchangeAmount(-100n, "USD", "BHD", 16)).toBe(-63n);
+		expect(exchangeAmount(1n, "USD", "CLF", 0.000001)).toBe(100_000_000n);
+		expect(formatCurrency("en-US", "JPY", 1234n, { showCode: false })).toBe(
+			"1,234",
+		);
+		expect(formatCurrency("de-DE", "BHD", -1234n, { showCode: false })).toBe(
+			"-1,234",
+		);
+		expect(
+			formatCurrency("en-US", "CLF", MAX_BIGINT, { showCode: false }),
+		).toBe("922,337,203,685,477.5807");
+	});
+
+	test("rescaling rounds ties away from zero without enforcing storage limits", () => {
+		expect(rescaleMinor(1250n, "USD", "JPY")).toBe(13n);
+		expect(rescaleMinor(-1250n, "USD", "JPY")).toBe(-13n);
+		expect(rescaleMinor(49n, "USD", "JPY")).toBe(0n);
+		expect(rescaleMinor(MAX_BIGINT, "JPY", "CLF")).toBe(MAX_BIGINT * 10_000n);
 	});
 
 	test("number fields round-trip validated hundredths", () => {

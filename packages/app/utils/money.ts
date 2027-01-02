@@ -7,15 +7,10 @@ export const rescaleMinor = (
 	from: CurrencyCode,
 	to: CurrencyCode,
 ) => {
-	const digitsFrom = currencyDigits(from);
-	const digitsTo = currencyDigits(to);
-	if (digitsFrom === digitsTo) {
-		return { value: amount, loss: false };
+	const delta = currencyDigits(to) - currencyDigits(from);
+	if (delta === 0) {
+		return amount;
 	}
-	const numerator = amount * 10n ** BigInt(digitsTo);
-	const denominator = 10n ** BigInt(digitsFrom);
-	return {
-		value: roundedRatio(numerator, denominator),
-		loss: numerator % denominator !== 0n,
-	};
+	const factor = 10n ** BigInt(Math.abs(delta));
+	return delta > 0 ? amount * factor : roundedRatio(amount, factor);
 };

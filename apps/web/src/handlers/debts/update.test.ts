@@ -4,6 +4,7 @@ import { pick } from "remeda";
 import { assert, describe, expect } from "vitest";
 
 import type { TRPCMutationInput, TRPCMutationOutput } from "~app/trpc";
+import { MAX_BIGINT } from "~app/utils/validation";
 import type { PeerId, UserId } from "~db/ids";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
@@ -24,6 +25,7 @@ import {
 } from "~tests/backend/utils/expect";
 import type { TestContext } from "~tests/backend/utils/test";
 import { test } from "~tests/backend/utils/test";
+import { CURRENCY_CODES, currencyDigits } from "~utils/currency-data";
 import { t } from "~web/handlers/trpc";
 import { getRandomCurrencyCode, runInBand } from "~web/handlers/utils.test";
 
@@ -436,14 +438,88 @@ describe("debts.update", () => {
 		});
 
 		describe("update currency code", () => {
+			test("rejects rounding to zero and overflow but accepts an explicit replacement", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const { id: peerId } = await insertPeer(ctx, userId);
+				const { id } = await insertDebt(ctx, userId, peerId, {
+					currencyCode: "USD",
+					amount: -49n,
+				});
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await expectTRPCError(
+					() => caller.procedure({ id, update: { currencyCode: "JPY" } }),
+					"BAD_REQUEST",
+					'Zod error\n\nAt "<root>": Debt amount should be non-zero',
+				);
+				await expectDatabaseDiffSnapshot(ctx, () =>
+					caller.procedure({
+						id,
+						update: { currencyCode: "JPY", amount: -MAX_BIGINT },
+					}),
+				);
+				await expectTRPCError(
+					() => caller.procedure({ id, update: { currencyCode: "USD" } }),
+					"BAD_REQUEST",
+					'Zod error\n\nAt "<root>": Debt amount should be less than 2^63',
+				);
+			});
+
+			test("rescales the latest amount in batch order", async ({ ctx }) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const { id: peerId } = await insertPeer(ctx, userId);
+				const { id } = await insertDebt(ctx, userId, peerId, {
+					currencyCode: "USD",
+					amount: 1200n,
+				});
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await expectDatabaseDiffSnapshot(ctx, () =>
+					Promise.all([
+						caller.procedure({ id, update: { amount: -1234n } }),
+						caller.procedure({ id, update: { currencyCode: "BHD" } }),
+						caller.procedure({ id, update: { currencyCode: "CLF" } }),
+					]),
+				);
+			});
+
+			test("rounds both sides independently when a mirror is newer", async ({
+				ctx,
+			}) => {
+				const { sessionId, userId } = await insertUserWithSession(ctx);
+				const { id: otherId } = await insertUser(ctx);
+				const [peer, other] = await insertConnectedPeers(ctx, [
+					userId,
+					otherId,
+				]);
+				const [{ id }] = await insertSyncedDebts(
+					ctx,
+					[userId, peer.id, { amount: 1050n, currencyCode: "USD" }],
+					[otherId, other.id],
+					{ fn: (debt) => ({ ...debt, amount: 3049n }), ahead: "their" },
+				);
+				const caller = createCaller(createAuthContext(ctx, sessionId));
+				await expectDatabaseDiffSnapshot(ctx, () =>
+					caller.procedure({
+						id,
+						update: { currencyCode: "JPY" },
+					}),
+				);
+			});
+
 			updateDescribes(async (opts) => {
 				const debt = await insertDefaultDebt(opts);
+				const targets = CURRENCY_CODES.filter(
+					(code) =>
+						code !== debt.currencyCode &&
+						currencyDigits(code) === currencyDigits(debt.currencyCode),
+				);
 				return {
 					updates: [
 						{
 							id: debt.id,
 							update: {
-								currencyCode: getRandomCurrencyCode(),
+								currencyCode: faker.helpers.arrayElement(targets),
 							},
 						},
 					],

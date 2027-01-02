@@ -30,7 +30,7 @@ See `@.docs/be-test.md` for details.
 
 ## Money
 
-Store receipt prices and signed debts in `price` and `amount` (`bigint`). All currencies use hundredths: `1234n` means 12.34.
+Store receipt prices and signed debts in `price` and `amount` (`bigint`) in currency minor units. Use `currencyDigits` from `~utils/currency-data`.
 
 ## Temporal types
 

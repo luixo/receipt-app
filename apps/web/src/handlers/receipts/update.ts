@@ -1,12 +1,19 @@
 import { TRPCError } from "@trpc/server";
 import type { Updateable } from "kysely";
+import { sql } from "kysely";
 import { z } from "zod";
 
-import { receiptNameSchema } from "~app/utils/validation";
+import { rescaleMinor } from "~app/utils/money";
+import { priceSchema, receiptNameSchema } from "~app/utils/validation";
 import type { DB } from "~db/types.gen";
+import { currencyDigits } from "~utils/currency-data";
 import { temporalSchemas } from "~utils/temporal";
 import { authProcedure } from "~web/handlers/trpc";
-import { currencyCodeSchema, receiptIdSchema } from "~web/handlers/validation";
+import {
+	currencyCodeSchema,
+	parseOrBadRequest,
+	receiptIdSchema,
+} from "~web/handlers/validation";
 
 type ReceiptUpdateObject = Updateable<DB["receipts"]>;
 
@@ -39,7 +46,7 @@ export const procedure = authProcedure
 		ctx.database.transaction().execute(async (database) => {
 			const receipt = await database
 				.selectFrom("receipts")
-				.select(["ownerUserId"])
+				.select(["ownerUserId", "currencyCode"])
 				.forUpdate()
 				.where("id", "=", input.id)
 				.limit(1)
@@ -58,9 +65,40 @@ export const procedure = authProcedure
 			}
 			const setObject: ReceiptUpdateObject = {};
 			switch (input.update.type) {
-				case "currencyCode":
-					setObject.currencyCode = input.update.currencyCode;
+				case "currencyCode": {
+					const { currencyCode } = input.update;
+					setObject.currencyCode = currencyCode;
+					const delta =
+						currencyDigits(currencyCode) - currencyDigits(receipt.currencyCode);
+					if (delta !== 0) {
+						const prices = await database
+							.selectFrom("receiptItems")
+							.where("receiptId", "=", input.id)
+							.where("price", "!=", 0n)
+							.select("price")
+							.forUpdate()
+							.execute();
+						for (const { price } of prices) {
+							parseOrBadRequest(
+								priceSchema,
+								rescaleMinor(price, receipt.currencyCode, currencyCode),
+							);
+						}
+						const factor = 10n ** BigInt(Math.abs(delta));
+						await database
+							.updateTable("receiptItems")
+							.set((eb) => ({
+								price:
+									delta < 0
+										? sql<bigint>`round(${eb.ref("price")}::numeric / ${factor})`
+										: eb("price", "*", factor),
+							}))
+							.where("receiptId", "=", input.id)
+							.where("price", "!=", 0n)
+							.execute();
+					}
 					break;
+				}
 				case "issued":
 					setObject.issued = input.update.issued;
 					break;

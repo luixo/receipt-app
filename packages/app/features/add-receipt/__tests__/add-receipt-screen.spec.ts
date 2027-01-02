@@ -12,13 +12,10 @@ import {
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
-import {
-	generateCurrencyCode,
-	generateCurrencyCodes,
-} from "~tests/frontend/generators/utils";
+import { generateCurrencyCode } from "~tests/frontend/generators/utils";
 import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
-import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
-import { currencyDigits } from "~utils/currency-data";
+import { bigIntToNumber } from "~utils/bigint";
+import { CURRENCY_CODES, currencyDigits } from "~utils/currency-data";
 
 import { test as localTest } from "./utils";
 
@@ -250,43 +247,54 @@ test("Failed populated submission retains the editable draft", async ({
 });
 
 test.describe("Draft form", () => {
-	test("Currency changes keep the draft price in major units", async ({
-		mockBase,
+	test("Changing currency rescales added items but resets only the unfinished price", async ({
 		page,
+		mockBase,
 		faker,
 		fillCurrency,
 		currencyInput,
 		addItemButton,
 		fillForm,
 		saveItemButton,
+		itemName,
+		itemPrice,
+		itemQuantity,
 		warningSection,
 	}) => {
-		const [initial, next] = generateCurrencyCodes(faker, 2);
-		assert.ok(initial && next);
+		const pick = (digits: number) =>
+			faker.helpers.arrayElement(
+				CURRENCY_CODES.filter((code) => currencyDigits(code) === digits),
+			);
+		const initial = pick(2);
+		const target = pick(3);
 		await mockBase();
 		await page.navigate({ to: "/receipts/add" });
 		await fillCurrency(currencyInput, initial);
 		await addItemButton.click();
-		const price = Number(
-			(1.25).toFixed(Math.min(currencyDigits(initial), currencyDigits(next))),
-		);
-		await fillForm({ name: faker.commerce.productName(), price });
+		await fillForm({ name: faker.commerce.productName(), price: 1.25 });
 		await saveItemButton.click();
 		await expect(warningSection).toContainText(
-			await formatBrowserCurrency(
-				page,
-				initial,
-				numberToBigInt(price, currencyDigits(initial)),
-			),
+			await formatBrowserCurrency(page, initial, 125n),
 		);
-		await fillCurrency(currencyInput, next);
+		const name = faker.commerce.productName();
+		await fillForm({ name, price: 2.75, quantity: 3 });
+		await expect(saveItemButton).toBeEnabled();
+		await fillCurrency(currencyInput, target);
 		await expect(warningSection).toContainText(
-			await formatBrowserCurrency(
-				page,
-				next,
-				numberToBigInt(price, currencyDigits(next)),
-			),
+			await formatBrowserCurrency(page, target, 1250n),
 		);
+		await expect(itemName).toHaveValue(name);
+		await expect(itemQuantity).toHaveValue("3");
+		await expect(itemPrice).toHaveValue("0");
+		await expect(saveItemButton).toBeDisabled();
+		await itemPrice.fill("2.75");
+		await itemPrice.press("Tab");
+		const whole = pick(0);
+		await fillCurrency(currencyInput, whole);
+		await expect(warningSection).toContainText(
+			await formatBrowserCurrency(page, whole, 1n),
+		);
+		await expect(itemPrice).toHaveValue("0");
 	});
 
 	test("Saving an unassigned item shows the warning and resets the builder", async ({

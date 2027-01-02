@@ -1,6 +1,6 @@
 import type { TRPCMutationInput } from "~app/trpc";
 import type { Receipt } from "~app/trpc-types";
-import { rescaleItems } from "~app/utils/money";
+import { rescaleMinor } from "~app/utils/money";
 
 import { updateRevert as updateRevertReceipts } from "../cache/receipts";
 import type { UseContextedMutationOptions } from "../context";
@@ -14,16 +14,19 @@ const applyUpdate =
 				return { ...item, name: update.name };
 			case "issued":
 				return { ...item, issued: update.issued };
-			case "currencyCode": {
-				const items = rescaleItems(
-					item.items,
-					item.currencyCode,
-					update.currencyCode,
-				);
-				return items
-					? { ...item, items, currencyCode: update.currencyCode }
-					: item;
-			}
+			case "currencyCode":
+				return {
+					...item,
+					currencyCode: update.currencyCode,
+					items: item.items.map((line) => ({
+						...line,
+						price: rescaleMinor(
+							line.price,
+							item.currencyCode,
+							update.currencyCode,
+						),
+					})),
+				};
 		}
 	};
 
@@ -38,11 +41,28 @@ const getRevert =
 				return { ...receipt, name: snapshot.name };
 			case "issued":
 				return { ...receipt, issued: snapshot.issued };
-			case "currencyCode":
-				return applyUpdate({
-					type: "currencyCode",
-					currencyCode: snapshot.currencyCode,
-				})(receipt);
+			case "currencyCode": {
+				// Rounding is irreversible.
+				const from = receipt.currencyCode;
+				const to = snapshot.currencyCode;
+				const prices = new Map(
+					snapshot.items.map(({ id, price }) => [id, price]),
+				);
+				return {
+					...receipt,
+					currencyCode: to,
+					items: receipt.items.map((item) => {
+						const original = prices.get(item.id);
+						const unchanged =
+							original !== undefined &&
+							item.price === rescaleMinor(original, to, from);
+						return {
+							...item,
+							price: unchanged ? original : rescaleMinor(item.price, from, to),
+						};
+					}),
+				};
+			}
 		}
 	};
 

@@ -1,13 +1,60 @@
+import { mergeTests } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import { numberToBigInt } from "~utils/bigint";
-import { currencyDigits } from "~utils/currency-data";
+import { CURRENCY_CODES, currencyDigits } from "~utils/currency-data";
 
-import { test } from "./utils";
+import { test as localTest } from "./utils";
+
+const test = mergeTests(localTest, currenciesPickerTest);
+
+test("Draft amount rounds to the selected currency’s precision before submission", async ({
+	api,
+	page,
+	faker,
+	mockBase,
+	amountInput,
+	currencyInput,
+	fillCurrency,
+	fillValidForm,
+	addButton,
+	verifyToastTexts,
+}) => {
+	const {
+		peers: [peer],
+	} = await mockBase();
+	assert.ok(peer);
+	const pick = (digits: number) =>
+		faker.helpers.arrayElement(
+			CURRENCY_CODES.filter((code) => currencyDigits(code) === digits),
+		);
+	const initial = pick(2);
+	const target = pick(0);
+	api.mockFirst("currency.top", {
+		items: [{ currencyCode: initial, count: 1 }],
+	});
+	const writes: [string, bigint][] = [];
+	api.mockFirst("debts.add", ({ input }) => {
+		writes.push([input.currencyCode, input.amount]);
+		throw new TRPCError({ code: "FORBIDDEN", message: "Test submission" });
+	});
+	await page.navigate({ to: "/debts/add" });
+	await fillValidForm(peer);
+	await amountInput.fill("12.56");
+	await amountInput.press("Tab");
+	await fillCurrency(currencyInput, pick(4));
+	await expect(amountInput).toHaveValue("12.56");
+	await fillCurrency(currencyInput, target);
+	await expect(amountInput).toHaveValue("13");
+	await addButton.click();
+	await verifyToastTexts("Test submission");
+	expect(writes).toEqual([[target, 13n]]);
+});
 
 test("Submits decimal amounts as bigint minor units", async ({
 	api,

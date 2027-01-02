@@ -1,7 +1,8 @@
 import { faker } from "@faker-js/faker";
-import { describe, expect } from "vitest";
+import { assert, describe, expect } from "vitest";
 
 import type { TRPCMutationInput } from "~app/trpc";
+import { MAX_BIGINT } from "~app/utils/validation";
 import { createAuthContext } from "~tests/backend/utils/context";
 import {
 	insertPeer,
@@ -154,6 +155,39 @@ describe("receipts.update", () => {
 	});
 
 	describe("functionality", () => {
+		test("rounds unit prices atomically without allowing zero or overflow", async ({
+			ctx,
+		}) => {
+			const { sessionId, userId } = await insertUserWithSession(ctx);
+			const { id } = await insertReceipt(ctx, userId, { currencyCode: "USD" });
+			const caller = createCaller(createAuthContext(ctx, sessionId));
+			const change = (currencyCode: string) =>
+				caller.procedure({
+					id,
+					update: { type: "currencyCode", currencyCode },
+				});
+			await insertReceiptItem(ctx, id, { price: 1250n });
+			await insertReceiptItem(ctx, id, { price: 1249n });
+			await expectDatabaseDiffSnapshot(ctx, () => change("JPY"), "whole units");
+			await expectDatabaseDiffSnapshot(ctx, () => change("BHD"), "thousandths");
+
+			await insertReceiptItem(ctx, id, { price: 4n });
+			await insertReceiptItem(ctx, id, { price: MAX_BIGINT });
+			assert(ctx.database);
+			const before = await ctx.database.dump();
+			await expectTRPCError(
+				() => change("USD"),
+				"BAD_REQUEST",
+				'Zod error\n\nAt "<root>": Price should be non-zero',
+			);
+			await expectTRPCError(
+				() => change("CLF"),
+				"BAD_REQUEST",
+				'Zod error\n\nAt "<root>": Price should be less than 2^63',
+			);
+			await expect(ctx.database.dump()).resolves.toStrictEqual(before);
+		});
+
 		test("update name", async ({ ctx }) => {
 			await runTest(ctx, () => ({ type: "name", name: faker.lorem.words() }));
 		});

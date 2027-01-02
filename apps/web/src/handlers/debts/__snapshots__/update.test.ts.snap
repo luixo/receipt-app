@@ -64,7 +64,7 @@ exports[`debts.update > functionality > update currency code > counterparty acce
   "updated": {
     "debts": {
       "id:d191f879-e2dd-4af3-9b5c-6c9258a20525|ownerUserId:2ea43e91-c80f-4ac6-bd85-8d5cb1a3206b": {
-        "currencyCode": "MAF",
+        "currencyCode": "MCF",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -79,7 +79,7 @@ exports[`debts.update > functionality > update currency code > counterparty auto
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:ea31f8ed-08b6-4699-b27e-5df2e3f81806": {
         "amount": -31141n,
         "createdAt": "2020-01-01 00:00:00+00",
-        "currencyCode": "NGN",
+        "currencyCode": "MZN",
         "id": "8569b1b9-7d79-4f7c-b8bb-f46d31bf0285",
         "note": "Voluntarius cohaero suus suppellex distinctio.",
         "ownerUserId": "ea31f8ed-08b6-4699-b27e-5df2e3f81806",
@@ -93,7 +93,7 @@ exports[`debts.update > functionality > update currency code > counterparty auto
   "updated": {
     "debts": {
       "id:8569b1b9-7d79-4f7c-b8bb-f46d31bf0285|ownerUserId:bb892467-ae05-4503-8065-cf1878f31511": {
-        "currencyCode": "NGN",
+        "currencyCode": "MZN",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },
@@ -106,11 +106,58 @@ exports[`debts.update > functionality > update currency code > counterparty auto
   "updated": {
     "debts": {
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:936dc415-3840-4d57-bd8b-051cc031ac1c": {
-        "currencyCode": "KPW",
+        "currencyCode": "JOD",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
       "id:69883848-9566-4177-a293-5b80e89a128c|ownerUserId:b3f2866a-1065-410d-a3c8-0361c713e468": {
-        "currencyCode": "KPW",
+        "currencyCode": "JOD",
+        "updatedAt": "2020-01-01 00:01:00+00",
+      },
+    },
+  },
+}
+`;
+
+exports[`debts.update > functionality > update currency code > rejects rounding to zero and overflow but accepts an explicit replacement 1`] = `
+{
+  "updated": {
+    "debts": {
+      "id:ab75e0e8-9741-4aac-8eec-bbc78b75e8a0|ownerUserId:c7ef2718-cad2-4523-8b90-506b8534f453": {
+        "amount": -9223372036854775807n,
+        "currencyCode": "JPY",
+        "updatedAt": "2020-01-01 00:01:00+00",
+      },
+    },
+  },
+}
+`;
+
+exports[`debts.update > functionality > update currency code > rescales the latest amount in batch order 1`] = `
+{
+  "updated": {
+    "debts": {
+      "id:bfba9ed9-abd9-4eae-901c-14da52b749c1|ownerUserId:62dc7926-e449-4ff4-969e-5353f5bf977d": {
+        "amount": -123400n,
+        "currencyCode": "CLF",
+        "updatedAt": "2020-01-01 00:01:00+00",
+      },
+    },
+  },
+}
+`;
+
+exports[`debts.update > functionality > update currency code > rounds both sides independently when a mirror is newer 1`] = `
+{
+  "updated": {
+    "debts": {
+      "id:28da5157-cf70-4387-b3d8-703457138f60|ownerUserId:031ef913-44cd-4c0d-89a3-5b2ada8dbd1b": {
+        "amount": -30n,
+        "currencyCode": "JPY",
+        "updatedAt": "2020-01-01 00:02:00+00",
+      },
+      "id:28da5157-cf70-4387-b3d8-703457138f60|ownerUserId:87e9699f-752f-44b0-9dde-ee18526f2378": {
+        "amount": 11n,
+        "currencyCode": "JPY",
         "updatedAt": "2020-01-01 00:01:00+00",
       },
     },

@@ -69,7 +69,20 @@ export const AddReceiptItemForm: React.FC = () => {
 		},
 	});
 
-	const isDisabled = receiptDisabled || isPending;
+	const changingCurrency =
+		useTrpcMutationState<"receipts.update">(
+			trpc.receipts.update.mutationKey(),
+			({ id, update }) => id === receiptId && update.type === "currencyCode",
+		)?.status === "pending";
+	const confirmedCurrency = React.useRef(currencyCode);
+	React.useEffect(() => {
+		if (!changingCurrency && confirmedCurrency.current !== currencyCode) {
+			confirmedCurrency.current = currencyCode;
+			form.setFieldValue("price", 0n);
+		}
+	}, [changingCurrency, currencyCode, form]);
+
+	const isDisabled = receiptDisabled || isPending || changingCurrency;
 
 	return (
 		<Card>
@@ -105,7 +118,7 @@ export const AddReceiptItemForm: React.FC = () => {
 							{(field) => (
 								<field.NumberField
 									valueType="bigint"
-									value={field.state.value}
+									value={changingCurrency ? 0n : field.state.value}
 									onValueChange={field.setValue}
 									name={field.name}
 									onBlur={field.handleBlur}

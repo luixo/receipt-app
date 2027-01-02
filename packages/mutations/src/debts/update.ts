@@ -30,15 +30,9 @@ export const options: UseContextedMutationOptions<
 		(updateObject) => {
 			const { update } = updateObject;
 			const newCurrencyCode = update.currencyCode ?? currDebt.currencyCode;
-			const rescaled = rescaleMinor(
-				currDebt.amount,
-				currDebt.currencyCode,
-				newCurrencyCode,
-			);
-			if (rescaled.loss) {
-				return mergeUpdaterResults();
-			}
-			const newAmount = update.amount ?? rescaled.value;
+			const newAmount =
+				update.amount ??
+				rescaleMinor(currDebt.amount, currDebt.currencyCode, newCurrencyCode);
 			const next = update.currencyCode
 				? { ...update, amount: newAmount }
 				: update;

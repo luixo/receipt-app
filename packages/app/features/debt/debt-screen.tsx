@@ -71,7 +71,7 @@ const Header: React.FC<HeaderProps> = ({ peerId, ...rest }) => (
 const DebtCurrencyInput = suspendedFallback<{
 	debtId: DebtId;
 	isLoading: boolean;
-	onCurrencyChange?: (nextCode: CurrencyCode) => void;
+	onCurrencyChange: (nextCode: CurrencyCode) => (() => void) | undefined;
 }>(
 	({ debtId, isLoading, onCurrencyChange }) => {
 		const trpc = useTRPC();
@@ -102,11 +102,11 @@ const DebtCurrencyInput = suspendedFallback<{
 				if (nextCurrencyCode === debt.currencyCode) {
 					return;
 				}
-				onCurrencyChange?.(nextCurrencyCode);
-				updateReceiptMutation.mutate({
-					id: debt.id,
-					update: { currencyCode: nextCurrencyCode },
-				});
+				const restoreDraft = onCurrencyChange(nextCurrencyCode);
+				updateReceiptMutation.mutate(
+					{ id: debt.id, update: { currencyCode: nextCurrencyCode } },
+					{ onError: restoreDraft },
+				);
 			},
 			[
 				updateReceiptMutation,
@@ -185,13 +185,13 @@ const DebtAmountInput = suspendedFallback<{
 					draft !== null &&
 					currencyDigits(debt.currencyCode) !== currencyDigits(nextCurrencyCode)
 				) {
-					const { value, loss } = rescaleMinor(
-						draft,
-						debt.currencyCode,
-						nextCurrencyCode,
+					form.setFieldValue(
+						"value",
+						rescaleMinor(draft, debt.currencyCode, nextCurrencyCode),
 					);
-					form.setFieldValue("value", loss ? null : value);
+					return () => form.setFieldValue("value", draft);
 				}
+				return undefined;
 			},
 			[debt.currencyCode, form],
 		);

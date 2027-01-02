@@ -159,7 +159,7 @@ export const AddDebtScreen = () => {
 									if (amount !== null) {
 										form.setFieldValue(
 											"amount",
-											rescaleMinor(amount, field.state.value ?? "", code).value,
+											rescaleMinor(amount, field.state.value ?? "", code),
 										);
 									}
 									field.setValue(code);

@@ -1,5 +1,6 @@
 import type { TRPCMutationInput } from "~app/trpc";
 import type { Debt } from "~app/trpc-types";
+import { rescaleMinor } from "~app/utils/money";
 import type { DebtId, PeerId, ReceiptId } from "~db/ids";
 
 import { update as updateDebts } from "../cache/debts";
@@ -97,22 +98,24 @@ export const updateUpdatedAt = (
 		getPeersPaged: undefined,
 		getByPeerPaged: undefined,
 		get: (controller) => {
-			controller.update(id, (debt) => ({
-				...debt,
-				updatedAt: updatedAt || debt.updatedAt,
-				their: reverseUpdated
-					? {
-							amount: update.amount ?? debt.their?.amount ?? debt.amount,
-							currencyCode:
-								update.currencyCode ??
-								debt.their?.currencyCode ??
-								debt.currencyCode,
-							timestamp:
-								update.timestamp ?? debt.their?.timestamp ?? debt.timestamp,
-							updatedAt: updatedAt || debt.updatedAt,
-						}
-					: debt.their,
-			}));
+			controller.update(id, (debt) => {
+				const their = debt.their ?? debt;
+				const currencyCode = update.currencyCode ?? their.currencyCode;
+				return {
+					...debt,
+					updatedAt: updatedAt || debt.updatedAt,
+					their: reverseUpdated
+						? {
+								amount:
+									update.amount ??
+									rescaleMinor(their.amount, their.currencyCode, currencyCode),
+								currencyCode,
+								timestamp: update.timestamp ?? their.timestamp,
+								updatedAt: updatedAt || debt.updatedAt,
+							}
+						: debt.their,
+				};
+			});
 		},
 		getIntentions: (controller) => {
 			// It seems like it doesn't work

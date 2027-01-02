@@ -1,7 +1,11 @@
+import { entries } from "remeda";
+
 import type { CurrencyCode } from "~app/utils/currency";
 
-// Storage is still in hundredths until the ISO migration.
-export const currencyDigits = (_code: CurrencyCode): number => 2;
+import exceptions from "./iso-4217-2026-09.json";
+
+const digits = new Map<CurrencyCode, number>(entries(exceptions));
+export const currencyDigits = (code: CurrencyCode) => digits.get(code) ?? 2;
 
 const bannedCodes = new Set([
 	// SDR (Special Drawing Right)

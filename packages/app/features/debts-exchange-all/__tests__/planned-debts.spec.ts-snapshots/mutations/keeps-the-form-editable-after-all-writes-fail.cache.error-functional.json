@@ -11,7 +11,7 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to ₩23.31",
+						"note": "Converted to ₩23",
 						"currencyCode": "BWP",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
 						"amount": "777891n",
@@ -29,7 +29,7 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -₩46.78",
+						"note": "Converted to -₩47",
 						"currencyCode": "BEL",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
 						"amount": "-449579n",
@@ -47,7 +47,7 @@
 					"isPaused": false,
 					"status": "error",
 					"variables": {
-						"note": "Converted to -₩1.61",
+						"note": "Converted to -₩2",
 						"currencyCode": "FRF",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
 						"amount": "-105483n",
@@ -68,7 +68,7 @@
 						"note": "Converted from -BWP 7,778.91, BEL 4,495.79, FRF 1,054.83",
 						"currencyCode": "KRW",
 						"peerId": "06fcc129-357e-4a4b-816b-097b81372f8a",
-						"amount": "2508n",
+						"amount": "26n",
 						"timestamp": "2019-12-31"
 					}
 				}

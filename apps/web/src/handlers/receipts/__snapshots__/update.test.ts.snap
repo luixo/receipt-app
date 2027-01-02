@@ -1,5 +1,51 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`receipts.update > functionality > rounds unit prices atomically without allowing zero or overflow > thousandths 1`] = `
+{
+  "updated": {
+    "receiptItems": {
+      "id:080542ba-9d7f-41f7-8064-e61aa62d758a": {
+        "price": 13000n,
+        "updatedAt": "2020-01-01 00:02:00+00",
+      },
+      "id:c017853b-8b2d-404e-86ce-b74e8718f935": {
+        "price": 12000n,
+        "updatedAt": "2020-01-01 00:02:00+00",
+      },
+    },
+    "receipts": {
+      "id:18c44fd3-e4a0-4e99-aa08-ec021700e13e": {
+        "currencyCode": "BHD",
+        "updatedAt": "2020-01-01 00:02:00+00",
+      },
+    },
+  },
+}
+`;
+
+exports[`receipts.update > functionality > rounds unit prices atomically without allowing zero or overflow > whole units 1`] = `
+{
+  "updated": {
+    "receiptItems": {
+      "id:080542ba-9d7f-41f7-8064-e61aa62d758a": {
+        "price": 13n,
+        "updatedAt": "2020-01-01 00:01:00+00",
+      },
+      "id:c017853b-8b2d-404e-86ce-b74e8718f935": {
+        "price": 12n,
+        "updatedAt": "2020-01-01 00:01:00+00",
+      },
+    },
+    "receipts": {
+      "id:18c44fd3-e4a0-4e99-aa08-ec021700e13e": {
+        "currencyCode": "JPY",
+        "updatedAt": "2020-01-01 00:01:00+00",
+      },
+    },
+  },
+}
+`;
+
 exports[`receipts.update > functionality > update currency code 1`] = `
 {
   "updated": {

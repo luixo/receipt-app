@@ -345,6 +345,60 @@ test.describe("Date", () => {
 });
 
 test.describe("Currency", () => {
+	test("A currency edit rounds both synced amounts and the unsaved draft", async ({
+		api,
+		mockDebt,
+		mockConnectedAccount,
+		openDebtScreen,
+		amountInput,
+		currencyTriggerButton,
+		currencyButton,
+		debtSyncStatus,
+		icon,
+		page,
+		verifyToastTexts,
+	}) => {
+		const { debt } = await mockDebt({
+			generateDebts: (opts) =>
+				defaultGenerateDebts(opts).map((generated) => ({
+					...generated,
+					amount: -1250n,
+					currencyCode: "USD",
+					their: {
+						amount: -1250n,
+						currencyCode: "USD",
+						timestamp: generated.timestamp,
+						updatedAt: fixedTime,
+					},
+				})),
+		});
+		mockConnectedAccount(debt.peerId);
+		api.mockFirst("currency.top", { items: [] });
+		api.mockFirst("debts.update", () => {
+			throw new TRPCError({ code: "FORBIDDEN", message: "Edit rejected" });
+		});
+		await openDebtScreen(debt.id);
+		await amountInput.fill("15.75");
+		await amountInput.press("Tab");
+		await currencyTriggerButton.click();
+		await currencyButton("JPY").click();
+		await verifyToastTexts("Error updating debt: Edit rejected");
+		await expect(amountInput).toHaveValue("15.75");
+
+		api.mockFirst("debts.update", {
+			updatedAt: fixedTime,
+			reverseUpdated: true,
+		});
+		await currencyTriggerButton.click();
+		await currencyButton("JPY").click();
+		await verifyToastTexts("Debt updated successfully");
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+			`${formatCurrency(localSettings.locale, "JPY", -13n)} debt`,
+		);
+		await expect(amountInput).toHaveValue("16");
+		await expect(debtSyncStatus.locator(icon("sync"))).toBeVisible();
+	});
+
 	test("Picking the current currency closes the picker without saving", async ({
 		api,
 		mockDebt,

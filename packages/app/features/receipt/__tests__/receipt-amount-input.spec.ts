@@ -2,7 +2,10 @@ import { mergeTests } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
-import { test as localTest } from "~app/features/receipt-components/__tests__/receipt-item.utils";
+import {
+	getItemPriceInput,
+	test as localTest,
+} from "~app/features/receipt-components/__tests__/receipt-item.utils";
 import { getCurrencySymbol } from "~app/utils/currency";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
@@ -36,6 +39,62 @@ test("A guest cannot change currency, edit metadata or remove the receipt", asyn
 		.first()
 		.click();
 	await expect(currenciesPicker).toBeHidden();
+});
+
+test("A failed currency edit restores exact prices after rounding per unit", async ({
+	api,
+	page,
+	mockReceipt,
+	openReceipt,
+	currencyButton,
+	verifyToastTexts,
+}) => {
+	const { receipt } = await mockReceipt({
+		generatePeers: () => [],
+		generateReceiptBase: (opts) => ({
+			...defaultGenerateReceiptBase(opts),
+			currencyCode: "USD",
+		}),
+		generateReceiptItems: (opts) =>
+			defaultGenerateReceiptItems(opts)
+				.slice(0, 1)
+				.map((item) => ({ ...item, price: 150n, quantity: 3 })),
+	});
+	const pause = api.createPause();
+	api.mockFirst("receipts.update", async () => {
+		await pause.promise;
+		throw new TRPCError({ code: "FORBIDDEN", message: "Edit rejected" });
+	});
+	await openReceipt(receipt);
+	const total = page.getByText("4.50", { exact: true });
+	await expect(total).toBeVisible();
+	await page.getByRole("button", { name: "Item", exact: true }).click();
+	const draft = getItemPriceInput(
+		page.getByRole("form", { name: "Add receipt item" }),
+	);
+	await draft.fill("1.49");
+	await draft.press("Tab");
+	await page
+		.getByText(getCurrencySymbol(localSettings.locale, "USD"), { exact: true })
+		.first()
+		.click();
+	await currencyButton("JPY").click();
+	await expect(page.getByText("6", { exact: true }).first()).toBeVisible();
+	await expect(draft).toBeDisabled();
+	pause.resolve();
+	await verifyToastTexts("Error updating receipt: Edit rejected");
+	await expect(total).toBeVisible();
+	await expect(draft).toHaveValue("1.49");
+
+	api.mockFirst("receipts.update", undefined);
+	await page
+		.getByText(getCurrencySymbol(localSettings.locale, "USD"), { exact: true })
+		.first()
+		.click();
+	await currencyButton("EUR").click();
+	await expect(draft).toBeEnabled();
+	await expect(draft).toHaveValue("0");
+	await expect(total).toBeVisible();
 });
 
 test("Rounded total stays fixed through currency selection, rollback and retry", async ({

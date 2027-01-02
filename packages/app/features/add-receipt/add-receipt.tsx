@@ -222,17 +222,15 @@ export const AddReceipt = () => {
 							topQueryOptions={{ type: "receipts" }}
 							value={field.state.value}
 							onValueChange={(code) => {
+								const from = field.state.value;
 								field.setValue(code);
-								if (
-									currencyDigits(field.state.value) === currencyDigits(code)
-								) {
+								if (currencyDigits(from) === currencyDigits(code)) {
 									return;
 								}
 								itemsState[1](
 									itemsState[0].map((item) => ({
 										...item,
-										price: rescaleMinor(item.price, field.state.value, code)
-											.value,
+										price: rescaleMinor(item.price, from, code),
 									})),
 								);
 							}}

@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import type { CurrencyCode } from "~app/utils/currency";
@@ -10,6 +11,14 @@ import type {
 	SessionId,
 } from "~db/ids";
 import { isCurrencyCode } from "~utils/currency-data";
+
+export const parseOrBadRequest = <T>(schema: z.ZodType<T>, value: unknown) => {
+	const result = schema.safeParse(value);
+	if (!result.success) {
+		throw new TRPCError({ code: "BAD_REQUEST", cause: result.error });
+	}
+	return result.data;
+};
 
 export const assignableRoleSchema = z.literal(["viewer", "editor"]);
 
