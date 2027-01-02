@@ -31,11 +31,13 @@ import { useParticipants } from "~app/hooks/use-participants";
 import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm, useTypedValues } from "~app/utils/forms";
+import { rescaleMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
 import type { PeerId } from "~db/ids";
 import { options as receiptsAddOptions } from "~mutations/receipts/add";
+import { currencyDigits } from "~utils/currency-data";
 import type { UseStateReturn } from "~utils/react";
 
 import { useActionsHooks, useAddReceiptContext } from "./hooks";
@@ -219,7 +221,21 @@ export const AddReceipt = () => {
 							mutation={addReceiptMutation}
 							topQueryOptions={{ type: "receipts" }}
 							value={field.state.value}
-							onValueChange={field.setValue}
+							onValueChange={(code) => {
+								field.setValue(code);
+								if (
+									currencyDigits(field.state.value) === currencyDigits(code)
+								) {
+									return;
+								}
+								itemsState[1](
+									itemsState[0].map((item) => ({
+										...item,
+										price: rescaleMinor(item.price, field.state.value, code)
+											.value,
+									})),
+								);
+							}}
 						/>
 					)}
 				</form.AppField>

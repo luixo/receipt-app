@@ -1,9 +1,10 @@
 import "~utils/temporal-polyfill";
 import { faker } from "@faker-js/faker";
-import { beforeAll, describe, expect, expectTypeOf, test, vi } from "vitest";
+import { assert, describe, expect, expectTypeOf, test, vi } from "vitest";
 
 import { exchangeAmount } from "~app/features/debts-exchange-all/utils";
 import { formatCurrency } from "~app/utils/currency";
+import { rescaleMinor } from "~app/utils/money";
 import { getItemTotal, getParticipantSums } from "~app/utils/receipt-item";
 import { MAX_BIGINT, debtAmountSchema } from "~app/utils/validation";
 import type { Props as NumberInputProps } from "~components/number-input.base";
@@ -64,6 +65,18 @@ describe("NumberInput", () => {
 });
 
 describe("integer minor units", () => {
+	test("same-precision currency changes preserve amounts and item prices", () => {
+		const [from, to] = faker.helpers.arrayElements(
+			CURRENCY_CODES.filter((code) => currencyDigits(code) === 2),
+			2,
+		);
+		assert(from && to);
+		expect(rescaleMinor(MAX_BIGINT, from, to)).toStrictEqual({
+			value: MAX_BIGINT,
+			loss: false,
+		});
+	});
+
 	test("number fields round-trip validated hundredths", () => {
 		for (const amount of [-29n, 1n, 1234n, 2_000_000_000_000_000n]) {
 			const value = bigIntToNumber(debtAmountSchema.parse(amount), 2);

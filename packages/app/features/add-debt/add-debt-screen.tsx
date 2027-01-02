@@ -14,6 +14,7 @@ import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm } from "~app/utils/forms";
+import { rescaleMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
@@ -153,7 +154,16 @@ export const AddDebtScreen = () => {
 								mutation={addMutation}
 								topQueryOptions={{ type: "debts" }}
 								value={field.state.value}
-								onValueChange={field.setValue}
+								onValueChange={(code) => {
+									const amount = form.getFieldValue("amount");
+									if (amount !== null) {
+										form.setFieldValue(
+											"amount",
+											rescaleMinor(amount, field.state.value ?? "", code).value,
+										);
+									}
+									field.setValue(code);
+								}}
 							/>
 						)}
 					</form.AppField>
