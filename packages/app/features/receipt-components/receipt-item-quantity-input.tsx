@@ -12,7 +12,11 @@ import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 
-import { useActionsHooksContext, useReceiptContext } from "./context";
+import {
+	useActionsHooksContext,
+	useDraftItemValidation,
+	useReceiptContext,
+} from "./context";
 import { useCanEdit } from "./hooks";
 import type { Item } from "./state";
 
@@ -42,6 +46,7 @@ export const ReceiptItemQuantityInput: React.FC<Props> = ({
 			updateItemQuantity(item.id, value.value);
 		},
 	});
+	useDraftItemValidation(form);
 
 	const trpc = useTRPC();
 	const updateMutationState = useTrpcMutationState<"receiptItems.update">(

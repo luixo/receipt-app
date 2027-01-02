@@ -1,5 +1,8 @@
 import React from "react";
 
+import type { AnyFormApi } from "@tanstack/react-form";
+import { useStore } from "@tanstack/react-form";
+
 import type {
 	ReceiptContext as ReceiptContextType,
 	useActionHooks,
@@ -29,4 +32,20 @@ export const useReceiptContext = () => {
 		throw new Error("Expected to have receipt context!");
 	}
 	return context;
+};
+
+export const DraftItemValidationContext = React.createContext<
+	React.Dispatch<React.SetStateAction<number>> | undefined
+>(undefined);
+
+export const useDraftItemValidation = (form: AnyFormApi) => {
+	const setInvalidItemFieldCount = React.use(DraftItemValidationContext);
+	const isValid = useStore(form.store, (state) => state.isValid);
+	React.useLayoutEffect(() => {
+		if (!setInvalidItemFieldCount || isValid) {
+			return;
+		}
+		setInvalidItemFieldCount((count) => count + 1);
+		return () => setInvalidItemFieldCount((count) => count - 1);
+	}, [isValid, setInvalidItemFieldCount]);
 };

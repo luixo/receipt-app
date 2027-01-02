@@ -18,6 +18,7 @@ import { CurrencyInput } from "~app/components/app/currency-input";
 import { suspendedFallback } from "~app/components/suspense-wrapper";
 import {
 	ActionsHooksContext,
+	DraftItemValidationContext,
 	ReceiptContext,
 } from "~app/features/receipt-components/context";
 import {
@@ -149,6 +150,7 @@ export const AddReceipt = () => {
 	const participantsState = React.useState<Participant[]>([]);
 	const payersState = React.useState<Payer[]>([]);
 	/* oxlint-enable react/hook-use-state */
+	const [invalidItemFieldCount, setInvalidItemFieldCount] = React.useState(0);
 
 	// If we preloaded top currency codes for receipts - we can initialize our form with it
 	const optimisticCurrencyCode = queryClient.getQueryData(
@@ -169,6 +171,9 @@ export const AddReceipt = () => {
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
+			if (invalidItemFieldCount > 0) {
+				return;
+			}
 			addReceiptMutation.mutate({
 				name: value.name,
 				currencyCode: value.currencyCode,
@@ -249,19 +254,25 @@ export const AddReceipt = () => {
 					)}
 				</form.AppField>
 			</form.Form>
-			<ContextedAddReceipt
-				formStore={form.store}
-				defaultFormValues={defaultValues}
-				itemsState={itemsState}
-				participantsState={participantsState}
-				payersState={payersState}
-				isPending={addReceiptMutation.isPending}
-			/>
+			<DraftItemValidationContext value={setInvalidItemFieldCount}>
+				<ContextedAddReceipt
+					formStore={form.store}
+					defaultFormValues={defaultValues}
+					itemsState={itemsState}
+					participantsState={participantsState}
+					payersState={payersState}
+					isPending={addReceiptMutation.isPending}
+				/>
+			</DraftItemValidationContext>
 			<form.Subscribe selector={(state) => state.canSubmit}>
 				{(canSubmit) => (
 					<Button
 						className="mt-md"
-						isDisabled={!canSubmit || addReceiptMutation.isPending}
+						isDisabled={
+							!canSubmit ||
+							invalidItemFieldCount > 0 ||
+							addReceiptMutation.isPending
+						}
 						isPending={addReceiptMutation.isPending}
 						type="submit"
 						form={formId}

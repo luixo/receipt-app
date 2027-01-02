@@ -15,7 +15,11 @@ import { cn } from "~components/utils";
 import { View } from "~components/view";
 import { currencyDigits } from "~utils/currency-data";
 
-import { useActionsHooksContext, useReceiptContext } from "./context";
+import {
+	useActionsHooksContext,
+	useDraftItemValidation,
+	useReceiptContext,
+} from "./context";
 import { useCanEdit } from "./hooks";
 import type { Item } from "./state";
 
@@ -46,6 +50,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 			updateItemPrice(item.id, value.value);
 		},
 	});
+	useDraftItemValidation(form);
 
 	const trpc = useTRPC();
 	const updateMutationState = useTrpcMutationState<"receiptItems.update">(

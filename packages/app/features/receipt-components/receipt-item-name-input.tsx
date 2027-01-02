@@ -11,7 +11,11 @@ import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { View } from "~components/view";
 
-import { useActionsHooksContext, useReceiptContext } from "./context";
+import {
+	useActionsHooksContext,
+	useDraftItemValidation,
+	useReceiptContext,
+} from "./context";
 import { useCanEdit } from "./hooks";
 import type { Item } from "./state";
 
@@ -39,6 +43,7 @@ export const ReceiptItemNameInput: React.FC<Props> = ({
 			updateItemName(item.id, value.value);
 		},
 	});
+	useDraftItemValidation(form);
 
 	const trpc = useTRPC();
 	const updateMutationState = useTrpcMutationState<"receiptItems.update">(

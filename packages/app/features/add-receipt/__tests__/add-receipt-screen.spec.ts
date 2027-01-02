@@ -67,7 +67,7 @@ test.describe("'Add' button disabled", () => {
 		await expect(addButton).toBeEnabled();
 	});
 
-	test("Invalid item fields do not disable a valid receipt", async ({
+	test("Invalid fields in the unfinished item do not disable a valid receipt", async ({
 		mockBase,
 		page,
 		faker,
@@ -87,6 +87,76 @@ test.describe("'Add' button disabled", () => {
 		await itemPrice.press("Tab");
 		await expect(saveItemButton).toBeDisabled();
 		await expect(addButton).toBeEnabled();
+	});
+
+	test("Invalid edits block submission until all added items are corrected or removed", async ({
+		api,
+		mockBase,
+		page,
+		nameInput,
+		addItemButton,
+		fillForm,
+		saveItemButton,
+		itemCards,
+		addButton,
+		awaitCacheKey,
+	}) => {
+		await mockBase();
+		api.mockFirst("currency.top", {
+			items: [{ currencyCode: "USD", count: 1 }],
+		});
+		api.mockFirst("receipts.add", () => {
+			throw new TRPCError({ code: "FORBIDDEN", message: "Test submission" });
+		});
+		await page.navigate({ to: "/receipts/add" });
+		await nameInput.fill("Lunch");
+		await addItemButton.click();
+		for (const name of ["Pizza", "Soup"]) {
+			await fillForm({ name, price: 8 });
+			await saveItemButton.click();
+		}
+		await expect(itemCards).toHaveCount(2);
+		await expect(addButton).toBeEnabled();
+		const pizza = itemCards.first();
+		const price = getItemPriceInput(pizza);
+		for (const [field, invalid, valid] of [
+			[price, "0", "8"],
+			[price, "", "12"],
+			[getItemQuantityInput(pizza), "0", "2"],
+		] as const) {
+			await field.fill(invalid);
+			await field.press("Tab");
+			await expect(addButton).toBeDisabled();
+			await field.fill(valid);
+			await field.press("Tab");
+			await expect(addButton).toBeEnabled();
+		}
+
+		const name = getItemNameInput(pizza);
+		await name.fill("");
+		await name.press("Tab");
+		await expect(addButton).toBeDisabled();
+		await nameInput.evaluate((input) => input.closest("form")?.requestSubmit());
+		const soup = itemCards.last();
+		const soupPrice = getItemPriceInput(soup);
+		await soupPrice.fill("0");
+		await soupPrice.press("Tab");
+		await name.fill("Margherita");
+		await name.press("Tab");
+		await expect(addButton).toBeDisabled();
+		await soup.getByTestId("receipt-item-menu").click();
+		await page.getByText("Remove item").click();
+		await expect(itemCards).toHaveCount(1);
+		await expect(addButton).toBeEnabled();
+		await addButton.click();
+		await awaitCacheKey("receipts.add", { error: 1 });
+		const actions = await api.getActions();
+		const submissions = actions
+			.filter(([, key]) => key === "receipts.add")
+			.map((action) => action[2]);
+		expect(submissions).toMatchObject([
+			{ items: [{ name: "Margherita", price: 1200n, quantity: 2 }] },
+		]);
 	});
 });
 
