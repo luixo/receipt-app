@@ -126,6 +126,60 @@ test("Peer row navigates to peer screen", async ({
 	await page.expectUrl({ to: "/peers/$id", params: { id: firstPeer.id } });
 });
 
+test("Failed removal restores the peer and a successful retry refills the page", async ({
+	page,
+	api,
+	mockBase,
+	peerRow,
+	paginationBlock,
+	modal,
+	awaitCacheKey,
+	verifyToastTexts,
+}) => {
+	const { peers } = await mockBase({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 11 }),
+	});
+	const [firstPeer] = peers;
+	const lastPeer = peers.at(-1);
+	assert.ok(firstPeer);
+	assert.ok(lastPeer);
+	const nextPage = paginationBlock.getByRole("button", {
+		name: "2",
+		exact: true,
+	});
+	const removePeerButton = page.getByRole("button", { name: "Remove peer" });
+	const confirm = modal("Remove modal").getByRole("button", { name: "Yes" });
+	api.mockFirst("peers.remove", () => {
+		throw new TRPCError({ code: "FORBIDDEN", message: "Removal denied" });
+	});
+	await page.navigate({ to: "/peers" });
+	await expect(peerRow).toHaveCount(10);
+	await expect(nextPage).toBeVisible();
+	await peerRow.first().click();
+	await removePeerButton.click();
+	await confirm.click();
+	await awaitCacheKey("peers.remove", { error: 1 });
+	await verifyToastTexts("Error removing peer: Removal denied");
+	await page.goBack();
+	await page.expectUrl({ to: "/peers" });
+	await expect(peerRow).toHaveCount(10);
+	await expect(peerRow.first()).toContainText(firstPeer.name);
+	await expect(nextPage).toBeVisible();
+
+	api.mockFirst("peers.remove", () => {
+		peers.shift();
+	});
+	await peerRow.first().click();
+	await removePeerButton.click();
+	await confirm.click();
+	await awaitCacheKey("peers.remove");
+	await page.expectUrl({ to: "/peers" });
+	await expect(peerRow.last()).toContainText(lastPeer.name);
+	await expect(peerRow).toHaveCount(10);
+	await expect(peerRow.filter({ hasText: firstPeer.name })).not.toBeAttached();
+	await expect(nextPage).not.toBeAttached();
+});
+
 test.describe("Header aside", () => {
 	test("Add peer button", async ({ page, mockBase, addPeerButton }) => {
 		await mockBase();

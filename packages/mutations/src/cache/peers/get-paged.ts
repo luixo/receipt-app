@@ -1,81 +1,61 @@
-import type { TRPCQueryInput, TRPCQueryOutput } from "~app/trpc";
 import type { PeerId } from "~db/ids";
+import { addToArray } from "~utils/array";
 
-import type { ControllerContext, ControllerWith, UpdateFn } from "../../types";
-import {
-	applyUpdateFnWithRevert,
-	getAllInputs,
-	getUpdatedData,
-} from "../utils";
+import type { ControllerContext } from "../../types";
+import { applyWithRevert, getAllInputs } from "../utils";
 
-type Controller = ControllerWith<{
-	procedure: ControllerContext["trpc"]["peers"]["getPaged"];
-}>;
-type Input = TRPCQueryInput<"peers.getPaged">;
-type Output = TRPCQueryOutput<"peers.getPaged">;
-
-const invalidate = ({ queryClient, procedure }: Controller) => {
+const remove = ({ queryClient, trpc }: ControllerContext, peerId: PeerId) => {
 	const inputs = getAllInputs<"peers.getPaged">(
 		queryClient,
-		procedure.queryKey(),
+		trpc.peers.getPaged.queryKey(),
 	);
-	return inputs.map((input) =>
-		queryClient.invalidateQueries(procedure.queryFilter(input)),
-	);
-};
-
-const updatePage =
-	({ queryClient, procedure }: Controller, input: Input) =>
-	(updater: UpdateFn<Output>) =>
-		queryClient.setQueryData(procedure.queryKey(input), (result) =>
-			getUpdatedData(result, updater),
-		);
-
-const updatePages =
-	(controller: Controller) =>
-	(updater: UpdateFn<PeerId[], PeerId[], Input>) => {
-		const inputs = getAllInputs<"peers.getPaged">(
-			controller.queryClient,
-			controller.procedure.queryKey(),
-		);
-		for (const input of inputs) {
-			updatePage(
-				controller,
-				input,
-			)((page) => {
-				const nextItems = updater(page.items, input);
-				if (nextItems === page.items) {
-					return page;
-				}
-				return { ...page, items: nextItems };
-			});
+	const removed = [];
+	for (const input of inputs) {
+		const key = trpc.peers.getPaged.queryKey(input);
+		const page = queryClient.getQueryData(key);
+		if (!page) {
+			continue;
 		}
-	};
-
-export const getController = ({ queryClient, trpc }: ControllerContext) => {
-	const controller = { queryClient, procedure: trpc.peers.getPaged };
-	return {
-		invalidate: () => invalidate(controller),
-	};
+		const index = page.items.indexOf(peerId);
+		if (index === -1) {
+			continue;
+		}
+		removed.push({ key, index });
+		queryClient.setQueryData(key, {
+			...page,
+			count: page.count - 1,
+			items: page.items.filter((id) => id !== peerId),
+		});
+	}
+	return removed;
 };
 
-export const getRevertController = ({
-	queryClient,
-	trpc,
-}: ControllerContext) => {
-	const controller = { queryClient, procedure: trpc.peers.getPaged };
-	return {
-		remove: (peerId: PeerId) =>
-			applyUpdateFnWithRevert(
-				updatePages(controller),
-				(items) =>
-					items.includes(peerId)
-						? items.filter((item) => item !== peerId)
-						: items,
-				() => (items) => {
-					void invalidate(controller);
-					return items;
-				},
-			),
-	};
-};
+export const getController = ({ queryClient, trpc }: ControllerContext) => ({
+	invalidate: () =>
+		queryClient.invalidateQueries(trpc.peers.getPaged.queryFilter()),
+});
+
+export const getRevertController = (context: ControllerContext) => ({
+	remove: (peerId: PeerId) =>
+		applyWithRevert(
+			() => remove(context, peerId),
+			(removed) => {
+				for (const { key, index } of removed) {
+					context.queryClient.setQueryData(key, (page) => {
+						if (!page || page.items.includes(peerId)) {
+							return;
+						}
+						return {
+							...page,
+							count: page.count + 1,
+							items: addToArray(page.items, peerId, index),
+						};
+					});
+				}
+			},
+			() => {
+				// Deletion changes every page's total and can shift rows across pages.
+				void getController(context).invalidate();
+			},
+		),
+});
