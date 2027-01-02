@@ -1,6 +1,6 @@
 import React from "react";
 
-import { skipToken, useMutation } from "@tanstack/react-query";
+import { skipToken, useIsMutating, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useNavigate } from "~app/hooks/navigation";
@@ -21,6 +21,9 @@ export const AcceptAllIntentionsButton: React.FC<Props> = ({
 	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
 	const navigate = useNavigate();
+	const accepting = useIsMutating({
+		mutationKey: trpc.debtIntentions.accept.mutationKey(),
+	});
 
 	const byId = new Map(
 		intentions.map((intention) => [intention.id, intention]),
@@ -46,6 +49,7 @@ export const AcceptAllIntentionsButton: React.FC<Props> = ({
 
 	return (
 		<Button
+			isDisabled={accepting !== 0}
 			onPress={() => {
 				void acceptAllIntentions();
 			}}

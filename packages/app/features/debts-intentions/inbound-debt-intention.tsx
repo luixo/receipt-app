@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "~app/hooks/navigation";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { DebtIntention as DebtIntentionData } from "~app/trpc-types";
 import { formatCurrency } from "~app/utils/currency";
 import { useTRPC } from "~app/utils/trpc";
@@ -65,7 +66,12 @@ export const InboundDebtIntention: React.FC<Props> = ({ intention }) => {
 		[acceptMutation, intention.id, navigate],
 	);
 
-	const { isPending } = acceptMutation;
+	const isPending = Boolean(
+		useTrpcMutationState<"debtIntentions.accept">(
+			trpc.debtIntentions.accept.mutationKey(),
+			({ id }, { state }) => id === intention.id && state.status === "pending",
+		),
+	);
 	return (
 		<DebtIntention intention={intention} testID="inbound-debt-intention">
 			<ButtonGroup className="self-end">

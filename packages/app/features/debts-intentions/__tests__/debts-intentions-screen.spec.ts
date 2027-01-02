@@ -37,9 +37,40 @@ test.describe("Accept all intentions button", () => {
 		await expect(acceptAllIntentionButton).not.toBeAttached();
 	});
 
+	test("Accepting one debt blocks bulk acceptance but not other rows", async ({
+		api,
+		page,
+		mockDebts,
+		acceptButton,
+		acceptAllIntentionButton,
+		awaitCacheKey,
+	}) => {
+		await mockDebts({
+			generateDebtIntentions: (opts) =>
+				defaultGenerateDebts({ ...opts, amount: 2 }),
+		});
+		const pause = api.createPause();
+		api.mockFirst("debtIntentions.accept", async () => {
+			await pause.promise;
+			throw new TRPCError({ code: "FORBIDDEN", message: "Please retry" });
+		});
+		await page.navigate({ to: "/debts/intentions" });
+		try {
+			await acceptButton.first().click();
+			await awaitCacheKey("debtIntentions.accept", { pending: 1 });
+			await expect(acceptAllIntentionButton).toBeDisabled();
+			await expect(acceptButton.last()).toBeEnabled();
+		} finally {
+			pause.resolve();
+		}
+		await awaitCacheKey("debtIntentions.accept", { error: 1 });
+		await expect(acceptAllIntentionButton).toBeEnabled();
+	});
+
 	test("'debtIntentions.accept' pending / error", async ({
 		mockDebts,
 		acceptAllIntentionButton,
+		inboundDebtIntentionRow,
 		awaitCacheKey,
 		api,
 		verifyToastTexts,
@@ -77,6 +108,10 @@ test.describe("Accept all intentions button", () => {
 					success: debtsAmount - rejectedDebtsAmount,
 					pending: rejectedDebtsAmount,
 				});
+				await expect(acceptAllIntentionButton).toBeDisabled();
+				await expect(
+					inboundDebtIntentionRow.getByRole("button", { disabled: false }),
+				).toHaveCount(0);
 				await verifyToastTexts([
 					`Accepting ${debtsAmount} debts..`,
 					`${debtsAmount - rejectedDebtsAmount} debts accepted successfully`,
