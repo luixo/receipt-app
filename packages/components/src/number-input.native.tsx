@@ -1,7 +1,8 @@
 import React from "react";
 
-import { useLocale } from "~app/hooks/use-locale";
+import { useRegionalFormats } from "~app/hooks/use-locale";
 import { Input } from "~components/input";
+import { getNumberInputFormat } from "~components/number-input-format";
 
 import type { Props } from "./number-input.base";
 import { getNumberInputProps } from "./number-input.base";
@@ -23,16 +24,14 @@ export const NumberInput: React.FC<Props> = (inputProps) => {
 		isReadOnly,
 		...props
 	} = getNumberInputProps(inputProps);
-	const locale = useLocale();
-	const formatNumber = React.useCallback(
-		(input?: number) =>
-			input === undefined || Number.isNaN(input)
-				? ""
-				: new Intl.NumberFormat(locale, {
-						maximumFractionDigits: fractionDigits,
-						...formatOptions,
-					}).format(input),
-		[locale, formatOptions, fractionDigits],
+	const formats = useRegionalFormats();
+	const { format, parse } = React.useMemo(
+		() =>
+			getNumberInputFormat(formats, {
+				maximumFractionDigits: fractionDigits,
+				...formatOptions,
+			}),
+		[formats, formatOptions, fractionDigits],
 	);
 	const [rawInput, setRawInput] = React.useState<string>();
 	const controlled = "value" in inputProps;
@@ -40,40 +39,23 @@ export const NumberInput: React.FC<Props> = (inputProps) => {
 		React.useState(defaultValue);
 	const currentValue = controlled ? value : uncontrolledValue;
 
-	const validateNumber = React.useCallback(
-		(input: number) =>
-			Math.min(Math.max(minValue ?? -Infinity, input), maxValue ?? Infinity),
-		[maxValue, minValue],
-	);
-	const getNumberValue = React.useCallback(
-		(input: string) => {
-			const commitedInput = input.replaceAll(",", ".");
-			if (commitedInput === "") {
-				return Number.NaN;
-			}
-			const parsedNumber = Number(commitedInput);
-			if (Number.isNaN(parsedNumber)) {
-				// Bail out if not a number
-				return Number.NaN;
-			}
-			if (parsedNumber < 0 && typeof minValue === "number" && minValue >= 0) {
-				// Bail out if negative number
-				return Number.NaN;
-			}
-			return validateNumber(parsedNumber);
-		},
-		[minValue, validateNumber],
-	);
 	const commit = () => {
 		if (rawInput === undefined) {
 			return;
 		}
 		setRawInput(undefined);
-		const next = getNumberValue(rawInput);
+		const parsed = parse(rawInput);
 		const cleared = valueType === "bigint" && rawInput === "";
-		if (!Number.isFinite(next) && !cleared) {
+		if (
+			(!Number.isFinite(parsed) && !cleared) ||
+			(parsed < 0 && minValue !== undefined && minValue >= 0)
+		) {
 			return;
 		}
+		const next = Math.min(
+			Math.max(minValue ?? -Infinity, parsed),
+			maxValue ?? Infinity,
+		);
 		if (!controlled) {
 			setUncontrolledValue(cleared ? undefined : next);
 		}
@@ -88,7 +70,12 @@ export const NumberInput: React.FC<Props> = (inputProps) => {
 				commit();
 				onBlur?.();
 			}}
-			value={rawInput ?? formatNumber(currentValue)}
+			value={
+				rawInput ??
+				(currentValue === undefined || Number.isNaN(currentValue)
+					? ""
+					: format(currentValue))
+			}
 			onValueChange={setRawInput}
 			onKeyPress={(key) => {
 				onKeyPress?.(key);

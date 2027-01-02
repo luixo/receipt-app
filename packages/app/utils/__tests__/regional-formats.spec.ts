@@ -2,6 +2,7 @@ import {
 	getRegionalFormats,
 	regionalFormatsSchema,
 } from "~app/utils/store/regional-formats";
+import { getNumberInputFormat } from "~components/number-input-format";
 import { getNativeRegionalFormats } from "~mobile/utils/regional-formats";
 import { expect, test } from "~tests/frontend/fixtures";
 
@@ -42,6 +43,23 @@ test("The decimal separator follows the number format", () => {
 test("Grouping separators preserve non-breaking spaces", () => {
 	expect(getRegionalFormats("ru-RU").groupingSeparator).toBe("\u00A0");
 	expect(getRegionalFormats("en-US").groupingSeparator).toBe(",");
+});
+
+test("Native input respects custom separators and accepts an alternate decimal", () => {
+	const { format, parse } = getNumberInputFormat(
+		{
+			...getRegionalFormats("en-US"),
+			decimalSeparator: ",",
+			groupingSeparator: ".",
+		},
+		{ maximumFractionDigits: 3 },
+	);
+	expect(format(1234.56)).toBe("1.234,56");
+	expect(parse("1.234,56")).toBe(1234.56);
+	expect(parse("1.234")).toBe(1234);
+	expect(parse("12.34")).toBe(12.34);
+	expect(parse("1.2,34")).toBeNaN();
+	expect(parse("")).toBeNaN();
 });
 
 test.describe("Expo preferences", () => {
