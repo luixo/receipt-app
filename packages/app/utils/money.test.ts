@@ -1,15 +1,11 @@
 import "~utils/temporal-polyfill";
 import { faker } from "@faker-js/faker";
-import { describe, expect, expectTypeOf, test, vi } from "vitest";
+import { beforeAll, describe, expect, expectTypeOf, test, vi } from "vitest";
 
 import { exchangeAmount } from "~app/features/debts-exchange-all/utils";
 import { formatCurrency } from "~app/utils/currency";
 import { getItemTotal, getParticipantSums } from "~app/utils/receipt-item";
-import {
-	CURRENCY_RATE_DECIMALS,
-	MAX_BIGINT,
-	debtAmountSchema,
-} from "~app/utils/validation";
+import { MAX_BIGINT, debtAmountSchema } from "~app/utils/validation";
 import type { Props as NumberInputProps } from "~components/number-input.base";
 import { getNumberInputProps } from "~components/number-input.base";
 import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
@@ -99,14 +95,13 @@ describe("integer minor units", () => {
 	});
 
 	test("conversion rounds once to the nearest hundredth, ties away from zero", () => {
-		expect(exchangeAmount(12_345n, CURRENCY_RATE_DECIMALS, 150)).toBe(82n);
-		expect(exchangeAmount(100n, CURRENCY_RATE_DECIMALS, 8)).toBe(13n);
-		expect(exchangeAmount(-100n, CURRENCY_RATE_DECIMALS, 8)).toBe(-13n);
-		expect(exchangeAmount(1n, CURRENCY_RATE_DECIMALS, 0.000001)).toBe(
-			1_000_000n,
-		);
-		expect(exchangeAmount(1n, CURRENCY_RATE_DECIMALS, 0)).toBe(0n);
-		expect(exchangeAmount(1n, CURRENCY_RATE_DECIMALS, 0.0000001)).toBe(0n);
+		const code = faker.helpers.arrayElement(CURRENCY_CODES);
+		expect(exchangeAmount(12_345n, code, code, 150)).toBe(82n);
+		expect(exchangeAmount(100n, code, code, 8)).toBe(13n);
+		expect(exchangeAmount(-100n, code, code, 8)).toBe(-13n);
+		expect(exchangeAmount(1n, code, code, 0.000001)).toBe(1_000_000n);
+		expect(exchangeAmount(1n, code, code, 0)).toBe(0n);
+		expect(exchangeAmount(1n, code, code, 0.0000001)).toBe(0n);
 	});
 
 	test("fractional lines and split remainders preserve the receipt total above 2^53", () => {

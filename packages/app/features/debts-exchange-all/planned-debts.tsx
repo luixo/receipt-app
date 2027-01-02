@@ -39,17 +39,21 @@ type SourceDebt = { currencyCode: CurrencyCode; sum: bigint };
 const ratesSchema = z.record(currencyCodeSchema, currencyRateSchema);
 type Form = z.infer<typeof ratesSchema>;
 
-const convertDebts = (sourceDebts: SourceDebt[], rates: Form) =>
+const convertDebts = (
+	sourceDebts: SourceDebt[],
+	target: CurrencyCode,
+	rates: Form,
+) =>
 	sourceDebts.map(({ sum, currencyCode }) =>
-		exchangeAmount(sum, CURRENCY_RATE_DECIMALS, rates[currencyCode] ?? 0),
+		exchangeAmount(sum, currencyCode, target, rates[currencyCode] ?? 0),
 	);
 
 const getTargetAmount = (converted: bigint[]) =>
 	converted.reduce((sum, amount) => sum + amount, 0n);
 
-const createFormSchema = (sourceDebts: SourceDebt[]) =>
+const createFormSchema = (sourceDebts: SourceDebt[], target: CurrencyCode) =>
 	ratesSchema.refine((rates) => {
-		const converted = convertDebts(sourceDebts, rates);
+		const converted = convertDebts(sourceDebts, target, rates);
 		const total = getTargetAmount(converted);
 		return (
 			converted.every((amount) => amount !== 0n) &&
@@ -70,7 +74,9 @@ const getDebt = (
 ) => {
 	if (currencyCode === selectedCurrencyCode) {
 		return {
-			amount: getTargetAmount(convertDebts(sourceDebts, selectedRates)),
+			amount: getTargetAmount(
+				convertDebts(sourceDebts, selectedCurrencyCode, selectedRates),
+			),
 			currencyCode,
 			note: truncateGeneratedDebtNote(
 				t("exchange.defaultNoteFrom", {
@@ -94,7 +100,8 @@ const getDebt = (
 	const selectedRate = selectedRates[currencyCode] ?? 0;
 	const amount = -exchangeAmount(
 		matchedDebt.sum,
-		CURRENCY_RATE_DECIMALS,
+		currencyCode,
+		selectedCurrencyCode,
 		selectedRate,
 	);
 	return {
@@ -142,7 +149,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 						}),
 					];
 		const [rates] = useSuspenseQueries({ queries: rateQueries });
-		const formSchema = createFormSchema(sourceDebts);
+		const formSchema = createFormSchema(sourceDebts, selectedCurrencyCode);
 		const form = useAppForm({
 			defaultValues: rates?.data ?? {},
 			validators: {
@@ -280,7 +287,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 					const rateScale = 10 ** CURRENCY_RATE_DECIMALS;
 					const rate = rng(1, rateScale * 2) / rateScale;
 					const amount = formatCurrency(locale, source, sum);
-					const conversion = `${amount} → ${formatCurrency(locale, target, exchangeAmount(sum, CURRENCY_RATE_DECIMALS, rate))}`;
+					const conversion = `${amount} → ${formatCurrency(locale, target, exchangeAmount(sum, source, target, rate))}`;
 					return (
 						<View className="gap-2xs" key={source}>
 							<View className="flex-row gap-md">

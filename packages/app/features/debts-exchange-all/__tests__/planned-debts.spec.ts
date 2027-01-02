@@ -4,10 +4,7 @@ import { fromEntries } from "remeda";
 
 import { exchangeAmount } from "~app/features/debts-exchange-all/utils";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
-import {
-	CURRENCY_RATE_DECIMALS,
-	MAX_DEBT_NOTE_LENGTH,
-} from "~app/utils/validation";
+import { MAX_DEBT_NOTE_LENGTH } from "~app/utils/validation";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
@@ -67,7 +64,7 @@ test.describe("Form", () => {
 		api.mockFirst("debts.getAllPeer", {
 			items: [{ currencyCode, sum: 1n }],
 		});
-		api.mockFirst("currency.rates", { [currencyCode]: 3 });
+		api.mockFirst("currency.rates", { [currencyCode]: 30_000 });
 		await page.navigate({
 			to: "/debts/peer/$id/exchange/all",
 			params: { id: debtPeer.id },
@@ -194,7 +191,8 @@ test.describe("Form", () => {
 			).toBeVisible();
 			const convertedAmount = -exchangeAmount(
 				sum,
-				CURRENCY_RATE_DECIMALS,
+				currencyCode,
+				fromCurrencyCode,
 				rate,
 			);
 			await expect(
@@ -215,7 +213,7 @@ test.describe("Form", () => {
 		}
 		const totalAmount = rowDebts.reduce((acc, { currencyCode, sum }) => {
 			const rate = rates[currencyCode] ?? 0;
-			return acc + exchangeAmount(sum, CURRENCY_RATE_DECIMALS, rate);
+			return acc + exchangeAmount(sum, currencyCode, fromCurrencyCode, rate);
 		}, 0n);
 		await expect(
 			plannedDebtsForm.getByText(
@@ -370,7 +368,9 @@ test.describe("Form", () => {
 				(lookupDebt) => lookupDebt.currencyCode === currencyCode,
 			);
 			assert.ok(debt);
-			return acc + exchangeAmount(debt.sum, CURRENCY_RATE_DECIMALS, rate);
+			return (
+				acc + exchangeAmount(debt.sum, currencyCode, fromCurrencyCode, rate)
+			);
 		}, 0n);
 		await expect(
 			plannedDebtsForm.getByText(
