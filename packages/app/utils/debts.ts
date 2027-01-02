@@ -38,7 +38,8 @@ export const getNewReceiptDebt = (
 
 export const getReceiptDebtChanges = (
 	receipt: Receipt,
-	participants: (ParticipantBalance & { currentDebt?: Debt })[],
+	participants: ParticipantBalance[],
+	debts: Debt[],
 ) => {
 	const toAdd: ParticipantBalance[] = [];
 	const toUpdate: { debt: Debt; balance: bigint }[] = [];
@@ -49,23 +50,37 @@ export const getReceiptDebtChanges = (
 	) {
 		return { toAdd, toUpdate, toRemove };
 	}
+	const linkedIds = new Map(
+		receipt.debts.debts.map(({ peerId, id }) => [peerId, id]),
+	);
+	const remaining = new Map<PeerId, Debt>();
+	for (const debt of debts) {
+		if (
+			debt.peerId !== receipt.selfPeerId &&
+			debt.receiptId === receipt.id &&
+			linkedIds.get(debt.peerId) === debt.id
+		) {
+			remaining.set(debt.peerId, debt);
+		}
+	}
 	for (const participant of participants) {
-		const { peerId, balance, currentDebt } = participant;
+		const { peerId, balance } = participant;
 		if (peerId === receipt.selfPeerId) {
 			continue;
 		}
-		if (balance === 0n) {
-			if (
-				currentDebt?.receiptId === receipt.id &&
-				currentDebt.peerId === peerId
-			) {
-				toRemove.push(currentDebt);
+		const debt = remaining.get(peerId);
+		remaining.delete(peerId);
+		if (!debt) {
+			if (balance !== 0n && !linkedIds.has(peerId)) {
+				toAdd.push(participant);
 			}
-		} else if (!currentDebt) {
-			toAdd.push(participant);
-		} else if (!areDebtsSynced(getReceiptDebt(receipt, balance), currentDebt)) {
-			toUpdate.push({ debt: currentDebt, balance });
+		} else if (balance === 0n) {
+			toRemove.push(debt);
+		} else if (!areDebtsSynced(getReceiptDebt(receipt, balance), debt)) {
+			toUpdate.push({ debt, balance });
 		}
 	}
+	// Only linked debts for participants no longer on this receipt remain.
+	toRemove.push(...remaining.values());
 	return { toAdd, toUpdate, toRemove };
 };

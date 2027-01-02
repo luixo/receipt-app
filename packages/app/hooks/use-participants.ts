@@ -3,6 +3,7 @@ import React from "react";
 import { useSuspenseQueries } from "@tanstack/react-query";
 
 import type { Receipt, ReceiptParticipant } from "~app/trpc-types";
+import { getReceiptDebtChanges } from "~app/utils/debts";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import { useTRPC } from "~app/utils/trpc";
 
@@ -56,24 +57,19 @@ export const useParticipants = (receipt: Omit<Receipt, "name">) =>
 			});
 	}, [receipt]);
 
-export const useParticipantsWithDebts = (receipt: Omit<Receipt, "name">) => {
+export const useReceiptDebtChanges = (receipt: Receipt) => {
 	const participants = useParticipants(receipt);
 	const trpc = useTRPC();
 	const debts = useSuspenseQueries({
 		queries: getReceiptDebtIds(receipt).map((id) =>
 			trpc.debts.get.queryOptions({ id }),
 		),
-	});
-	const isOwner = receipt.ownerPeerId === receipt.selfPeerId;
-	return participants.map((participant) => ({
-		...participant,
-		currentDebt: debts.find(({ data }) =>
-			isOwner
-				? data.peerId === participant.peerId
-				: data.peerId === receipt.ownerPeerId &&
-					participant.peerId === receipt.selfPeerId,
-		)?.data,
-	}));
+	}).map(({ data }) => data);
+	return {
+		participants,
+		debts,
+		...getReceiptDebtChanges(receipt, participants, debts),
+	};
 };
 
 export type Participant = ReturnType<typeof useParticipants>[number];

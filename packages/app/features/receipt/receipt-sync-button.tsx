@@ -3,14 +3,10 @@ import { useTranslation } from "react-i18next";
 import { pick } from "remeda";
 
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { useParticipantsWithDebts } from "~app/hooks/use-participants";
+import { useReceiptDebtChanges } from "~app/hooks/use-participants";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import type { Receipt } from "~app/trpc-types";
-import {
-	getNewReceiptDebt,
-	getReceiptDebt,
-	getReceiptDebtChanges,
-} from "~app/utils/debts";
+import { getNewReceiptDebt, getReceiptDebt } from "~app/utils/debts";
 import { useTRPC } from "~app/utils/trpc";
 import { debtAmountSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
@@ -43,11 +39,7 @@ export const ReceiptSyncButton = suspendedFallback<Props>(
 	({ receipt, isPending }) => {
 		const { t } = useTranslation(["receipts", "debts"]);
 		const trpc = useTRPC();
-		const participants = useParticipantsWithDebts(receipt);
-		const { toAdd, toUpdate, toRemove } = getReceiptDebtChanges(
-			receipt,
-			participants,
-		);
+		const { toAdd, toUpdate, toRemove } = useReceiptDebtChanges(receipt);
 		const { isPending: isPropagating, hasPendingEdits } =
 			useReceiptDebtSyncState(receipt);
 

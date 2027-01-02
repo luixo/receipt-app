@@ -3,13 +3,9 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { suspendedFallback } from "~app/components/suspense-wrapper";
-import { useParticipantsWithDebts } from "~app/hooks/use-participants";
+import { useReceiptDebtChanges } from "~app/hooks/use-participants";
 import type { Receipt } from "~app/trpc-types";
-import {
-	areDebtsSynced,
-	getReceiptDebt,
-	getReceiptDebtChanges,
-} from "~app/utils/debts";
+import { areDebtsSynced, getReceiptDebt } from "~app/utils/debts";
 import { Icon } from "~components/icons";
 import { Skeleton } from "~components/skeleton";
 import { cn } from "~components/utils";
@@ -46,14 +42,11 @@ type Props = {
 
 export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 	({ receipt }) => {
-		const participants = useParticipantsWithDebts(receipt);
-		const { toAdd, toUpdate, toRemove } = getReceiptDebtChanges(
-			receipt,
-			participants,
-		);
+		const { participants, debts, toAdd, toUpdate, toRemove } =
+			useReceiptDebtChanges(receipt);
 		if (
-			participants.length === 0 ||
-			(receipt.items.length === 0 && toRemove.length === 0)
+			(participants.length === 0 || receipt.items.length === 0) &&
+			toRemove.length === 0
 		) {
 			return null;
 		}
@@ -81,14 +74,17 @@ export const ReceiptPreviewSyncIcon: React.FC<Props> = suspendedFallback(
 		if (selfParticipant.balance === 0n) {
 			return null;
 		}
-		if (!selfParticipant.currentDebt) {
+		const currentDebt = debts.find(
+			({ peerId }) => peerId === receipt.ownerPeerId,
+		);
+		if (!currentDebt) {
 			return <SyncStatus type="unsynced" />;
 		}
 
 		if (
 			!areDebtsSynced(
 				getReceiptDebt(receipt, -selfParticipant.balance),
-				selfParticipant.currentDebt,
+				currentDebt,
 			)
 		) {
 			return <SyncStatus type="desynced" />;

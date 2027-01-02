@@ -1,7 +1,9 @@
+import { mergeTests } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 import { isNonNullish } from "remeda";
 
+import { test as participantTest } from "~app/features/receipt-components/__tests__/receipt-participant.utils";
 import type { Debt } from "~app/trpc-types";
 import { getParticipantSums } from "~app/utils/receipt-item";
 import {
@@ -27,7 +29,9 @@ import {
 } from "~tests/frontend/generators/receipts";
 import { getMutationsByKey } from "~tests/frontend/utils/queries";
 
-import { test } from "./debts.utils";
+import { test as debtTest } from "./debts.utils";
+
+const test = mergeTests(debtTest, participantTest);
 
 test.describe("Wrapper component", () => {
 	test("'debts.get' pending / error", async ({
@@ -210,6 +214,66 @@ test.describe("Mutations", () => {
 		await updateDebtsButton.click();
 		await awaitCacheKey("debts.remove", { input: { id: debt.id }, success: 1 });
 		await expect(syncedDebtsButton).toBeDisabled();
+	});
+
+	test("Update debts removes only the former participant's linked debt", async ({
+		api,
+		page,
+		modal,
+		mockReceipt,
+		openReceiptWithDebts,
+		openParticipantsPicker,
+		participantRow,
+		removeParticipantButton,
+		participantsPicker,
+		updateDebtsButton,
+		syncedDebtsButton,
+		awaitCacheKey,
+	}) => {
+		const { receipt, peers, receiptDebts } = await mockReceipt({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 2 }),
+			// Each peer shares a different item with the owner.
+			generateReceiptItemsWithConsumers: (opts) =>
+				defaultGenerateReceiptItemsWithConsumers(opts)
+					.slice(0, 2)
+					.map((item, index) => ({
+						...item,
+						price: 1200n,
+						quantity: 1,
+						consumers: item.consumers.filter((_, i) => i !== index),
+					})),
+		});
+		const [peer] = peers;
+		const [debt, retained] = receiptDebts;
+		assert.ok(peer && debt && retained);
+		expect(debt.peerId).toBe(peer.id);
+		const edit = api.createPause();
+		api.mockFirst("receiptParticipants.remove", () => edit.promise);
+		const removed: string[] = [];
+		api.mockFirst("debts.remove", ({ input }) => {
+			removed.push(input.id);
+			return { reverseRemoved: false };
+		});
+		await openReceiptWithDebts(receipt);
+		await expect(syncedDebtsButton).toBeDisabled();
+		await openParticipantsPicker();
+		const row = participantRow(peer.name);
+		await row.locator(removeParticipantButton).click();
+		const confirmation = modal().filter({ hasText: "Are you sure?" });
+		await confirmation.getByRole("button", { name: "Yes" }).click();
+		await awaitCacheKey("receiptParticipants.remove", { pending: 1 });
+		await expect(row).not.toBeAttached();
+		await page.keyboard.press("Escape");
+		await expect(participantsPicker).toBeHidden();
+		await expect(updateDebtsButton).toBeDisabled();
+		edit.resolve();
+		await awaitCacheKey("receiptParticipants.remove");
+		await expect(updateDebtsButton).toBeEnabled();
+		expect(removed).toEqual([]);
+		await updateDebtsButton.click();
+		await awaitCacheKey("debts.remove");
+		await expect(syncedDebtsButton).toBeDisabled();
+		expect(removed).toEqual([debt.id]);
 	});
 
 	test("Sync waits for zero-balance removals and retries only the failed removal", async ({
