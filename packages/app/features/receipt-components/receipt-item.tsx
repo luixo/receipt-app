@@ -112,6 +112,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 						</View>
 						<View className="flex-row flex-wrap items-center gap-xs">
 							<ReceiptItemPriceInput
+								key={currencyCode}
 								item={item}
 								isDisabled={isRemovalPending}
 								className="shrink-0 sm:w-36"

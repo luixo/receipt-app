@@ -35,42 +35,44 @@ export const procedure = authProcedure
 			]),
 		}),
 	)
-	.mutation(async ({ input, ctx }) => {
-		const { database } = ctx;
-		const receipt = await database
-			.selectFrom("receipts")
-			.select(["ownerUserId"])
-			.where("id", "=", input.id)
-			.limit(1)
-			.executeTakeFirst();
-		if (!receipt) {
-			throw new TRPCError({
-				code: "NOT_FOUND",
-				message: `No receipt found by id "${input.id}".`,
-			});
-		}
-		if (receipt.ownerUserId !== ctx.auth.userId) {
-			throw new TRPCError({
-				code: "FORBIDDEN",
-				message: `Receipt "${input.id}" is not owned by "${ctx.auth.email}".`,
-			});
-		}
-		const setObject: ReceiptUpdateObject = {};
-		switch (input.update.type) {
-			case "currencyCode":
-				setObject.currencyCode = input.update.currencyCode;
-				break;
-			case "issued":
-				setObject.issued = input.update.issued;
-				break;
-			case "name":
-				setObject.name = input.update.name;
-				break;
-		}
+	.mutation(({ input, ctx }) =>
+		ctx.database.transaction().execute(async (database) => {
+			const receipt = await database
+				.selectFrom("receipts")
+				.select(["ownerUserId"])
+				.forUpdate()
+				.where("id", "=", input.id)
+				.limit(1)
+				.executeTakeFirst();
+			if (!receipt) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: `No receipt found by id "${input.id}".`,
+				});
+			}
+			if (receipt.ownerUserId !== ctx.auth.userId) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: `Receipt "${input.id}" is not owned by "${ctx.auth.email}".`,
+				});
+			}
+			const setObject: ReceiptUpdateObject = {};
+			switch (input.update.type) {
+				case "currencyCode":
+					setObject.currencyCode = input.update.currencyCode;
+					break;
+				case "issued":
+					setObject.issued = input.update.issued;
+					break;
+				case "name":
+					setObject.name = input.update.name;
+					break;
+			}
 
-		await database
-			.updateTable("receipts")
-			.set(setObject)
-			.where("id", "=", input.id)
-			.executeTakeFirst();
-	});
+			await database
+				.updateTable("receipts")
+				.set(setObject)
+				.where("id", "=", input.id)
+				.executeTakeFirst();
+		}),
+	);
