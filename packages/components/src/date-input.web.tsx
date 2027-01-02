@@ -10,7 +10,7 @@ import {
 } from "react-aria-components/Calendar";
 import { useTranslation } from "react-i18next";
 
-import { useLocale } from "~app/hooks/use-locale";
+import { useRegionalFormats } from "~app/hooks/use-locale";
 import type { Props as InputProps } from "~components/input.base";
 import { useMutationErrors } from "~components/input.base";
 
@@ -34,6 +34,8 @@ const renderPicker = ({
 	</select>
 );
 
+const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
 export type Props = {
 	value: Temporal.PlainDate | undefined;
 	onValueChange: (date: Temporal.PlainDate) => void;
@@ -52,7 +54,7 @@ export const DateInput: React.FC<Props> = ({
 	...props
 }) => {
 	const { t } = useTranslation("default");
-	const locale = useLocale();
+	const { locale, firstWeekday } = useRegionalFormats();
 	const dateLabel = label || t("components.dateInput.label");
 	const { isDisabled, description, messageClassName } =
 		useMutationErrors(props);
@@ -103,7 +105,12 @@ export const DateInput: React.FC<Props> = ({
 					<Description className={messageClassName}>{description}</Description>
 				) : null}
 				<DatePicker.Popover aria-label={dateLabel}>
-					<Calendar aria-label={dateLabel}>
+					<Calendar
+						aria-label={dateLabel}
+						firstDayOfWeek={
+							firstWeekday ? weekdays[firstWeekday - 1] : undefined
+						}
+					>
 						<Calendar.Header className="gap-xs">
 							<Calendar.NavButton slot="previous" />
 							<CalendarMonthPicker format="long">

@@ -19,6 +19,29 @@ test("Changing the UI language preserves the regional date order", async ({
 	await expect(firstSegment).toHaveAccessibleName(/^month/i);
 });
 
+test.describe("Live regional settings", () => {
+	// Let the test change Chromium's locale after the page has mounted.
+	test.use({ locale: "" });
+
+	test("The field switches from US to British dates without a reload", async ({
+		page,
+		showcaseSection,
+	}) => {
+		const firstSegment = showcaseSection("Date inputs")
+			.getByRole("spinbutton")
+			.first();
+		const session = await page.context().newCDPSession(page);
+		const changeRegion = async (locale: string) => {
+			await session.send("Emulation.setLocaleOverride", { locale });
+			await page.evaluate(() => dispatchEvent(new Event("languagechange")));
+		};
+		await changeRegion("en-US");
+		await expect(firstSegment).toHaveAccessibleName(/^month/i);
+		await changeRegion("en-GB");
+		await expect(firstSegment).toHaveAccessibleName(/^day/i);
+	});
+});
+
 test("Autocomplete suggestions close with the arrow or Escape after typing", async ({
 	page,
 	showcaseSection,
