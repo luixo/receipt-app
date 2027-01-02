@@ -30,6 +30,7 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
+import { rescaleMinor } from "~app/utils/money";
 import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
 import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
@@ -70,8 +71,9 @@ const Header: React.FC<HeaderProps> = ({ peerId, ...rest }) => (
 const DebtCurrencyInput = suspendedFallback<{
 	debtId: DebtId;
 	isLoading: boolean;
+	onCurrencyChange?: (nextCode: CurrencyCode) => void;
 }>(
-	({ debtId, isLoading }) => {
+	({ debtId, isLoading, onCurrencyChange }) => {
 		const trpc = useTRPC();
 		const { data: debt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: debtId }),
@@ -90,6 +92,7 @@ const DebtCurrencyInput = suspendedFallback<{
 			trpc.debts.update.mutationOptions(
 				useTrpcMutationOptions(debtsUpdateOptions, {
 					context: { currDebt: debt },
+					meta: { amountEditDebtId: debtId },
 				}),
 			),
 		);
@@ -99,12 +102,19 @@ const DebtCurrencyInput = suspendedFallback<{
 				if (nextCurrencyCode === debt.currencyCode) {
 					return;
 				}
+				onCurrencyChange?.(nextCurrencyCode);
 				updateReceiptMutation.mutate({
 					id: debt.id,
 					update: { currencyCode: nextCurrencyCode },
 				});
 			},
-			[updateReceiptMutation, debt.id, debt.currencyCode, closeModal],
+			[
+				updateReceiptMutation,
+				debt.id,
+				debt.currencyCode,
+				closeModal,
+				onCurrencyChange,
+			],
 		);
 
 		return (
@@ -167,6 +177,24 @@ const DebtAmountInput = suspendedFallback<{
 				});
 			},
 		});
+		const onCurrencyChange = React.useCallback(
+			(nextCurrencyCode: CurrencyCode) => {
+				const draft = form.getFieldValue("value");
+				if (
+					form.state.isDirty &&
+					draft !== null &&
+					currencyDigits(debt.currencyCode) !== currencyDigits(nextCurrencyCode)
+				) {
+					const { value, loss } = rescaleMinor(
+						draft,
+						debt.currencyCode,
+						nextCurrencyCode,
+					);
+					form.setFieldValue("value", loss ? null : value);
+				}
+			},
+			[debt.currencyCode, form],
+		);
 
 		return (
 			<form.AppField name="value">
@@ -187,7 +215,11 @@ const DebtAmountInput = suspendedFallback<{
 						fractionDigits={currencyDigits(debt.currencyCode)}
 						endContent={
 							<View className="flex flex-row gap-xs">
-								<DebtCurrencyInput debtId={debtId} isLoading={isLoading} />
+								<DebtCurrencyInput
+									debtId={debtId}
+									isLoading={isLoading}
+									onCurrencyChange={onCurrencyChange}
+								/>
 								{absoluteAmount === field.state.value ? null : (
 									<form.Subscribe selector={(state) => state.canSubmit}>
 										{(canSubmit) => (

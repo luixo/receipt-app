@@ -1,4 +1,5 @@
 import type { CurrencyCode } from "~app/utils/currency";
+import { rescaleMinor } from "~app/utils/money";
 import type { PeerId, ReceiptId } from "~db/ids";
 
 import { updateRevert as updateRevertDebts } from "../cache/debts";
@@ -29,7 +30,18 @@ export const options: UseContextedMutationOptions<
 		(updateObject) => {
 			const { update } = updateObject;
 			const newCurrencyCode = update.currencyCode ?? currDebt.currencyCode;
-			const newAmount = update.amount ?? currDebt.amount;
+			const rescaled = rescaleMinor(
+				currDebt.amount,
+				currDebt.currencyCode,
+				newCurrencyCode,
+			);
+			if (rescaled.loss) {
+				return mergeUpdaterResults();
+			}
+			const newAmount = update.amount ?? rescaled.value;
+			const next = update.currencyCode
+				? { ...update, amount: newAmount }
+				: update;
 			return updateRevertDebts(controllerContext, {
 				getAll: (controller) =>
 					mergeUpdaterResults(
@@ -62,7 +74,7 @@ export const options: UseContextedMutationOptions<
 				getPeersPaged: (controller) => controller.update(currDebt.peerId),
 				getByPeerPaged: (controller) => {
 					// Updating currency code or amount might change resolved list status
-					if (update.currencyCode || update.amount) {
+					if (update.currencyCode || update.amount !== undefined) {
 						controller.invalidate(currDebt.peerId, {
 							filters: { showResolved: false },
 						});
@@ -76,8 +88,8 @@ export const options: UseContextedMutationOptions<
 				get: (controller) =>
 					controller.update(
 						updateObject.id,
-						applyUpdate(update),
-						getRevert(update),
+						applyUpdate(next),
+						getRevert(next),
 					),
 				getIntentions: undefined,
 			});

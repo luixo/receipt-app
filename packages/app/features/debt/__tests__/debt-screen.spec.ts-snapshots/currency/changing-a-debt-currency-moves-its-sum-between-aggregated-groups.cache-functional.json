@@ -63,6 +63,9 @@
 							"currencyCode": "EUR"
 						}
 					}
+				},
+				"meta": {
+					"amountEditDebtId": "fbe168ab-1e73-4d4d-ae79-46324dc0edc1"
 				}
 			}
 		]

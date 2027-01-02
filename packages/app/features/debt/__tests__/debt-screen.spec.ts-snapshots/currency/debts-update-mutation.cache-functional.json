@@ -26,6 +26,9 @@
 							"currencyCode": "EUR"
 						}
 					}
+				},
+				"meta": {
+					"amountEditDebtId": "8fbbf5ce-e3dc-44d1-b531-34a760a7b430"
 				}
 			}
 		]

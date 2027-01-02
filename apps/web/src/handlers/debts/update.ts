@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import type { Updateable } from "kysely";
-import { keys, omitBy } from "remeda";
+import { isNullish, keys, omitBy } from "remeda";
 import { z } from "zod";
 
 import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
@@ -44,32 +44,7 @@ const updateDebtSchema = z.strictObject({
 });
 
 type DebtUpdateObject = Updateable<DB["debts"]>;
-
-const buildSetObjects = (input: z.infer<typeof updateDebtSchema>) => {
-	const { amount } = input.update;
-	const setObject: DebtUpdateObject = omitBy(
-		{
-			amount,
-			timestamp: input.update.timestamp,
-			note: input.update.note,
-			currencyCode: input.update.currencyCode,
-			receiptId: input.update.receiptId,
-		},
-		(value) => value === undefined,
-	);
-	const reverseSetObject = omitBy(
-		{
-			...setObject,
-			note: undefined,
-			amount: amount === undefined ? undefined : -amount,
-		},
-		(value) => value === undefined,
-	);
-	return {
-		setObject,
-		reverseSetObject,
-	};
-};
+type Input = z.infer<typeof updateDebtSchema>;
 
 const fetchDebt = async (
 	ctx: AuthorizedContext,
@@ -108,22 +83,30 @@ const fetchDebt = async (
 		])
 		.executeTakeFirst();
 
-const updateDebt = (
-	ctx: AuthorizedContext,
-	input: z.infer<typeof updateDebtSchema>,
-) =>
+const updateDebt = (ctx: AuthorizedContext, id: Input["id"], inputs: Input[]) =>
 	ctx.database.transaction().execute(async (tx) => {
-		const debt = await fetchDebt({ ...ctx, database: tx }, input.id);
+		const debt = await fetchDebt({ ...ctx, database: tx }, id);
 		if (!debt) {
 			throw new TRPCError({
 				code: "NOT_FOUND",
-				message: `Debt "${input.id}" does not exist on  user "${ctx.auth.email}".`,
+				message: `Debt "${id}" does not exist on  user "${ctx.auth.email}".`,
 			});
 		}
-		const { setObject, reverseSetObject } = buildSetObjects(input);
+		const update: Input["update"] = {};
+		for (const { update: edit } of inputs) {
+			Object.assign(update, omitBy(edit, isNullish));
+		}
+		const { amount } = update;
 		let reverseUpdated = debt.foreignUserId === null ? undefined : false;
 		if (!debt.manualAcceptDebts && debt.foreignUserId && debt.theirPeerId) {
 			const { theirPeerId } = debt;
+			const reverseSetObject: DebtUpdateObject = omitBy(
+				{ ...update, note: undefined },
+				isNullish,
+			);
+			if (amount !== undefined) {
+				reverseSetObject.amount = -amount;
+			}
 			const mirror = await tx
 				.insertInto("debts")
 				.values({
@@ -135,7 +118,7 @@ const updateDebt = (
 					timestamp: debt.timestamp,
 					receiptId: debt.receiptId,
 					...reverseSetObject,
-					note: setObject.note ?? debt.note,
+					note: update.note ?? debt.note,
 				})
 				.onConflict((oc) => {
 					const key = oc.columns(["id", "ownerUserId"]);
@@ -151,7 +134,7 @@ const updateDebt = (
 		}
 		const { updatedAt } = await tx
 			.updateTable("debts")
-			.set(setObject)
+			.set(update)
 			.where("id", "=", debt.id)
 			.where("ownerUserId", "=", ctx.auth.userId)
 			.returning("updatedAt")
@@ -165,17 +148,14 @@ const batchFn: BatchLoadContextFn<
 	Awaited<ReturnType<typeof updateDebt>>
 > = (ctx) => async (inputs) => {
 	// Coalesce edits of one debt, but keep unrelated debts in independent transactions.
-	const updates = new Map<string, z.infer<typeof updateDebtSchema>>();
-	for (const { id, update } of inputs) {
-		updates.set(id, { id, update: { ...updates.get(id)?.update, ...update } });
-	}
+	const updates = Map.groupBy(inputs, ({ id }) => id);
 	const results = new Map(
 		await Promise.all(
 			[...updates].map(
 				async ([id, input]) =>
 					[
 						id,
-						await updateDebt(ctx, input).catch(
+						await updateDebt(ctx, id, input).catch(
 							(error: unknown) => error as Error,
 						),
 					] as const,
