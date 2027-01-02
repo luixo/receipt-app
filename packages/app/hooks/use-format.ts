@@ -16,13 +16,22 @@ export const useFormat = () => {
 		const timeOptions: Intl.DateTimeFormatOptions = { timeStyle: "short" };
 		return {
 			formatPlainDate: (date, options) =>
-				date.toLocaleString(locale, { ...dateOptions, ...options }),
+				date.toLocaleString(locale, {
+					...dateOptions,
+					numberingSystem: formats.numberingSystem,
+					...options,
+				}),
 			formatPlainTime: (date, options) =>
-				date.toLocaleString(locale, { ...timeOptions, ...options }),
+				date.toLocaleString(locale, {
+					...timeOptions,
+					numberingSystem: formats.numberingSystem,
+					...options,
+				}),
 			formatPlainDateTime: (date, options) =>
 				date.toLocaleString(locale, {
 					...dateOptions,
 					...timeOptions,
+					numberingSystem: formats.numberingSystem,
 					...options,
 				}),
 			// `ZonedDateTime` carries its own time zone, so convert instead
@@ -30,6 +39,7 @@ export const useFormat = () => {
 				date.withTimeZone(timeZone ?? timezone).toLocaleString(locale, {
 					...dateOptions,
 					...timeOptions,
+					numberingSystem: formats.numberingSystem,
 					...rest,
 				}),
 		};

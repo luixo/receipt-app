@@ -3,6 +3,19 @@ import { z } from "zod";
 
 import { getValidLocale } from "~app/utils/locale";
 
+const getNumberFormats = (locale: string) => {
+	const numbers = new Intl.NumberFormat(locale);
+	const parts = numbers.formatToParts(-1_234_567.89);
+	return {
+		numberingSystem: numbers.resolvedOptions().numberingSystem,
+		minusSign: parts.find(({ type }) => type === "minusSign")?.value ?? "-",
+		decimalSeparator:
+			parts.find(({ type }) => type === "decimal")?.value ?? ".",
+		groupingSeparator:
+			parts.find(({ type }) => type === "group")?.value ?? null,
+	};
+};
+
 export const REGIONAL_FORMATS_STORE_NAME = "ssrContext:regionalFormats";
 
 export const timezoneSchema = z
@@ -18,6 +31,10 @@ export const timezoneSchema = z
 	});
 const formats = z.object({
 	locale: z.string().refine((value) => Boolean(getValidLocale(value))),
+	numberingSystem: z.string().regex(/^[a-z0-9]{3,8}$/),
+	minusSign: z.string().min(1).max(8),
+	decimalSeparator: z.string().min(1).max(8),
+	groupingSeparator: z.string().max(8).nullable(),
 	timezone: timezoneSchema,
 });
 export type RegionalFormats = z.infer<typeof formats>;
@@ -27,6 +44,7 @@ export const getRegionalFormats = (
 	timezone = "UTC",
 ): RegionalFormats => ({
 	locale,
+	...getNumberFormats(locale),
 	timezone,
 });
 

@@ -34,6 +34,10 @@ export const getNativeRegionalFormats = (
 	const defaults = getRegionalFormats(preferred?.locale ?? runtime.locale);
 	return {
 		...defaults,
+		decimalSeparator:
+			preferred?.device.decimalSeparator ?? defaults.decimalSeparator,
+		groupingSeparator:
+			preferred?.device.digitGroupingSeparator ?? defaults.groupingSeparator,
 		timezone: calendar?.timeZone ?? runtime.timeZone,
 	};
 };

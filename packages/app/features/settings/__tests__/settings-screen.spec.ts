@@ -45,6 +45,9 @@ test.describe("Language", () => {
 			JSON.parse(decodeURIComponent(formats?.value ?? "null")),
 		).toMatchObject({
 			locale: "en-US",
+			numberingSystem: "latn",
+			decimalSeparator: ".",
+			groupingSeparator: ",",
 			timezone: "America/Los_Angeles",
 		});
 

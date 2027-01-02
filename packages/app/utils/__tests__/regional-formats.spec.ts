@@ -17,6 +17,33 @@ test("Stored preferences recover independently when a field is invalid", () => {
 	).toEqual(getRegionalFormats("en-US", "Europe/London"));
 });
 
+test("The numbering system respects locale extensions and a valid stored preference", () => {
+	expect(getRegionalFormats("en-US-u-nu-arab").numberingSystem).toBe("arab");
+	expect(
+		regionalFormatsSchema.parse({ locale: "en-US", numberingSystem: "arab" })
+			.numberingSystem,
+	).toBe("arab");
+	expect(
+		regionalFormatsSchema.parse({ locale: "en-US", numberingSystem: "bad_tag" })
+			.numberingSystem,
+	).toBe("latn");
+});
+
+test("The minus sign can differ from the ASCII hyphen", () => {
+	expect(getRegionalFormats("sv-SE").minusSign).toBe("−");
+	expect(getRegionalFormats("en-US").minusSign).toBe("-");
+});
+
+test("The decimal separator follows the number format", () => {
+	expect(getRegionalFormats("ru-RU").decimalSeparator).toBe(",");
+	expect(getRegionalFormats("en-US").decimalSeparator).toBe(".");
+});
+
+test("Grouping separators preserve non-breaking spaces", () => {
+	expect(getRegionalFormats("ru-RU").groupingSeparator).toBe("\u00A0");
+	expect(getRegionalFormats("en-US").groupingSeparator).toBe(",");
+});
+
 test.describe("Expo preferences", () => {
 	const device = {
 		languageTag: "en-US",
@@ -46,6 +73,8 @@ test.describe("Expo preferences", () => {
 	test("The device region overrides the language region", () => {
 		expect(getNativeRegionalFormats([device], [calendar])).toMatchObject({
 			locale: "en-DE",
+			decimalSeparator: ",",
+			groupingSeparator: ".",
 			timezone: "Europe/Berlin",
 		});
 	});
