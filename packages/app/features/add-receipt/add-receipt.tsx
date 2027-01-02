@@ -33,8 +33,10 @@ import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
 import { useAppForm, useTypedValues } from "~app/utils/forms";
 import { rescaleMinor } from "~app/utils/money";
 import { useTRPC } from "~app/utils/trpc";
+import { priceSchema } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
+import { addToast } from "~components/toast";
 import type { PeerId } from "~db/ids";
 import { options as receiptsAddOptions } from "~mutations/receipts/add";
 import { currencyDigits } from "~utils/currency-data";
@@ -223,16 +225,30 @@ export const AddReceipt = () => {
 							value={field.state.value}
 							onValueChange={(code) => {
 								const from = field.state.value;
-								field.setValue(code);
-								if (currencyDigits(from) === currencyDigits(code)) {
-									return;
-								}
-								itemsState[1](
-									itemsState[0].map((item) => ({
+								if (currencyDigits(from) !== currencyDigits(code)) {
+									const items = itemsState[0].map((item) => ({
 										...item,
 										price: rescaleMinor(item.price, from, code),
-									})),
-								);
+									}));
+									const invalid = items.find(
+										({ price }) => !priceSchema.safeParse(price).success,
+									);
+									if (invalid) {
+										addToast({
+											color: "danger",
+											title: t("add.currencyUnchanged"),
+											description: t(
+												invalid.price === 0n
+													? "add.priceRoundsToZero"
+													: "add.priceTooLarge",
+												{ item: invalid.name, currency: code },
+											),
+										});
+										return;
+									}
+									itemsState[1](items);
+								}
+								field.setValue(code);
 							}}
 						/>
 					)}

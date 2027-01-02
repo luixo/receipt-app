@@ -29,6 +29,9 @@
 	"add": {
 		"header": "Add receipt",
 		"saveButton": "Add receipt",
+		"currencyUnchanged": "Currency unchanged",
+		"priceRoundsToZero": "The price of “{{item}}” would round to zero in {{currency}}.",
+		"priceTooLarge": "The price of “{{item}}” would exceed the limit in {{currency}}.",
 		"addItemButton": "<icon/><text> Item</text>"
 	},
 	"receipt": {

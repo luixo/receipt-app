@@ -29,6 +29,9 @@
 	"add": {
 		"header": "Добавить чек",
 		"saveButton": "Сохранить чек",
+		"currencyUnchanged": "Валюта не изменена",
+		"priceRoundsToZero": "В валюте {{currency}} цена позиции «{{item}}» округлится до нуля.",
+		"priceTooLarge": "В валюте {{currency}} цена позиции «{{item}}» превысит допустимый предел.",
 		"addItemButton": "<icon/><text> Позиция</text>"
 	},
 	"receipt": {

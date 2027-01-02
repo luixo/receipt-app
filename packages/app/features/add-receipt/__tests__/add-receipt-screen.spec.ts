@@ -14,7 +14,7 @@ import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
 import { generateCurrencyCode } from "~tests/frontend/generators/utils";
 import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
-import { bigIntToNumber } from "~utils/bigint";
+import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
 import { CURRENCY_CODES, currencyDigits } from "~utils/currency-data";
 
 import { test as localTest } from "./utils";
@@ -243,6 +243,68 @@ test("Failed populated submission retains the editable draft", async ({
 	await expect(addButton).toBeEnabled();
 	for (const control of controls) {
 		await expect(control).toBeEnabled();
+	}
+});
+
+test.describe("Draft currency limits", () => {
+	for (const [initial, target, price, reason] of [
+		["USD", "JPY", 0.25, "round to zero"],
+		["JPY", "CLF", 1_000_000_000_000_000, "exceed the limit"],
+	] as const) {
+		test(`Keeps the draft when a price would ${reason} in ${target}`, async ({
+			api,
+			mockBase,
+			page,
+			nameInput,
+			addItemButton,
+			fillForm,
+			saveItemButton,
+			itemCards,
+			currencyInput,
+			currencyButton,
+			expectCurrency,
+			verifyToastTexts,
+			addButton,
+			awaitCacheKey,
+		}) => {
+			await mockBase();
+			api.mockFirst("currency.top", {
+				items: [{ currencyCode: initial, count: 1 }],
+			});
+			api.mockFirst("currency.getList", { items: [initial, target] });
+			api.mockFirst("receipts.add", () => {
+				throw new TRPCError({ code: "FORBIDDEN", message: "Test submission" });
+			});
+			await page.navigate({ to: "/receipts/add" });
+			await nameInput.fill("Lunch");
+			await addItemButton.click();
+			await fillForm({ name: "Soup", price: 8 });
+			await saveItemButton.click();
+			await fillForm({ name: "Pizza", price });
+			await saveItemButton.click();
+			await expect(itemCards).toHaveCount(2);
+			const pizzaPrice = getItemPriceInput(itemCards.last());
+			const original = await pizzaPrice.inputValue();
+
+			await currencyInput.click();
+			await currencyButton(target).click();
+			await verifyToastTexts(
+				`The price of “Pizza” would ${reason} in ${target}.`,
+			);
+			await expectCurrency(currencyInput, initial);
+			await expect(pizzaPrice).toHaveValue(original);
+			await addButton.click();
+			await awaitCacheKey("receipts.add", { error: 1 });
+			const actions = await api.getActions();
+			const submission = actions.find(([, key]) => key === "receipts.add");
+			expect(submission?.[2]).toMatchObject({
+				currencyCode: initial,
+				items: [
+					{ price: numberToBigInt(8, currencyDigits(initial)) },
+					{ price: numberToBigInt(price, currencyDigits(initial)) },
+				],
+			});
+		});
 	}
 });
 
