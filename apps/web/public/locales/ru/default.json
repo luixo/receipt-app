@@ -128,6 +128,7 @@
 		},
 		"debtsGroup": {
 			"noDebtsYet": "Долгов пока нет",
+			"netZero": "Общий баланс равен нулю",
 			"allResolved": "Все долги погашены"
 		},
 		"emailVerification": {

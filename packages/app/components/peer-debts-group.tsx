@@ -11,14 +11,16 @@ import { useTRPC } from "~app/utils/trpc";
 import type { PeerId } from "~db/ids";
 
 export const PeerDebtsGroup = suspendedFallback<
-	Omit<React.ComponentProps<typeof DebtsGroup>, "debts"> & { peerId: PeerId }
+	Omit<React.ComponentProps<typeof DebtsGroup>, "debts" | "scope"> & {
+		peerId: PeerId;
+	}
 >(
 	({ peerId, ...props }) => {
 		const trpc = useTRPC();
 		const { data: debts } = useSuspenseQuery(
 			trpc.debts.getAllPeer.queryOptions({ peerId }),
 		);
-		return <DebtsGroup debts={debts.items} {...props} />;
+		return <DebtsGroup debts={debts.items} scope="peer" {...props} />;
 	},
 	({ className }) => <DebtsGroupSkeleton className={className} />,
 );

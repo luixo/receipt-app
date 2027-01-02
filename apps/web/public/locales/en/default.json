@@ -128,6 +128,7 @@
 		},
 		"debtsGroup": {
 			"noDebtsYet": "No debts yet",
+			"netZero": "Net balance is zero",
 			"allResolved": "All debts are resolved!"
 		},
 		"emailVerification": {

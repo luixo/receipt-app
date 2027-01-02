@@ -43,6 +43,7 @@ test.describe("On load", () => {
 		api,
 		page,
 		mockDebts,
+		debtsGroup,
 		emptyCard,
 		awaitCacheKey,
 		snapshotQueries,
@@ -55,12 +56,33 @@ test.describe("On load", () => {
 			await page.navigate({ to: "/debts" });
 			await awaitCacheKey("debts.getPeersPaged");
 		});
+		await expect(debtsGroup).toHaveText("No debts yet");
 		api.mockFirst("currency.top", () => ({ items: [] }));
 		api.mockFirst("peers.suggestTop", () => ({ items: [] }));
 		await emptyCard("You have no debts")
 			.getByRole("link", { name: "Add debt" })
 			.click();
 		await page.expectUrl({ to: "/debts/add" });
+	});
+
+	test("opposite balances across peers net to zero without settling their debts", async ({
+		page,
+		mockDebts,
+		debtsGroup,
+		debtsGroupElement,
+	}) => {
+		await mockDebts({
+			generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 2 }),
+			generateDebts: (opts) =>
+				defaultGenerateDebts({ ...opts, amount: 1 }).map((debt) => ({
+					...debt,
+					currencyCode: "USD",
+					amount: opts.peerId === opts.peers[0]?.id ? 1000n : -1000n,
+				})),
+		});
+		await page.navigate({ to: "/debts" });
+		await expect(debtsGroup.first()).toHaveText("Net balance is zero");
+		await expect(debtsGroupElement).toHaveText(["$10.00", "$10.00"]);
 	});
 
 	test("with only resolved debts hidden", async ({

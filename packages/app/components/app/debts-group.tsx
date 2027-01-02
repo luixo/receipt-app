@@ -79,9 +79,15 @@ export const DebtsGroupSkeleton: React.FC<{
 
 type Props = {
 	debts: DebtElement[];
+	scope: "all" | "peer";
 } & React.ComponentProps<typeof View>;
 
-export const DebtsGroup: React.FC<Props> = ({ debts, className, ...props }) => {
+export const DebtsGroup: React.FC<Props> = ({
+	debts,
+	scope,
+	className,
+	...props
+}) => {
 	const { t } = useTranslation("default");
 	const [showResolvedDebts] = useShowResolvedDebts();
 	const filteredDebts = showResolvedDebts
@@ -104,9 +110,11 @@ export const DebtsGroup: React.FC<Props> = ({ debts, className, ...props }) => {
 			</SeparatedDebts>
 			{filteredDebts.length === 0 ? (
 				<Text>
-					{!showResolvedDebts && debts.length !== 0
-						? t("components.debtsGroup.allResolved")
-						: t("components.debtsGroup.noDebtsYet")}
+					{debts.length === 0
+						? t("components.debtsGroup.noDebtsYet")
+						: scope === "all"
+							? t("components.debtsGroup.netZero")
+							: t("components.debtsGroup.allResolved")}
 				</Text>
 			) : null}
 		</View>
