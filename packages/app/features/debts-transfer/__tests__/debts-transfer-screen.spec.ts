@@ -44,6 +44,45 @@ test("Max and All max remain available for large balances", async ({
 	await expect(submitButton).toBeEnabled();
 });
 
+test("Max submits the exact balance even after focusing the rounded amount", async ({
+	api,
+	mockDebtsTransfer,
+	openDebtsTransferScreen,
+	amountInput,
+	amountRow,
+	submitButton,
+	verifyToastTexts,
+}) => {
+	const amount = 9_007_199_254_740_993n;
+	const { fromPeer, toPeer, debts } = await mockDebtsTransfer({
+		generateDebts: (opts) =>
+			defaultGenerateDebts({ ...opts, amount: 1 }).map((debt) => ({
+				...debt,
+				amount,
+			})),
+	});
+	const [debt] = debts;
+	assert.ok(debt);
+	const writes: bigint[] = [];
+	api.mockFirst("debts.add", ({ input }) => {
+		writes.push(input.amount);
+		return {
+			id: `transfer-${input.peerId}`,
+			updatedAt: Temporal.Now.zonedDateTimeISO(),
+			reverseAccepted: false,
+		};
+	});
+	await openDebtsTransferScreen({
+		fromPeerId: fromPeer.id,
+		toPeerId: toPeer.id,
+	});
+	await amountRow(debt.currencyCode).getByText("Max").click();
+	await amountInput(debt.currencyCode).press("Tab");
+	await submitButton.click();
+	await verifyToastTexts("2 debts added");
+	expect(writes).toEqual([-amount, amount]);
+});
+
 test.describe("Header", () => {
 	test("Title", async ({
 		mockDebtsTransfer,

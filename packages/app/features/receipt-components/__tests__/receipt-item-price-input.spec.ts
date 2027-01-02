@@ -8,6 +8,30 @@ import { bigIntToNumber } from "~utils/bigint";
 
 import { test } from "./receipt-item.utils";
 
+test("Clearing a price does not autosave zero or restore the old price", async ({
+	api,
+	mockItem,
+	openReceipt,
+	itemPrice,
+	awaitCacheKey,
+}) => {
+	const { receipt } = await mockItem();
+	const writes: bigint[] = [];
+	api.mockFirst("receiptItems.update", ({ input }) => {
+		if (input.update.type === "price") {
+			writes.push(input.update.price);
+		}
+	});
+	await openReceipt(receipt);
+	await itemPrice.fill("");
+	await itemPrice.press("Tab");
+	await expect(itemPrice).toHaveValue("");
+	await itemPrice.fill("1,234.56");
+	await itemPrice.press("Tab");
+	await awaitCacheKey("receiptItems.update");
+	expect(writes).toEqual([123_456n]);
+});
+
 for (const locale of ["en-US", "de-DE"]) {
 	test.describe(`Price input in ${locale}`, () => {
 		test.use({ locale });

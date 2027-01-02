@@ -1,6 +1,6 @@
 import "~utils/temporal-polyfill";
 import { faker } from "@faker-js/faker";
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test, vi } from "vitest";
 
 import { exchangeAmount } from "~app/features/debts-exchange-all/utils";
 import { MONEY_DECIMALS, formatCurrency } from "~app/utils/currency";
@@ -10,9 +10,62 @@ import {
 	MAX_BIGINT,
 	debtAmountSchema,
 } from "~app/utils/validation";
+import type { Props as NumberInputProps } from "~components/number-input.base";
+import { getNumberInputProps } from "~components/number-input.base";
 import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { transformer } from "~utils/transformer";
+
+describe("NumberInput", () => {
+	test("scales values, bounds and commits, distinguishing blank from zero", () => {
+		const onValueChange = vi.fn<(value: bigint | null) => void>();
+		const props = getNumberInputProps({
+			valueType: "bigint",
+			fractionDigits: 2,
+			value: 1234n,
+			minValue: -150n,
+			maxValue: 5000n,
+			onValueChange,
+		});
+		expect(props).toMatchObject({ value: 12.34, minValue: -1.5, maxValue: 50 });
+		props.onValueChange?.(-0.29);
+		props.onValueChange?.(Number.NaN);
+		props.onValueChange?.(0);
+		expect(onValueChange.mock.calls).toStrictEqual([[-29n], [null], [0n]]);
+	});
+
+	test("keeps blank fields controlled and defaults uncontrolled", () => {
+		const props = { valueType: "bigint", fractionDigits: 3 } as const;
+		expect(getNumberInputProps({ ...props, value: null }).value).toBeNaN();
+		const input = getNumberInputProps({ ...props, defaultValue: 1234n });
+		expect(input.value).toBeUndefined();
+		expect(input.defaultValue).toBe(1.234);
+	});
+
+	test("does not commit a rounded display over the original amount", () => {
+		const onValueChange = vi.fn<(value: bigint | null) => void>();
+		const input = getNumberInputProps({
+			valueType: "bigint",
+			fractionDigits: 2,
+			value: MAX_BIGINT,
+			onValueChange,
+		});
+		input.onValueChange?.(bigIntToNumber(MAX_BIGINT, 2));
+		expect(onValueChange).not.toHaveBeenCalled();
+	});
+
+	test("number fields keep their numeric callback and cannot mix modes", () => {
+		const onValueChange = vi.fn<(value: number) => void>();
+		const field = { fractionDigits: 5, value: 1.23456, onValueChange };
+		expect(getNumberInputProps(field)).toBe(field);
+		expectTypeOf({ ...field, value: 1n }).not.toExtend<NumberInputProps>();
+		expectTypeOf({
+			...field,
+			valueType: "bigint" as const,
+			value: 1n,
+		}).not.toExtend<NumberInputProps>();
+	});
+});
 
 describe("integer minor units", () => {
 	test("number fields round-trip validated hundredths", () => {
