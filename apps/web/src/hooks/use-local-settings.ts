@@ -8,6 +8,7 @@ import {
 export const useStoreLocalSettings = () => {
 	const [, setFormats] = useStoreValue(REGIONAL_FORMATS_STORE_NAME);
 	useMountEffect(() => {
-		void setFormats(getRegionalFormats());
+		const { locale, timeZone } = new Intl.DateTimeFormat().resolvedOptions();
+		void setFormats(getRegionalFormats(locale, timeZone));
 	});
 };

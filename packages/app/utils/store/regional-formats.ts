@@ -1,11 +1,11 @@
+import { entries, isPlainObject } from "remeda";
 import { z } from "zod";
 
 import { getValidLocale } from "~app/utils/locale";
-import { fallback } from "~app/utils/validation";
 
 export const REGIONAL_FORMATS_STORE_NAME = "ssrContext:regionalFormats";
 
-const timezoneSchema = z
+export const timezoneSchema = z
 	.string()
 	.max(64)
 	.refine((timeZone) => {
@@ -16,18 +16,30 @@ const timezoneSchema = z
 			return false;
 		}
 	});
-const localeSchema = z
-	.string()
-	.refine((value) => Boolean(getValidLocale(value)));
+const formats = z.object({
+	locale: z.string().refine((value) => Boolean(getValidLocale(value))),
+	timezone: timezoneSchema,
+});
+export type RegionalFormats = z.infer<typeof formats>;
 
-export const getRegionalFormats = () => {
-	const { locale, timeZone } = new Intl.DateTimeFormat().resolvedOptions();
-	return { locale, timezone: timeZone };
-};
+export const getRegionalFormats = (
+	locale: string,
+	timezone = "UTC",
+): RegionalFormats => ({
+	locale,
+	timezone,
+});
 
-export const regionalFormatsSchema = z
-	.object({
-		locale: localeSchema.catch(() => getRegionalFormats().locale),
-		timezone: timezoneSchema.catch(() => getRegionalFormats().timezone),
-	})
-	.or(fallback(getRegionalFormats));
+// Recover fields independently when a cookie is incomplete or from an older version.
+export const regionalFormatsSchema = formats.catch(({ value: input }) => {
+	const stored = isPlainObject(input) ? input : {};
+	const locale = getValidLocale(stored.locale) ?? "en-US";
+	const result = getRegionalFormats(locale);
+	for (const [key, field] of entries(formats.shape)) {
+		const value = field.safeParse(stored[key]);
+		if (value.success) {
+			Object.assign(result, { [key]: value.data });
+		}
+	}
+	return result;
+});

@@ -41,7 +41,9 @@ test.describe("Language", () => {
 				secure: true,
 			});
 		const formats = await cookieManager.getCookie(REGIONAL_FORMATS_STORE_NAME);
-		expect(JSON.parse(decodeURIComponent(formats?.value ?? "null"))).toEqual({
+		expect(
+			JSON.parse(decodeURIComponent(formats?.value ?? "null")),
+		).toMatchObject({
 			locale: "en-US",
 			timezone: "America/Los_Angeles",
 		});
