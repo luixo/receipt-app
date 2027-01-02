@@ -12,5 +12,7 @@ export const { updateRevert, update } = getUpdaters({
 	getPaged,
 });
 
-export const invalidateSuggest = (controllerContext: ControllerContext) =>
-	suggest.getController(controllerContext).invalidate();
+export const invalidateSuggest = (
+	controllerContext: ControllerContext,
+	filters?: suggest.Filters,
+) => suggest.getController(controllerContext).invalidate(filters);

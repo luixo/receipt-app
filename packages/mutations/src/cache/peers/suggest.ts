@@ -1,15 +1,15 @@
-import type { ControllerContext, ControllerWith } from "../../types";
+import type { TRPCQueryInput } from "~app/trpc";
 
-type Controller = ControllerWith<{
-	procedure: ControllerContext["trpc"]["peers"]["suggest"];
-}>;
+import type { ControllerContext } from "../../types";
 
-const invalidate = ({ queryClient, procedure }: Controller) =>
-	queryClient.invalidateQueries(procedure.queryFilter());
+export type Filters = Pick<TRPCQueryInput<"peers.suggest">, "options">;
 
-export const getController = ({ queryClient, trpc }: ControllerContext) => {
-	const controller = { queryClient, procedure: trpc.peers.suggest };
-	return {
-		invalidate: () => invalidate(controller),
-	};
-};
+export const getController = ({ queryClient, trpc }: ControllerContext) => ({
+	invalidate: (filters?: Filters) =>
+		Promise.all([
+			queryClient.invalidateQueries(
+				trpc.peers.suggest.infiniteQueryFilter(filters),
+			),
+			queryClient.invalidateQueries(trpc.peers.suggestTop.queryFilter(filters)),
+		]),
+});

@@ -11,6 +11,16 @@
 				},
 				"dataUpdateCount": 1
 			}
+		},
+		"peers.suggest:[{\"filterIds\":[],\"input\":\"\",\"limit\":5,\"options\":{\"type\":\"not-connected\"}}]": {
+			"state": {
+				"isInvalidated": true
+			}
+		},
+		"peers.suggestTop:[{\"filterIds\":[],\"limit\":5,\"options\":{\"type\":\"not-connected\"}}]": {
+			"state": {
+				"isInvalidated": true
+			}
 		}
 	},
 	"mutations": {

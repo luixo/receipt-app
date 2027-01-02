@@ -29,7 +29,9 @@ export const updatePeerConnected = (
 		},
 		getPaged: undefined,
 	});
-	void invalidateSuggestPeers(controllerContext);
+	void invalidateSuggestPeers(controllerContext, {
+		options: { type: "not-connected" },
+	});
 	updateDebts(controllerContext, {
 		// A newly connected  user may have new debts for us
 		getAll: (controller) => {

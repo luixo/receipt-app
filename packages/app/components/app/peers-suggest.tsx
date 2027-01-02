@@ -138,17 +138,28 @@ export const PeersSuggest: React.FC<Props> = ({
 				if (!topFetchedPeerQuery) {
 					return false;
 				}
-				if (topFetchedPeerQuery.status !== "success" || !queryEnabled) {
+				if (topFetchedPeerQuery.status !== "success") {
 					return true;
 				}
 				const peer = topFetchedPeerQuery.data;
+				// Don't offer a newly connected peer while suggestions are refetching.
+				if (options?.type === "not-connected" && peer.connectedUser) {
+					return false;
+				}
 				// Only show top peers that match current input value
 				return (
+					!queryEnabled ||
 					peer.name.toLowerCase().includes(value.toLowerCase()) ||
 					peer.publicName?.toLowerCase().includes(value.toLowerCase())
 				);
 			}),
-		[queryEnabled, topFetchedPeerIds, topFetchedPeerQueries, value],
+		[
+			options?.type,
+			queryEnabled,
+			topFetchedPeerIds,
+			topFetchedPeerQueries,
+			value,
+		],
 	);
 
 	const fetchedPeerIds = (

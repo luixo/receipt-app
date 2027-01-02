@@ -133,3 +133,50 @@ test("'userConnectionIntentions.accept' mutation", async ({
 	);
 	await expect(page.getByLabel("Email to connect")).not.toBeAttached();
 });
+
+test("The next invitation no longer suggests a newly connected peer", async ({
+	page,
+	api,
+	mockConnectionIntentions,
+	mockSuggestedPeers,
+	confirmYesButton,
+	awaitCacheKey,
+	suggestInput,
+	suggestOption,
+}) => {
+	const { inbound } = await mockConnectionIntentions({ inboundAmount: 2 });
+	const [intention] = inbound;
+	const [firstPeer, secondPeer] = mockSuggestedPeers(2);
+	assert.ok(intention);
+	assert.ok(firstPeer);
+	assert.ok(secondPeer);
+	await page.navigate({ to: "/peers/connections" });
+
+	const inputs = suggestInput("Please choose a peer below to accept intention");
+	await inputs.first().click();
+	await suggestOption(firstPeer.name).click();
+	api.mockFirst("userConnectionIntentions.accept", {
+		...intention.user,
+		avatarUrl: undefined,
+	});
+	const refresh = api.createPause();
+	api.mockFirst("peers.suggestTop", async () => {
+		await refresh.promise;
+		return { items: [secondPeer.id] };
+	});
+	await confirmYesButton.click();
+	await awaitCacheKey("userConnectionIntentions.accept");
+
+	try {
+		await expect(inputs).toHaveCount(1);
+		await inputs.click();
+		await expect(suggestOption(secondPeer.name)).toBeVisible();
+		await expect(suggestOption(firstPeer.name)).not.toBeAttached();
+	} finally {
+		refresh.resolve();
+	}
+	const actions = await api.getActions();
+	expect(actions.filter(([, key]) => key === "peers.suggestTop")).toHaveLength(
+		2,
+	);
+});
