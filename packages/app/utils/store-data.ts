@@ -15,7 +15,6 @@ import {
 } from "~app/utils/store/pretend-user";
 import {
 	REGIONAL_FORMATS_STORE_NAME,
-	getRegionalFormats,
 	regionalFormatsSchema,
 } from "~app/utils/store/regional-formats";
 import { SETTINGS_STORE_NAME, settingsSchema } from "~app/utils/store/settings";
@@ -51,9 +50,3 @@ export const {
 	getStoreValuesFromInitialValues,
 	useStoreValue,
 } = createStore(schemas, { nowTimestamp: Temporal.Now.zonedDateTimeISO() });
-
-export const defaultGetters: Partial<{
-	[K in keyof StoreValues]: () => StoreValues[K];
-}> = {
-	[REGIONAL_FORMATS_STORE_NAME]: getRegionalFormats,
-};
