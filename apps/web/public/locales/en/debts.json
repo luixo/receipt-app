@@ -25,6 +25,9 @@
 	"debt": {
 		"header": "{{amount}} debt",
 		"loading": "Loading debt...",
+		"currencyUnchanged": "Currency unchanged",
+		"amountRoundsToZero": "The debt would round to zero in {{currency}}.",
+		"amountTooLarge": "The debt would exceed the limit in {{currency}}.",
 		"form": {
 			"amount": {
 				"label": "Debt amount",

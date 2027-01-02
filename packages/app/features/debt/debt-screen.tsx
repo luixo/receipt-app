@@ -43,6 +43,7 @@ import { SaveButton } from "~components/save-button";
 import { SkeletonDateInput } from "~components/skeleton-date-input";
 import { SkeletonInput } from "~components/skeleton-input";
 import { SkeletonNumberInput } from "~components/skeleton-number-input";
+import { addToast } from "~components/toast";
 import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
@@ -74,6 +75,7 @@ const DebtCurrencyInput = suspendedFallback<{
 	onCurrencyChange: (nextCode: CurrencyCode) => (() => void) | undefined;
 }>(
 	({ debtId, isLoading, onCurrencyChange }) => {
+		const { t } = useTranslation("debts");
 		const trpc = useTRPC();
 		const { data: debt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: debtId }),
@@ -102,6 +104,24 @@ const DebtCurrencyInput = suspendedFallback<{
 				if (nextCurrencyCode === debt.currencyCode) {
 					return;
 				}
+				const nextAmount = rescaleMinor(
+					debt.amount,
+					debt.currencyCode,
+					nextCurrencyCode,
+				);
+				if (!debtAmountSchema.safeParse(nextAmount).success) {
+					addToast({
+						color: "danger",
+						title: t("debt.currencyUnchanged"),
+						description: t(
+							nextAmount === 0n
+								? "debt.amountRoundsToZero"
+								: "debt.amountTooLarge",
+							{ currency: nextCurrencyCode },
+						),
+					});
+					return;
+				}
 				const restoreDraft = onCurrencyChange(nextCurrencyCode);
 				updateReceiptMutation.mutate(
 					{ id: debt.id, update: { currencyCode: nextCurrencyCode } },
@@ -111,7 +131,9 @@ const DebtCurrencyInput = suspendedFallback<{
 			[
 				updateReceiptMutation,
 				debt.id,
+				debt.amount,
 				debt.currencyCode,
+				t,
 				closeModal,
 				onCurrencyChange,
 			],
@@ -549,6 +571,7 @@ export const DebtScreen = () => {
 			<DebtRemoveButton
 				className="self-end"
 				debtId={id}
+				isDisabled={amountDisabled}
 				setLoading={setRemoving}
 			/>
 		</>

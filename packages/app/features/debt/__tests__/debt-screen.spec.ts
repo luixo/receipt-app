@@ -491,6 +491,51 @@ test.describe("Currency", () => {
 });
 
 test.describe("Remove", () => {
+	test("A currency change cannot bypass removal confirmation", async ({
+		api,
+		mockDebt,
+		openDebtScreen,
+		currencyTriggerButton,
+		currencyButton,
+		removeDebtButton,
+		removeDebtDialog,
+		awaitCacheKey,
+		verifyToastTexts,
+	}) => {
+		const { debt } = await mockDebt({
+			generateDebts: (opts) =>
+				defaultGenerateDebts(opts).map((item) => ({
+					...item,
+					currencyCode: "USD",
+					amount: 25n,
+				})),
+		});
+		api.mockFirst("currency.top", { items: [] });
+		await openDebtScreen(debt.id);
+		await currencyTriggerButton.click();
+		await currencyButton("JPY").click();
+		await verifyToastTexts("The debt would round to zero in JPY.");
+		const actions = await api.getActions();
+		expect(actions.map(([, key]) => key)).not.toContain("debts.update");
+		await expect(currencyTriggerButton).toHaveText("$");
+		const pause = api.createPause();
+		api.mockFirst("debts.update", async ({ next }) => {
+			await pause.promise;
+			return next();
+		});
+		try {
+			await currencyTriggerButton.click();
+			await currencyButton("EUR").click();
+			await awaitCacheKey("debts.update", { pending: 1 });
+			await expect(removeDebtButton).toBeDisabled();
+		} finally {
+			pause.resolve();
+		}
+		await awaitCacheKey("debts.update");
+		await removeDebtButton.click();
+		await expect(removeDebtDialog).toBeVisible();
+	});
+
 	test("removes without confirmation when the debt amount is zero", async ({
 		api,
 		page,

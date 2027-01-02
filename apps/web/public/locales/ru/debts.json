@@ -25,6 +25,9 @@
 	"debt": {
 		"header": "Долг на {{amount}}",
 		"loading": "Загрузка долга...",
+		"currencyUnchanged": "Валюта не изменена",
+		"amountRoundsToZero": "В валюте {{currency}} сумма долга округлится до нуля.",
+		"amountTooLarge": "В валюте {{currency}} сумма долга превысит допустимый предел.",
 		"form": {
 			"amount": {
 				"label": "Сумма",
