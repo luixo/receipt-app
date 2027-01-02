@@ -14,9 +14,10 @@ import { options as acceptDebtIntentionOptions } from "~mutations/debt-intention
 
 type Props = {
 	debt: Debt;
+	onAccepted: () => void;
 };
 
-export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
+export const DebtControlButtons: React.FC<Props> = ({ debt, onAccepted }) => {
 	const { t } = useTranslation("debts");
 	const trpc = useTRPC();
 	const intention = React.useMemo(
@@ -60,8 +61,8 @@ export const DebtControlButtons: React.FC<Props> = ({ debt }) => {
 		if (!intention) {
 			return;
 		}
-		acceptMutation.mutate({ id: intention.id });
-	}, [acceptMutation, intention]);
+		acceptMutation.mutate({ id: intention.id }, { onSuccess: onAccepted });
+	}, [acceptMutation, intention, onAccepted]);
 
 	return (
 		<>

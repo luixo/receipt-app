@@ -345,6 +345,78 @@ test.describe("Date", () => {
 });
 
 test.describe("Currency", () => {
+	test("Focusing the amount before changing currency does not reinterpret cents as yen", async ({
+		api,
+		mockDebt,
+		openDebtScreen,
+		amountInput,
+		currencyTriggerButton,
+		currencyButton,
+		saveAmountButton,
+		verifyToastTexts,
+	}) => {
+		const { debt } = await mockDebt({
+			generateDebts: (opts) =>
+				defaultGenerateDebts(opts).map((item) => ({
+					...item,
+					currencyCode: "USD",
+					amount: 1250n,
+				})),
+		});
+		api.mockFirst("currency.top", { items: [] });
+		await openDebtScreen(debt.id);
+		await amountInput.press("Tab");
+		await currencyTriggerButton.click();
+		await currencyButton("JPY").click();
+		await verifyToastTexts("Debt updated successfully");
+		await expect(amountInput).toHaveValue("13");
+		await expect(saveAmountButton).not.toBeAttached();
+	});
+
+	test("Accepting the counterparty's amount replaces the local draft only on success", async ({
+		api,
+		mockDebt,
+		openDebtScreen,
+		amountInput,
+		saveAmountButton,
+		acceptIntentionButton,
+		acceptIntentionDialogYesButton,
+		awaitCacheKey,
+	}) => {
+		const { debt } = await mockDebt({
+			generateDebts: (opts) =>
+				defaultGenerateDebts(opts).map((item) => ({
+					...item,
+					currencyCode: "USD",
+					amount: 1250n,
+					their: {
+						currencyCode: "JPY",
+						amount: 18n,
+						timestamp: item.timestamp,
+						updatedAt: item.updatedAt.add({ seconds: 1 }),
+					},
+				})),
+		});
+		await openDebtScreen(debt.id);
+		await amountInput.fill("15.75");
+		await amountInput.press("Tab");
+		api.mockFirst("debtIntentions.accept", () => {
+			throw new TRPCError({ code: "FORBIDDEN", message: "Accept failed" });
+		});
+		await acceptIntentionButton.click();
+		await acceptIntentionDialogYesButton.click();
+		await awaitCacheKey("debtIntentions.accept", { error: 1 });
+		await expect(amountInput).toHaveValue("15.75");
+		api.mockFirst("debtIntentions.accept", {
+			updatedAt: fixedTime.add({ seconds: 2 }),
+		});
+		await acceptIntentionButton.click();
+		await acceptIntentionDialogYesButton.click();
+		await awaitCacheKey("debtIntentions.accept");
+		await expect(amountInput).toHaveValue("18");
+		await expect(saveAmountButton).not.toBeAttached();
+	});
+
 	test("A currency edit rounds both synced amounts and the unsaved draft", async ({
 		api,
 		mockDebt,

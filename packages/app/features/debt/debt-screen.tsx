@@ -181,7 +181,7 @@ const DebtAmountInput = suspendedFallback<{
 			(nextCurrencyCode: CurrencyCode) => {
 				const draft = form.getFieldValue("value");
 				if (
-					form.state.isDirty &&
+					form.state.isTouched &&
 					draft !== null &&
 					currencyDigits(debt.currencyCode) !== currencyDigits(nextCurrencyCode)
 				) {
@@ -472,8 +472,11 @@ const DebtSignButtonGroup = suspendedFallback<{
 	<SkeletonSignButtonGroup />,
 );
 
-const DebtHeader = suspendedFallback<{ debtId: DebtId }>(
-	({ debtId }) => {
+const DebtHeader = suspendedFallback<{
+	debtId: DebtId;
+	onAccepted: () => void;
+}>(
+	({ debtId, onAccepted }) => {
 		const { t } = useTranslation("debts");
 		const trpc = useTRPC();
 		const locale = useLocale();
@@ -486,7 +489,7 @@ const DebtHeader = suspendedFallback<{ debtId: DebtId }>(
 		return (
 			<Header
 				peerId={debt.peerId}
-				aside={<DebtControlButtons debt={debt} />}
+				aside={<DebtControlButtons debt={debt} onAccepted={onAccepted} />}
 				endContent={
 					<>
 						{peer.connectedUser ? (
@@ -533,6 +536,10 @@ const { useParams } = getPathHooks("/_protected/debts/$id");
 export const DebtScreen = () => {
 	const { id } = useParams();
 	const [removing, setRemoving] = React.useState(false);
+	const [amountRevision, resetAmount] = React.useReducer(
+		(revision: number) => revision + 1,
+		0,
+	);
 	const amountEdits = useIsMutating({
 		predicate: ({ meta }) => meta?.amountEditDebtId === id,
 	});
@@ -540,10 +547,14 @@ export const DebtScreen = () => {
 
 	return (
 		<>
-			<DebtHeader debtId={id} />
+			<DebtHeader debtId={id} onAccepted={resetAmount} />
 			<DebtPeer debtId={id} />
 			<DebtSignButtonGroup debtId={id} disabled={amountDisabled} />
-			<DebtAmountInput debtId={id} isLoading={amountDisabled} />
+			<DebtAmountInput
+				key={`${id}:${amountRevision}`}
+				debtId={id}
+				isLoading={amountDisabled}
+			/>
 			<DebtDateInput debtId={id} isLoading={removing} />
 			<DebtNoteInput debtId={id} isLoading={removing} />
 			<DebtRemoveButton
