@@ -156,7 +156,8 @@
 		},
 		"payer": {
 			"placeholder": "Payer",
-			"label": "Choose a payer"
+			"label": "Choose a payer",
+			"receipt": "Use receipt payers"
 		},
 		"consumer": {
 			"skeletonAmount": "<skeleton />/<skeleton />",

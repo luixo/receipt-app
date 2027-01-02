@@ -156,7 +156,8 @@
 		},
 		"payer": {
 			"placeholder": "Плательщик",
-			"label": "Выбери плательщика"
+			"label": "Выбери плательщика",
+			"receipt": "Как для всего чека"
 		},
 		"consumer": {
 			"skeletonAmount": "<skeleton />/<skeleton />",

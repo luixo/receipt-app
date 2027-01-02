@@ -1,6 +1,8 @@
+import { mergeTests } from "@playwright/test";
 import { TRPCError } from "@trpc/server";
 import assert from "node:assert";
 
+import { test as debtTest } from "~app/features/receipt/__tests__/debts.utils";
 import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
@@ -9,7 +11,110 @@ import {
 	defaultGenerateReceiptItemsWithConsumers,
 } from "~tests/frontend/generators/receipts";
 
-import { test } from "./receipt-participant.utils";
+import { test as participantTest } from "./receipt-participant.utils";
+
+const test = mergeTests(participantTest, debtTest);
+
+test("Choosing the owner overrides a receipt paid by a peer until reset", async ({
+	api,
+	mockPaidItem,
+	openReceiptWithDebts,
+	itemPayers,
+	page,
+	awaitCacheKey,
+	openParticipantsPicker,
+	participantsPicker,
+	participantRow,
+	updateDebtsButton,
+}) => {
+	const { receipt, item, peer, selfName, debt } = await mockPaidItem({
+		price: 12,
+		quantity: 1,
+		peerPart: 1,
+		ownerPart: 1,
+		payer: "peer",
+	});
+	api.mockFirst("receipts.get", { ...receipt, payers: item.payers });
+	api.mockFirst("receiptItemPayers.remove", undefined);
+	api.mockFirst("receiptItemPayers.add", { createdAt: fixedTime });
+	api.mockFirst("debts.update", {
+		updatedAt: fixedTime,
+		reverseUpdated: false,
+	});
+	const checkPaymentAndUpdateDebts = async (payer: string) => {
+		await expect(itemPayers).toHaveText(payer);
+		await openParticipantsPicker();
+		await expect(
+			participantRow(payer).getByText("Paid $12.00", { exact: true }),
+		).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(participantsPicker).toBeHidden();
+		await updateDebtsButton.click();
+	};
+
+	await openReceiptWithDebts(receipt);
+	await expect(itemPayers).toHaveText(peer.name);
+	await itemPayers.click();
+	await page.getByRole("option", { name: selfName }).click();
+	await awaitCacheKey("receiptItemPayers.remove", {
+		input: { itemId: item.id, peerId: peer.id },
+		success: 1,
+	});
+	const ownerPayment = { itemId: item.id, peerId: receipt.selfPeerId };
+	await awaitCacheKey("receiptItemPayers.add", {
+		input: { ...ownerPayment, part: 1 },
+		success: 1,
+	});
+	await checkPaymentAndUpdateDebts(selfName);
+	await awaitCacheKey("debts.update", 1);
+
+	await itemPayers.click();
+	await page.getByRole("option", { name: "Use receipt payers" }).click();
+	await awaitCacheKey("receiptItemPayers.remove", {
+		input: ownerPayment,
+		success: 1,
+	});
+	await checkPaymentAndUpdateDebts(peer.name);
+	await awaitCacheKey("debts.update", 2);
+	const actions = await api.getActions();
+	expect(
+		actions.filter(([, key]) => key === "receiptItemPayers.add"),
+	).toHaveLength(1);
+	expect(actions.filter(([, key]) => key === "debts.update")).toMatchObject([
+		["client", "debts.update", { id: debt.id, update: { amount: 600n } }],
+		["client", "debts.update", { id: debt.id, update: { amount: -600n } }],
+	]);
+});
+
+test("An inherited split shows both payers and can be overridden by the owner alone", async ({
+	api,
+	mockItem,
+	openReceipt,
+	itemPayers,
+	page,
+	awaitCacheKey,
+}) => {
+	const { receipt, item, selfName, peers } = await mockItem({ consumers: 2 });
+	const [peer] = peers;
+	assert.ok(peer);
+	api.mockFirst("receipts.get", { ...receipt, payers: item.consumers });
+	api.mockFirst("receiptItemPayers.add", { createdAt: fixedTime });
+	await openReceipt(receipt);
+	await expect(itemPayers).toContainText(selfName);
+	await expect(itemPayers).toContainText(peer.name);
+	await itemPayers.click();
+	await expect(page.getByRole("option", { selected: true })).toHaveText(
+		"Use receipt payers",
+	);
+	await page.getByRole("option", { name: selfName }).click();
+	const input = { itemId: item.id, peerId: receipt.selfPeerId, part: 1 };
+	await awaitCacheKey("receiptItemPayers.add", { input, success: 1 });
+	await expect(itemPayers).toHaveText(selfName);
+	const actions = await api.getActions();
+	expect(
+		actions.filter(([, key]) => key.startsWith("receiptItemPayers.")),
+	).toEqual([["client", "receiptItemPayers.add", input]]);
+});
 
 test.describe(`"receiptItemPayers.remove" mutation`, () => {
 	test("Opening an item with two payers preserves both payments", async ({
