@@ -1,8 +1,11 @@
 import React from "react";
 
 import { Trans, useTranslation } from "react-i18next";
+import { isPlainObject } from "remeda";
 
 import { useBooleanState } from "~app/hooks/use-boolean-state";
+import { useTrpcMutationStates } from "~app/hooks/use-trpc-mutation-state";
+import { useTRPC } from "~app/utils/trpc";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
 import { Text } from "~components/text";
@@ -11,7 +14,7 @@ import type { ViewHandle } from "~components/view.base";
 import type { ReceiptItemId } from "~db/ids";
 
 import { AddReceiptItemForm } from "./add-receipt-item-form";
-import { useReceiptContext } from "./context";
+import { ReceiptContext, useReceiptContext } from "./context";
 import { useCanEdit } from "./hooks";
 import { ReceiptEmptyItems } from "./receipt-empty-items";
 import { ReceiptItem, ReceiptItemSkeleton } from "./receipt-item";
@@ -61,7 +64,21 @@ const AddReceiptItemController: React.FC = () => {
 };
 
 export const ReceiptItems: React.FC = () => {
-	const { items, emptyReceiptElement } = useReceiptContext();
+	const receipt = useReceiptContext();
+	const { items, emptyReceiptElement, receiptId } = receipt;
+	const trpc = useTRPC();
+	// The add mutation stores the optimistic item's ID in its lifecycle context.
+	const additions = useTrpcMutationStates<"receiptItems.add">(
+		trpc.receiptItems.add.mutationKey(),
+		(input, { state }) =>
+			input.receiptId === receiptId && state.status === "pending",
+	);
+	const temporaryIds = new Set(
+		additions.map(({ context }) =>
+			isPlainObject(context) ? context.context : undefined,
+		),
+	);
+	const disabledReceipt = { ...receipt, receiptDisabled: true };
 	const itemsRef = React.useRef<Record<ReceiptItemId, ViewHandle | null>>({});
 	const sortedItems = React.useMemo(
 		() =>
@@ -83,13 +100,17 @@ export const ReceiptItems: React.FC = () => {
 			<AddReceiptItemController />
 			<ReceiptEmptyItems itemsRef={itemsRef} />
 			{sortedItems.map((item) => (
-				<ReceiptItem
+				<ReceiptContext
 					key={item.id}
-					item={item}
-					ref={(element) => {
-						itemsRef.current[item.id] = element;
-					}}
-				/>
+					value={temporaryIds.has(item.id) ? disabledReceipt : receipt}
+				>
+					<ReceiptItem
+						item={item}
+						ref={(element) => {
+							itemsRef.current[item.id] = element;
+						}}
+					/>
+				</ReceiptContext>
 			))}
 		</View>
 	);

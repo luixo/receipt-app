@@ -1,12 +1,24 @@
 import assert from "node:assert";
 
+import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
+import { defaultGeneratePeers } from "~tests/frontend/generators/peers";
 import {
 	defaultGenerateReceipt,
 	defaultGenerateReceiptItems,
 } from "~tests/frontend/generators/receipts";
 
-import { emptyItems, test, timestampedItems } from "./receipt-items.utils";
+import {
+	getItemNameInput,
+	getItemPriceInput,
+	getItemQuantityInput,
+} from "./receipt-item.utils";
+import {
+	emptyItems,
+	test,
+	timestampedItems,
+	unconsumedItems,
+} from "./receipt-items.utils";
 
 test("Empty card", async ({
 	mockReceipt,
@@ -53,6 +65,72 @@ test("Guest empty items", async ({
 	await openReceipt(receipt);
 	await expect(addItemButton).toBeDisabled();
 	await expect(addItemForm).not.toBeAttached();
+});
+
+test("Only the new item waits for its server ID before editing or assigning", async ({
+	api,
+	faker,
+	mockReceipt,
+	openReceipt,
+	addItemButton,
+	itemName,
+	itemPrice,
+	saveItemButton,
+	itemCards,
+	awaitCacheKey,
+}) => {
+	const { receipt } = await mockReceipt({
+		generatePeers: (opts) => defaultGeneratePeers({ ...opts, amount: 1 }),
+		generateReceiptItems: (opts) =>
+			timestampedItems(defaultGenerateReceiptItems(opts).slice(0, 1)),
+		generateReceiptItemsWithConsumers: unconsumedItems,
+		generateDebts: () => [],
+	});
+	const pause = api.createPause();
+	const id = faker.string.uuid();
+	const assignedIds: string[] = [];
+	api.mockFirst("receiptItems.add", async () => {
+		await pause.promise;
+		return { id, createdAt: fixedTime };
+	});
+	api.mockFirst("receiptItemConsumers.add", ({ input }) => {
+		assignedIds.push(input.itemId);
+		return { createdAt: fixedTime };
+	});
+	await openReceipt(receipt);
+	await addItemButton.click();
+	await itemName.fill("Coffee");
+	await itemPrice.fill("12");
+	await itemPrice.press("Tab");
+	await saveItemButton.click();
+	await awaitCacheKey("receiptItems.add", { pending: 1 });
+	await expect(itemCards).toHaveCount(2);
+	const added = itemCards.last();
+	const everyone = added.getByRole("button", { name: "Consumed by everyone" });
+	const controls = [
+		getItemNameInput(added),
+		getItemPriceInput(added),
+		getItemQuantityInput(added),
+		added.getByRole("button", { name: "Choose a payer" }),
+		added.getByRole("button", { name: "Choose consumers" }),
+		added.getByTestId("receipt-item-menu"),
+		everyone,
+	];
+	for (const control of controls) {
+		await expect(control).toBeDisabled();
+	}
+	await expect(getItemPriceInput(itemCards.first())).toBeEditable();
+	await expect(
+		itemCards.first().getByRole("button", { name: "Consumed by everyone" }),
+	).toBeEnabled();
+	pause.resolve();
+	await awaitCacheKey("receiptItems.add");
+	for (const control of controls) {
+		await expect(control).toBeEnabled();
+	}
+	await everyone.click();
+	await awaitCacheKey("receiptItemConsumers.add", { success: 2 });
+	expect(assignedIds).toEqual([id, id]);
 });
 
 test("Cards ordering doesn't change from what API returned", async ({
