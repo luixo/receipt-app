@@ -233,6 +233,41 @@ test.describe("Peer selection", () => {
 });
 
 test.describe("Form validation", () => {
+	test("A cleared amount blocks transfer until a value or zero is entered", async ({
+		api,
+		mockBase,
+		openDebtsTransferScreen,
+		allMaxButton,
+		amountInput,
+		amountRow,
+		submitButton,
+	}) => {
+		const { fromPeer, toPeer } = await mockBase();
+		api.mockFirst("debts.getAllPeer", {
+			items: [
+				{ currencyCode: "USD", sum: 1250n },
+				{ currencyCode: "EUR", sum: 500n },
+			],
+		});
+		await openDebtsTransferScreen({
+			fromPeerId: fromPeer.id,
+			toPeerId: toPeer.id,
+		});
+		await allMaxButton.click();
+		await expect(submitButton).toBeEnabled();
+
+		const dollar = amountInput("USD");
+		const error = amountRow("USD").getByText("Enter an amount");
+		await dollar.fill("");
+		await dollar.press("Tab");
+		await expect(error).toBeVisible();
+		await expect(submitButton).toBeDisabled();
+		await dollar.fill("0");
+		await dollar.press("Tab");
+		await expect(error).toBeHidden();
+		await expect(submitButton).toBeEnabled();
+	});
+
 	test("Submit button disabled when no amounts entered", async ({
 		mockDebtsTransfer,
 		openDebtsTransferScreen,

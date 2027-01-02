@@ -21,6 +21,7 @@ import {
 	debtAmountSchema,
 	debtNoteSchema,
 	peerIdSchema,
+	requiredMoneyField,
 } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
@@ -30,7 +31,7 @@ import { currencyDigits } from "~utils/currency-data";
 import { temporalSchemas } from "~utils/temporal";
 
 const formSchema = z.object({
-	amount: debtAmountSchema,
+	amount: requiredMoneyField(debtAmountSchema, "validation.amountRequired"),
 	direction: z.literal(["negative", "positive"]),
 	currencyCode: currencyCodeSchema,
 	peerId: peerIdSchema,

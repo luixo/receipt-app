@@ -11,6 +11,7 @@ import {
 	priceSchema,
 	quantitySchema,
 	receiptItemNameSchema,
+	requiredMoneyField,
 } from "~app/utils/validation";
 import { Button } from "~components/button";
 import { Card } from "~components/card";
@@ -23,7 +24,7 @@ import { useActionsHooksContext, useReceiptContext } from "./context";
 
 const formSchema = z.object({
 	name: receiptItemNameSchema,
-	price: priceSchema,
+	price: requiredMoneyField(priceSchema, "validation.priceRequired"),
 	quantity: quantitySchema,
 });
 type Form = z.infer<typeof formSchema>;

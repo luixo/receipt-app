@@ -8,7 +8,7 @@ import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { priceSchema } from "~app/utils/validation";
+import { priceSchema, requiredMoneyField } from "~app/utils/validation";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
@@ -38,7 +38,11 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	const defaultValues: { value: bigint | null } = { value: item.price };
 	const form = useAppForm({
 		defaultValues,
-		validators: { onChange: z.object({ value: priceSchema }) },
+		validators: {
+			onChange: z.object({
+				value: requiredMoneyField(priceSchema, "validation.priceRequired"),
+			}),
+		},
 		onSubmit: ({ value }) => {
 			if (value.value === null || value.value === item.price) {
 				return;

@@ -247,6 +247,36 @@ test("Failed populated submission retains the editable draft", async ({
 });
 
 test.describe("Draft form", () => {
+	test("Clearing the price shows a required error on new and saved items", async ({
+		page,
+		mockBase,
+		addItemButton,
+		addItemForm,
+		fillForm,
+		itemPrice,
+		saveItemButton,
+		itemCards,
+	}) => {
+		await mockBase();
+		await page.navigate({ to: "/receipts/add" });
+		await addItemButton.click();
+		await fillForm({ name: "Pizza", price: 8 });
+		await expect(saveItemButton).toBeEnabled();
+		await itemPrice.fill("");
+		await itemPrice.press("Tab");
+		await expect(addItemForm.getByText("Enter a price")).toBeVisible();
+		await expect(saveItemButton).toBeDisabled();
+
+		await itemPrice.fill("8");
+		await itemPrice.press("Tab");
+		await saveItemButton.click();
+		const savedPrice = getItemPriceInput(itemCards);
+		await savedPrice.fill("");
+		await savedPrice.press("Tab");
+		await expect(itemCards.getByText("Enter a price")).toBeVisible();
+		await expect(savedPrice).toHaveValue("");
+	});
+
 	test("Changing currency rescales added items but resets only the unfinished price", async ({
 		page,
 		mockBase,

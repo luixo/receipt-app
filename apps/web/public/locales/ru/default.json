@@ -46,6 +46,8 @@
 		"maxLength": "Максимальная длина для {{target}} — {{amount}}",
 		"invalidEmail": "Неверный email адрес",
 		"passwordMismatch": "Пароли не совпадают",
+		"amountRequired": "Введите сумму",
+		"priceRequired": "Введите цену",
 		"maxDecimals": "{{target}}: не более {{decimals}} знаков после запятой",
 		"greaterThanZero": "{{target}}: значение должно быть больше 0",
 		"lessThan": "{{target}}: значение должно быть меньше {{maximum}}",

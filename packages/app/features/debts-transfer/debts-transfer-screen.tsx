@@ -20,7 +20,11 @@ import type { CurrencyCode } from "~app/utils/currency";
 import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { currencyCodeSchema, debtAmountSchema } from "~app/utils/validation";
+import {
+	currencyCodeSchema,
+	debtAmountSchema,
+	requiredMoneyField,
+} from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
@@ -36,7 +40,12 @@ import { CURRENCY_CODES, currencyDigits } from "~utils/currency-data";
 import { sample, useRng } from "~utils/random";
 
 const formSchema = z
-	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0n)))
+	.record(
+		currencyCodeSchema,
+		requiredMoneyField(debtAmountSchema, "validation.amountRequired").or(
+			z.literal(0n),
+		),
+	)
 	.refine((record) => values(record).some((sum) => sum !== 0n), {
 		message: "No non-zero transfers",
 	});

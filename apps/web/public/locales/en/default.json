@@ -46,6 +46,8 @@
 		"maxLength": "Maximum length for {{target}} is {{amount}}",
 		"invalidEmail": "Invalid email address",
 		"passwordMismatch": "Passwords don't match",
+		"amountRequired": "Enter an amount",
+		"priceRequired": "Enter a price",
 		"maxDecimals": "{{target}} should have at maximum {{decimals}} decimals",
 		"greaterThanZero": "{{target}} should be greater than 0",
 		"lessThan": "{{target}} should be less than {{maximum}}",

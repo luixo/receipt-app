@@ -33,7 +33,11 @@ import { useAppForm } from "~app/utils/forms";
 import { rescaleMinor } from "~app/utils/money";
 import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
-import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
+import {
+	debtAmountSchema,
+	debtNoteSchema,
+	requiredMoneyField,
+} from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
@@ -165,7 +169,14 @@ const DebtAmountInput = suspendedFallback<{
 		const defaultValues: { value: bigint | null } = { value: absoluteAmount };
 		const form = useAppForm({
 			defaultValues,
-			validators: { onChange: z.object({ value: debtAmountSchema }) },
+			validators: {
+				onChange: z.object({
+					value: requiredMoneyField(
+						debtAmountSchema,
+						"validation.amountRequired",
+					),
+				}),
+			},
 			onSubmit: ({ value }) => {
 				const amount = value.value;
 				if (amount === null) {

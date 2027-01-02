@@ -159,6 +159,7 @@ test.describe("Invalid form disables submit button", () => {
 		page,
 		addButton,
 		amountInput,
+		amountInputWrapper,
 		mockBase,
 		awaitCacheKey,
 		fillValidForm,
@@ -171,9 +172,17 @@ test.describe("Invalid form disables submit button", () => {
 		await awaitCacheKey("currency.top");
 		await awaitCacheKey("peers.suggestTop");
 		await fillValidForm(peer);
+		await expect(addButton).toBeEnabled();
 
+		await amountInput.fill("");
+		await amountInput.press("Tab");
+		await expect(amountInputWrapper.getByText("Enter an amount")).toBeVisible();
+		await expect(addButton).toBeDisabled();
 		await amountInput.fill("0");
 		await amountInput.press("Tab");
+		await expect(
+			amountInputWrapper.getByText("Debt amount should be non-zero"),
+		).toBeVisible();
 		await expect(addButton).toBeDisabled();
 	});
 

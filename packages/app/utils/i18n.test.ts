@@ -3,11 +3,13 @@ import { expect, test } from "vitest";
 
 import { createI18nContext, getValidatorMessageFactory } from "~app/utils/i18n";
 import {
+	debtAmountSchema,
 	emailSchema,
 	passwordSchema,
 	peerNameSchema,
 	priceSchema,
 	quantitySchema,
+	requiredMoneyField,
 } from "~app/utils/validation";
 import enDefault from "~web/public/locales/en/default.json" with { type: "json" };
 import ruDefault from "~web/public/locales/ru/default.json" with { type: "json" };
@@ -32,6 +34,22 @@ test.describe("Zod validation", () => {
 				priceSchema.safeParse(0n, { error: validatorMessageEn }).error
 					?.issues[0]?.message,
 			).toBe("Price should be non-zero");
+		});
+
+		test("cleared money fields in Russian", () => {
+			expect(
+				requiredMoneyField(
+					debtAmountSchema,
+					"validation.amountRequired",
+				).safeParse(null, { error: validatorMessageRu }).error?.issues[0]
+					?.message,
+			).toBe("Введите сумму");
+			expect(
+				requiredMoneyField(priceSchema, "validation.priceRequired").safeParse(
+					null,
+					{ error: validatorMessageRu },
+				).error?.issues[0]?.message,
+			).toBe("Введите цену");
 		});
 
 		test("with parameter", () => {

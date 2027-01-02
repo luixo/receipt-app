@@ -140,6 +140,15 @@ export const priceSchema = minorSchema("validation.fields.price").refine(
 );
 export const debtAmountSchema = minorSchema("validation.fields.debtAmount");
 
+// Money fields use null for a blank draft; only bigint values can be submitted.
+export const requiredMoneyField = (
+	schema: z.ZodBigInt,
+	i18nKey: "validation.priceRequired" | "validation.amountRequired",
+) =>
+	schema.nullable().refine((value): value is bigint => value !== null, {
+		params: { i18nKey },
+	});
+
 export const QUANTITY_DECIMALS = 5;
 export const quantitySchema = createNumberSchema({
 	name: "validation.fields.quantity",
