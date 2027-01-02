@@ -3,54 +3,28 @@ import React from "react";
 import { FieldError as FieldErrorRaw, Label, NumberField } from "@heroui/react";
 import { ButtonContext } from "react-aria-components/Button";
 
-import type { InputHandler, Props as InputProps } from "~components/input";
 import { useMutationErrors } from "~components/input.base";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 
-export type Props = {
-	ref?: React.RefObject<InputHandler>;
-	fractionDigits: number;
-	formatOptions?: Intl.NumberFormatOptions;
-	defaultValue?: number;
-	value?: number;
-	onValueChange?: (nextValue: number) => void;
-	minValue?: number;
-	maxValue?: number;
-	isInvalid?: boolean;
-	onKeyPress?: (key: string) => void;
-} & Pick<
-	InputProps,
-	| "onBlur"
-	| "name"
-	| "startContent"
-	| "startContentClassName"
-	| "endContent"
-	| "isDisabled"
-	| "isReadOnly"
-	| "isRequired"
-	| "className"
-	| "label"
-	| "variant"
-	| "errorMessage"
-	| "mutation"
-	| "fieldError"
-	| "continuousMutations"
-	| "aria-label"
->;
+import type { Props } from "./number-input.base";
+import { getNumberInputProps } from "./number-input.base";
 
-export const NumberInput: React.FC<Props> = ({
-	className,
-	fieldError,
-	mutation,
-	continuousMutations,
-	fractionDigits,
-	formatOptions,
-	ref,
-	onKeyPress,
-	variant,
-	...props
-}) => {
+export type { Props } from "./number-input.base";
+
+export const NumberInput: React.FC<Props> = (input) => {
+	const {
+		className,
+		fieldError,
+		mutation,
+		continuousMutations,
+		fractionDigits,
+		formatOptions,
+		ref,
+		onKeyPress,
+		variant,
+		...props
+	} = getNumberInputProps(input);
 	const innerRef = React.useRef<HTMLInputElement>(null);
 	React.useImperativeHandle(
 		ref,

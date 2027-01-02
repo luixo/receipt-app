@@ -9,7 +9,7 @@ import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	QUANTITY_DECIMALS,
-	priceInputSchema,
+	priceSchema,
 	quantitySchema,
 	receiptItemNameSchema,
 } from "~app/utils/validation";
@@ -18,13 +18,12 @@ import { Card } from "~components/card";
 import type { InputHandler } from "~components/input";
 import { emptyInputHandler } from "~components/input.base";
 import { View } from "~components/view";
-import { numberToBigInt } from "~utils/bigint";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 
 const formSchema = z.object({
 	name: receiptItemNameSchema,
-	price: priceInputSchema,
+	price: priceSchema,
 	quantity: quantitySchema,
 });
 type Form = z.infer<typeof formSchema>;
@@ -41,33 +40,32 @@ export const AddReceiptItemForm: React.FC = () => {
 	const isPending = addItemMutationState?.status === "pending";
 	const nameFieldRef = React.useRef<InputHandler>(emptyInputHandler);
 
-	const defaultValues: Partial<Form> = {
+	const defaultValues: Omit<Form, "price"> & { price: bigint | null } = {
 		name: "",
+		price: null,
 		quantity: 1,
 	};
 	const form = useAppForm({
-		defaultValues: defaultValues as Form,
+		defaultValues,
 		validators: {
 			onMount: formSchema,
 			onChange: formSchema,
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
-			addItem(
-				value.name,
-				numberToBigInt(value.price, MONEY_DECIMALS),
-				value.quantity,
-				{
-					onSuccess: () => {
-						form.reset(
-							{ ...(defaultValues as Form), price: 0 },
-							{ keepDefaultValues: true },
-						);
-						// There's a race condition between a field becoming enabled again and this focus
-						setTimeout(() => nameFieldRef.current.focus(), 0);
-					},
+			if (value.price === null) {
+				return;
+			}
+			addItem(value.name, value.price, value.quantity, {
+				onSuccess: () => {
+					form.reset(
+						{ ...defaultValues, price: 0n },
+						{ keepDefaultValues: true },
+					);
+					// There's a race condition between a field becoming enabled again and this focus
+					setTimeout(() => nameFieldRef.current.focus(), 0);
 				},
-			);
+			});
 		},
 	});
 
@@ -106,12 +104,13 @@ export const AddReceiptItemForm: React.FC = () => {
 						<form.AppField name="price">
 							{(field) => (
 								<field.NumberField
+									valueType="bigint"
 									value={field.state.value}
 									onValueChange={field.setValue}
 									name={field.name}
 									onBlur={field.handleBlur}
 									isRequired
-									minValue={0}
+									minValue={0n}
 									fractionDigits={MONEY_DECIMALS}
 									label={t("item.form.price.label")}
 									fieldError={

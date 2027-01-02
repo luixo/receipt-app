@@ -12,12 +12,11 @@ import {
 } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import { priceInputSchema } from "~app/utils/validation";
+import { priceSchema } from "~app/utils/validation";
 import { Spinner } from "~components/spinner";
 import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
-import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 import { useCanEdit } from "./hooks";
@@ -39,15 +38,15 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 	const canEdit = useCanEdit();
 	const { updateItemPrice } = useActionsHooksContext();
 
-	const price = bigIntToNumber(item.price, MONEY_DECIMALS);
+	const defaultValues: { value: bigint | null } = { value: item.price };
 	const form = useAppForm({
-		defaultValues: { value: price },
-		validators: { onChange: z.object({ value: priceInputSchema }) },
+		defaultValues,
+		validators: { onChange: z.object({ value: priceSchema }) },
 		onSubmit: ({ value }) => {
-			if (value.value === price) {
+			if (value.value === null || value.value === item.price) {
 				return;
 			}
-			updateItemPrice(item.id, numberToBigInt(value.value, MONEY_DECIMALS));
+			updateItemPrice(item.id, value.value);
 		},
 	});
 
@@ -71,6 +70,7 @@ export const ReceiptItemPriceInput: React.FC<Props> = ({
 		<form.AppField name="value">
 			{(field) => (
 				<field.NumberField
+					valueType="bigint"
 					value={field.state.value}
 					onValueChange={field.setValue}
 					variant="secondary"

@@ -6,8 +6,8 @@ import {
 	emailSchema,
 	passwordSchema,
 	peerNameSchema,
-	priceInputSchema,
 	priceSchema,
+	quantitySchema,
 } from "~app/utils/validation";
 import enDefault from "~web/public/locales/en/default.json" with { type: "json" };
 import ruDefault from "~web/public/locales/ru/default.json" with { type: "json" };
@@ -50,9 +50,9 @@ test.describe("Zod validation", () => {
 
 		test("non-base language", () => {
 			expect(
-				priceInputSchema.safeParse(0.001, { error: validatorMessageRu }).error
+				quantitySchema.safeParse(0.000001, { error: validatorMessageRu }).error
 					?.issues[0]?.message,
-			).toBe("Цена: не более 2 знаков после запятой");
+			).toBe("Количество: не более 5 знаков после запятой");
 		});
 	});
 

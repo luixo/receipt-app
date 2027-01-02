@@ -36,7 +36,7 @@ import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { skeletonSamples } from "~app/utils/skeleton-samples";
 import { useTRPC } from "~app/utils/trpc";
-import { debtAmountInputSchema, debtNoteSchema } from "~app/utils/validation";
+import { debtAmountSchema, debtNoteSchema } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
@@ -50,7 +50,7 @@ import { View } from "~components/view";
 import type { DebtId, PeerId } from "~db/ids";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
-import { absBigInt, bigIntToNumber, numberToBigInt } from "~utils/bigint";
+import { absBigInt } from "~utils/bigint";
 import { useRng } from "~utils/random";
 
 import { DebtControlButtons } from "./debt-control-buttons";
@@ -145,10 +145,7 @@ const DebtAmountInput = suspendedFallback<{
 		const { data: debt } = useSuspenseQuery(
 			trpc.debts.get.queryOptions({ id: debtId }),
 		);
-		const absoluteAmount = bigIntToNumber(
-			absBigInt(debt.amount),
-			MONEY_DECIMALS,
-		);
+		const absoluteAmount = absBigInt(debt.amount);
 
 		const updateMutation = useMutation(
 			trpc.debts.update.mutationOptions(
@@ -158,14 +155,18 @@ const DebtAmountInput = suspendedFallback<{
 				}),
 			),
 		);
+		const defaultValues: { value: bigint | null } = { value: absoluteAmount };
 		const form = useAppForm({
-			defaultValues: { value: absoluteAmount },
-			validators: { onChange: z.object({ value: debtAmountInputSchema }) },
+			defaultValues,
+			validators: { onChange: z.object({ value: debtAmountSchema }) },
 			onSubmit: ({ value }) => {
-				const amount = numberToBigInt(value.value, MONEY_DECIMALS);
+				const amount = value.value;
+				if (amount === null) {
+					return;
+				}
 				updateMutation.mutate({
 					id: debt.id,
-					update: { amount: debt.amount < 0 ? -amount : amount },
+					update: { amount: debt.amount < 0n ? -amount : amount },
 				});
 			},
 		});
@@ -174,6 +175,7 @@ const DebtAmountInput = suspendedFallback<{
 			<form.AppField name="value">
 				{(field) => (
 					<field.NumberField
+						valueType="bigint"
 						value={field.state.value}
 						onValueChange={field.setValue}
 						name={field.name}
@@ -184,7 +186,7 @@ const DebtAmountInput = suspendedFallback<{
 						aria-label={t("debt.form.amount.label")}
 						mutation={updateMutation}
 						isDisabled={isLoading}
-						minValue={0}
+						minValue={0n}
 						fractionDigits={MONEY_DECIMALS}
 						endContent={
 							<View className="flex flex-row gap-xs">

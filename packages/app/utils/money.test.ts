@@ -8,8 +8,7 @@ import { getItemTotal, getParticipantSums } from "~app/utils/receipt-item";
 import {
 	CURRENCY_RATE_DECIMALS,
 	MAX_BIGINT,
-	debtAmountInputSchema,
-	priceInputSchema,
+	debtAmountSchema,
 } from "~app/utils/validation";
 import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
 import { CURRENCY_CODES } from "~utils/currency-data";
@@ -18,13 +17,13 @@ import { transformer } from "~utils/transformer";
 describe("integer minor units", () => {
 	test("number fields round-trip validated hundredths", () => {
 		for (const amount of [-29n, 1n, 1234n, 2_000_000_000_000_000n]) {
-			const value = debtAmountInputSchema.parse(
-				bigIntToNumber(amount, MONEY_DECIMALS),
+			const value = bigIntToNumber(
+				debtAmountSchema.parse(amount),
+				MONEY_DECIMALS,
 			);
 			expect(numberToBigInt(value, MONEY_DECIMALS)).toBe(amount);
 		}
 		expect(numberToBigInt(1e21, MONEY_DECIMALS)).toBe(10n ** 23n);
-		expect(priceInputSchema.safeParse(1.234).success).toBe(false);
 	});
 
 	test("preserves bigint through transport", () => {

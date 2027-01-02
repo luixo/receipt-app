@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 
-import { MONEY_DECIMALS } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { VALID_LOCALES, getValidLocale } from "~app/utils/locale";
 import type { PeerId, UserId } from "~db/ids";
@@ -92,16 +91,10 @@ export const emailSchema = z
 type NumberSchemaOptions = {
 	name: string;
 	decimals: number;
-	onlyPositive?: boolean;
 	max?: { visual: string; value: number };
 };
 
-const createNumberSchema = ({
-	name,
-	decimals,
-	max,
-	onlyPositive = true,
-}: NumberSchemaOptions) => {
+const createNumberSchema = ({ name, decimals, max }: NumberSchemaOptions) => {
 	const divisor = Number((0.1 ** decimals).toFixed(decimals));
 	const decimalSchema = z.float32().multipleOf(divisor);
 	let schema = z
@@ -109,11 +102,9 @@ const createNumberSchema = ({
 		.refine((value) => decimalSchema.safeParse(value).success, {
 			params: { i18nKey: "validation.maxDecimals", target: name, decimals },
 		});
-	if (onlyPositive) {
-		schema = schema.refine((value) => value >= 0, {
-			params: { i18nKey: "validation.greaterThanZero", target: name },
-		});
-	}
+	schema = schema.refine((value) => value >= 0, {
+		params: { i18nKey: "validation.greaterThanZero", target: name },
+	});
 	if (max !== undefined) {
 		schema = schema.refine((value) => Math.abs(value) <= max.value, {
 			params: {
@@ -150,15 +141,6 @@ export const priceSchema = minorSchema("validation.fields.price").refine(
 );
 export const debtAmountSchema = minorSchema("validation.fields.debtAmount");
 
-export const priceInputSchema = createNumberSchema({
-	name: "validation.fields.price",
-	decimals: MONEY_DECIMALS,
-});
-export const debtAmountInputSchema = createNumberSchema({
-	name: "validation.fields.debtAmount",
-	decimals: MONEY_DECIMALS,
-	onlyPositive: false,
-});
 export const QUANTITY_DECIMALS = 5;
 export const quantitySchema = createNumberSchema({
 	name: "validation.fields.quantity",

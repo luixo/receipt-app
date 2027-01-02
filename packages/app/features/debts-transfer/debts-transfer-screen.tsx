@@ -2,7 +2,7 @@ import React from "react";
 
 import { skipToken, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { entries, fromKeys, pick, uniqueBy } from "remeda";
+import { fromKeys, pick, uniqueBy, values } from "remeda";
 import { z } from "zod";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
@@ -20,10 +20,7 @@ import type { CurrencyCode } from "~app/utils/currency";
 import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
-import {
-	currencyCodeSchema,
-	debtAmountInputSchema,
-} from "~app/utils/validation";
+import { currencyCodeSchema, debtAmountSchema } from "~app/utils/validation";
 import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { Icon } from "~components/icons";
@@ -35,20 +32,15 @@ import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
 import { CURRENCY_CODES } from "~utils/currency-data";
 import { sample, useRng } from "~utils/random";
 
 const formSchema = z
-	.record(currencyCodeSchema, debtAmountInputSchema.or(z.literal(0)))
-	.refine(
-		(record) =>
-			entries(record).some(
-				([, sum]) => !Number.isNaN(sum) && Number.isFinite(sum) && sum !== 0,
-			),
-		{ message: "No non-zero transfers" },
-	);
-type Form = z.infer<typeof formSchema>;
+	.record(currencyCodeSchema, debtAmountSchema.or(z.literal(0n)))
+	.refine((record) => values(record).some((sum) => sum !== 0n), {
+		message: "No non-zero transfers",
+	});
+type Form = Record<CurrencyCode, bigint | null>;
 
 /* oxlint-disable typescript/no-unnecessary-template-expression */
 // Typescript is not as good with flavored types inside template literals
@@ -93,10 +85,7 @@ const DebtsListForm = suspendedFallback<{
 			() =>
 				uniqueBy(
 					[
-						...aggregatedDebts.map(({ currencyCode, sum }) => ({
-							currencyCode,
-							sum: bigIntToNumber(sum, MONEY_DECIMALS),
-						})),
+						...aggregatedDebts,
 						...extraCurrencyCodes.map((currencyCode) => ({
 							currencyCode,
 							sum: null,
@@ -111,12 +100,13 @@ const DebtsListForm = suspendedFallback<{
 			[allCurrenciesWithSums],
 		);
 		const visibleFormSchema = z.preprocess(
-			(values: Form) => pick(values, visibleCurrencyCodes),
+			(draft: Form) => pick(draft, visibleCurrencyCodes),
 			formSchema,
 		);
 		const locale = useLocale();
+		const defaultValues: Form = fromKeys(visibleCurrencyCodes, () => 0n);
 		const form = useAppForm({
-			defaultValues: fromKeys(visibleCurrencyCodes, () => 0) satisfies Form,
+			defaultValues,
 			validators: {
 				onMount: visibleFormSchema,
 				onChange: visibleFormSchema,
@@ -129,11 +119,10 @@ const DebtsListForm = suspendedFallback<{
 				}
 				return submit?.(
 					visibleCurrencyCodes.flatMap((currencyCode) => {
-						const input = value[currencyCode] ?? 0;
-						if (input === 0) {
+						const amount = value[currencyCode] ?? 0n;
+						if (amount === 0n) {
 							return [];
 						}
-						const amount = numberToBigInt(input, MONEY_DECIMALS);
 						const fromMutationVars = {
 							note: truncateGeneratedDebtNote(
 								t("transfer.defaultNoteTo", {
@@ -186,7 +175,7 @@ const DebtsListForm = suspendedFallback<{
 		const onCurrencyChange = React.useCallback(
 			(currencyCode: CurrencyCode) => {
 				setExtraCurrencyCodes((codes) => [...codes, currencyCode]);
-				form.setFieldValue(transformCurrencyCode(currencyCode), 0);
+				form.setFieldValue(transformCurrencyCode(currencyCode), 0n);
 				closeCurrencyModal();
 			},
 			[closeCurrencyModal, form],
@@ -241,6 +230,8 @@ const DebtsListForm = suspendedFallback<{
 													locale,
 													currencyCode,
 												);
+												const amount = field.state.value;
+												const hasAmount = amount !== null && amount !== 0n;
 												return (
 													<View
 														testID={`debts-transfer-amount-${currencyCode}`}
@@ -248,7 +239,8 @@ const DebtsListForm = suspendedFallback<{
 													>
 														<Text className="flex-2">{currencySymbol}</Text>
 														<field.NumberField
-															value={field.state.value}
+															valueType="bigint"
+															value={amount}
 															isDisabled={isDisabled}
 															fractionDigits={MONEY_DECIMALS}
 															formatOptions={{ signDisplay: "exceptZero" }}
@@ -262,8 +254,8 @@ const DebtsListForm = suspendedFallback<{
 															}
 															className={cn(
 																"flex-6 rounded-xl border-(length:--stroke-strong)",
-																field.state.value
-																	? field.state.value > 0
+																hasAmount
+																	? amount > 0n
 																		? "border-credit"
 																		: "border-debit"
 																	: "border-transparent",
@@ -273,17 +265,14 @@ const DebtsListForm = suspendedFallback<{
 																<View
 																	testID="debts-transfer-sign"
 																	onPress={
-																		!isDisabled && field.state.value
-																			? () =>
-																					field.setValue(
-																						(prevValue) => -prevValue,
-																					)
+																		!isDisabled && hasAmount
+																			? () => field.setValue(-amount)
 																			: undefined
 																	}
 																	className={cn(
 																		"size-icon-sm rounded-sm",
-																		field.state.value
-																			? field.state.value > 0
+																		hasAmount
+																			? amount > 0n
 																				? "bg-credit"
 																				: "bg-debit"
 																			: "bg-default",

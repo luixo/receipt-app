@@ -1,11 +1,12 @@
 import type React from "react";
 
 import { NumberInput } from "~components/number-input";
+import type { Props as NumberInputProps } from "~components/number-input";
 import { SkeletonText } from "~components/skeleton-text";
 import { cn } from "~components/utils";
 
 export const SkeletonNumberInput: React.FC<
-	Partial<React.ComponentProps<typeof NumberInput>> & {
+	Partial<Extract<NumberInputProps, { valueType?: "number" }>> & {
 		sample?: React.ComponentProps<typeof SkeletonText>["sample"];
 	}
 > = ({ startContent, sample = "42.50", ...props }) => (

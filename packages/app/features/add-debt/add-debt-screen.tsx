@@ -18,7 +18,7 @@ import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
 	currencyCodeSchema,
-	debtAmountInputSchema,
+	debtAmountSchema,
 	debtNoteSchema,
 	peerIdSchema,
 } from "~app/utils/validation";
@@ -26,11 +26,10 @@ import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
 import { options as debtsAddOptions } from "~mutations/debts/add";
-import { numberToBigInt } from "~utils/bigint";
 import { temporalSchemas } from "~utils/temporal";
 
 const formSchema = z.object({
-	amount: debtAmountInputSchema,
+	amount: debtAmountSchema,
 	direction: z.literal(["negative", "positive"]),
 	currencyCode: currencyCodeSchema,
 	peerId: peerIdSchema,
@@ -58,7 +57,12 @@ export const AddDebtScreen = () => {
 		),
 	);
 
-	const defaultValues: Partial<Form> = {
+	const defaultValues: Omit<Form, "amount" | "currencyCode" | "peerId"> & {
+		amount: bigint | null;
+		currencyCode?: Form["currencyCode"];
+		peerId?: Form["peerId"];
+	} = {
+		amount: null,
 		note: "",
 		direction: "positive",
 		timestamp: Temporal.Now.plainDateISO(),
@@ -66,20 +70,20 @@ export const AddDebtScreen = () => {
 	};
 
 	const form = useAppForm({
-		defaultValues: defaultValues as Form,
+		defaultValues,
 		validators: {
 			onMount: formSchema,
 			onChange: formSchema,
 			onSubmit: formSchema,
 		},
 		onSubmit: ({ value }) => {
-			const amount = numberToBigInt(value.amount, MONEY_DECIMALS);
+			const debt = formSchema.parse(value);
 			addMutation.mutate({
-				note: value.note,
-				currencyCode: value.currencyCode,
-				peerId: value.peerId,
-				amount: value.direction === "positive" ? amount : -amount,
-				timestamp: value.timestamp,
+				note: debt.note,
+				currencyCode: debt.currencyCode,
+				peerId: debt.peerId,
+				amount: debt.direction === "positive" ? debt.amount : -debt.amount,
+				timestamp: debt.timestamp,
 			});
 		},
 	});
@@ -121,12 +125,13 @@ export const AddDebtScreen = () => {
 					<form.AppField name="amount">
 						{(field) => (
 							<field.NumberField
+								valueType="bigint"
 								value={field.state.value}
 								onValueChange={field.setValue}
 								name={field.name}
 								onBlur={field.handleBlur}
 								isRequired
-								minValue={0}
+								minValue={0n}
 								label={t("add.form.amount.label")}
 								isDisabled={addMutation.isPending}
 								fieldError={

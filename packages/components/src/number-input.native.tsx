@@ -3,26 +3,30 @@ import React from "react";
 import { useLocale } from "~app/hooks/use-locale";
 import { Input } from "~components/input";
 
-import type { Props } from "./number-input";
+import type { Props } from "./number-input.base";
+import { getNumberInputProps } from "./number-input.base";
 
-export const NumberInput: React.FC<Props> = ({
-	fractionDigits,
-	formatOptions,
-	defaultValue,
-	value,
-	onValueChange,
-	minValue,
-	maxValue,
-	onKeyPress,
-	endContent,
-	isDisabled,
-	isReadOnly,
-	...props
-}) => {
+export const NumberInput: React.FC<Props> = (inputProps) => {
+	const {
+		fractionDigits,
+		formatOptions,
+		valueType,
+		defaultValue,
+		value,
+		onValueChange,
+		onBlur,
+		minValue,
+		maxValue,
+		onKeyPress,
+		endContent,
+		isDisabled,
+		isReadOnly,
+		...props
+	} = getNumberInputProps(inputProps);
 	const locale = useLocale();
 	const formatNumber = React.useCallback(
 		(input?: number) =>
-			input === undefined
+			input === undefined || Number.isNaN(input)
 				? ""
 				: new Intl.NumberFormat(locale, {
 						maximumFractionDigits: fractionDigits,
@@ -30,9 +34,11 @@ export const NumberInput: React.FC<Props> = ({
 					}).format(input),
 		[locale, formatOptions, fractionDigits],
 	);
-	const [rawInput, setRawInput] = React.useState<string>(() =>
-		formatNumber(value ?? defaultValue),
-	);
+	const [rawInput, setRawInput] = React.useState<string>();
+	const controlled = "value" in inputProps;
+	const [uncontrolledValue, setUncontrolledValue] =
+		React.useState(defaultValue);
+	const currentValue = controlled ? value : uncontrolledValue;
 
 	const validateNumber = React.useCallback(
 		(input: number) =>
@@ -58,29 +64,36 @@ export const NumberInput: React.FC<Props> = ({
 		},
 		[minValue, validateNumber],
 	);
-	const commit = React.useCallback(
-		(input: number) => {
-			if (Number.isNaN(input)) {
-				setRawInput(formatNumber(value));
-				return;
-			}
-			if (input !== value) {
-				onValueChange?.(input);
-			}
-			setRawInput(formatNumber(input));
-		},
-		[formatNumber, onValueChange, value],
-	);
+	const commit = () => {
+		if (rawInput === undefined) {
+			return;
+		}
+		setRawInput(undefined);
+		const next = getNumberValue(rawInput);
+		const cleared = valueType === "bigint" && rawInput === "";
+		if (!Number.isFinite(next) && !cleared) {
+			return;
+		}
+		if (!controlled) {
+			setUncontrolledValue(cleared ? undefined : next);
+		}
+		if (next !== currentValue) {
+			onValueChange?.(next);
+		}
+	};
 	return (
 		<Input
 			{...props}
-			onBlur={() => commit(getNumberValue(rawInput))}
-			value={rawInput}
+			onBlur={() => {
+				commit();
+				onBlur?.();
+			}}
+			value={rawInput ?? formatNumber(currentValue)}
 			onValueChange={setRawInput}
 			onKeyPress={(key) => {
 				onKeyPress?.(key);
 				if (key === "Enter" || key === "Esc") {
-					commit(getNumberValue(rawInput));
+					commit();
 				}
 			}}
 			isDisabled={isDisabled}
