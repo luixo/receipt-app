@@ -12,8 +12,14 @@ export const useFormat = () => {
 		) => string;
 	}>(() => {
 		const { locale, timezone } = formats;
-		const dateOptions: Intl.DateTimeFormatOptions = { dateStyle: "medium" };
-		const timeOptions: Intl.DateTimeFormatOptions = { timeStyle: "short" };
+		const dateOptions: Intl.DateTimeFormatOptions = {
+			dateStyle: "medium",
+			calendar: formats.calendar,
+		};
+		const timeOptions: Intl.DateTimeFormatOptions = {
+			timeStyle: "short",
+			hourCycle: formats.hourCycle,
+		};
 		return {
 			formatPlainDate: (date, options) =>
 				date.toLocaleString(locale, { ...dateOptions, ...options }),

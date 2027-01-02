@@ -44,8 +44,12 @@ test.describe("Language", () => {
 		expect(
 			JSON.parse(decodeURIComponent(formats?.value ?? "null")),
 		).toMatchObject({
+			dateOrder: "MDY",
+			dateSeparator: "/",
 			locale: "en-US",
 			timezone: "America/Los_Angeles",
+			hourCycle: "h12",
+			firstWeekday: 7,
 		});
 
 		await languageSelectButton.click();
