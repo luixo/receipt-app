@@ -30,7 +30,8 @@ type Form = z.infer<typeof formSchema>;
 
 export const AddReceiptItemForm: React.FC = () => {
 	const { t } = useTranslation("receipts");
-	const { receiptId, receiptDisabled, currencyCode } = useReceiptContext();
+	const { receiptId, receiptDisabled, currencyCode, changingCurrency } =
+		useReceiptContext();
 	const { addItem } = useActionsHooksContext();
 	const trpc = useTRPC();
 	const addItemMutationState = useTrpcMutationState<"receiptItems.add">(
@@ -69,11 +70,6 @@ export const AddReceiptItemForm: React.FC = () => {
 		},
 	});
 
-	const changingCurrency =
-		useTrpcMutationState<"receipts.update">(
-			trpc.receipts.update.mutationKey(),
-			({ id, update }) => id === receiptId && update.type === "currencyCode",
-		)?.status === "pending";
 	const confirmedCurrency = React.useRef(currencyCode);
 	React.useEffect(() => {
 		if (!changingCurrency && confirmedCurrency.current !== currencyCode) {

@@ -34,7 +34,7 @@ export const SkeletonAddReceiptItemController = () => {
 
 const AddReceiptItemController: React.FC = () => {
 	const { t } = useTranslation("receipts");
-	const { receiptDisabled } = useReceiptContext();
+	const { receiptDisabled, changingCurrency } = useReceiptContext();
 	const canEdit = useCanEdit();
 	const [isOpen, { setTrue: openForm }] = useBooleanState();
 
@@ -46,7 +46,7 @@ const AddReceiptItemController: React.FC = () => {
 			variant="primary"
 			onPress={openForm}
 			className="w-full"
-			isDisabled={receiptDisabled || !canEdit}
+			isDisabled={receiptDisabled || changingCurrency || !canEdit}
 		>
 			<Trans
 				t={t}

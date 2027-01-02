@@ -475,6 +475,7 @@ export const useAddReceiptContext = (
 	payers,
 	currencyCode: form.currencyCode ?? "???",
 	receiptDisabled,
+	changingCurrency: false,
 	confirmItemRemoval: false,
 	items,
 	participants,

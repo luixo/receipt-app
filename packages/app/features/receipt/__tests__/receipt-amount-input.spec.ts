@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import {
+	getItemNameInput,
 	getItemPriceInput,
 	test as localTest,
 } from "~app/features/receipt-components/__tests__/receipt-item.utils";
@@ -41,12 +42,90 @@ test("A guest cannot change currency, edit metadata or remove the receipt", asyn
 	await expect(currenciesPicker).toBeHidden();
 });
 
+for (const [action, mutation] of [
+	["price", "receiptItems.update"],
+	["add", "receiptItems.add"],
+	["remove", "receiptItems.remove"],
+	["name", "receiptItems.update"],
+] as const) {
+	test(`Currency selection while an item change is pending: ${action}`, async ({
+		api,
+		page,
+		mockItem,
+		openReceipt,
+		itemPrice,
+		itemName,
+		itemMenu,
+		currenciesPicker,
+		awaitCacheKey,
+	}) => {
+		const { receipt } = await mockItem({ consumers: 0 });
+		const pause = api.createPause();
+		api.mockFirst(mutation, async () => {
+			await pause.promise;
+			throw new TRPCError({ code: "FORBIDDEN", message: "Edit rejected" });
+		});
+		await openReceipt(receipt);
+		const symbol = page
+			.getByText(
+				getCurrencySymbol(localSettings.locale, receipt.currencyCode),
+				{
+					exact: true,
+				},
+			)
+			.first();
+		const edit = {
+			add: async () => {
+				await page.getByRole("button", { name: "Item", exact: true }).click();
+				const form = page.getByRole("form", { name: "Add receipt item" });
+				await getItemNameInput(form).fill("Coffee");
+				await getItemPriceInput(form).fill("12");
+				await getItemPriceInput(form).press("Tab");
+				await form.getByRole("button", { name: /Save/ }).click();
+			},
+			remove: async () => {
+				await itemMenu.press("Enter");
+				await page
+					.getByRole("menuitem", { name: "Remove item" })
+					.press("Enter");
+			},
+			price: async () => {
+				await itemPrice.fill("99");
+				await itemPrice.press("Tab");
+			},
+			name: async () => {
+				await itemName.fill("Coffee");
+				await itemName.press("Tab");
+			},
+		};
+		try {
+			await edit[action]();
+			await awaitCacheKey(mutation, { pending: 1 });
+			await symbol.click();
+			await expect(currenciesPicker).toBeVisible({
+				visible: action === "name",
+			});
+			await page.keyboard.press("Escape");
+		} finally {
+			pause.resolve();
+		}
+		await awaitCacheKey(mutation, { error: 1 });
+		await symbol.click();
+		await expect(currenciesPicker).toBeVisible();
+	});
+}
+
 test("A failed currency edit restores exact prices after rounding per unit", async ({
 	api,
 	page,
 	mockReceipt,
 	openReceipt,
 	currencyButton,
+	itemPrice,
+	itemName,
+	itemQuantity,
+	itemMenu,
+	awaitCacheKey,
 	verifyToastTexts,
 }) => {
 	const { receipt } = await mockReceipt({
@@ -68,6 +147,7 @@ test("A failed currency edit restores exact prices after rounding per unit", asy
 	await openReceipt(receipt);
 	const total = page.getByText("4.50", { exact: true });
 	await expect(total).toBeVisible();
+	const originalPrice = await itemPrice.inputValue();
 	await page.getByRole("button", { name: "Item", exact: true }).click();
 	const draft = getItemPriceInput(
 		page.getByRole("form", { name: "Add receipt item" }),
@@ -81,10 +161,21 @@ test("A failed currency edit restores exact prices after rounding per unit", asy
 	await currencyButton("JPY").click();
 	await expect(page.getByText("6", { exact: true }).first()).toBeVisible();
 	await expect(draft).toBeDisabled();
+	await expect(itemPrice).toBeDisabled();
+	await expect(itemMenu).toBeDisabled();
+	await expect(itemQuantity).toBeEditable();
+	api.mockFirst("receiptItems.update", undefined);
+	await itemName.fill("Coffee");
+	await itemName.press("Tab");
+	await awaitCacheKey("receiptItems.update");
 	pause.resolve();
 	await verifyToastTexts("Error updating receipt: Edit rejected");
 	await expect(total).toBeVisible();
 	await expect(draft).toHaveValue("1.49");
+	await expect(itemPrice).toBeEditable();
+	await expect(itemPrice).toHaveValue(originalPrice);
+	await expect(itemMenu).toBeEnabled();
+	await expect(itemName).toHaveValue("Coffee");
 
 	api.mockFirst("receipts.update", undefined);
 	await page
@@ -155,6 +246,9 @@ test("Rounded total stays fixed through currency selection, rollback and retry",
 			await currencyButton("EUR").click();
 			await awaitCacheKey("receipts.update", { pending: 1 });
 			await expect(currenciesPicker).toBeHidden();
+			await expect(
+				page.getByRole("button", { name: "Item", exact: true }),
+			).toBeDisabled();
 			await expect(total).toBeVisible();
 			await symbol("EUR").click();
 			await expect(currenciesPicker).toBeHidden();

@@ -394,6 +394,7 @@ export type ReceiptContext = {
 	ownerPeerId: PeerId;
 
 	receiptDisabled: boolean;
+	changingCurrency: boolean;
 	confirmItemRemoval: boolean;
 
 	items: Item[];
@@ -414,6 +415,14 @@ export const useGetReceiptContext = (
 ): ReceiptContext => {
 	const { t } = useTranslation("receipts");
 	const participants = useParticipants(receipt);
+	const trpc = useTRPC();
+	const changingCurrency = useTrpcMutationState<"receipts.update">(
+		trpc.receipts.update.mutationKey(),
+		({ id, update }, { state }) =>
+			id === receipt.id &&
+			update.type === "currencyCode" &&
+			state.status === "pending",
+	);
 	return {
 		receiptId: receipt.id,
 		selfPeerId: receipt.selfPeerId,
@@ -421,6 +430,7 @@ export const useGetReceiptContext = (
 		ownerPeerId: receipt.ownerPeerId,
 		currencyCode: receipt.currencyCode,
 		receiptDisabled,
+		changingCurrency: Boolean(changingCurrency),
 		confirmItemRemoval: true,
 		items: receipt.items,
 		participants,

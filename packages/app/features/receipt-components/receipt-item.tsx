@@ -39,8 +39,13 @@ type Props = {
 
 export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 	const { t } = useTranslation("receipts");
-	const { currencyCode, participants, confirmItemRemoval, receiptDisabled } =
-		useReceiptContext();
+	const {
+		currencyCode,
+		participants,
+		confirmItemRemoval,
+		receiptDisabled,
+		changingCurrency,
+	} = useReceiptContext();
 	const { addItemConsumer, removeItem } = useActionsHooksContext();
 	const canEdit = useCanEdit();
 	const isOwner = useIsOwner();
@@ -104,7 +109,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 									label={t("item.removeButton.label")}
 									noConfirm={!confirmItemRemoval || item.consumers.length === 0}
 									onRemove={() => removeItem(item.id)}
-									mutation={{ isPending: isDisabled }}
+									mutation={{ isPending: isDisabled || changingCurrency }}
 									subtitle={t("item.removeButton.confirmSubtitle")}
 									testID="receipt-item-menu"
 								/>
@@ -114,7 +119,7 @@ export const ReceiptItem: React.FC<Props> = ({ item, ref }) => {
 							<ReceiptItemPriceInput
 								key={currencyCode}
 								item={item}
-								isDisabled={isRemovalPending}
+								isDisabled={isRemovalPending || changingCurrency}
 								className="shrink-0 sm:w-36"
 							/>
 							<Text>{t("item.crossMark")}</Text>

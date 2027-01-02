@@ -3,9 +3,11 @@ import React from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { CurrenciesPicker } from "~app/components/app/currencies-picker";
+import { useReceiptContext } from "~app/features/receipt-components/context";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
+import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
 import type { Receipt } from "~app/trpc-types";
 import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
@@ -46,8 +48,19 @@ export const ReceiptAmountInput: React.FC<Props> = ({ receipt, isLoading }) => {
 		},
 		[updateReceiptMutation, receipt.id, receipt.currencyCode, closeModal],
 	);
+	const { changingCurrency } = useReceiptContext();
+	const pendingPriceEdit = useTrpcMutationState<
+		"receiptItems.add" | "receiptItems.remove" | "receiptItems.update"
+	>(
+		trpc.receiptItems.pathKey(),
+		(input, { meta, state }) =>
+			state.status === "pending" &&
+			meta?.balanceEditReceiptId === receipt.id &&
+			(!("update" in input) || input.update.type === "price"),
+	);
 	const disabled =
-		updateReceiptMutation.isPending ||
+		changingCurrency ||
+		Boolean(pendingPriceEdit) ||
 		isLoading ||
 		receipt.ownerPeerId !== receipt.selfPeerId;
 	const sum = receipt.items.reduce(
@@ -66,7 +79,7 @@ export const ReceiptAmountInput: React.FC<Props> = ({ receipt, isLoading }) => {
 				</Text>
 			</View>
 			<CurrenciesPicker
-				onChange={saveCurrency}
+				onChange={disabled ? closeModal : saveCurrency}
 				modalOpen={isModalOpen}
 				switchModalOpen={switchModalOpen}
 				topQueryOptions={{ type: "receipts" }}
