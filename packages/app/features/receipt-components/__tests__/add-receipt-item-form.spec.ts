@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 
 import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
+import { currencyDigits } from "~utils/currency-data";
 
 import { emptyItems, test } from "./receipt-items.utils";
 
@@ -49,14 +50,17 @@ test("Invalid values", async ({
 	}
 	await itemPrice.fill("1.234");
 	await itemPrice.press("Tab");
-	await expect(itemPrice).toHaveValue("1.23");
+	const rounded = String(
+		Number((1.234).toFixed(currencyDigits(receipt.currencyCode))),
+	);
+	await expect(itemPrice).toHaveValue(rounded);
 	await itemQuantity.fill("1.234");
 	await itemQuantity.press("Tab");
 	await expect(itemQuantity).toHaveValue("1.234");
 	await itemPrice.fill("-3");
 	await itemPrice.press("Tab");
 	// React Aria rejects a typed negative value and restores the last valid price.
-	await expect(itemPrice).toHaveValue("1.23");
+	await expect(itemPrice).toHaveValue(rounded);
 	await expect(saveItemButton).toBeEnabled();
 });
 

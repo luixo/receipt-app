@@ -11,6 +11,8 @@ import {
 import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { numberToBigInt } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 
 import {
 	test as originalTest,
@@ -876,7 +878,11 @@ test.describe("'debts.add' mutation", () => {
 		await expect(errorMessage()).not.toBeAttached();
 		await expect(firstDebtAmountInput).toHaveValue("0");
 		await expect(submitButton).toBeDisabled();
-		expect(amounts).toEqual([-1500n, 1500n]);
+		const transferred = numberToBigInt(
+			15,
+			currencyDigits(debts[0].currencyCode),
+		);
+		expect(amounts).toEqual([-transferred, transferred]);
 	});
 
 	test("pending", async ({

@@ -1,10 +1,11 @@
 import { TRPCError } from "@trpc/server";
 
-import { MONEY_DECIMALS, formatCurrency } from "~app/utils/currency";
+import { formatCurrency } from "~app/utils/currency";
 import { getItemTotal } from "~app/utils/receipt-item";
 import { localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
-import { bigIntToNumber } from "~utils/bigint";
+import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 
 import { test } from "./receipt-item.utils";
 
@@ -26,10 +27,12 @@ test("Clearing a price does not autosave zero or restore the old price", async (
 	await itemPrice.fill("");
 	await itemPrice.press("Tab");
 	await expect(itemPrice).toHaveValue("");
-	await itemPrice.fill("1,234.56");
+	const digits = currencyDigits(receipt.currencyCode);
+	const price = Number((1234.56).toFixed(digits));
+	await itemPrice.fill(new Intl.NumberFormat("en-US").format(price));
 	await itemPrice.press("Tab");
 	await awaitCacheKey("receiptItems.update");
-	expect(writes).toEqual([123_456n]);
+	expect(writes).toEqual([numberToBigInt(price, digits)]);
 });
 
 for (const locale of ["en-US", "de-DE"]) {
@@ -46,10 +49,10 @@ for (const locale of ["en-US", "de-DE"]) {
 			const { receipt, item } = await mockItem();
 			api.mockFirst("receiptItems.update", undefined);
 			await openReceipt(receipt);
-			for (const price of [123_456n, 123_400n]) {
-				const text = new Intl.NumberFormat(locale).format(
-					bigIntToNumber(price, MONEY_DECIMALS),
-				);
+			const digits = currencyDigits(receipt.currencyCode);
+			for (const value of [Number((1234.56).toFixed(digits)), 1234]) {
+				const price = numberToBigInt(value, digits);
+				const text = new Intl.NumberFormat(locale).format(value);
 				await itemPrice.selectText();
 				await itemPrice.pressSequentially(text);
 				await itemPrice.press("Tab");
@@ -65,7 +68,10 @@ for (const locale of ["en-US", "de-DE"]) {
 			await itemPrice.press("Tab");
 			await awaitCacheKey("receiptItems.update", {
 				success: 1,
-				input: { id: item.id, update: { type: "price", price: 12_300n } },
+				input: {
+					id: item.id,
+					update: { type: "price", price: numberToBigInt(123, digits) },
+				},
 			});
 		});
 	});
@@ -89,7 +95,13 @@ test("A pasted thousands separator preserves the saved price", async ({
 	await itemPrice.press("Tab");
 	await awaitCacheKey("receiptItems.update", {
 		success: 1,
-		input: { id: item.id, update: { type: "price", price: 100_000n } },
+		input: {
+			id: item.id,
+			update: {
+				type: "price",
+				price: numberToBigInt(1000, currencyDigits(receipt.currencyCode)),
+			},
+		},
 	});
 	await expect(itemPrice).toHaveValue("1,000");
 });
@@ -111,7 +123,9 @@ test("Price input", async ({
 	await itemPrice.press("Tab");
 	const nextPrice = BigInt(faker.number.int({ min: 2100, max: 3000 }));
 	await snapshotQueries(async () => {
-		await itemPrice.fill(String(bigIntToNumber(nextPrice, MONEY_DECIMALS)));
+		await itemPrice.fill(
+			String(bigIntToNumber(nextPrice, currencyDigits(receipt.currencyCode))),
+		);
 		await itemPrice.press("Tab");
 		await awaitCacheKey("receiptItems.update", {
 			success: 1,
@@ -157,7 +171,9 @@ test("Price update rolls back after a pending failure", async ({
 	};
 	await snapshotQueries(
 		async () => {
-			await itemPrice.fill(String(bigIntToNumber(nextPrice, MONEY_DECIMALS)));
+			await itemPrice.fill(
+				String(bigIntToNumber(nextPrice, currencyDigits(receipt.currencyCode))),
+			);
 			await itemPrice.press("Tab");
 			await awaitCacheKey("receiptItems.update", { input, pending: 1 });
 			await requestReceived.promise;

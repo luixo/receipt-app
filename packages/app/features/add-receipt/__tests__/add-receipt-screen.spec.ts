@@ -9,7 +9,6 @@ import {
 	getItemPriceInput,
 	getItemQuantityInput,
 } from "~app/features/receipt-components/__tests__/receipt-item.utils";
-import { MONEY_DECIMALS } from "~app/utils/currency";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateReceiptItems } from "~tests/frontend/generators/receipts";
@@ -18,7 +17,8 @@ import {
 	generateCurrencyCodes,
 } from "~tests/frontend/generators/utils";
 import { formatBrowserCurrency } from "~tests/frontend/utils/format-currency";
-import { bigIntToNumber } from "~utils/bigint";
+import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 
 import { test as localTest } from "./utils";
 
@@ -250,7 +250,7 @@ test("Failed populated submission retains the editable draft", async ({
 });
 
 test.describe("Draft form", () => {
-	test("Currency changes keep the draft price in hundredths", async ({
+	test("Currency changes keep the draft price in major units", async ({
 		mockBase,
 		page,
 		faker,
@@ -267,14 +267,25 @@ test.describe("Draft form", () => {
 		await page.navigate({ to: "/receipts/add" });
 		await fillCurrency(currencyInput, initial);
 		await addItemButton.click();
-		await fillForm({ name: faker.commerce.productName(), price: 1.25 });
+		const price = Number(
+			(1.25).toFixed(Math.min(currencyDigits(initial), currencyDigits(next))),
+		);
+		await fillForm({ name: faker.commerce.productName(), price });
 		await saveItemButton.click();
 		await expect(warningSection).toContainText(
-			await formatBrowserCurrency(page, initial, 125n),
+			await formatBrowserCurrency(
+				page,
+				initial,
+				numberToBigInt(price, currencyDigits(initial)),
+			),
 		);
 		await fillCurrency(currencyInput, next);
 		await expect(warningSection).toContainText(
-			await formatBrowserCurrency(page, next, 125n),
+			await formatBrowserCurrency(
+				page,
+				next,
+				numberToBigInt(price, currencyDigits(next)),
+			),
 		);
 	});
 
@@ -562,7 +573,7 @@ test("Complete draft submits only surviving edited data and navigates to the cre
 	for (const item of items) {
 		await fillForm({
 			name: item.name,
-			price: bigIntToNumber(item.price, MONEY_DECIMALS),
+			price: bigIntToNumber(item.price, currencyDigits(currencyCode)),
 			quantity: item.quantity,
 		});
 		await saveItemButton.click();

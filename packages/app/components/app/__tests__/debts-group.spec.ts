@@ -116,7 +116,7 @@ test("All resolved debts shows the resolved message", async ({
 	await expect(debtsGroup).toHaveText("All debts are resolved!");
 });
 
-test("Displays hundredths for each currency", async ({
+test("Displays minor units for each currency", async ({
 	faker,
 	mockDebts,
 	openPeerDebtsScreen,

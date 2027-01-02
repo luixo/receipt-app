@@ -1,10 +1,11 @@
-import { MONEY_DECIMALS } from "~app/utils/currency";
+import type { CurrencyCode } from "~app/utils/currency";
 import { numberToBigInt } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 import type { useRng } from "~utils/random";
 
 export const skeletonSamples = {
-	amount: (rng: ReturnType<typeof useRng>) =>
-		numberToBigInt(rng(10, 500), MONEY_DECIMALS),
+	amount: (rng: ReturnType<typeof useRng>, currencyCode: CurrencyCode) =>
+		numberToBigInt(rng(10, 500), currencyDigits(currencyCode)),
 	name: ["Mo", "Guillermo", "Ada Lovelace", "Alexander de Gaulle"],
 	email: [
 		"jo@ex.co",

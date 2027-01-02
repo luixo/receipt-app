@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
 import { useTrpcMutationState } from "~app/hooks/use-trpc-mutation-state";
-import { MONEY_DECIMALS } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
@@ -18,6 +17,7 @@ import { Card } from "~components/card";
 import type { InputHandler } from "~components/input";
 import { emptyInputHandler } from "~components/input.base";
 import { View } from "~components/view";
+import { currencyDigits } from "~utils/currency-data";
 
 import { useActionsHooksContext, useReceiptContext } from "./context";
 
@@ -30,7 +30,7 @@ type Form = z.infer<typeof formSchema>;
 
 export const AddReceiptItemForm: React.FC = () => {
 	const { t } = useTranslation("receipts");
-	const { receiptId, receiptDisabled } = useReceiptContext();
+	const { receiptId, receiptDisabled, currencyCode } = useReceiptContext();
 	const { addItem } = useActionsHooksContext();
 	const trpc = useTRPC();
 	const addItemMutationState = useTrpcMutationState<"receiptItems.add">(
@@ -111,7 +111,7 @@ export const AddReceiptItemForm: React.FC = () => {
 									onBlur={field.handleBlur}
 									isRequired
 									minValue={0n}
-									fractionDigits={MONEY_DECIMALS}
+									fractionDigits={currencyDigits(currencyCode)}
 									label={t("item.form.price.label")}
 									fieldError={
 										field.state.meta.isDirty

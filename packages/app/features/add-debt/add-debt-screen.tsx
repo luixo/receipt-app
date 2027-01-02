@@ -13,7 +13,6 @@ import { EmailVerificationCard } from "~app/features/email-verification/email-ve
 import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useSsrNow } from "~app/hooks/use-ssr-value";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import { MONEY_DECIMALS } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { useTRPC } from "~app/utils/trpc";
 import {
@@ -26,6 +25,7 @@ import { BackLink } from "~components/back-link";
 import { Button } from "~components/button";
 import { DateInput } from "~components/date-input";
 import { options as debtsAddOptions } from "~mutations/debts/add";
+import { currencyDigits } from "~utils/currency-data";
 import { temporalSchemas } from "~utils/temporal";
 
 const formSchema = z.object({
@@ -122,25 +122,31 @@ export const AddDebtScreen = () => {
 							/>
 						)}
 					</form.Subscribe>
-					<form.AppField name="amount">
-						{(field) => (
-							<field.NumberField
-								valueType="bigint"
-								value={field.state.value}
-								onValueChange={field.setValue}
-								name={field.name}
-								onBlur={field.handleBlur}
-								isRequired
-								minValue={0n}
-								label={t("add.form.amount.label")}
-								isDisabled={addMutation.isPending}
-								fieldError={
-									field.state.meta.isDirty ? field.state.meta.errors : undefined
-								}
-								fractionDigits={MONEY_DECIMALS}
-							/>
+					<form.Subscribe selector={(state) => state.values.currencyCode}>
+						{(currencyCode) => (
+							<form.AppField name="amount">
+								{(field) => (
+									<field.NumberField
+										valueType="bigint"
+										value={field.state.value}
+										onValueChange={field.setValue}
+										name={field.name}
+										onBlur={field.handleBlur}
+										isRequired
+										minValue={0n}
+										label={t("add.form.amount.label")}
+										isDisabled={addMutation.isPending}
+										fieldError={
+											field.state.meta.isDirty
+												? field.state.meta.errors
+												: undefined
+										}
+										fractionDigits={currencyDigits(currencyCode ?? "")}
+									/>
+								)}
+							</form.AppField>
 						)}
-					</form.AppField>
+					</form.Subscribe>
 					<form.AppField name="currencyCode">
 						{(field) => (
 							<CurrencyInput

@@ -26,7 +26,7 @@ export const SkeletonDebtIntention: React.FC<{ children?: ViewReactNode }> = ({
 	const amount = formatCurrency(
 		locale,
 		currencyCode,
-		skeletonSamples.amount(rng),
+		skeletonSamples.amount(rng, currencyCode),
 	);
 	return (
 		<Card bodyClassName="gap-md">

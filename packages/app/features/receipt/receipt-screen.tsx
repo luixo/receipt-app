@@ -164,7 +164,7 @@ export const ReceiptScreen = suspendedFallback(
 		const amount = formatCurrency(
 			locale,
 			currencyCode,
-			skeletonSamples.amount(rng),
+			skeletonSamples.amount(rng, currencyCode),
 		);
 		return (
 			<>

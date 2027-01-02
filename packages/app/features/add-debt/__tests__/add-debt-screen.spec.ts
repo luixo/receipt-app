@@ -4,10 +4,12 @@ import assert from "node:assert";
 import { fixedTime } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
+import { numberToBigInt } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 
 import { test } from "./utils";
 
-test("Submits decimal amounts as bigint hundredths", async ({
+test("Submits decimal amounts as bigint minor units", async ({
 	api,
 	page,
 	mockBase,
@@ -18,8 +20,11 @@ test("Submits decimal amounts as bigint hundredths", async ({
 }) => {
 	const {
 		peers: [peer],
+		topCurrencies: [currency],
 	} = await mockBase(1);
-	assert.ok(peer);
+	assert.ok(peer && currency);
+	const digits = currencyDigits(currency.currencyCode);
+	const amount = Number((12.34).toFixed(digits));
 	let submitted: bigint | undefined = undefined;
 	api.mockFirst("debts.add", ({ input }) => {
 		submitted = input.amount;
@@ -27,11 +32,11 @@ test("Submits decimal amounts as bigint hundredths", async ({
 	});
 	await page.navigate({ to: "/debts/add" });
 	await fillValidForm(peer);
-	await amountInput.fill("12.34");
+	await amountInput.fill(String(amount));
 	await amountInput.press("Tab");
 	await addButton.click();
 	await verifyToastTexts("Test submission");
-	expect(submitted).toBe(1234n);
+	expect(submitted).toBe(numberToBigInt(amount, digits));
 });
 
 test("On load", async ({

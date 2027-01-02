@@ -67,7 +67,7 @@ export const DebtsGroupSkeleton: React.FC<{
 						sample={formatCurrency(
 							locale,
 							currencyCode,
-							skeletonSamples.amount(rng),
+							skeletonSamples.amount(rng, currencyCode),
 						)}
 						testID="debt-group-element"
 					/>

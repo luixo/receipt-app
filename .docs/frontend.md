@@ -24,7 +24,7 @@ Each split component in `packages/components/src` is four files:
 
 ## Forms
 
-- Use `NumberField` with `valueType="bigint"` and `fractionDigits={MONEY_DECIMALS}` for money. Form values and bounds are integer hundredths, with `null` for a blank field. Validate with `priceSchema` or `debtAmountSchema`. Quantities, shares and rates use the default number mode.
+- Use `NumberField` with `valueType="bigint"` and `fractionDigits={currencyDigits(currencyCode)}` for money. Form values and bounds are integer minor units, with `null` for a blank field. Validate with `priceSchema` or `debtAmountSchema`. Quantities, shares and rates use the default number mode.
 - All forms use `useAppForm` from `~app/utils/forms.tsx` (wraps `@tanstack/react-form`). The form schema lives in a sibling `state.ts` and is typed as `z.infer<typeof formSchema>`. Validation is passed at `onMount`, `onChange`, and `onSubmit` simultaneously.
 - **Inline edit pattern**: single-field forms (e.g. `receipt-name-input.tsx`) use a single-field `useAppForm` with a `SaveButton` as `endContent`, mutation called in `onSubmit`.
 - **Add-screen pattern**: large forms separate the form shell from context-needing sub-trees. Sub-trees receive `form.store` as a prop; values are read inside via `useTypedValues(formStore, defaultValues)`.

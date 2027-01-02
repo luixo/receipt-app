@@ -85,7 +85,7 @@ export const ReceiptPreviewSkeleton = () => {
 	const amount = formatCurrency(
 		locale,
 		currencyCode,
-		skeletonSamples.amount(rng),
+		skeletonSamples.amount(rng, currencyCode),
 	);
 	return (
 		<ReceiptPreviewShape

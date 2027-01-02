@@ -1,5 +1,8 @@
 import type { CurrencyCode } from "~app/utils/currency";
 
+// Storage is still in hundredths until the ISO migration.
+export const currencyDigits = (_code: CurrencyCode): number => 2;
+
 const bannedCodes = new Set([
 	// SDR (Special Drawing Right)
 	"XDR",

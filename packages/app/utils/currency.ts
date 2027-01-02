@@ -1,12 +1,11 @@
 import { capitalize } from "remeda";
 
 import type { Locale } from "~app/utils/locale";
+import { currencyDigits } from "~utils/currency-data";
 
 export type CurrencyCode = string & {
 	__flavor?: "currencyCode";
 };
-
-export const MONEY_DECIMALS = 2;
 
 const currencyFormatter = (
 	locale: Locale,
@@ -16,8 +15,8 @@ const currencyFormatter = (
 	new Intl.NumberFormat(locale, {
 		style: showCode ? "currency" : "decimal",
 		currency: currencyCode,
-		minimumFractionDigits: MONEY_DECIMALS,
-		maximumFractionDigits: MONEY_DECIMALS,
+		minimumFractionDigits: currencyDigits(currencyCode),
+		maximumFractionDigits: currencyDigits(currencyCode),
 	});
 
 export const formatCurrency = (
@@ -27,7 +26,9 @@ export const formatCurrency = (
 	{ showCode = true } = {},
 ) => {
 	const formatter = currencyFormatter(locale, currencyCode, showCode);
-	return formatter.format(`${value}e-${MONEY_DECIMALS}` as `${number}`);
+	return formatter.format(
+		`${value}e-${currencyDigits(currencyCode)}` as `${number}`,
+	);
 };
 
 export const getCurrencySymbol = (

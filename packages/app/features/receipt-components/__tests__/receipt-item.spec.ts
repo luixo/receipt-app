@@ -5,6 +5,8 @@ import { formatCurrency } from "~app/utils/currency";
 import { getItemTotal } from "~app/utils/receipt-item";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
+import { numberToBigInt } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 
 import {
 	getItemNameInput,
@@ -159,7 +161,7 @@ test.describe("Guest item", () => {
 			input: {
 				receiptId: receipt.id,
 				name: "New item",
-				price: 1200n,
+				price: numberToBigInt(12, currencyDigits(receipt.currencyCode)),
 				quantity: 1,
 			},
 			success: 1,

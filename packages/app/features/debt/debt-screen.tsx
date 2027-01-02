@@ -27,11 +27,7 @@ import { getPathHooks, useNavigate } from "~app/hooks/navigation";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useTrpcMutationOptions } from "~app/hooks/use-trpc-mutation-options";
-import {
-	MONEY_DECIMALS,
-	formatCurrency,
-	getCurrencySymbol,
-} from "~app/utils/currency";
+import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { useAppForm } from "~app/utils/forms";
 import { skeletonSamples } from "~app/utils/skeleton-samples";
@@ -51,6 +47,7 @@ import type { DebtId, PeerId } from "~db/ids";
 import { options as debtsRemoveOptions } from "~mutations/debts/remove";
 import { options as debtsUpdateOptions } from "~mutations/debts/update";
 import { absBigInt } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 import { useRng } from "~utils/random";
 
 import { DebtControlButtons } from "./debt-control-buttons";
@@ -187,7 +184,7 @@ const DebtAmountInput = suspendedFallback<{
 						mutation={updateMutation}
 						isDisabled={isLoading}
 						minValue={0n}
-						fractionDigits={MONEY_DECIMALS}
+						fractionDigits={currencyDigits(debt.currencyCode)}
 						endContent={
 							<View className="flex flex-row gap-xs">
 								<DebtCurrencyInput debtId={debtId} isLoading={isLoading} />

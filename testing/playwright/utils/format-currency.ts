@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 
-import { MONEY_DECIMALS } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { localSettings } from "~tests/frontend/consts";
+import { currencyDigits } from "~utils/currency-data";
 
 export const formatBrowserCurrency = (
 	page: Page,
@@ -20,7 +20,7 @@ export const formatBrowserCurrency = (
 		{
 			locale: localSettings.locale,
 			currency: currencyCode,
-			value: `${amount}e-${MONEY_DECIMALS}`,
-			decimals: MONEY_DECIMALS,
+			value: `${amount}e-${currencyDigits(currencyCode)}`,
+			decimals: currencyDigits(currencyCode),
 		},
 	);

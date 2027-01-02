@@ -15,7 +15,7 @@ import { useAddDebts } from "~app/hooks/use-add-debts";
 import { useBooleanState } from "~app/hooks/use-boolean-state";
 import { useLocale } from "~app/hooks/use-locale";
 import { useShowResolvedDebts } from "~app/hooks/use-show-resolved-debts";
-import { MONEY_DECIMALS, getCurrencySymbol } from "~app/utils/currency";
+import { getCurrencySymbol } from "~app/utils/currency";
 import type { CurrencyCode } from "~app/utils/currency";
 import { truncateGeneratedDebtNote } from "~app/utils/debts";
 import { useAppForm } from "~app/utils/forms";
@@ -32,7 +32,7 @@ import { Text } from "~components/text";
 import { cn } from "~components/utils";
 import { View } from "~components/view";
 import type { PeerId } from "~db/ids";
-import { CURRENCY_CODES } from "~utils/currency-data";
+import { CURRENCY_CODES, currencyDigits } from "~utils/currency-data";
 import { sample, useRng } from "~utils/random";
 
 const formSchema = z
@@ -242,7 +242,7 @@ const DebtsListForm = suspendedFallback<{
 															valueType="bigint"
 															value={amount}
 															isDisabled={isDisabled}
-															fractionDigits={MONEY_DECIMALS}
+															fractionDigits={currencyDigits(currencyCode)}
 															formatOptions={{ signDisplay: "exceptZero" }}
 															onValueChange={field.setValue}
 															name={field.name}

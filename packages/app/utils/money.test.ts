@@ -3,7 +3,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, expectTypeOf, test, vi } from "vitest";
 
 import { exchangeAmount } from "~app/features/debts-exchange-all/utils";
-import { MONEY_DECIMALS, formatCurrency } from "~app/utils/currency";
+import { formatCurrency } from "~app/utils/currency";
 import { getItemTotal, getParticipantSums } from "~app/utils/receipt-item";
 import {
 	CURRENCY_RATE_DECIMALS,
@@ -13,7 +13,7 @@ import {
 import type { Props as NumberInputProps } from "~components/number-input.base";
 import { getNumberInputProps } from "~components/number-input.base";
 import { bigIntToNumber, numberToBigInt } from "~utils/bigint";
-import { CURRENCY_CODES } from "~utils/currency-data";
+import { CURRENCY_CODES, currencyDigits } from "~utils/currency-data";
 import { transformer } from "~utils/transformer";
 
 describe("NumberInput", () => {
@@ -70,13 +70,10 @@ describe("NumberInput", () => {
 describe("integer minor units", () => {
 	test("number fields round-trip validated hundredths", () => {
 		for (const amount of [-29n, 1n, 1234n, 2_000_000_000_000_000n]) {
-			const value = bigIntToNumber(
-				debtAmountSchema.parse(amount),
-				MONEY_DECIMALS,
-			);
-			expect(numberToBigInt(value, MONEY_DECIMALS)).toBe(amount);
+			const value = bigIntToNumber(debtAmountSchema.parse(amount), 2);
+			expect(numberToBigInt(value, 2)).toBe(amount);
 		}
-		expect(numberToBigInt(1e21, MONEY_DECIMALS)).toBe(10n ** 23n);
+		expect(numberToBigInt(1e21, 2)).toBe(10n ** 23n);
 	});
 
 	test("preserves bigint through transport", () => {
@@ -86,7 +83,9 @@ describe("integer minor units", () => {
 	});
 
 	test("displays exact hundredths with two decimals", () => {
-		const code = faker.helpers.arrayElement(CURRENCY_CODES);
+		const code = faker.helpers.arrayElement(
+			CURRENCY_CODES.filter((currency) => currencyDigits(currency) === 2),
+		);
 		expect(formatCurrency("en-US", code, MAX_BIGINT)).toContain(
 			"92,233,720,368,547,758.07",
 		);

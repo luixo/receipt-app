@@ -4,15 +4,12 @@ import { TRPCError } from "@trpc/server";
 import { test as currenciesPickerTest } from "~app/components/app/__tests__/currencies-picker.utils";
 import { test as debtSyncStatusTest } from "~app/components/app/__tests__/debt-sync-status.utils";
 import { test as signButtonGroupTest } from "~app/components/app/__tests__/sign-button-group.utils";
-import {
-	MONEY_DECIMALS,
-	formatCurrency,
-	getCurrencySymbol,
-} from "~app/utils/currency";
+import { formatCurrency, getCurrencySymbol } from "~app/utils/currency";
 import { fixedTime, localSettings } from "~tests/frontend/consts";
 import { expect } from "~tests/frontend/fixtures";
 import { defaultGenerateDebts } from "~tests/frontend/generators/debts";
 import { absBigInt, bigIntToNumber } from "~utils/bigint";
+import { currencyDigits } from "~utils/currency-data";
 
 import {
 	test as debtControlButtonsTest,
@@ -52,7 +49,7 @@ test("On load", async ({
 	await expect(peerPreview.filter({ hasText: debtPeer.name })).toBeVisible();
 	const inputValue = await amountInput.inputValue();
 	expect(Number(inputValue.replaceAll(",", ""))).toBe(
-		bigIntToNumber(absBigInt(debt.amount), MONEY_DECIMALS),
+		bigIntToNumber(absBigInt(debt.amount), currencyDigits(debt.currencyCode)),
 	);
 	await expectDate(dateInput(), debt.timestamp);
 	await expect(noteInput).toHaveValue(debt.note);
@@ -114,7 +111,7 @@ test.describe("Amount", () => {
 		});
 		await openDebtScreen(debt.id);
 		await expect(saveAmountButton).not.toBeAttached();
-		await amountInput.fill("12.34");
+		await amountInput.fill((12.34).toFixed(currencyDigits(debt.currencyCode)));
 		await amountInput.press("Tab");
 		await expect(saveAmountButton).toBeEnabled();
 	});

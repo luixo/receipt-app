@@ -276,7 +276,7 @@ export const PlannedDebts: React.FC<Props> = suspendedFallback(
 				testID="planned-debts-form-skeleton"
 			>
 				{sources.map((source) => {
-					const sum = skeletonSamples.amount(rng);
+					const sum = skeletonSamples.amount(rng, source);
 					const rateScale = 10 ** CURRENCY_RATE_DECIMALS;
 					const rate = rng(1, rateScale * 2) / rateScale;
 					const amount = formatCurrency(locale, source, sum);
